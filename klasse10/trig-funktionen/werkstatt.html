@@ -508,7 +508,7 @@ const TOUR=[
  {h:'2 · Der Winkel schneidet einen Bogen aus',x:'Der Winkel schneidet aus dem Einheitskreis (Radius 1) einen <span class="bg">Bogen</span> aus. Je größer der Winkel, desto länger der Bogen.',go(){S1.t=0;animate(1400,t=>{S1.ang=Math.round(90*ease(t));s1draw();});}},
  {h:'3 · Wir messen den Bogen',x:'Wir rollen den Bogen auf die x-Achse ab. Seine <b>Länge</b> ist das <span class="bg">Bogenmaß</span>: x ≈ 1,57. Diese Zahl können wir auf der x-Achse eintragen.',go(){S1.ang=90;S1.t=0;animate(1500,t=>{S1.t=t;s1draw();});}},
  {h:'4 · Der ganze Kreis',x:'Der ganze Bogen ist so lang wie der Umfang: u = 2 · π · r = 2 · π · 1 = <span class="bg">2π ≈ 6,28</span>. Also gilt <span class="dg">360°</span> ≙ <span class="bg">2π</span>.',go(){S1.t=0;animate(1600,t=>{S1.ang=Math.round(360*ease(t));s1draw();},()=>animate(1600,t=>{S1.t=t;s1draw();}));}},
- {h:'5 · Teile vom Kreis',x:'<span class="dg">90°</span> ist ein Viertel vom ganzen Kreis. Also ist der Bogen ein Viertel von 2π: 2π : 4 = <span class="bg"><span class="frac"><span>π</span><span>2</span></span> ≈ 1,57</span>. Jetzt du: Stell einen Winkel ein und roll den Bogen ab!',go(){S1.ang=90;S1.t=1;s1draw();}}];
+ {h:'5 · Teile vom Kreis',x:'<span class="dg">90°</span> ist ein Viertel vom ganzen Kreis. Also ist der Bogen ein Viertel von 2π.<br><span class="eqbox">2π : 4 = <span class="bg"><span class="frac"><span>π</span><span>2</span></span> ≈ 1,57</span></span><br>Jetzt du: Stell einen Winkel ein und roll den Bogen ab!',go(){S1.ang=90;S1.t=1;s1draw();}}];
 function tourShow(i){S1.tour=i;const T=TOUR[i];document.getElementById('tourH').textContent=T.h;document.getElementById('tourX').innerHTML=T.x;
   document.getElementById('tourN').textContent=(i+1)+' / '+TOUR.length;document.getElementById('tourBack').style.visibility=i?'visible':'hidden';
   document.getElementById('tourNext').textContent=i===TOUR.length-1?'Selbst ausprobieren':'Weiter';T.go();}
@@ -766,7 +766,7 @@ function s4draw(){const {svg,cy,fn,a,b,e}=S4,d=s4d(),g=S4.dyn;g.innerHTML='';con
       [x1,x2].forEach(x=>el('line',{x1:X4(x),x2:X4(x),y1:yy-6,y2:yy+6,stroke:'#FB923C'},g));
       const pp=perParts();txt(g,(X4(x1)+X4(x2))/2+2,yy-10,'Periode:',{fill:'#FB923C','font-weight':'bold','font-size':12,'text-anchor':'end'});
       svgPi(g,(X4(x1)+X4(x2))/2+16,yy-14,pp,'#FB923C',11);}
-    else txt(g,X4(0),Y4(5.3),'Periode: 2π : '+fmt(b)+' ≈ '+fmt(P)+' (passt nicht ganz ins Bild)',{fill:'#FB923C','font-size':12});}
+    else txt(g,X4(0),Y4(5.3),'Periode = 2π : '+fmt(b)+' ≈ '+fmt(P)+' (passt nicht ganz ins Bild)',{fill:'#FB923C','font-size':12});}
   // Anzeigen
   document.getElementById('s4eq').innerHTML=s4eq();
   document.getElementById('s4gen').innerHTML=`allgemein: f(x) = ${['a',' · ',fn,'(','b',' · (x + ','d','))',' + ','e'].map(s=>['a','b','d','e'].includes(s)?`<b style="color:${show(s)?'#FB923C':'#555'}">${s}</b>`:s).join('')}`;
