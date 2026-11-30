@@ -175,7 +175,7 @@ footer{text-align:right;font-size:12px;color:#64748B;padding:14px 22px;max-width
 
   <!-- Station 1 -->
   <div class="station on" id="s-1">
-    <div class="fox"><div class="bub">Winkel kann man in Grad messen – oder mit einer <b>Schnur</b>! Zieh den orangen Punkt und roll den Bogen ab. Wie lang ist die Schnur?</div></div>
+    <div class="fox"><div class="bub">Winkel kann man in Grad messen – oder mit einer <b>Schnur</b>! Zieh den orangen Punkt und roll den Bogen ab. Wie lang ist die Schnur? Neu hier? Starte mit <b>„Was ist das Bogenmaß?“</b></div></div>
     <div class="card"><div class="in">
       <div class="vizwrap s1wrap">
         <svg id="s1svg" viewBox="0 0 820 360"></svg>
@@ -184,6 +184,8 @@ footer{text-align:right;font-size:12px;color:#64748B;padding:14px 22px;max-width
           <div class="eqsign">≙</div>
           <div class="tile rad"><div class="k">Bogenmaß</div><div class="v" id="s1rad"></div></div>
         </div>
+        <div class="pop" id="ptour" style="top:30%"><h3 id="tourH"></h3><div id="tourX" style="line-height:1.8;font-size:16px"></div>
+          <div class="row" style="margin-top:10px"><button class="btn" id="tourBack">Zurück</button><button class="btn on" id="tourNext">Weiter</button><span id="tourN" style="color:#8BA3B8;font-size:13px"></span><span style="flex:1"></span><button class="btn" id="tourEnd">Beenden</button></div></div>
         <div class="pop" id="p1" style="width:auto"><button class="x" data-close>×</button><h3>Umrechnung</h3>
           <div class="eqbox bigfrac"><span class="dg"><span class="frac"><span>Gradmaß</span><span>360°</span></span></span> = <span class="bg"><span class="frac"><span>Bogenmaß</span><span>2π</span></span></span></div></div>
         <div class="pop" id="p3"><button class="x" data-close>×</button><h3>Warum ist der ganze Kreis 2π lang?</h3>
@@ -195,6 +197,7 @@ footer{text-align:right;font-size:12px;color:#64748B;padding:14px 22px;max-width
       <div class="row" style="margin-top:4px">
         <span>α:</span><input type="range" id="s1ang" min="0" max="360" step="1" value="120">
         <label class="ck"><input type="checkbox" id="s1snap" checked> einrasten (15°-Schritte)</label>
+        <button class="btn on" id="s1tour">Was ist das Bogenmaß?</button>
         <button class="btn" id="s1roll">Bogen abrollen</button>
         <button class="btn pink" data-pop="p1">Umrechnung</button>
         <button class="btn" data-pop="p3">Einheitskreis erklärt</button>
@@ -481,13 +484,16 @@ function s1draw(){
       txt(g,xe,ly+42,'x ≈ '+fmt(th),{fill:'#FB923C','font-weight':'bold'});}}
   el('circle',{cx:px,cy:py,r:10,fill:'#FB923C',stroke:'#fff','stroke-width':2,style:'cursor:grab'},g);
   txt(g,px+(px>=cx?16:-16),py-10,'P',{'font-weight':'bold'});
+  if(S1.tour===0){txt(g,lx+1.57*R,ly-42,'?',{fill:'#F472B6','font-size':46,'font-weight':'bold'});txt(g,lx-120,ly-48,'Wo liegt 90° auf der x-Achse?',{fill:'#F472B6','font-size':14,'text-anchor':'start'});}
+  if(S1.tour===4){[0,90,180,270].forEach(a=>{const r=a*PI/180;el('line',{x1:cx,y1:cy,x2:cx+R*Math.cos(r),y2:cy-R*Math.sin(r),stroke:'#FDBA74','stroke-dasharray':'4 4',opacity:.7},g);});
+    [45,135,225,315].forEach(a=>{const r=a*PI/180;txt(g,cx+(R+22)*Math.cos(r),cy-(R+22)*Math.sin(r)+5,'¼',{fill:'#FDBA74','font-size':16,'font-weight':'bold'});});}
   // Anzeigen
   const p=piParts(th,180);
   document.getElementById('s1deg').innerHTML=`α = ${S1.ang}°`;
-  document.getElementById('s1rad').innerHTML=`x = ${piHTML(p)} <small>≈ ${fmt(th)}</small>`;
+  document.getElementById('s1rad').innerHTML=S1.tour===0||S1.tour===1?'x = ?':`x = ${piHTML(p)} <small>≈ ${fmt(th)}</small>`;
   document.getElementById('s1ang').value=S1.ang;
 }
-document.querySelectorAll('[data-pop]').forEach(b=>b.onclick=()=>{const id=b.dataset.pop,open=!b.classList.contains('on');
+document.querySelectorAll('[data-pop]').forEach(b=>b.onclick=()=>{const id=b.dataset.pop,open=!b.classList.contains('on');if(S1.tour!==null&&S1.tour!==undefined){S1.tour=null;s1draw();}
   document.querySelectorAll('[data-pop]').forEach(x=>x.classList.remove('on'));document.querySelectorAll('.pop').forEach(x=>x.classList.remove('on'));
   if(open){b.classList.add('on');document.getElementById(id).classList.add('on');}});
 document.querySelectorAll('.pop [data-close]').forEach(x=>x.onclick=()=>{document.querySelectorAll('[data-pop],.pop').forEach(y=>y.classList.remove('on'));});
@@ -496,6 +502,22 @@ document.getElementById('s1ang').oninput=e=>s1set(+e.target.value);
 draggable(S1.svg,S1.svg,pt=>{const {cx,cy}=S1;if(pt.y>250)return;let a=Math.atan2(cy-pt.y,pt.x-cx)*180/PI;if(a<0)a+=360;if(S1.ang>300&&a<30)a=360;s1set(Math.round(a));});
 document.getElementById('s1roll').onclick=function(){const to=S1.t<0.5?1:0;const from=S1.t;this.textContent=to?'Zurückrollen':'Bogen abrollen';this.classList.toggle('on',!!to);
   animate(1300,t=>{S1.t=from+(to-from)*t;s1draw();});};
+S1.tour=null;
+const TOUR=[
+ {h:'1 · Warum brauchen wir das Bogenmaß?',x:'Für einen Funktionsgraphen brauchen wir auf der <b>x-Achse eine Zahl</b>. Ein Winkel wie <span class="dg">90°</span> ist aber keine Länge auf der x-Achse. Wie machen wir aus einem Winkel eine Zahl?',go(){S1.ang=90;S1.t=0;s1draw();}},
+ {h:'2 · Der Winkel schneidet einen Bogen aus',x:'Der Winkel schneidet aus dem Einheitskreis (Radius 1) einen <span class="bg">Bogen</span> aus. Je größer der Winkel, desto länger der Bogen.',go(){S1.t=0;animate(1400,t=>{S1.ang=Math.round(90*ease(t));s1draw();});}},
+ {h:'3 · Wir messen den Bogen',x:'Wir rollen den Bogen auf die x-Achse ab. Seine <b>Länge</b> ist das <span class="bg">Bogenmaß</span>: x ≈ 1,57. Diese Zahl können wir auf der x-Achse eintragen.',go(){S1.ang=90;S1.t=0;animate(1500,t=>{S1.t=t;s1draw();});}},
+ {h:'4 · Der ganze Kreis',x:'Der ganze Bogen ist so lang wie der Umfang: u = 2 · π · r = 2 · π · 1 = <span class="bg">2π ≈ 6,28</span>. Also gilt <span class="dg">360°</span> ≙ <span class="bg">2π</span>.',go(){S1.t=0;animate(1600,t=>{S1.ang=Math.round(360*ease(t));s1draw();},()=>animate(1600,t=>{S1.t=t;s1draw();}));}},
+ {h:'5 · Teile vom Kreis',x:'<span class="dg">90°</span> ist ein Viertel vom ganzen Kreis. Also ist der Bogen ein Viertel von 2π: 2π : 4 = <span class="bg"><span class="frac"><span>π</span><span>2</span></span> ≈ 1,57</span>. Jetzt du: Stell einen Winkel ein und roll den Bogen ab!',go(){S1.ang=90;S1.t=1;s1draw();}}];
+function tourShow(i){S1.tour=i;const T=TOUR[i];document.getElementById('tourH').textContent=T.h;document.getElementById('tourX').innerHTML=T.x;
+  document.getElementById('tourN').textContent=(i+1)+' / '+TOUR.length;document.getElementById('tourBack').style.visibility=i?'visible':'hidden';
+  document.getElementById('tourNext').textContent=i===TOUR.length-1?'Selbst ausprobieren':'Weiter';T.go();}
+function tourEnd(){S1.tour=null;document.getElementById('ptour').classList.remove('on');
+  const rb=document.getElementById('s1roll');rb.textContent=S1.t>0.5?'Zurückrollen':'Bogen abrollen';rb.classList.toggle('on',S1.t>0.5);s1draw();}
+document.getElementById('s1tour').onclick=()=>{document.querySelectorAll('[data-pop],.pop').forEach(y=>y.classList.remove('on'));document.getElementById('ptour').classList.add('on');tourShow(0);};
+document.getElementById('tourNext').onclick=()=>{if(S1.tour<TOUR.length-1)tourShow(S1.tour+1);else tourEnd();};
+document.getElementById('tourBack').onclick=()=>{if(S1.tour>0)tourShow(S1.tour-1);};
+document.getElementById('tourEnd').onclick=tourEnd;
 [30,45,60,90,120,135,180,270,360].forEach(a=>{const b=document.createElement('button');b.className='btn';b.innerHTML=a+'°';b.onclick=()=>{S1.ang=a;s1draw();};document.getElementById('s1quick').appendChild(b);});
 s1draw();
 
