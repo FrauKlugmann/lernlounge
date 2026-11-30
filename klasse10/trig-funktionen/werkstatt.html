@@ -133,6 +133,9 @@ details.snd summary{cursor:pointer;color:#67E8F9;font-size:14px;padding:4px 0}
 .pin{width:90px;font-size:18px;background:rgba(255,255,255,.06);color:#E6EDF3;border:1px solid rgba(34,211,238,.5);border-radius:8px;padding:4px 8px;font-family:inherit}
 .pv{color:#FB923C}
 .btn.key{padding:5px 10px;min-width:38px}
+.steps{margin:4px 0 8px;padding-left:22px;color:#64748B;line-height:1.8;font-size:15px}
+.steps li.cur{color:#22D3EE;font-weight:700}.steps li.done{color:#4ADE80}.steps li.done::after{content:" ✓"}
+.inst{font-size:16px;line-height:1.7;margin-bottom:8px}
 .stp{font-weight:700;color:#22D3EE;margin:4px 0 6px}
 table.mp{border-collapse:collapse}
 table.mp th{color:#8BA3B8;font-weight:600;font-size:14px;padding:2px 6px}
@@ -361,26 +364,23 @@ footer{text-align:right;font-size:12px;color:#64748B;padding:14px 22px;max-width
 
 <!-- ======================= AUF PAPIER ======================= -->
 <div class="panel" id="p-pap">
-  <div class="fox"><div class="bub">Hier zeichnest du auf Papier: <b>1.</b> Merkpunkte bestimmen, <b>2.</b> auf Karopapier zeichnen, <b>3.</b> mit der Vergleichsfolie kontrollieren. Maßstab: <b><span class="frac"><span>π</span><span>6</span></span> ≙ 1 Kästchen</b> auf der x-Achse, <b>1 ≙ 2 Kästchen</b> auf der y-Achse.</div></div>
+  <div class="fox"><div class="bub">Maßstab wie im Heft: <b>1 ≙ 2 Kästchen (1 cm)</b> auf beiden Achsen, π ≈ 3,14. Die orangen Marken zeigen, wo <span class="frac"><span>π</span><span>2</span></span>, π, … liegen.</div></div>
   <div class="split">
     <div class="card"><div class="in">
       <svg id="u5svg"></svg>
-      <div class="row" style="margin-top:6px"><button class="btn" id="u5print">Zeichenblatt drucken</button><span style="font-size:13px;color:#8BA3B8">druckt ein leeres Koordinatensystem im richtigen Maßstab</span></div>
+      <div class="row" style="margin-top:6px"><button class="btn" id="u5print">Zeichenblatt drucken</button><span style="font-size:13px;color:#8BA3B8">leeres Koordinatensystem im Heft-Maßstab</span></div>
     </div></div>
     <div class="card"><div class="in">
       <div class="utask" id="u5task"></div>
-      <div id="u5step1">
-        <div class="stp">1 · Merkpunkte einer Periode</div>
-        <table class="mp"><thead><tr><th></th><th>x</th><th>y</th></tr></thead><tbody id="u5rows"></tbody></table>
-        <div style="font-size:13px;color:#8BA3B8;margin-top:2px">x mit π eingeben, z. B. π/2 oder −π/3 <button class="btn key" id="u5pi" type="button">π</button></div>
-        <div class="row" style="margin-top:8px"><button class="btn on" id="u5chk">Prüfen</button><button class="btn" id="u5nxt">Nächstes Beispiel</button></div>
-        <div class="fb" id="u5fb"></div>
-      </div>
-      <div id="u5step23" style="display:none">
-        <div class="stp">2 · Zeichne den Graphen auf dein Papier</div>
-        <div style="font-size:15px;color:#C9D6E2">Trag die Merkpunkte ein und verbinde sie zu einer runden Welle, ohne Spitzen.</div>
-        <div class="stp" style="margin-top:10px">3 · Vergleiche</div>
-        <button class="btn" id="u5show">Vergleichsfolie zeigen</button>
+      <ol class="steps" id="u5steps">
+        <li>Mittellinie</li><li>Höchster und tiefster Wert</li><li>Startpunkt der Periode</li><li>Weitere Merkpunkte</li><li>Zeichnen und vergleichen</li>
+      </ol>
+      <div id="u5inst" class="inst"></div>
+      <div class="row" id="u5btns"><button class="btn on" id="u5chk">Prüfen</button><button class="btn" id="u5undo">Letzten Punkt löschen</button><button class="btn" id="u5nxt">Nächstes Beispiel</button></div>
+      <div class="fb" id="u5fb"></div>
+      <div id="u5draw" style="display:none">
+        <div style="font-size:15px;color:#C9D6E2;margin:4px 0 8px">Übertrag die Linien und Merkpunkte auf dein Papier und zeichne die Welle rund, ohne Spitzen, zum Beispiel mit der Schablone.</div>
+        <button class="btn" id="u5show">Lösung zum Vergleichen</button>
         <div id="u5list" style="display:none;margin-top:8px;line-height:2">
           <label class="ck"><input type="checkbox"> Mein Graph geht durch alle Merkpunkte.</label><br>
           <label class="ck"><input type="checkbox"> Höchster und tiefster Wert stimmen.</label><br>
@@ -1062,62 +1062,94 @@ $u('u4hchk').onclick=()=>{if(HR.b===null)hrNew();const f=$u('u4hfb'),mine=$u('u4
 [E1,E2,E3,E4].forEach(E=>E.next());
 
 /* ---------- Auf Papier ---------- */
-const PK={k:24,m:26};
-function pkX(x,k,m){return m+(x/(PI/6)+6)*k;} function pkY(y,k,m){return m+(4-y)*2*k;}
-function drawGrid(svg,k,m,dark){svg.innerHTML='';const W=2*m+24*k,H=2*m+16*k;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
-  const thin=dark?'rgba(255,255,255,.07)':'#c8c8c8',axis=dark?'#CBD5E1':'#000',tc=dark?'#CBD5E1':'#000',fs=dark?11:3.2;
-  for(let i=0;i<=24;i++)el('line',{x1:m+i*k,x2:m+i*k,y1:m,y2:m+16*k,stroke:thin,'stroke-width':dark?1:0.15},svg);
-  for(let j=0;j<=16;j++)el('line',{x1:m,x2:m+24*k,y1:m+j*k,y2:m+j*k,stroke:thin,'stroke-width':dark?1:0.15},svg);
-  el('line',{x1:m,x2:m+24*k,y1:pkY(0,k,m),y2:pkY(0,k,m),stroke:axis,'stroke-width':dark?1.5:0.35},svg);
-  el('line',{x1:pkX(0,k,m),x2:pkX(0,k,m),y1:m,y2:m+16*k,stroke:axis,'stroke-width':dark?1.5:0.35},svg);
-  for(let q=-2;q<=6;q++){if(!q)continue;const x=pkX(q*PI/2,k,m);el('line',{x1:x,x2:x,y1:pkY(0,k,m)-k/3,y2:pkY(0,k,m)+k/3,stroke:axis,'stroke-width':dark?1.2:0.3},svg);
-    svgPi(svg,x,pkY(0,k,m)+(dark?20:6),piParts(q*PI/2,2),tc,fs,dark);}
-  for(let v=-4;v<=4;v++){if(!v)continue;el('line',{x1:pkX(0,k,m)-k/3,x2:pkX(0,k,m)+k/3,y1:pkY(v,k,m),y2:pkY(v,k,m),stroke:axis,'stroke-width':dark?1.2:0.3},svg);
-    txt(svg,pkX(0,k,m)-(dark?10:2.5),pkY(v,k,m)+(dark?4:1.2),String(v).replace('-','−'),{'font-size':fs,fill:tc,'text-anchor':'end'});}
-  txt(svg,m+24*k-(dark?4:1),pkY(0,k,m)-(dark?6:1.5),'x',{'font-size':fs,fill:tc,'font-style':'italic','text-anchor':'end'});
-  txt(svg,pkX(0,k,m)+(dark?8:2),m+(dark?10:3),'y',{'font-size':fs,fill:tc,'font-style':'italic','text-anchor':'start'});}
-const U5={svg:$u('u5svg'),shown:false};
-function u5f(T){const t=T.t;return x=>t.a*(T.fn==='sin'?Math.sin:Math.cos)(t.b*(x+t.d))+t.e;}
-function u5pts(T){const p=2*PI/T.t.b,s0=-T.t.d,f=u5f(T);return [0,1,2,3,4].map(i=>{const x=s0+i*p/4;return [x,Math.round(f(x)*1e6)/1e6];});}
-function piStr(x){if(Math.abs(x)<1e-9)return '0';const q=piParts(x,12);if(!q)return fmt(x);return (q.n<0?'−':'')+(Math.abs(q.n)===1?'':Math.abs(q.n))+'π'+(q.d>1?'/'+q.d:'');}
-function u5draw(){const T=E5.task;drawGrid(U5.svg,PK.k,PK.m,true);if(!T||!U5.shown)return;const k=PK.k,m=PK.m,f=u5f(T),col=T.fn==='sin'?'#38BDF8':'#4ADE80';
-  const X=x=>pkX(x,k,m),Y=y=>pkY(y,k,m);
-  el('path',{d:curveD(f,-PI,3*PI,X,Y,0.01),fill:'none',stroke:col,'stroke-width':2,opacity:.35},U5.svg);
-  const P=u5pts(T);el('path',{d:curveD(f,P[0][0],P[4][0],X,Y,0.01),fill:'none',stroke:col,'stroke-width':3.5},U5.svg);
-  el('line',{x1:X(-PI),x2:X(3*PI),y1:Y(T.t.e),y2:Y(T.t.e),stroke:'#2DD4BF','stroke-dasharray':'6 5',opacity:.6},U5.svg);
-  P.forEach(([x,y])=>el('circle',{cx:X(x),cy:Y(y),r:6,fill:'#FB923C',stroke:'#fff','stroke-width':1.5},U5.svg));}
-const u5rows=$u('u5rows');
-function u5build(){u5rows.innerHTML=[1,2,3,4,5].map(i=>`<tr><td>P${i}</td><td><input id="u5x${i}" autocomplete="off"></td><td><input id="u5y${i}" autocomplete="off"></td></tr>`).join('');
-  u5rows.querySelectorAll('input').forEach(inp=>{inp.onfocus=()=>U5.last=inp;inp.oninput=()=>inp.classList.remove('w','r','g');});}
-$u('u5pi').onclick=()=>{const inp=(U5.last&&U5.last.id.startsWith('u5x'))?U5.last:$u('u5x1');const s0=inp.selectionStart??inp.value.length;inp.value=inp.value.slice(0,s0)+'π'+inp.value.slice(inp.selectionEnd??s0);inp.focus();inp.setSelectionRange(s0+1,s0+1);};
-function u5read(){const r=[];for(let i=1;i<=5;i++){const x=parseNum($u('u5x'+i).value),y=parseNum($u('u5y'+i).value);if(x===null||y===null)return null;r.push([x,y,i]);}return r;}
-function u5eval(T){const r=u5read();if(!r)return null;const p=2*PI/T.t.b,f=u5f(T),t=T.t;r.sort((u,v)=>u[0]-v[0]);
-  const bad=new Set();r.forEach(([x,y,i])=>{if(Math.abs(f(x)-y)>1e-6)bad.add(i);});
-  for(let j=1;j<5;j++)if(Math.abs(r[j][0]-r[j-1][0]-p/4)>1e-6){bad.add(r[j][2]);}
-  const y0=f(r[0][0]);const key=[t.e,t.e+t.a,t.e-t.a].some(v=>Math.abs(v-y0)<1e-6);if(!key)bad.add(r[0][2]);
-  return bad;}
-function u5mark(bad,c){for(let i=1;i<=5;i++)['x','y'].forEach(q=>{const e=$u('u5'+q+i);e.classList.remove('w','r','g');e.classList.add(bad.has(i)?c:'g');});}
-const fnName=fn=>fn;
-const mk5=(fn,a,b,d,e)=>({key:[fn,a,b,d,e].join(),fn,t:{a,b,d,e},text:`Zeichne den Graphen von <b>${eqStr2(fn,a,b,d,e)}</b> für eine Periode.`});
-const g5a=()=>mk5(rnd(['sin','cos']),rnd([2,-1,1.5,3]),1,0,0);
-const g5b=()=>mk5(rnd(['sin','cos']),rnd([1,2,-2]),1,0,rnd([1,-1,2]));
-const g5c=()=>mk5(rnd(['sin','cos']),rnd([1,2,-1]),rnd([2,3]),0,rnd([0,1,-1]));
-const g5d=fn=>()=>mk5(fn,rnd([1,2]),1,rnd([PI/2,-PI/2,PI/3,-PI/6]),rnd([0,1,-1]));
-const E5=uEngine(5,[[g5a],[g5b],[g5c],[g5d('sin')],[g5d('cos')]],{
-  start(T){U5.shown=false;u5build();$u('u5step1').style.display='';$u('u5step23').style.display='none';$u('u5list').style.display='none';$u('u5list').querySelectorAll('input').forEach(c=>c.checked=false);u5draw();},
-  clear(){$u('u5rows').innerHTML='';$u('u5step23').style.display='none';U5.shown=false;u5draw();},
-  check(T){const b=u5eval(T);return b===null?null:b.size===0;},
-  hint:()=>'Fülle alle fünf Zeilen aus.',
-  okText:T=>`Periode: ${piHTML(piParts(2*PI/T.t.b,12))}. Jetzt zeichnen!`,
-  solText:T=>`Periode: ${piHTML(piParts(2*PI/T.t.b,12))}, Merkpunkte im Abstand ${piHTML(piParts(PI/(2*T.t.b),12))}.`,
-  warn(T){u5mark(u5eval(T),'w');},
-  ok(T){u5mark(new Set(),'g');$u('u5step23').style.display='';},
-  solve(T){u5pts(T).forEach(([x,y],j)=>{$u('u5x'+(j+1)).value=piStr(x);$u('u5y'+(j+1)).value=fmt(y);});u5mark(new Set([1,2,3,4,5]),'r');$u('u5step23').style.display='';}});
-$u('u5show').onclick=()=>{U5.shown=!U5.shown;$u('u5show').textContent=U5.shown?'Vergleichsfolie ausblenden':'Vergleichsfolie zeigen';$u('u5show').classList.toggle('on',U5.shown);$u('u5list').style.display=U5.shown?'':'none';u5draw();};
-$u('u5print').onclick=()=>{const T=E5.task,ps=$u('printsheet');
-  ps.innerHTML=`<div style="font-size:16px;margin-bottom:4mm"><b>Zeichne:</b> ${T?eqStr2(T.fn,T.t.a,T.t.b,T.t.d,T.t.e):'f(x) = …'} &nbsp;&nbsp; <span style="font-size:12px">Maßstab: <span style="display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.1"><span style="border-bottom:1px solid #000;padding:0 2px">π</span><span>6</span></span> ≙ 1 Kästchen, 1 ≙ 2 Kästchen</span></div><svg id="psvg" style="width:130mm;height:90mm"></svg><div style="text-align:right;font-size:10px;margin-top:6mm">Erstellt von Marion Klugmann (November 2026) mit freundlicher Unterstützung von Claude.</div>`;
-  drawGrid($u('psvg'),5,5,false);window.print();};
-E5.next();
+const G5={k:24,m:26,x0:-2,x1:8,y0:-4,y1:4},GP={k:5,m:5,x0:-2,x1:8,y0:-4,y1:4};
+const gX=(x,G)=>G.m+(x-G.x0)*2*G.k,gY=(y,G)=>G.m+(G.y1-y)*2*G.k;
+function drawGrid2(svg,G,dark){svg.innerHTML='';const W=2*G.m+(G.x1-G.x0)*2*G.k,H=2*G.m+(G.y1-G.y0)*2*G.k;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const thin=dark?'rgba(255,255,255,.06)':'#cfcfcf',unit=dark?'rgba(255,255,255,.13)':'#cfcfcf',ax=dark?'#CBD5E1':'#000',fs=dark?12:3,sw=dark?1:0.15;
+  for(let i=0;i<=(G.x1-G.x0)*2;i++)el('line',{x1:G.m+i*G.k,x2:G.m+i*G.k,y1:G.m,y2:H-G.m,stroke:i%2?thin:unit,'stroke-width':sw},svg);
+  for(let j=0;j<=(G.y1-G.y0)*2;j++)el('line',{x1:G.m,x2:W-G.m,y1:G.m+j*G.k,y2:G.m+j*G.k,stroke:j%2?thin:unit,'stroke-width':sw},svg);
+  el('line',{x1:G.m,x2:W-G.m,y1:gY(0,G),y2:gY(0,G),stroke:ax,'stroke-width':dark?1.6:0.35},svg);
+  el('line',{x1:gX(0,G),x2:gX(0,G),y1:G.m,y2:H-G.m,stroke:ax,'stroke-width':dark?1.6:0.35},svg);
+  for(let x=G.x0;x<=G.x1;x++){if(!x)continue;el('line',{x1:gX(x,G),x2:gX(x,G),y1:gY(0,G)-G.k/4,y2:gY(0,G)+G.k/4,stroke:ax,'stroke-width':dark?1.2:0.3},svg);
+    txt(svg,gX(x,G),gY(0,G)+(dark?18:4.2),String(x).replace('-','−'),{'font-size':fs,fill:ax});}
+  for(let y=G.y0;y<=G.y1;y++){if(!y)continue;el('line',{x1:gX(0,G)-G.k/4,x2:gX(0,G)+G.k/4,y1:gY(y,G),y2:gY(y,G),stroke:ax,'stroke-width':dark?1.2:0.3},svg);
+    txt(svg,gX(0,G)-(dark?9:2),gY(y,G)+(dark?4:1),String(y).replace('-','−'),{'font-size':fs,fill:ax,'text-anchor':'end'});}
+  const oc=dark?'#FB923C':'#000';
+  for(let q=-1;q<=5;q++){if(!q)continue;const x=gX(q*PI/2,G);el('line',{x1:x,x2:x,y1:gY(0,G)-(dark?10:2.2),y2:gY(0,G),stroke:oc,'stroke-width':dark?2:0.35},svg);
+    svgPi(svg,x,gY(0,G)-(dark?26:6),piParts(q*PI/2,2),oc,dark?11:2.6,dark);}
+  txt(svg,W-G.m-(dark?4:1),gY(0,G)+(dark?18:4.2),'x',{'font-size':fs,fill:ax,'font-style':'italic','text-anchor':'end'});
+  txt(svg,gX(0,G)+(dark?8:1.5),G.m+(dark?12:3),'y',{'font-size':fs,fill:ax,'font-style':'italic','text-anchor':'start'});}
+const S5={svg:$u('u5svg'),n:0,used:new Set(),task:null,step:1,tries:0,mid:null,hi:null,lo:null,start:null,pts:[],marks:{},show:false,wait:false};
+const f5=T=>x=>T.t.a*(T.fn==='sin'?Math.sin:Math.cos)(T.t.b*(x+T.t.d))+T.t.e;
+const per5=T=>2*PI/T.t.b;
+const mk5=(fn,a,b,d,e)=>({key:[fn,a,b,d,e].join(),fn,t:{a,b,d,e}});
+const P5=[[()=>mk5(rnd(['sin','cos']),rnd([2,-1,1.5,3]),1,0,0)],[()=>mk5(rnd(['sin','cos']),rnd([1,2,-2]),1,0,rnd([1,-1,2]))],
+  [()=>mk5(rnd(['sin','cos']),rnd([1,2,-1]),rnd([2,3]),0,rnd([0,1,-1]))],[()=>mk5('sin',rnd([1,2]),1,rnd([PI/2,-PI/2,PI/3,-PI/6]),rnd([0,1,-1]))],
+  [()=>mk5('cos',rnd([1,2]),1,rnd([PI/2,-PI/2,PI/3,-PI/6]),rnd([0,1,-1]))]];
+const INST={1:'Zieh die <b style="color:#2DD4BF">Mittellinie</b> auf die richtige Höhe.',
+  2:'Zieh die beiden <b style="color:#FACC15">gelben Linien</b> auf den höchsten und den tiefsten Wert.',
+  3:'Tippe den <b style="color:#FB923C">Startpunkt</b> einer Periode an. Du kannst ihn danach noch verschieben.',
+  4:'Setze die <b style="color:#FB923C">vier weiteren Merkpunkte</b> rechts vom Startpunkt. Abstand: Periode : 4.',
+  5:'Jetzt zeichnest du auf Papier.'};
+function canonStart(T){const p=per5(T),s0=-T.t.d;let k=Math.round((S5.start?S5.start[0]:s0)-s0)/p;k=Math.round(((S5.start?S5.start[0]:s0)-s0)/p);return s0+k*p;}
+function snapLine(y){const c=[S5.mid,S5.hi,S5.lo].filter(v=>v!==null);return c.reduce((b,v)=>Math.abs(v-y)<Math.abs(b-y)?v:b,c[0]);}
+function u5draw(){const T=S5.task,svg=S5.svg;drawGrid2(svg,G5,true);if(!T)return;const X=x=>gX(x,G5),Y=y=>gY(y,G5),f=f5(T),col=T.fn==='sin'?'#38BDF8':'#4ADE80';
+  if(S5.show){const s=canonStart(T),p=per5(T);el('path',{d:curveD(f,G5.x0,G5.x1,X,Y,0.01),fill:'none',stroke:col,'stroke-width':2,opacity:.35},svg);
+    el('path',{d:curveD(f,s,s+p,X,Y,0.01),fill:'none',stroke:col,'stroke-width':3.5},svg);}
+  const hl=(y,c,lab)=>{el('line',{x1:X(G5.x0),x2:X(G5.x1),y1:Y(y),y2:Y(y),stroke:c,'stroke-width':2.5,'stroke-dasharray':'9 6'},svg);
+    el('circle',{cx:X(G5.x0)+14,cy:Y(y),r:9,fill:c,stroke:'#0B1220','stroke-width':2,style:'cursor:ns-resize'},svg);txt(svg,X(G5.x0)+28,Y(y)-6,lab+fmt(y),{fill:c,'font-size':12,'text-anchor':'start','font-weight':'bold'});};
+  if(S5.mid!==null)hl(S5.mid,S5.marks.mid||'#2DD4BF','y = ');
+  if(S5.hi!==null){hl(S5.hi,S5.marks.hi||'#FACC15','y = ');hl(S5.lo,S5.marks.lo||'#FACC15','y = ');}
+  const pt=(p,c)=>{el('circle',{cx:X(p[0]),cy:Y(p[1]),r:8,fill:c,stroke:'#fff','stroke-width':2,style:'cursor:grab'},svg);txt(svg,X(p[0]),Y(p[1])-13,'x ≈ '+fmt(p[0]),{fill:c,'font-size':11,'font-weight':'bold'});};
+  if(S5.start)pt(S5.start,S5.marks.start||'#FB923C');S5.pts.forEach((p,i)=>pt(p,S5.marks['p'+i]||'#FB923C'));}
+(function(){let drag=null;const svg=S5.svg;
+  const val=pt=>[(pt.x-G5.m)/(2*G5.k)+G5.x0,G5.y1-(pt.y-G5.m)/(2*G5.k)];
+  dragSvg(svg,pt=>{if(!S5.task||S5.wait)return false;const [x,y]=val(pt),st=S5.step;S5.marks={};
+      if(st===1){S5.mid=Math.max(-4,Math.min(4,Math.round(y*2)/2));drag='mid';}
+      else if(st===2){drag=Math.abs(y-S5.hi)<Math.abs(y-S5.lo)?'hi':'lo';S5[drag]=Math.max(-4,Math.min(4,Math.round(y*2)/2));}
+      else if(st===3){S5.start=[Math.round(x*100)/100,snapLine(y)];drag='start';}
+      else if(st===4){const near=S5.pts.findIndex(p=>Math.hypot(gX(p[0],G5)-pt.x,gY(p[1],G5)-pt.y)<16);
+        if(near>=0)drag=near;else if(S5.pts.length<4){S5.pts.push([Math.round(x*100)/100,snapLine(y)]);drag=S5.pts.length-1;}else return false;}
+      else return false;u5draw();return true;},
+    pt=>{const [x,y]=val(pt);if(drag==='mid'||drag==='hi'||drag==='lo')S5[drag]=Math.max(-4,Math.min(4,Math.round(y*2)/2));
+      else if(drag==='start')S5.start=[Math.round(x*100)/100,snapLine(y)];else if(typeof drag==='number')S5.pts[drag]=[Math.round(x*100)/100,snapLine(y)];u5draw();});})();
+function u5steps(){document.querySelectorAll('#u5steps li').forEach((li,i)=>{li.className=i+1<S5.step?'done':(i+1===S5.step?'cur':'');});
+  $u('u5inst').innerHTML=INST[S5.step]||'';$u('u5undo').style.display=(S5.step===3||S5.step===4)?'':'none';$u('u5chk').style.display=S5.step<=4?'':'none';
+  $u('u5draw').style.display=S5.step===5?'':'none';}
+function u5fb(c,h){const f=$u('u5fb');f.className='fb '+(c||'');f.innerHTML=h||'';}
+function u5go(step){S5.step=step;S5.tries=0;S5.wait=false;S5.marks={};
+  if(step===2){S5.hi=S5.mid+0.5;S5.lo=S5.mid-0.5;}u5steps();u5draw();}
+function u5next(){if(S5.n>=5){S5.n=0;S5.used.clear();S5.task=null;$u('u5task').innerHTML='<b>Stark, geschafft!</b><br>Weiter geht es mit der Übung und dem Trainer.';
+    $u('u5steps').style.display='none';$u('u5inst').innerHTML='';$u('u5chk').style.display='none';$u('u5undo').style.display='none';$u('u5draw').style.display='none';$u('u5nxt').textContent='Neue Runde';u5fb('','');u5draw();return;}
+  let T,g=0;do{T=rnd(P5[S5.n])();g++;}while(S5.used.has(T.key)&&g<40);S5.n++;S5.used.add(T.key);S5.task=T;
+  Object.assign(S5,{mid:null,hi:null,lo:null,start:null,pts:[],marks:{},show:false});
+  $u('u5task').innerHTML=`Zeichne den Graphen von <b>${eqStr2(T.fn,T.t.a,T.t.b,T.t.d,T.t.e)}</b> für eine Periode.`;
+  $u('u5steps').style.display='';$u('u5nxt').textContent='Nächstes Beispiel';$u('u5show').textContent='Lösung zum Vergleichen';$u('u5show').classList.remove('on');$u('u5list').style.display='none';
+  $u('u5list').querySelectorAll('input').forEach(c=>c.checked=false);u5fb('','');u5go(1);}
+function u5check(){const T=S5.task;if(!T||S5.wait)return;const t=T.t,A=Math.abs(t.a),f=f5(T),p=per5(T),st=S5.step;let ok,bad={};
+  if(st===1){if(S5.mid===null){u5fb('info','Tippe ins Koordinatensystem, um die Mittellinie zu setzen.');return;}ok=S5.mid===t.e;if(!ok)bad.mid=1;}
+  if(st===2){ok=S5.hi===t.e+A&&S5.lo===t.e-A;if(S5.hi!==t.e+A)bad.hi=1;if(S5.lo!==t.e-A)bad.lo=1;}
+  if(st===3){if(!S5.start){u5fb('info','Tippe zuerst den Startpunkt an.');return;}const xs=canonStart(T);ok=Math.abs(S5.start[0]-xs)<=0.1+1e-9&&Math.abs(S5.start[1]-f(xs))<1e-6;if(!ok)bad.start=1;}
+  if(st===4){if(S5.pts.length<4){u5fb('info',`Setze vier Punkte (du hast ${S5.pts.length}).`);return;}const xs=canonStart(T);const order=S5.pts.map((q,i)=>[q,i]).sort((u,v)=>u[0][0]-v[0][0]);
+    ok=true;order.forEach(([q,i],j)=>{const xe=xs+(j+1)*p/4;if(Math.abs(q[0]-xe)>0.1+1e-9||Math.abs(q[1]-f(xe))>1e-6){ok=false;bad['p'+i]=1;}});}
+  if(ok){S5.marks={};['mid','hi','lo','start','p0','p1','p2','p3'].forEach(k=>S5.marks[k]='#4ADE80');u5draw();
+    const msg={1:`Mittellinie y = ${fmt(t.e)}`,2:`|a| = ${fmt(A)}, also von ${fmt(t.e-A)} bis ${fmt(t.e+A)}`,3:'Hier beginnt die Periode.',4:`Periode: ${piHTML(piParts(p,12))} ≈ ${fmt(p)}, Abstand ${piHTML(piParts(p/4,12))} ≈ ${fmt(p/4)}`}[st];
+    u5fb('ok','Richtig! '+msg);S5.wait=true;setTimeout(()=>{S5.wait=false;if(st===4){S5.marks={};u5go(5);}else u5go(st+1);},st===4?600:1100);return;}
+  S5.tries++;S5.marks={};Object.keys(bad).forEach(k=>S5.marks[k]='#FACC15');
+  if(S5.tries===1){u5fb('warn','Prüfe noch einmal.');u5draw();return;}
+  const xs=canonStart(T);
+  if(st===1)S5.mid=t.e;if(st===2){S5.hi=t.e+A;S5.lo=t.e-A;}if(st===3)S5.start=[xs,f(xs)];if(st===4)S5.pts=[1,2,3,4].map(j=>[xs+j*p/4,f(xs+j*p/4)]);
+  S5.marks={};Object.keys(bad).forEach(k=>S5.marks[k]='#F87171');if(st===4)['p0','p1','p2','p3'].forEach(k=>S5.marks[k]='#F87171');
+  u5fb('bad','So ist es richtig. Merk dir die rote Lösung.');u5draw();S5.wait=true;
+  $u('u5chk').style.display='none';const w=document.createElement('button');w.className='btn on';w.textContent='Weiter';w.onclick=()=>{w.remove();S5.wait=false;u5fb('','');u5go(st===4?5:st+1);};$u('u5btns').prepend(w);}
+$u('u5chk').onclick=u5check;$u('u5nxt').onclick=()=>{document.querySelectorAll('#u5btns .btn').forEach(b=>{if(b.textContent==='Weiter')b.remove();});u5next();};
+$u('u5undo').onclick=()=>{if(S5.wait)return;if(S5.step===3)S5.start=null;if(S5.step===4)S5.pts.pop();S5.marks={};u5draw();};
+$u('u5show').onclick=()=>{S5.show=!S5.show;$u('u5show').textContent=S5.show?'Lösung ausblenden':'Lösung zum Vergleichen';$u('u5show').classList.toggle('on',S5.show);$u('u5list').style.display=S5.show?'':'none';u5draw();};
+$u('u5print').onclick=()=>{const T=S5.task,ps=$u('printsheet');
+  ps.innerHTML=`<div style="font-size:16px;margin-bottom:4mm"><b>Zeichne:</b> ${T?eqStr2(T.fn,T.t.a,T.t.b,T.t.d,T.t.e):'f(x) = …'} &nbsp;&nbsp; <span style="font-size:12px">Maßstab: 1 ≙ 1 cm (2 Kästchen), π ≈ 3,14</span></div><svg id="psvg" style="width:110mm;height:90mm"></svg><div style="text-align:right;font-size:10px;margin-top:6mm">Erstellt von Marion Klugmann (November 2026) mit freundlicher Unterstützung von Claude.</div>`;
+  drawGrid2($u('psvg'),GP,false);window.print();};
+u5next();
+
 
 
 </script>
