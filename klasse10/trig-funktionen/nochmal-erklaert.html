@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Das Bogenmaß – Schritt für Schritt</title>
+<style>
+  :root {
+    --tinte: #1d1d22; --grau: #5b5f6b; --papier: #f6f1e8;
+    --schiefer: #2c303a; --schiefer2: #4a4f5c;
+    --t1: #0E8A8A; --t2: #5A3E9E; --prop: #1565C0; --rot: #B3261E;
+    --ring: #FFC400; --karo: #d6e4f0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { font-family: Arial, Helvetica, sans-serif; color: var(--tinte); background: #1b2a2e; overflow: hidden; -webkit-font-smoothing: antialiased; }
+  .hinten { position: fixed; inset: 0; background: radial-gradient(circle at 30% 20%, #2f5458, #142024 70%); }
+
+  /* Bühne 1600 × 900, wird passend skaliert */
+  #buehne { position: absolute; left: 50%; top: 50%; width: 1600px; height: 900px; transform-origin: 0 0; overflow: hidden;
+    background: var(--papier); box-shadow: 0 0 60px rgba(0,0,0,.5); user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+  .folie { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity .55s ease, visibility 0s linear .55s; }
+  .folie.an { opacity: 1; visibility: visible; transition: opacity .55s ease, visibility 0s; z-index: 2; }
+
+  /* Karopapier */
+  .karo { background-color: #fff;
+    background-image: linear-gradient(var(--karo) 1.5px, transparent 1.5px), linear-gradient(90deg, var(--karo) 1.5px, transparent 1.5px);
+    background-size: 32px 32px; background-position: -1px -1px; }
+
+  /* ---------- Titelfolie ---------- */
+  .raum { position: absolute; inset: 0; overflow: hidden; transform: scale(1.06); transition: transform 9s ease-out; }
+  .folie.an .raum { transform: scale(1); }
+  .raum::after { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, rgba(14,138,138,.55), rgba(20,30,40,.55)); }
+  .raum svg.deko { position: absolute; width: 1400px; left: 120px; top: 90px; opacity: .55; transform: rotate(-6deg); }
+  .titelkarte { position: absolute; left: 50%; top: 50%; width: 1080px; transform: translate(-50%, -46%); opacity: 0; z-index: 2;
+    background: rgba(255,255,255,.95); border-radius: 34px; padding: 50px 64px 44px; box-shadow: 0 30px 80px rgba(0,0,0,.35);
+    border-top: 12px solid var(--t1); text-align: center; }
+  .folie.an .titelkarte { animation: hoch .9s .15s cubic-bezier(.2,.8,.2,1) forwards; }
+  @keyframes hoch { from { opacity: 0; transform: translate(-50%, -40%); } to { opacity: 1; transform: translate(-50%, -50%); } }
+  .dach { font-size: 18px; letter-spacing: .16em; text-transform: uppercase; color: #6b6f7a; font-weight: bold; }
+  .titelkarte h1 { font-size: 86px; line-height: 1.02; margin: 16px 0 14px; letter-spacing: -.02em; }
+  .titelkarte h1 span { color: var(--t1); display: block; font-size: 64px; margin-top: 6px; }
+  .titelkarte .unter { font-size: 28px; color: #444; line-height: 1.35; }
+  .fluss { display: flex; align-items: center; justify-content: center; margin: 38px 0 30px; }
+  .station { width: 220px; display: flex; flex-direction: column; align-items: center; gap: 12px; opacity: 0; }
+  .folie.an .station { animation: auf .6s cubic-bezier(.2,.9,.3,1.3) forwards; }
+  .folie.an .station:nth-child(1) { animation-delay: .7s; }
+  .folie.an .station:nth-child(3) { animation-delay: 1.3s; }
+  .folie.an .station:nth-child(5) { animation-delay: 1.9s; }
+  @keyframes auf { from { opacity: 0; transform: translateY(18px) scale(.85); } to { opacity: 1; transform: none; } }
+  .kachel { width: 116px; height: 116px; border-radius: 28px; display: grid; place-items: center; box-shadow: 0 10px 24px rgba(0,0,0,.18); }
+  .kachel svg { width: 70px; height: 70px; }
+  .station b { font-size: 23px; }
+  .station span { font-size: 17px; color: #666; margin-top: -6px; }
+  .strecke { width: 110px; height: 6px; border-radius: 3px; background: repeating-linear-gradient(90deg, #c9c3b8 0 12px, transparent 12px 22px); position: relative; margin-bottom: 70px; opacity: 0; }
+  .folie.an .strecke { animation: auf .4s forwards; }
+  .folie.an .strecke:nth-child(2) { animation-delay: 1.1s; }
+  .folie.an .strecke:nth-child(4) { animation-delay: 1.7s; }
+  .strecke::after { content: ""; position: absolute; top: -7px; left: 0; width: 20px; height: 20px; border-radius: 50%; background: var(--ring);
+    box-shadow: 0 0 0 5px rgba(255,196,0,.3); animation: fahrt 2.2s 2.4s infinite ease-in-out; opacity: 0; }
+  @keyframes fahrt { 0% { left: -6px; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { left: 96px; opacity: 0; } }
+  .tipp { font-size: 19px; color: #777; }
+
+  /* ---------- Kapitelfolien ---------- */
+  .kapitel { position: absolute; inset: 0; color: #fff; display: flex; flex-direction: column; justify-content: center; padding: 0 150px; overflow: hidden; }
+  .kapitel .zahl { position: absolute; right: 70px; top: 50%; transform: translateY(-50%); font-size: 640px; font-weight: bold; line-height: 1; opacity: .1; }
+  .folie.an .kapitel .zahl { animation: zahl 1.4s cubic-bezier(.2,.8,.2,1); }
+  @keyframes zahl { from { transform: translate(120px, -50%); opacity: 0; } }
+  .kapitel .teil { font-size: 26px; letter-spacing: .2em; text-transform: uppercase; font-weight: bold; opacity: .8; }
+  .kapitel h2 { font-size: 84px; line-height: 1.04; margin: 18px 0 30px; max-width: 780px; letter-spacing: -.015em; }
+  .kapitel .aufg { display: flex; align-items: center; gap: 18px; max-width: 780px; font-size: 34px; line-height: 1.35; background: rgba(255,255,255,.14);
+    border-left: 8px solid #fff; border-radius: 0 18px 18px 0; padding: 18px 24px; }
+  .kapitel > *:not(.zahl):not(.mini) { opacity: 0; }
+  .folie.an .kapitel > .teil { animation: rein .7s .1s forwards; }
+  .folie.an .kapitel > h2 { animation: rein .7s .25s forwards; }
+  .folie.an .kapitel > .aufg { animation: rein .7s .45s forwards; }
+  .folie.an .kapitel > .marke { animation: rein .7s .65s forwards; }
+  @keyframes rein { from { opacity: 0; transform: translateX(-40px); } to { opacity: 1; transform: none; } }
+  .kapitel .marke { position: absolute; left: 150px; bottom: 110px; display: flex; gap: 14px; }
+  .kapitel .marke i { width: 54px; height: 10px; border-radius: 5px; background: rgba(255,255,255,.35); }
+  .kapitel .marke i.voll { background: #fff; }
+  .mini { position: absolute; right: 80px; top: 50%; width: 460px; transform: translateY(-50%); background: #fff; color: var(--tinte); border-radius: 28px;
+    padding: 26px 28px 24px; box-shadow: 0 24px 60px rgba(0,0,0,.3); opacity: 0; }
+  .folie.an .mini { animation: miniauf .8s .8s cubic-bezier(.2,.9,.3,1.2) forwards; }
+  @keyframes miniauf { from { opacity: 0; transform: translateY(-40%) scale(.9) rotate(3deg); } to { opacity: 1; transform: translateY(-50%); } }
+  .mini svg { width: 100%; display: block; }
+  .mini p { font-size: 23px; line-height: 1.3; margin-top: 12px; text-align: center; font-weight: bold; }
+
+  /* ---------- Schrittfolien ---------- */
+  .kopf { position: absolute; left: 44px; right: 44px; top: 30px; height: 52px; display: flex; align-items: center; gap: 18px; }
+  .chip { display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 20px 0 14px; border-radius: 999px; color: #fff; font-weight: bold; font-size: 19px; }
+  .chip .pkt { width: 24px; height: 24px; border-radius: 50%; background: rgba(255,255,255,.3); display: grid; place-items: center; font-size: 14px; }
+  .kopf .zaehler { margin-left: auto; font-size: 19px; color: var(--grau); font-weight: bold; letter-spacing: .03em; }
+  .kopf .zaehler b { color: var(--tinte); font-size: 24px; }
+
+  .blatt { position: absolute; left: 44px; top: 104px; width: 1080px; height: 724px; border-radius: 18px; overflow: hidden;
+    box-shadow: 0 18px 50px rgba(40,30,10,.18), 0 2px 6px rgba(40,30,10,.08); }
+  .folie .blatt { opacity: 0; transform: translateY(16px) scale(.985); transition: opacity .6s .1s, transform .7s .1s cubic-bezier(.2,.8,.2,1); }
+  .folie.an .blatt { opacity: 1; transform: none; }
+  .blatt::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 10px; background: var(--c); }
+  .aufgabe { position: absolute; left: 44px; right: 40px; top: 30px; font-size: 34px; line-height: 1.3; background: #fff; padding: 12px 18px;
+    border: 3px solid var(--c); border-radius: 14px; display: flex; gap: 14px; align-items: baseline; }
+  .aufgabe .lab { font-weight: bold; color: var(--c); flex: none; }
+  .aufgabe .m { border-radius: 6px; transition: background .4s, box-shadow .4s, color .4s; }
+  .aufgabe .m.mg { background: #b8f0c4; box-shadow: 0 0 0 4px #b8f0c4; }
+  .aufgabe .m.ms { color: var(--rot); font-weight: bold; background: #ffc9d9; box-shadow: 0 0 0 4px #ffc9d9; }
+
+  svg.tab { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .tel { opacity: 0; transition: opacity .3s; }
+  .tel.sicht { opacity: 1; }
+  path.tel.zeichne { stroke-dasharray: 160; stroke-dashoffset: 160; animation: zieh .8s ease-out forwards; filter: drop-shadow(0 0 6px rgba(255,196,0,.95)); }
+  path.tel.glimm { filter: drop-shadow(0 0 6px rgba(255,196,0,.95)); }
+  @keyframes zieh { to { stroke-dashoffset: 0; } }
+  .zelle, .op { position: absolute; display: grid; place-items: center; opacity: 0; }
+  .zelle.sicht, .op.sicht { opacity: 1; }
+  .zelle { font-size: 48px; font-weight: bold; }
+  .zelle.kz { font-size: 25px; }
+  .zelle.x { background: #ffc9d9; }
+  .op { width: 110px; height: 52px; font-size: 34px; font-weight: bold; color: var(--pf); white-space: nowrap; }
+  .schreib { animation: schreib .55s steps(12, end) both; }
+  @keyframes schreib { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+  .gefunden { animation: gefunden .9s cubic-bezier(.2,.9,.3,1.4) both; }
+  @keyframes gefunden { 0% { transform: scale(.3); opacity: 0; } 60% { transform: scale(1.25); opacity: 1; } 100% { transform: none; } }
+
+  .notiz { position: absolute; left: 44px; right: 40px; top: 486px; bottom: 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
+  .notiz.mitte { top: 150px; }
+  .notiz > * { animation: notizrein .55s .15s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes notizrein { from { opacity: 0; transform: translateY(14px); } }
+  .rechnung { font-size: 44px; font-weight: bold; background: #fff; border: 3px solid var(--tinte); border-radius: 14px; padding: 8px 30px; white-space: nowrap;
+    box-shadow: 0 8px 0 rgba(0,0,0,.08); }
+  .rechnung b { color: var(--pf); }
+  .kasten { font-size: 36px; background: #fff; border: 3px solid var(--pf); border-radius: 16px; padding: 14px 28px; text-align: center; line-height: 1.3; }
+  .kasten b { color: var(--pf); }
+  .kasten .luecke { display: inline-block; min-width: 150px; border-bottom: 4px solid var(--pf); }
+  .notiz.mitte .kasten { font-size: 44px; }
+  .pille { display: inline-block; background: var(--pf); color: #fff; font-weight: bold; font-size: 32px; padding: 10px 30px; border-radius: 999px;
+    box-shadow: 0 6px 16px rgba(0,0,0,.2); }
+  .antwort { font-size: 40px; background: #fff; border: 3px solid var(--c); border-radius: 16px; padding: 16px 32px; box-shadow: 0 10px 24px rgba(0,0,0,.1); }
+  .antwort b { color: var(--c); }
+  .chips { display: flex; gap: 40px; font-size: 32px; }
+  .chips span { display: flex; align-items: center; gap: 14px; }
+  .chips i { font-style: normal; font-weight: bold; font-size: 24px; padding: 6px 16px; border-radius: 10px; }
+  .chips .g { background: #b8f0c4; }
+  .chips .s { color: var(--rot); background: #ffc9d9; }
+  .groessen { display: flex; align-items: center; gap: 28px; }
+  .gr { background: #fff; border: 3px solid var(--tinte); border-radius: 18px; padding: 14px 30px 16px; text-align: center; box-shadow: 0 8px 0 rgba(0,0,0,.08); }
+  .gr small { display: block; font-size: 22px; color: var(--grau); font-weight: bold; margin-bottom: 4px; }
+  .gr b { font-size: 42px; }
+  .gpf { font-size: 64px; font-weight: bold; color: var(--pf); }
+  .tipp2 { font-size: 28px; color: var(--grau); }
+
+  .ring { position: absolute; border-radius: 14px; border: 5px solid var(--ring); opacity: 0; transform: scale(1.5); pointer-events: none;
+    box-shadow: 0 0 0 4px rgba(255,255,255,.85), 0 0 26px 6px rgba(255,196,0,.75); }
+  .ring.an { animation: ringan .45s cubic-bezier(.2,.9,.3,1.4) forwards, puls 1.6s .45s infinite ease-in-out; }
+  @keyframes ringan { to { opacity: 1; transform: scale(1); } }
+  @keyframes puls { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 1; transform: scale(1.06); box-shadow: 0 0 0 4px rgba(255,255,255,.85), 0 0 40px 14px rgba(255,196,0,.95); } }
+  .blick { position: absolute; border-radius: 14px; border: 4px dashed var(--ring); opacity: 0; transform: scale(1.04); transition: opacity .5s, transform .5s;
+    box-shadow: 0 0 22px rgba(255,196,0,.45); pointer-events: none; }
+  .blick.an { opacity: 1; transform: none; }
+  .stift { position: absolute; left: 0; top: 0; width: 70px; height: 70px; opacity: 0; pointer-events: none; z-index: 5; filter: drop-shadow(0 6px 6px rgba(0,0,0,.35)); }
+
+  .text { position: absolute; left: 1164px; top: 104px; width: 392px; height: 660px; display: flex; flex-direction: column; }
+  .titelzeile { display: flex; align-items: center; gap: 18px; }
+  .nr { flex: none; width: 92px; height: 92px; border-radius: 26px; color: #fff; display: grid; place-items: center; font-size: 46px; font-weight: bold;
+    box-shadow: 0 10px 24px rgba(0,0,0,.18); transform: scale(.6) rotate(-8deg); opacity: 0; transition: transform .6s .15s cubic-bezier(.2,.9,.3,1.4), opacity .4s .15s; }
+  .folie.an .nr { transform: none; opacity: 1; }
+  .titelzeile h3 { font-size: 27px; line-height: 1.15; }
+  .schritte { margin-top: 30px; display: flex; flex-direction: column; gap: 20px; }
+  .satz { font-size: 21px; line-height: 1.32; color: #8a8a8a; display: flex; gap: 14px; transition: all .45s; }
+  .satz .hk { flex: none; width: 28px; height: 28px; border-radius: 50%; border: 3px solid #cfc8bb; margin-top: 3px; display: grid; place-items: center; transition: all .35s; }
+  .satz .hk svg { width: 16px; height: 16px; opacity: 0; }
+  .satz.fertig .hk { background: #2E9E4F; border-color: #2E9E4F; }
+  .satz.fertig .hk svg { opacity: 1; }
+  .satz.jetzt { font-size: var(--g); line-height: 1.24; color: var(--tinte); font-weight: bold; animation: satzrein .55s cubic-bezier(.2,.8,.2,1); }
+  .satz.jetzt .hk { width: 34px; height: 34px; margin-top: 5px; border-color: var(--ring); background: #fff8dc; animation: hkpuls 1.4s infinite; }
+  @keyframes hkpuls { 50% { box-shadow: 0 0 0 7px rgba(255,196,0,.28); } }
+  @keyframes satzrein { from { opacity: 0; transform: translateX(26px); } }
+  .satz.spaeter { display: none; }
+  .satz .laut { display: none; }
+  .satz.jetzt .laut { display: grid; }
+  .legende { margin-top: auto; display: flex; flex-direction: column; gap: 10px; font-size: 17px; color: var(--grau); }
+  .legende div { display: flex; align-items: center; gap: 12px; }
+  .legende .lr { width: 30px; height: 22px; border-radius: 6px; border: 4px solid var(--ring); box-shadow: 0 0 10px rgba(255,196,0,.7); }
+  .legende .lb { width: 30px; height: 22px; border-radius: 6px; border: 3px dashed var(--ring); }
+  .legende .weiter { font-size: 16px; color: #9a958c; }
+
+  /* Vorlese-Knopf */
+  .laut { flex: none; width: 54px; height: 54px; border-radius: 50%; border: 3px solid var(--t1); background: #fff; color: var(--t1); cursor: pointer;
+    display: grid; place-items: center; box-shadow: 0 4px 0 #0a6666; align-self: flex-start; }
+  .laut svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+  .laut.an { background: var(--t1); color: #fff; }
+  .laut.an .w { animation: wel 1s infinite; }
+  @keyframes wel { 50% { opacity: .15; } }
+  .kapitel .laut { border-color: #fff; color: var(--c); box-shadow: 0 4px 0 rgba(0,0,0,.25); align-self: center; }
+
+  /* ---------- Schlussfolie ---------- */
+  .schlussgrund { position: absolute; inset: 0; background: radial-gradient(circle at 80% 20%, rgba(255,255,255,.16), transparent 55%), linear-gradient(150deg, var(--s), #1b2a33); }
+  .schluss { position: absolute; left: 50%; top: 50%; width: 1360px; transform: translate(-50%, -46%); opacity: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .folie.an .schluss { animation: hoch .9s .15s cubic-bezier(.2,.8,.2,1) forwards; }
+  .karte { background: rgba(255,255,255,.97); border-radius: 28px; padding: 34px 36px 40px; box-shadow: 0 24px 60px rgba(0,0,0,.35); }
+  .karte.gross { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 22px; border-top: 12px solid; padding: 26px 40px; }
+  .karte.gross h2 { font-size: 40px; color: var(--prop); letter-spacing: -.01em; }
+  .karte h3 { font-size: 30px; margin-bottom: 14px; display: flex; align-items: center; gap: 12px; }
+  .karte h3 i { width: 14px; height: 32px; border-radius: 4px; background: var(--c); }
+  .karte h3 .laut { margin-left: auto; width: 48px; height: 48px; }
+  .kinnen { display: grid; grid-template-columns: 250px 1fr; gap: 24px; align-items: center; }
+  .liste { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+  .liste li { font-size: 23px; line-height: 1.3; display: flex; gap: 12px; align-items: center; }
+  .liste li b.n { flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--ring); color: var(--tinte); display: grid; place-items: center; font-size: 19px; }
+  .startwahl { display: flex; justify-content: center; gap: 22px; }
+  .start { display: flex; align-items: center; gap: 12px; font: bold 28px Arial; color: #fff; background: var(--c); border: none; border-radius: 999px;
+    padding: 16px 34px 16px 40px; cursor: pointer; box-shadow: 0 6px 0 rgba(0,0,0,.25); }
+  .start svg, .sprung svg { width: 28px; height: 28px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .start:active, .sprung:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,.25); }
+  .sprungzeile { grid-column: 1 / -1; display: flex; justify-content: center; }
+  .sprung { display: flex; align-items: center; gap: 16px; font: bold 34px Arial; color: #fff; border: 4px solid #fff; border-radius: 999px; cursor: pointer;
+    padding: 14px 34px 14px 44px; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 80%, #fff), var(--c)); box-shadow: 0 8px 0 rgba(0,0,0,.3), 0 0 0 0 rgba(255,255,255,.6);
+    animation: lockt 2.2s 1.2s infinite; }
+  .sprung small { font-size: 20px; font-weight: bold; opacity: .9; display: block; text-align: left; margin-right: 6px; }
+  .sprung.klein { font-size: 26px; padding: 10px 28px 10px 34px; animation: none; }
+  @keyframes lockt { 0%, 60%, 100% { box-shadow: 0 8px 0 rgba(0,0,0,.3), 0 0 0 0 rgba(255,255,255,.55); } 30% { box-shadow: 0 8px 0 rgba(0,0,0,.3), 0 0 0 16px rgba(255,255,255,0); } }
+  .nochmal-bsp { margin-top: 22px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; font: bold 23px Arial; color: #fff;
+    background: var(--c); border: none; border-radius: 999px; padding: 14px 24px; cursor: pointer; box-shadow: 0 5px 0 rgba(0,0,0,.25); }
+  .nochmal-bsp svg { width: 24px; height: 24px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .nochmal-bsp:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,.25); }
+  .nochmal { grid-column: 1 / -1; justify-self: center; font: bold 22px Arial; color: #fff; border: 3px solid #fff; border-radius: 999px; padding: 12px 34px; cursor: pointer;
+    background: rgba(255,255,255,.12); }
+
+  /* ---------- Leisten ---------- */
+  .fuss { position: absolute; right: 44px; bottom: 14px; font-size: 15px; color: #6b6f7a; text-align: right; z-index: 20; font-style: italic; }
+  .fuss.hell { color: #fff; text-shadow: 0 0 4px #000, 0 1px 3px #000; }
+  #fortschritt { position: absolute; left: 0; right: 0; top: 0; height: 8px; display: flex; gap: 3px; z-index: 30; padding: 0 3px; }
+  #fortschritt i { flex: 1; background: rgba(0,0,0,.12); border-radius: 0 0 4px 4px; transition: background .4s; cursor: pointer; }
+  #steuer { position: absolute; left: 1164px; bottom: 44px; display: flex; gap: 14px; z-index: 30; align-items: center; }
+  #steuer button { width: 64px; height: 64px; border-radius: 50%; border: none; cursor: pointer; color: #fff;
+    background: linear-gradient(180deg, var(--schiefer2), var(--schiefer)); box-shadow: 0 4px 0 #15171c; display: grid; place-items: center; }
+  #steuer button.vor { width: auto; padding: 0 30px 0 34px; border-radius: 999px; font: bold 24px Arial; gap: 10px; display: flex;
+    background: linear-gradient(180deg, #ffd54a, #f5b800); color: var(--tinte); box-shadow: 0 4px 0 #b58800; }
+  #steuer button svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  #steuer button:active { transform: translateY(3px); box-shadow: 0 1px 0 #15171c; }
+  #steuer.hell button:not(.vor) { background: rgba(255,255,255,.2); box-shadow: 0 4px 0 rgba(0,0,0,.25); }
+  #steuer.unten { left: 50%; transform: translateX(-50%); bottom: 50px; }
+  #buehne.schlussan #steuer { display: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  }
+  
+  /* ---------- Zusätze Bogenmaß ---------- */
+  .gd { color: #1565C0; } .bm { color: #C2410C; } .rd { color: #1d1d22; }
+  .br { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.08; margin: 0 5px; }
+  .br > span:first-child { padding: 0 8px 3px; }
+  .br > span:last-child { border-top: .09em solid currentColor; padding: 3px 8px 0; align-self: stretch; text-align: center; }
+  .br .br { font-size: .72em; margin: 0 2px; }
+  .ek { display: inline-block; border: 3px dashed #1d1d22; border-radius: 50%; padding: 2px 14px; line-height: 1.15; }
+  .aufgabe { align-items: center; }
+  .aufgabe .br { font-size: .74em; }
+  .kapitel .aufg .br { font-size: .78em; }
+  .titelkarte h1 { font-size: 92px; }
+  .kachel svg { width: 84px; height: 84px; }
+  .mini svg { max-height: 300px; }
+
+  svg.tab .tel { transition: opacity .35s; }
+  .zelle { transition: opacity .3s; }
+  .zelle.kz { font-size: 24px; }
+  .zelle .br { font-size: .68em; }
+  .zelle.gx span { background: #ffc9d9; color: var(--rot); padding: 0 26px; border-radius: 10px; }
+  .op.gleich { height: 80px; font-size: 66px; color: var(--tinte); text-shadow: 0 0 5px #fff, 0 0 5px #fff, 0 0 9px #fff, 0 0 12px #fff; }
+  .bruch { position: absolute; width: 180px; display: flex; flex-direction: column; align-items: stretch; opacity: 0; transition: opacity .3s; }
+  .bruch.sicht { opacity: 1; }
+  .bruch .bz { height: 84px; display: grid; place-items: center; font-size: 48px; font-weight: bold; }
+  .bruch .bz .br { font-size: .68em; }
+  .bruch i { height: 6px; background: #000; border-radius: 3px; margin: 2px 6px; }
+  .xf { background: #ffc9d9; color: var(--rot); padding: 0 26px; border-radius: 10px; }
+  .kreis { position: absolute; border: 4px dashed #1d1d22; border-radius: 50%; opacity: 0; transition: opacity .3s; pointer-events: none; }
+  .kreis.sicht { opacity: 1; }
+  path.tel.zeichne { stroke-dasharray: var(--l, 160); stroke-dashoffset: var(--l, 160); }
+
+  .rechnung .br { font-size: .9em; }
+  .rechnung b { color: inherit; }
+  .antwort { font-size: 40px; white-space: nowrap; }
+  .antwort .br { font-size: .8em; }
+  .tipp2 { font-weight: bold; }
+  .merke { font-size: 32px; font-weight: bold; color: var(--pf); background: #fff; border: 3px dashed var(--pf); border-radius: 14px; padding: 14px 26px; text-align: center; line-height: 1.3; }
+  .reihe { display: flex; gap: 30px; align-items: center; }
+  .lcd { background: #c9d7bb; border: 6px solid #2c303a; border-radius: 14px; padding: 6px 18px 8px; min-width: 300px; text-align: right;
+    font-family: Arial, sans-serif; box-shadow: inset 0 3px 8px rgba(0,0,0,.18); }
+  .lcd small { display: block; text-align: left; font-size: 23px; font-weight: bold; white-space: nowrap; }
+  .lcd b { font-size: 46px; }
+  .reihe .rechnung { font-size: 38px; padding: 8px 20px; }
+
+  /* Blatt A: Kreis links, Notiz rechts daneben */
+  .bA .notiz { left: 440px; right: 36px; top: 150px; bottom: 250px; }
+  /* Blatt B: Kreis links, Tabelle rechts, Notiz unter dem Kreis */
+  .bB .notiz { left: 40px; right: auto; width: 420px; top: 560px; bottom: 30px; }
+  .bB .pille { font-size: 28px; }
+  .thead, .trow { position: absolute; display: flex; align-items: center; font-weight: bold; }
+  .thead > span, .trow > span { text-align: center; display: block; }
+  .thead { font-size: 25px; }
+  .trow { font-size: 40px; opacity: 0; transition: opacity .3s; }
+  .trow.sicht { opacity: 1; }
+  .trow .br { font-size: .66em; }
+  .trow .rd { font-size: 32px; color: #444; }
+  /* Blatt C: Rechenzeilen */
+  .bC1 .notiz { top: 500px; }
+  .bC2 .notiz { top: 566px; }
+  .zeile, .zeilebox { position: absolute; height: 110px; display: flex; align-items: center; justify-content: center; font-size: 46px; font-weight: bold; white-space: nowrap; gap: .26em; }
+  .zt { gap: .26em; }
+  .zeile { opacity: 0; transition: opacity .3s; }
+  .zeile.sicht { opacity: 1; }
+  .zeile.klein { font-size: 32px; color: #5b5f6b; }
+  .zeile .br, .zeilebox .br { font-size: .82em; }
+  .zt { opacity: 0; transition: opacity .3s; display: inline-flex; align-items: center; height: 100%; }
+  .zt.sicht { opacity: 1; }
+  .kernbox { background: #fff; border: 3px dashed var(--pf); border-radius: 14px; padding: 6px 28px; font-size: 40px; }
+  .minih span { display: inline-flex; align-items: center; gap: .26em; }
+  .minih .br span { display: block; }
+  .minih { font-size: 34px; font-weight: bold; display: flex; flex-direction: column; gap: 18px; align-items: center; padding: 14px 0 6px; white-space: nowrap; }
+  .minih .br { font-size: .85em; }
+  .formeln { display: flex; flex-direction: column; gap: 14px; align-items: flex-start; margin-bottom: 18px; }
+  .karte .rechnung b, .karte .rechnung { font-weight: bold; }
+
+  /* Schlussfolien */
+  .karte.gross h2 { text-align: center; }
+  .karte .rechnung { font-size: 31px; padding: 8px 20px; display: inline-block; }
+  .karte .klein { font-size: 24px; line-height: 1.35; }
+  .liste.eng { gap: 8px; }
+  .liste.eng li { font-size: 22px; }
+  table.quer { width: 100%; border-collapse: collapse; margin: 6px 0 4px; }
+  table.quer th, table.quer td { border: 3px solid #000; text-align: center; font-weight: bold; padding: 8px 6px; height: 76px; }
+  table.quer th { background: #F2F2F2; font-size: 24px; width: 170px; }
+  table.quer td { font-size: 36px; }
+  table.quer td .br { font-size: .7em; }
+  table.quer td.rd { font-size: 28px; color: #444; }
+
+  .zeile[data-id="kern"], .zeile[data-id="kopf"] { height: 70px; }
+</style>
+</head>
+<body>
+<div class="hinten"></div>
+<div id="buehne">
+  <div id="fortschritt"></div>
+  <div id="folien"></div>
+  <div class="fuss" id="fuss">Erstellt von Marion Klugmann (November 2026) mit freundlicher Unterstützung von Claude.</div>
+  <div id="steuer">
+    <button id="zurueckBtn" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button id="weiterBtn" class="vor" aria-label="Weiter">Weiter <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+</div>
+<script>
+{
+/* ---------- Farben: Gradmaß blau, Bogenmaß orange, gesucht rot auf rosa ---------- */
+const GRAD = '#1565C0', BOGEN = '#C2410C', ROT = '#B3261E';
+const PI = Math.PI;
+
+/* Bruch mit waagerechtem Bruchstrich */
+const br = (z, n) => `<span class="br"><span>${z}</span><span>${n}</span></span>`;
+const gd = t => `<span class="gd">${t}</span>`;
+const bg = t => `<span class="bm">${t}</span>`;
+const ek = t => `<span class="ek">${t}</span>`;
+
+const TEIL = {
+  A: { nr: 1, name: 'Verstehen', pf: '#0E8A8A', merke: 'Merke: Das Bogenmaß b ist die Länge des Bogens am Einheitskreis.' },
+  B: { nr: 2, name: 'Wichtige Winkel', pf: '#5A3E9E', merke: 'Merke: 180° ≙ π' },
+  C: { nr: 3, name: 'Umrechnen', pf: '#C2410C', merke: 'Merke: π ≙ 180°' }
+};
+
+/* Wichtige Winkel (aufsteigend für die Tabelle) */
+const WINKEL = [
+  { g: 30, b: br('π', '6'), r: '0,52', svg: ['π', '6'] },
+  { g: 45, b: br('π', '4'), r: '0,79', svg: ['π', '4'] },
+  { g: 60, b: br('π', '3'), r: '1,05', svg: ['π', '3'] },
+  { g: 90, b: br('π', '2'), r: '1,57', svg: ['π', '2'] },
+  { g: 180, b: 'π', r: '3,14', svg: 'π' },
+  { g: 270, b: br('3π', '2'), r: '4,71', svg: ['3π', '2'] },
+  { g: 360, b: '2π', r: '6,28', svg: '2π' }
+];
+
+/* ---------- Beispiele zum Umrechnen (je eines pro Richtung) ---------- */
+const BSP = {
+  C1: { nr: 1, farbe: '#C2410C', titel: 'Vom Gradmaß zum Bogenmaß', frage: 'Welches Bogenmaß gehört zum Winkel 60°?' },
+  C2: { nr: 2, farbe: '#1565C0', titel: 'Vom Bogenmaß zum Gradmaß', frage: `Welcher Winkel gehört zum Bogenmaß ${br('3π', '4')}?` }
+};
+const ergebnis = (t, extra) => `<div class="antwort"><b>Ergebnis:</b> ${t}</div>${extra || ''}`;
+
+/* ---------- Ablauf ---------- */
+const S = (g, titel, schritte) => ({ art: 'schritt', g, titel, schritte });
+const FOLIEN = [
+  { art: 'titel' },
+  { art: 'kapitel', teil: 'A', ziel: 'A' },
+  S('A', 'Der Einheitskreis', [
+    { t: 'Der Radius dieses Kreises ist genau 1 lang. So ein Kreis heißt Einheitskreis.', add: ['kreis', 'radius', 'rlab'] },
+    { t: 'Jetzt drehen wir den Radius um 90°. Dabei entsteht außen ein Bogen.', bogen: { von: 0, bis: 90 }, add: ['boglab'] } ]),
+  S('A', 'Den Bogen abrollen', [
+    { t: 'Wie lang ist dieser Bogen? Wir legen eine Kopie gerade hin und messen.', add: ['strahl'], roll: PI / 2 },
+    { t: 'Die Kopie ist rund 1,57 lang. Diese Länge ist das Bogenmaß b von 90°.', add: ['m157'], notiz: `<div class="rechnung">${gd('90°')} ≙ rund ${bg('1,57')}</div>` },
+    { t: 'Das Bogenmaß sagt also, wie lang der Bogen zu einem Winkel ist.', notiz: `<div class="merke">${TEIL.A.merke}</div>` } ]),
+  S('A', 'Der volle Kreis', [
+    { t: 'Bei 360° ist der Bogen der ganze Kreis.', bogen: { von: 90, bis: 360 }, weg: ['m157', 'boglab'], roll: 0 },
+    { t: 'Seine Länge ist der Umfang des Kreises. Wir rollen ihn wieder ab.', roll: 2 * PI, add: ['mpi', 'm2pi'] },
+    { t: 'Für den Umfang gilt u = 2 · π · r. Weil r = 1 ist, bleibt 2π übrig.',
+      notiz: `<div class="rechnung" style="font-size:38px">u = 2 · π · r = 2 · π · 1 = ${bg('2π')}</div><div class="tipp2">360° ≙ 2π</div>` },
+    { t: 'Der halbe Kreis ist halb so lang. Das merken wir uns: Zu 180° gehört π.', bogen: { von: 360, bis: 180 }, weg: ['m2pi'], roll: PI,
+      notiz: `<div class="merke" style="font-size:44px">${gd('180°')} ≙ ${bg('π')}</div>` } ]),
+  { art: 'schluss', teil: 'A' },
+  { art: 'kapitel', teil: 'B', ziel: 'B' },
+  S('B', 'Vom halben Kreis aus', [
+    { t: 'Das ist der Kern: Zum halben Kreis gehören 180° und π.', bogen: { von: 0, bis: 180 }, add: ['r180'], notiz: '<div class="pille">halber Kreis</div>' },
+    { t: 'Ein Viertelkreis: Zu 90° gehört die Hälfte von π.', bogen: { von: 0, bis: 90 }, add: ['r90'], notiz: '<div class="pille">180° : 2</div>' },
+    { t: 'Drei Viertelkreise: Zu 270° gehört dreimal so viel wie zu 90°.', bogen: { von: 0, bis: 270 }, add: ['r270'], notiz: '<div class="pille">3 · 90°</div>' },
+    { t: 'Der volle Kreis ist doppelt so lang wie der halbe. Zu 360° gehört 2π.', bogen: { von: 0, bis: 360 }, add: ['r360'], notiz: '<div class="pille">2 · 180°</div>' } ]),
+  S('B', 'Kleinere Winkel', [
+    { t: '60° passt dreimal in 180°. Das Bogenmaß ist ein Drittel von π.', bogen: { von: 0, bis: 60 }, add: ['r60'], notiz: '<div class="pille">180° : 3</div>' },
+    { t: '45° ist die Hälfte von 90°. Das Bogenmaß ist ein Viertel von π.', bogen: { von: 0, bis: 45 }, add: ['r45'], notiz: '<div class="pille">180° : 4</div>' },
+    { t: '30° passt sechsmal in 180°. Das Bogenmaß ist ein Sechstel von π.', bogen: { von: 0, bis: 30 }, add: ['r30'], notiz: '<div class="pille">180° : 6</div>' },
+    { t: 'Diese sieben Paare solltest du auswendig kennen.', blick: ['tabelle'], notiz: '<div class="pille">auswendig lernen</div>' } ]),
+  { art: 'schluss', teil: 'B' },
+  { art: 'kapitel', teil: 'C', bsp: 'C1', ziel: 'C' },
+  S('C1', 'Verhältnisgleichung aufstellen', [
+    { t: 'Du weißt schon: Zu 180° gehört π.', add: ['kern'] },
+    { t: 'Das Bogenmaß b verhält sich zu π wie der Winkel α zu 180°.', add: ['gl1'] } ]),
+  S('C1', 'Nach b umstellen', [
+    { t: 'Gesucht ist b. Multipliziere dafür beide Seiten mit π.', add: ['mal', 'gl2'] } ]),
+  S('C1', 'Einsetzen und ausrechnen', [
+    { t: 'Setze für α den Winkel 60° ein.', add: ['kopf', 'gl3'] },
+    { t: 'Kürze den Bruch. Das π bleibt einfach stehen.', add: ['gl4a'] },
+    { t: 'Schreibe das Ergebnis als einen Bruch.', add: ['gl4b'], notiz: ergebnis(`${gd('60°')} ≙ ${bg(br('π', '3'))}`) } ]),
+  { art: 'kapitel', teil: 'C', bsp: 'C2' },
+  S('C2', 'Den Bruch vor das π holen', [
+    { t: 'Du weißt schon: π entspricht 180°.', add: ['kern'] },
+    { t: 'Schreibe das Bogenmaß so, dass der Bruch vor dem π steht.', add: ['z1'] } ]),
+  S('C2', 'Für π die 180° einsetzen', [
+    { t: 'Für π schreibst du 180°. Der Bruch bleibt davor stehen.', add: ['z2'], blick: ['kern'] },
+    { t: 'Jetzt siehst du, was du rechnen musst: 3 mal 180° und dann durch 4 dividieren.', add: ['z3a'] },
+    { t: 'Rechne aus.', add: ['z3b'], notiz: ergebnis(`${bg(br('3π', '4'))} ≙ ${gd('135°')}`) } ]),
+  { art: 'schluss', teil: 'C' }
+];
+const teilVon = f => f.teil || f.g[0];
+const farbeVon = f => BSP[f.g] ? BSP[f.g].farbe : f.bsp ? BSP[f.bsp].farbe : TEIL[teilVon(f)].pf;
+
+const HAKEN = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const PFEIL = '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';
+const STIFT = '<svg viewBox="0 0 64 64"><g transform="rotate(40 32 32)"><rect x="24" y="2" width="16" height="44" rx="3" fill="#FFC400" stroke="#1d1d22" stroke-width="2.5"/><rect x="24" y="2" width="16" height="9" rx="3" fill="#e46f9e" stroke="#1d1d22" stroke-width="2.5"/><path d="M24 46 L32 62 L40 46 Z" fill="#f3d9b1" stroke="#1d1d22" stroke-width="2.5" stroke-linejoin="round"/><path d="M29.5 57 L32 62 L34.5 57 Z" fill="#1d1d22"/></g></svg>';
+
+/* ---------- Kreis-Geometrie ---------- */
+const pkt = (cx, cy, r, w) => [cx + r * Math.cos(w * PI / 180), cy - r * Math.sin(w * PI / 180)];
+function bogenD(cx, cy, r, von, bis) {
+  const n = Math.max(2, Math.ceil(Math.abs(bis - von) / 3)); let d = '';
+  for (let i = 0; i <= n; i++) { const [x, y] = pkt(cx, cy, r, von + (bis - von) * i / n); d += (i ? 'L' : 'M') + x.toFixed(1) + ',' + y.toFixed(1); }
+  return d;
+}
+const sektorD = (cx, cy, r, w) => `M${cx},${cy}` + bogenD(cx, cy, r, 0, w).replace('M', 'L') + 'Z';
+
+/* kleine Bilder für Kapitel- und Schlussfolien */
+const svgBruch = (x, y, v, farbe, gr) => Array.isArray(v)
+  ? `<text x="${x}" y="${y - gr * .62}" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="${gr * .72}" fill="${farbe}">${v[0]}</text>
+     <line x1="${x - gr * .62}" y1="${y - gr * .45}" x2="${x + gr * .62}" y2="${y - gr * .45}" stroke="${farbe}" stroke-width="2.5"/>
+     <text x="${x}" y="${y + gr * .22}" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="${gr * .72}" fill="${farbe}">${v[1]}</text>`
+  : `<text x="${x}" y="${y}" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="${gr}" fill="${farbe}">${v}</text>`;
+function miniA(ohneText) {
+  const cx = 150, cy = 150, r = 105;
+  return `<svg viewBox="0 0 320 250"><circle cx="${cx}" cy="${cy}" r="${r}" fill="#fff" stroke="#1d1d22" stroke-width="2.5"/>
+    <path d="${sektorD(cx, cy, 38, 90)}" fill="#dbe9f8" stroke="${GRAD}" stroke-width="2.5"/><circle cx="${cx + 15}" cy="${cy - 15}" r="3.5" fill="${GRAD}"/>
+    <line x1="${cx}" y1="${cy}" x2="${cx + r}" y2="${cy}" stroke="#1d1d22" stroke-width="4" stroke-linecap="round"/><line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy - r}" stroke="#1d1d22" stroke-width="4" stroke-linecap="round"/>
+    <path d="${bogenD(cx, cy, r, 0, 90)}" fill="none" stroke="${BOGEN}" stroke-width="8" stroke-linecap="round"/>
+    ${ohneText ? '' : `<text x="${cx + 52}" y="${cy + 24}" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="19" fill="#1d1d22">r = 1</text>
+    <text x="${cx + 96}" y="${cy - 84}" font-family="Arial" font-weight="bold" font-size="22" fill="${BOGEN}">Bogen</text>`}</svg>`;
+}
+function miniB() {
+  const cx = 160, cy = 122, r = 70;
+  const m = (w, v, dx, dy) => { const [x, y] = pkt(cx, cy, r, w); return `<circle cx="${x}" cy="${y}" r="6" fill="${BOGEN}"/>` + svgBruch(x + dx, y + dy, v, BOGEN, 24); };
+  return `<svg viewBox="0 0 320 250"><circle cx="${cx}" cy="${cy}" r="${r}" fill="#fff" stroke="#1d1d22" stroke-width="2.5"/>
+    <line x1="${cx - r}" y1="${cy}" x2="${cx + r}" y2="${cy}" stroke="#9aa3ad" stroke-width="2"/><line x1="${cx}" y1="${cy - r}" x2="${cx}" y2="${cy + r}" stroke="#9aa3ad" stroke-width="2"/>
+    ${m(0, '2π', 34, 9)}${m(90, ['π', '2'], 0, -14)}${m(180, 'π', -24, 9)}${m(270, ['3π', '2'], 0, 42)}</svg>`;
+}
+const GL = `${bg('b')}&nbsp;=&nbsp;`;
+const VG = `${br(bg('b'), bg('π'))} = ${br(gd('α'), gd('180°'))}`;
+const FORMEL = `${bg('b')} = ${br(gd('α'), gd('180°'))} · ${bg('π')}`;
+const miniC = k => k === 'C1'
+  ? `<div class="minih"><span>${VG}</span><span>${FORMEL}</span></div>`
+  : `<div class="minih"><span>${bg('π')} ≙ ${gd('180°')}</span><span>${br('3', '4')} · ${bg('π')} ≙ ${br('3', '4')} · ${gd('180°')}</span></div>`;
+
+/* ---------- Heftblätter ---------- */
+const kreisTeile = (cx, cy, R, rs) => `
+  <g class="tel" data-id="kreis"><circle cx="${cx}" cy="${cy}" r="${R}" fill="rgba(255,255,255,.75)" stroke="#1d1d22" stroke-width="3"/><circle cx="${cx}" cy="${cy}" r="6" fill="#1d1d22"/></g>
+  <path class="sektor" fill="#dbe9f8" stroke="${GRAD}" stroke-width="3" stroke-linejoin="round"/>
+  <circle class="wpunkt" r="5" fill="${GRAD}"/>
+  <text class="wlabel" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="20" fill="${GRAD}"></text>
+  <line class="tel" data-id="radius" x1="${cx}" y1="${cy}" x2="${cx + R}" y2="${cy}" stroke="#1d1d22" stroke-width="5" stroke-linecap="round"/>
+  <line class="zeiger" x1="${cx}" y1="${cy}" x2="${cx + R}" y2="${cy}" stroke="#1d1d22" stroke-width="5" stroke-linecap="round"/>
+  <path class="bogenpfad" fill="none" stroke="${BOGEN}" stroke-width="9" stroke-linecap="round"/>`;
+
+function blattA() {
+  const cx = 250, cy = 320, R = 130, ox = 110, ay = 610, e = 130;
+  let ticks = '';
+  for (let k = 0; k <= 6; k++) ticks += `<line x1="${ox + k * e}" y1="${ay - 10}" x2="${ox + k * e}" y2="${ay + 10}" stroke="#1d1d22" stroke-width="3"/><text x="${ox + k * e}" y="${ay + 40}" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="26" fill="#1d1d22">${k}</text>`;
+  const marke = (id, x, txt) => `<g class="tel" data-id="${id}"><line x1="${x}" y1="${ay - 50}" x2="${x}" y2="${ay - 28}" stroke="${BOGEN}" stroke-width="3"/><text x="${x}" y="${ay - 58}" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="28" fill="${BOGEN}" stroke="#fff" stroke-width="6" paint-order="stroke">${txt}</text></g>`;
+  return `<div class="aufgabe" data-id="aufgabe"><span class="lab">Frage:</span><span>Was bedeutet das Bogenmaß eines Winkels?</span></div>
+    <svg class="tab" viewBox="0 0 1080 724" data-cx="${cx}" data-cy="${cy}" data-r="${R}" data-rs="48" data-ox="${ox}" data-oy="${ay - 18}">
+      <line x1="${cx - R - 24}" y1="${cy}" x2="${cx + R + 24}" y2="${cy}" stroke="#9aa3ad" stroke-width="2"/><line x1="${cx}" y1="${cy - R - 24}" x2="${cx}" y2="${cy + R + 24}" stroke="#9aa3ad" stroke-width="2"/>
+      ${kreisTeile(cx, cy, R, 48)}
+      <text class="tel" data-id="rlab" x="${cx + R / 2}" y="${cy + 34}" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="26" fill="#1d1d22" stroke="#fff" stroke-width="6" paint-order="stroke">r = 1</text>
+      <text class="tel" data-id="boglab" x="${cx + 108}" y="${cy - 104}" font-family="Arial" font-weight="bold" font-size="28" fill="${BOGEN}" stroke="#fff" stroke-width="6" paint-order="stroke">Bogen</text>
+      <g class="tel" data-id="strahl"><line x1="${ox}" y1="${ay}" x2="${ox + 6.7 * e}" y2="${ay}" stroke="#1d1d22" stroke-width="3"/><path d="M${ox + 6.7 * e - 14},${ay - 9} L${ox + 6.7 * e},${ay} L${ox + 6.7 * e - 14},${ay + 9}" fill="none" stroke="#1d1d22" stroke-width="3"/>${ticks}
+        <text x="${ox + 6.7 * e}" y="${ay + 40}" text-anchor="end" font-family="Arial" font-size="20" fill="#5b5f6b">Länge</text></g>
+      <path class="rollpfad" fill="none" stroke="${BOGEN}" stroke-width="9" stroke-linecap="round" opacity=".92"/>
+      ${marke('m157', ox + PI / 2 * e, '≈ 1,57')}${marke('mpi', ox + PI * e, 'π ≈ 3,14')}${marke('m2pi', ox + 2 * PI * e, '2π ≈ 6,28')}
+    </svg>`;
+}
+function blattB() {
+  const cx = 250, cy = 350, R = 150, x0 = 500, y0 = 126, hk = 52, hz = 71, sp = [170, 190, 170];
+  const zeile = (w, i) => `<div class="trow" data-id="r${w.g}" style="left:${x0}px;top:${y0 + hk + i * hz}px;width:${sp[0] + sp[1] + sp[2]}px;height:${hz}px">
+      <span style="width:${sp[0]}px" class="gd">${w.g}°</span><span style="width:${sp[1]}px" class="bm">${w.b}</span><span style="width:${sp[2]}px" class="rd">≈ ${w.r}</span></div>`;
+  let gitter = `<rect x="${x0}" y="${y0}" width="${sp[0] + sp[1] + sp[2]}" height="${hk}" fill="#F2F2F2" stroke="#000" stroke-width="3"/>`;
+  for (let i = 0; i < 7; i++) gitter += `<rect x="${x0}" y="${y0 + hk + i * hz}" width="${sp[0] + sp[1] + sp[2]}" height="${hz}" fill="rgba(255,255,255,.88)" stroke="#000" stroke-width="3"/>`;
+  gitter += `<line x1="${x0 + sp[0]}" y1="${y0}" x2="${x0 + sp[0]}" y2="${y0 + hk + 7 * hz}" stroke="#000" stroke-width="3"/><line x1="${x0 + sp[0] + sp[1]}" y1="${y0}" x2="${x0 + sp[0] + sp[1]}" y2="${y0 + hk + 7 * hz}" stroke="#000" stroke-width="3"/>`;
+  return `<div class="aufgabe" data-id="aufgabe" style="right:auto;width:420px;font-size:27px"><span class="lab">Frage:</span><span>Welche Bogenmaße muss ich kennen?</span></div>
+    <svg class="tab" viewBox="0 0 1080 724" data-cx="${cx}" data-cy="${cy}" data-r="${R}" data-rs="92" data-label="1">
+      <line x1="${cx - R - 24}" y1="${cy}" x2="${cx + R + 24}" y2="${cy}" stroke="#9aa3ad" stroke-width="2"/><line x1="${cx}" y1="${cy - R - 24}" x2="${cx}" y2="${cy + R + 24}" stroke="#9aa3ad" stroke-width="2"/>
+      <circle cx="${cx}" cy="${cy}" r="${R}" fill="rgba(255,255,255,.75)" stroke="#1d1d22" stroke-width="3"/>
+      ${kreisTeile(cx, cy, R, 92).replace(/<g class="tel" data-id="kreis">.*?<\/g>/s, '').replace(/<line class="tel" data-id="radius"[^>]*>/, `<line x1="${cx}" y1="${cy}" x2="${cx + R}" y2="${cy}" stroke="#1d1d22" stroke-width="5" stroke-linecap="round"/>`)}
+      <circle cx="${cx}" cy="${cy}" r="6" fill="#1d1d22"/>
+      ${gitter}
+    </svg>
+    <div class="thead" style="left:${x0}px;top:${y0}px;width:${sp[0] + sp[1] + sp[2]}px;height:${hk}px"><span style="width:${sp[0]}px;color:${GRAD}">Gradmaß α</span><span style="width:${sp[1]}px;color:${BOGEN}">Bogenmaß b</span><span style="width:${sp[2]}px">gerundet</span></div>
+    <div data-id="tabelle" style="position:absolute;left:${x0}px;top:${y0}px;width:${sp[0] + sp[1] + sp[2]}px;height:${hk + 7 * hz}px;opacity:0"></div>
+    ${WINKEL.map(zeile).join('')}`;
+}
+function blattC(k) {
+  const z = (id, x, y, w, inhalt, kl = '') => `<div class="zeile ${kl}" data-id="${id}" style="left:${x}px;top:${y}px;width:${w}px">${inhalt}</div>`;
+  const kopf = `<div class="aufgabe" data-id="aufgabe"><span class="lab">Beispiel:</span><span>${BSP[k].frage}</span></div><svg class="tab" viewBox="0 0 1080 724"></svg>`;
+  if (k === 'C1') return kopf +
+    z('kern', 60, 128, 420, `<span class="kernbox">${gd('180°')} ≙ ${bg('π')}</span>`) +
+    z('gl1', 60, 232, 330, VG) + z('mal', 390, 232, 120, '| · π', 'klein') +
+    z('gl2', 60, 372, 420, FORMEL) +
+    z('kopf', 640, 128, 320, `mit ${gd('α = 60°')}`, 'klein') +
+    z('gl3', 620, 232, 360, `${bg('b')} = ${br(gd('60°'), gd('180°'))} · ${bg('π')}`) +
+    `<div class="zeilebox" style="left:560px;top:372px;width:480px"><span class="zt" data-id="gl4a">${bg('b')} = ${br('1', '3')} · ${bg('π')}</span><span class="zt" data-id="gl4b">&nbsp;= ${bg(br('π', '3'))}</span></div>`;
+  return kopf +
+    z('kern', 60, 128, 420, `<span class="kernbox">${bg('π')} ≙ ${gd('180°')}</span>`) +
+    z('z1', 330, 212, 420, `${bg(br('3π', '4'))} = ${br('3', '4')} · ${bg('π')}`) +
+    z('z2', 280, 322, 520, `${br('3', '4')} · ${bg('π')} ≙ ${br('3', '4')} · ${gd('180°')}`) +
+    `<div class="zeilebox" style="left:200px;top:432px;width:680px"><span class="zt" data-id="z3a">${gd('α')} = 3 · ${gd('180°')} : 4</span><span class="zt" data-id="z3b">&nbsp;= ${gd('135°')}</span></div>`;
+}
+
+const buehne = document.getElementById('buehne');
+const ablage = document.getElementById('folien');
+const fuss = document.getElementById('fuss');
+const steuer = document.getElementById('steuer');
+
+/* ---------- Folien bauen ---------- */
+const tabelleQuer = () => `<table class="quer"><tr><th style="color:${GRAD}">Gradmaß α</th>${WINKEL.map(w => `<td class="gd">${w.g}°</td>`).join('')}</tr>
+  <tr><th style="color:${BOGEN}">Bogenmaß b</th>${WINKEL.map(w => `<td class="bm">${w.b}</td>`).join('')}</tr>
+  </table>`;
+
+FOLIEN.forEach(f => {
+  const el = document.createElement('section');
+  el.className = 'folie';
+  if (f.art === 'titel') {
+    el.classList.add('hell');
+    el.innerHTML = `<div class="raum karo"><svg class="deko" viewBox="0 0 320 250">${miniA(true)}</svg></div>
+      <div class="titelkarte">
+        <div class="dach">Lern-Lounge – Mathematik Klasse 10</div>
+        <h1>Das Bogenmaß <span>Schritt für Schritt</span></h1>
+        <div class="unter">Winkel messen mit der Länge des Bogens</div>
+        <div class="fluss">
+          <div class="station"><div class="kachel" style="background:#fff;border:3px solid ${TEIL.A.pf}">${miniA(true)}</div><b>Verstehen</b><span>Bogen am Einheitskreis</span></div>
+          <div class="strecke"></div>
+          <div class="station"><div class="kachel" style="background:#fff;border:3px solid ${TEIL.B.pf}"><svg viewBox="0 0 64 64"><text x="32" y="29" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="24" fill="${BOGEN}">π</text><line x1="18" y1="35" x2="46" y2="35" stroke="${BOGEN}" stroke-width="3.5"/><text x="32" y="58" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="24" fill="${BOGEN}">2</text></svg></div><b>Merken</b><span>wichtige Winkel</span></div>
+          <div class="strecke"></div>
+          <div class="station"><div class="kachel" style="background:#fff;border:3px solid ${TEIL.C.pf}"><svg viewBox="0 0 64 64"><text x="32" y="27" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="22" fill="${BOGEN}">π ≙</text><text x="32" y="53" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="22" fill="${GRAD}">180°</text></svg></div><b>Umrechnen</b><span>in beide Richtungen</span></div>
+        </div>
+        <div class="startwahl">
+          ${['A', 'B', 'C'].map(k => `<button class="start" data-ziel="${k}" style="--c:${TEIL[k].pf}">${TEIL[k].name} ${PFEIL}</button>`).join('')}
+        </div>
+      </div>`;
+  } else if (f.art === 'kapitel') {
+    const t = TEIL[f.teil], b = f.bsp ? BSP[f.bsp] : null, farbe = farbeVon(f);
+    const kopf = b ? `Umrechnen – Beispiel ${b.nr} von 2` : `Teil ${t.nr} von 3`;
+    const h2 = b ? b.titel : f.teil === 'A' ? 'Was bedeutet das Bogenmaß?' : 'Wichtige Winkel';
+    const aufg = b ? b.frage : f.teil === 'A' ? 'Einen Winkel kann man auch über die Länge seines Bogens messen.' : 'Diese sieben Winkel brauchst du immer wieder.';
+    const mini = b ? miniC(f.bsp) : f.teil === 'A' ? miniA() : miniB();
+    const minip = b ? (f.bsp === 'C1' ? 'mit der Verhältnisgleichung' : 'Bruch vor das π, dann 180° einsetzen') : f.teil === 'A' ? 'Der Bogen gehört zum Winkel.' : 'Teile vom vollen Kreis';
+    el.classList.add('hell');
+    el.innerHTML = `<div class="kapitel" style="--c:${farbe};background:radial-gradient(circle at 80% 30%, rgba(255,255,255,.14), transparent 55%), ${farbe}">
+      <div class="zahl">${b ? b.nr : t.nr}</div>
+      <div class="teil">${kopf}</div>
+      <h2>${h2}</h2>
+      <div class="aufg"><span>${aufg}</span></div>
+      <div class="marke">${[1, 2, 3].map(n => `<i class="${n <= t.nr ? 'voll' : ''}"></i>`).join('')}</div>
+      <div class="mini">${mini}<p>${minip}</p></div>
+    </div>`;
+  } else if (f.art === 'schritt') {
+    const t = TEIL[teilVon(f)], farbe = farbeVon(f);
+    const eigene = FOLIEN.filter(s => s.art === 'schritt' && s.g === f.g);
+    f.nrImBsp = eigene.indexOf(f) + 1;
+    const chip = BSP[f.g] ? `Beispiel ${BSP[f.g].nr}: ${BSP[f.g].titel}` : `${t.name}: ${f.g === 'A' ? 'Was bedeutet das Bogenmaß?' : 'Diese Bogenmaße merken'}`;
+    el.innerHTML = `
+      <div class="kopf">
+        <span class="chip" style="background:${farbe}"><span class="pkt">${t.nr}</span>${chip}</span>
+        <span class="zaehler">Schritt <b>${f.nrImBsp}</b> von ${eigene.length}</span>
+      </div>
+      <div class="blatt karo b${f.g}" style="--c:${farbe};--pf:${farbe}">
+        ${f.g === 'A' ? blattA() : f.g === 'B' ? blattB() : blattC(f.g)}
+        <div class="notiz"></div>
+        <div class="ebene" style="position:absolute;inset:0;pointer-events:none"></div>
+      </div>
+      <div class="text">
+        <div class="titelzeile"><div class="nr" style="background:${farbe}">${f.nrImBsp}</div><h3>${f.titel}</h3></div>
+        <div class="schritte">${f.schritte.map(s => `<div class="satz" style="--g:${s.t.length > 100 ? 26 : s.t.length > 55 ? 29 : 34}px"><span class="hk">${HAKEN}</span><span style="flex:1">${s.t}</span></div>`).join('')}</div>
+        <div class="legende">
+          <div><span class="lr"></span>Gelber Rahmen: das ist neu</div>
+          <div><span class="lb"></span>Gestrichelt: hier hinschauen</div>
+          <div class="weiter">${f.schritte.length > 1 ? 'Dieser Schritt hat ' + f.schritte.length + ' Teile.' : '&nbsp;'}</div>
+        </div>
+      </div>`;
+  } else if (f.art === 'schluss') {
+    const t = TEIL[f.teil];
+    el.classList.add('hell');
+    const sprung = (ziel, klein, vor) => `<button class="sprung ${klein ? 'klein' : ''}" data-ziel="${ziel}" style="--c:${TEIL[ziel].pf}"><small>${vor}</small>${TEIL[ziel].name} ${PFEIL}</button>`;
+    let karten = '';
+    if (f.teil === 'A') karten = `
+        <div class="karte" style="--c:${t.pf}">
+          <h3><i></i>Das musst du wissen</h3>
+          <div class="kinnen">${miniA()}<ol class="liste">${['Einheitskreis: Der Radius ist 1 lang', 'Der Winkel dreht den Radius', 'Außen entsteht ein Bogen', 'Die Länge des Bogens ist das Bogenmaß'].map((z, j) => `<li><b class="n">${j + 1}</b><span>${z}</span></li>`).join('')}</ol></div>
+          <button class="nochmal-bsp" data-kap="A" style="--c:${t.pf}">Nochmal ansehen ${PFEIL}</button>
+        </div>
+        <div class="karte" style="--c:${t.pf}">
+          <h3><i></i>Der volle Kreis</h3>
+          <div class="rechnung">u = 2 · π · r = 2 · π · 1 = ${bg('2π')}</div>
+          <div class="klein" style="margin-top:22px">Der ganze Kreis ist 2π lang. Der halbe Kreis ist halb so lang.</div>
+          <div style="margin-top:22px"><span class="pille" style="--pf:${t.pf}">180° ≙ π</span></div>
+        </div>
+        <div class="sprungzeile">${sprung('B', false, 'Weiter geht’s mit')}</div>`;
+    else if (f.teil === 'B') karten = `
+        <div class="karte" style="--c:${t.pf};grid-column:1 / -1">
+          <h3><i></i>Wichtige Winkel auf einen Blick</h3>
+          ${tabelleQuer()}
+          <div style="display:flex;justify-content:center"><button class="nochmal-bsp" data-kap="B" style="--c:${t.pf};width:auto;padding:14px 40px">Nochmal ansehen ${PFEIL}</button></div>
+        </div>
+        <div class="sprungzeile">${sprung('C', false, 'Weiter geht’s mit')}</div>`;
+    else karten = `
+        <div class="karte" style="--c:${BSP.C1.farbe}">
+          <h3><i></i>${BSP.C1.titel}</h3>
+          <div class="formeln"><div class="rechnung">${VG}</div><div class="rechnung">${FORMEL}</div></div>
+          <div class="klein">Bei einem schönen Winkel kürzt du nur den Bruch. Das π bleibt stehen.</div>
+          <button class="nochmal-bsp" data-bsp="C1" style="--c:${BSP.C1.farbe}">Beispiel nochmal ansehen ${PFEIL}</button>
+        </div>
+        <div class="karte" style="--c:${BSP.C2.farbe}">
+          <h3><i></i>${BSP.C2.titel}</h3>
+          <div class="formeln"><div class="rechnung">${br('3', '4')} · ${bg('π')} ≙ ${br('3', '4')} · ${gd('180°')}</div><div class="rechnung">${gd('α')} = 3 · ${gd('180°')} : 4 = ${gd('135°')}</div></div>
+          <div class="klein">Hole den Bruch vor das π. Dann schreibst du für π die 180°.</div>
+          <button class="nochmal-bsp" data-bsp="C2" style="--c:${BSP.C2.farbe}">Beispiel nochmal ansehen ${PFEIL}</button>
+        </div>
+        <div class="sprungzeile">${sprung('A', true, 'Nochmal von vorn')}</div>`;
+    el.innerHTML = `<div class="schlussgrund" style="--s:${t.pf}"></div>
+      <div class="schluss">
+        <div class="karte gross" style="border-top-color:${t.pf}"><h2 style="color:${t.pf}">${t.merke}</h2></div>
+        ${karten}
+      </div>`;
+  }
+  ablage.appendChild(el);
+  f.el = el;
+});
+
+/* Fortschrittsleiste */
+const leiste = document.getElementById('fortschritt');
+FOLIEN.forEach((f, i) => {
+  const s = document.createElement('i');
+  s.addEventListener('click', e => { e.stopPropagation(); gehe(i, 0); });
+  leiste.appendChild(s);
+  f.balken = s;
+});
+
+/* ---------- Skalierung ---------- */
+let skala = 1;
+function skaliere() {
+  skala = Math.min(innerWidth / 1600, innerHeight / 900);
+  buehne.style.transform = `scale(${skala}) translate(-50%, -50%)`;
+}
+addEventListener('resize', skaliere); skaliere();
+
+/* ---------- Zustand einer Schrittfolie berechnen ---------- */
+function zustand(i, sub) {
+  const f = FOLIEN[i];
+  const sicht = new Set(), mark = new Set(); let bogen = null, roll = 0;
+  FOLIEN.forEach((g, j) => {
+    if (g.art !== 'schritt' || g.g !== f.g || j > i) return;
+    g.schritte.forEach((s, k) => {
+      if (j === i && k > sub) return;
+      (s.add || []).forEach(a => sicht.add(a));
+      (s.weg || []).forEach(a => sicht.delete(a));
+      (s.mark || []).forEach(a => mark.add(a));
+      if (s.bogen) bogen = s.bogen.bis;
+      if (s.roll !== undefined) roll = s.roll;
+    });
+  });
+  return { sicht, mark, bogen, roll, s: f.schritte[sub] };
+}
+
+/* Winkel, Bogen und Zeiger am Kreis zeichnen */
+function setzeBogen(svg, w) {
+  const q = k => svg.querySelector(k), an = w !== null && w !== undefined;
+  ['.zeiger', '.bogenpfad', '.sektor', '.wlabel', '.wpunkt'].forEach(k => { const e = q(k); if (e) e.style.display = an ? '' : 'none'; });
+  if (!an || !q('.zeiger')) return;
+  const cx = +svg.dataset.cx, cy = +svg.dataset.cy, R = +svg.dataset.r, rs = +svg.dataset.rs;
+  const [zx, zy] = pkt(cx, cy, R, w);
+  q('.zeiger').setAttribute('x2', zx); q('.zeiger').setAttribute('y2', zy);
+  q('.bogenpfad').setAttribute('d', w > 0.5 ? bogenD(cx, cy, R, 0, w) : '');
+  q('.sektor').setAttribute('d', w > 0.5 && (svg.dataset.label || w < 359) ? sektorD(cx, cy, rs, w) : '');
+  const lab = q('.wlabel'), pu = q('.wpunkt');
+  if (svg.dataset.label) {
+    pu.style.display = 'none';
+    const [lx, ly] = pkt(cx, cy, w <= 45 ? rs * .7 : rs * .58, w / 2);
+    lab.setAttribute('x', lx); lab.setAttribute('y', ly + 7); lab.textContent = w > 8 ? Math.round(w) + '°' : '';
+    lab.setAttribute('font-size', w < 40 ? 18 : 22);
+  } else {
+    lab.style.display = 'none';
+    const [px, py] = pkt(cx, cy, rs * .52, 45);
+    pu.setAttribute('cx', px); pu.setAttribute('cy', py); pu.style.display = Math.abs(w - 90) < .5 ? '' : 'none';
+  }
+}
+/* Kopie des Bogens: t = 0 liegt am Kreis, t = 1 gerade auf dem Zahlenstrahl */
+function setzeRolle(svg, len, t) {
+  const p = svg.querySelector('.rollpfad'); if (!p) return;
+  if (!len) { p.setAttribute('d', ''); return; }
+  const cx = +svg.dataset.cx, cy = +svg.dataset.cy, R = +svg.dataset.r, ox = +svg.dataset.ox, oy = +svg.dataset.oy;
+  const e = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  let x = (cx + R) + (ox - cx - R) * e, y = cy + (oy - cy) * e, phi = -PI / 2 * (1 - e);
+  const n = 90, ds = len * R / n, k = (1 - e) / R; let d = `M${x.toFixed(1)},${y.toFixed(1)}`;
+  for (let i = 0; i < n; i++) { x += ds * Math.cos(phi - k * ds / 2); y += ds * Math.sin(phi - k * ds / 2); phi -= k * ds; d += `L${x.toFixed(1)},${y.toFixed(1)}`; }
+  p.setAttribute('d', d);
+}
+
+/* ---------- Schritt abspielen ---------- */
+let lauf = 0;
+const warte = ms => new Promise(r => setTimeout(r, ms));
+const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function animiere(ms, id, fn) {
+  return new Promise(ok => {
+    if (ruhig) { fn(1); ok(); return; }
+    const t0 = performance.now();
+    const tick = jetzt => { if (id !== lauf) { ok(); return; } const t = Math.min(1, (jetzt - t0) / ms); fn(t); t < 1 ? requestAnimationFrame(tick) : ok(); };
+    requestAnimationFrame(tick);
+  });
+}
+
+function spiele(f, i, sub) {
+  const id = ++lauf;
+  const { sicht, mark, bogen, roll, s } = zustand(i, sub);
+  const blatt = f.el.querySelector('.blatt'), svg = blatt.querySelector('svg.tab');
+  const ebene = f.el.querySelector('.ebene'), notiz = f.el.querySelector('.notiz');
+  const teil = k => blatt.querySelector(`[data-id="${k}"]`);
+  ebene.innerHTML = '';
+  const neu = [...(s.add || [])];
+
+  f.el.querySelectorAll('.satz').forEach((el, j) => { el.className = 'satz ' + (j < sub ? 'fertig' : j === sub ? 'jetzt' : 'spaeter'); });
+  blatt.querySelectorAll('.aufgabe .m').forEach(m => {
+    const k = m.dataset.m;
+    m.classList.toggle('mg', mark.has(k) && k[0] === 'g');
+    m.classList.toggle('ms', mark.has(k) && k[0] === 's');
+  });
+  blatt.querySelectorAll('[data-id]').forEach(el => {
+    const k = el.dataset.id; if (k === 'aufgabe' || k === 'tabelle') return;
+    el.classList.remove('zeichne', 'glimm', 'schreib', 'gefunden');
+    el.classList.toggle('sicht', sicht.has(k) && !neu.includes(k));
+  });
+
+  /* Ausgangslage am Kreis */
+  setzeBogen(svg, s.bogen ? s.bogen.von : bogen);
+  setzeRolle(svg, s.roll ? 0 : roll, 1);
+
+  notiz.innerHTML = ''; notiz.style.opacity = 0;
+
+  const rahmen = (el, kl) => {
+    const r = el.getBoundingClientRect(), o = blatt.getBoundingClientRect();
+    const d = document.createElement('div'); d.className = kl;
+    const pad = 8;
+    Object.assign(d.style, { left: ((r.left - o.left) / skala - pad) + 'px', top: ((r.top - o.top) / skala - pad) + 'px',
+      width: (r.width / skala + 2 * pad) + 'px', height: (r.height / skala + 2 * pad) + 'px' });
+    ebene.appendChild(d);
+    requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add('an')));
+  };
+
+  const schreibe = async () => {
+    if (!neu.length) return;
+    const stift = document.createElement('div');
+    stift.className = 'stift'; stift.innerHTML = STIFT;
+    ebene.appendChild(stift);
+    const setze = (x, y) => { stift.style.transform = `translate(${x - 6}px, ${y - 64}px)`; };
+    setze(1000, 700);
+    stift.style.transition = 'opacity .3s'; stift.style.opacity = 1;
+    await warte(250);
+    for (const k of neu) {
+      if (id !== lauf) return;
+      const el = teil(k);
+      const r = el.getBoundingClientRect(), o = blatt.getBoundingClientRect();
+      const cx = (r.left - o.left + r.width / 2) / skala, cy = (r.top - o.top + r.height / 2) / skala;
+      stift.style.transition = 'transform .6s cubic-bezier(.45,.05,.2,1), opacity .3s';
+      setze(cx - 10, cy + 6);
+      await warte(620);
+      if (id !== lauf) return;
+      const svgTeil = el instanceof SVGElement;
+      el.classList.add('sicht');
+      if (el.tagName === 'path') el.classList.add('zeichne'); else if (!svgTeil) el.classList.add('schreib');
+      if (!svgTeil) rahmen(el, 'ring');
+      await warte(svgTeil ? 600 : 520);
+    }
+    if (id !== lauf) return;
+    stift.style.transition = 'opacity .8s'; stift.style.opacity = 0;
+  };
+
+  (async () => {
+    await warte(550);
+    if (id !== lauf) return;
+    if (s.bogen) { const { von, bis } = s.bogen; await animiere(900 + Math.abs(bis - von) * 6, id, t => { const e = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; setzeBogen(svg, von + (bis - von) * e); }); }
+    if (id !== lauf) return;
+    (s.blick || []).forEach(k => rahmen(teil(k), 'blick'));
+    if (s.roll) {
+      const vorab = neu.filter(k => k === 'strahl'), rest = neu.filter(k => k !== 'strahl');
+      vorab.forEach(k => teil(k).classList.add('sicht'));
+      await warte(vorab.length ? 600 : 100);
+      if (id !== lauf) return;
+      await animiere(s.roll > 3 ? 3200 : 2200, id, t => setzeRolle(svg, s.roll, t));
+      if (id !== lauf) return;
+      neu.length = 0; rest.forEach(k => neu.push(k));
+    }
+    await schreibe();
+    if (id !== lauf) return;
+    notiz.innerHTML = s.notiz || ''; notiz.style.opacity = 1;
+  })();
+}
+
+/* ---------- Navigation ---------- */
+let akt = -1, teilNr = 0;
+function gehe(i, sub) {
+  i = Math.max(0, Math.min(FOLIEN.length - 1, i));
+  const f = FOLIEN[i];
+  if (i !== akt) {
+    if (akt >= 0) FOLIEN[akt].el.classList.remove('an');
+    void f.el.offsetWidth;
+    f.el.classList.add('an');
+    akt = i;
+  }
+  teilNr = f.art === 'schritt' ? Math.max(0, Math.min(sub, f.schritte.length - 1)) : 0;
+  if (f.art === 'schritt') spiele(f, i, teilNr); else lauf++;
+  const hell = f.el.classList.contains('hell');
+  fuss.classList.toggle('hell', hell);
+  steuer.classList.toggle('hell', hell);
+  steuer.classList.toggle('unten', f.art !== 'schritt');
+  buehne.classList.toggle('schlussan', f.art === 'schluss');
+  FOLIEN.forEach((n, j) => { n.balken.style.background = j <= i ? (n.art === 'titel' ? 'var(--schiefer)' : farbeVon(n)) : ''; });
+}
+function weiter() {
+  const f = FOLIEN[akt];
+  if (f.art === 'schluss') return;
+  if (f.art === 'schritt' && teilNr < f.schritte.length - 1) gehe(akt, teilNr + 1);
+  else gehe(akt + 1, 0);
+}
+function zurueck() {
+  const f = FOLIEN[akt];
+  if (f.art === 'schritt' && teilNr > 0) gehe(akt, teilNr - 1);
+  else { const v = FOLIEN[akt - 1]; gehe(akt - 1, v && v.art === 'schritt' ? v.schritte.length - 1 : 0); }
+}
+window.__praes = { gehe, FOLIEN, weiter };
+
+addEventListener('keydown', e => {
+  if (['ArrowRight', 'PageDown', ' ', 'Enter', 'ArrowDown'].includes(e.key)) { e.preventDefault(); weiter(); }
+  else if (['ArrowLeft', 'PageUp', 'ArrowUp', 'Backspace'].includes(e.key)) { e.preventDefault(); zurueck(); }
+  else if (e.key === 'Home') gehe(0, 0);
+});
+document.getElementById('weiterBtn').addEventListener('click', e => { e.stopPropagation(); weiter(); });
+document.getElementById('zurueckBtn').addEventListener('click', e => { e.stopPropagation(); zurueck(); });
+const kapitel = (teil, bsp) => FOLIEN.findIndex(f => f.art === 'kapitel' && (bsp ? f.bsp === bsp : f.teil === teil));
+document.querySelectorAll('.nochmal-bsp').forEach(k => k.addEventListener('click', e => { e.stopPropagation(); gehe(kapitel(k.dataset.kap, k.dataset.bsp), 0); }));
+document.querySelectorAll('[data-ziel]').forEach(k => k.addEventListener('click', e => { e.stopPropagation(); gehe(kapitel(k.dataset.ziel, 0), 0); }));
+buehne.addEventListener('click', e => {
+  if (e.target.closest('button')) return;
+  const rect = buehne.getBoundingClientRect();
+  (e.clientX - rect.left < rect.width * .25) ? zurueck() : weiter();
+});
+let tx = null;
+addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
+addEventListener('touchend', e => {
+  if (tx === null) return;
+  const dx = e.changedTouches[0].clientX - tx; tx = null;
+  if (Math.abs(dx) > 50) { dx < 0 ? weiter() : zurueck(); }
+});
+
+gehe(0, 0);
+}
+
+</script>
+</body>
+</html>
