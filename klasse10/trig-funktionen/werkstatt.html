@@ -241,6 +241,7 @@ footer{text-align:right;font-size:12px;color:#64748B;padding:14px 22px;max-width
         </div>
         <svg id="s3svg" viewBox="0 0 760 290"></svg>
         <div class="row"><div class="foundmsg" id="s3msg">Fahr über den Graphen …</div><button class="btn" id="s3pin" disabled>Fixieren</button></div>
+        <div class="row" id="s3ask" style="display:none;gap:6px;margin-top:6px"><span>Was für ein Punkt ist das?</span><button class="btn" data-k="z">Nullstelle</button><button class="btn" data-k="h">Hochpunkt</button><button class="btn" data-k="t">Tiefpunkt</button></div>
       </div></div>
       <div class="card"><div class="in">
         <div class="dhead"><span class="ttl" id="s3title"></span><span class="prog" id="s3prog"></span></div>
@@ -596,7 +597,7 @@ function s3axes(svg,x0,cy,sx,sy,xr){arrowDefs(svg);
   const hit=el('rect',{x:0,y:0,width:760,height:290,fill:'transparent'},svg);
   draggable(svg,hit,pt=>{let x=(pt.x-x0)/sx;x=Math.max(-2*PI,Math.min(2*PI,x));S3.snap=null;
     const sp=SPEC[S3.fn];for(const k of ['z','h','t'])for(const m of sp[k]){if(Math.abs(x-m*PI/2)<0.16){x=m*PI/2;S3.snap={k,m};}}
-    S3.probe=x;s3draw();});
+    S3.probe=x;document.getElementById('s3ask').style.display='none';s3draw();});
 })();
 const HL={y:'#FACC15',o:'#FB923C',up:'#FACC15',dn:'#F87171'};
 const MON={sin:[[0,PI/2,'up'],[PI/2,PI,'dn']],cos:[[0,PI,'dn'],[PI,2*PI,'up']]};
@@ -621,9 +622,9 @@ function s3draw(){const {x0,cy,sx,sy,fn}=S3;const g=S3.dyn;g.innerHTML='';const 
   const msg=document.getElementById('s3msg'),pin=document.getElementById('s3pin');
   if(S3.probe!==null){const x=S3.probe,y=f(x);
     el('line',{x1:X3(x),x2:X3(x),y1:cy-sy-35,y2:cy+sy+25,stroke:'#64748B','stroke-dasharray':'3 4'},g);
-    el('circle',{cx:X3(x),cy:Y3(y),r:S3.snap?10:6,fill:S3.snap?KIND[S3.snap.k].c:'#FB923C',stroke:'#fff','stroke-width':2},g);
+    el('circle',{cx:X3(x),cy:Y3(y),r:S3.snap?10:6,fill:S3.snap?'#FACC15':'#FB923C',stroke:'#fff','stroke-width':2},g);
     if(S3.snap){const K=KIND[S3.snap.k];const already=S3.found[fn][S3.snap.k].has(S3.snap.m);
-      msg.innerHTML=`<span style="color:${K.c}">${K.n}!</span> &nbsp;( ${piHTML(piParts(S3.snap.m*PI/2,2))} | ${fmt(K.y)} )${already?' – schon fixiert ✓':''}`;pin.disabled=already;}
+      const pc=`( ${piHTML(piParts(S3.snap.m*PI/2,2))} | ${fmt(K.y)} )`;msg.innerHTML=already?`${pc} – schon fixiert: <span style="color:${K.c}">${K.n}</span>`:`<span style="color:#FACC15">Besonderer Punkt:</span> ${pc}`;pin.disabled=already;}
     else{msg.innerHTML=`x ≈ ${fmt(x)} &nbsp;&nbsp; y ≈ ${fmt(y)}`;pin.disabled=true;}}
   s3cards();}
 const SB={
@@ -666,8 +667,12 @@ function s3mirror(){if(S3.mirBusy)return;S3.mirBusy=true;const {x0,cy,fn}=S3;con
   if(fn==='sin')el('circle',{cx:x0,cy,r:6,fill:'#FB923C'},gh);else el('line',{x1:x0,x2:x0,y1:cy-120,y2:cy+110,stroke:'#FB923C','stroke-width':3},gh);
   animate(1800,t=>{t=ease(t);if(fn==='sin')p.setAttribute('transform',`rotate(${180*t} ${x0} ${cy})`);else{const s=1-2*t;p.setAttribute('transform',`translate(${x0} 0) scale(${s} 1) translate(${-x0} 0)`);}},
     ()=>{document.getElementById('s3msg').innerHTML=fn==='sin'?'Am Ursprung gespiegelt (um 180° gedreht) – passt genau!':'An der y-Achse gespiegelt – passt genau!';S3.open[fn].sym=true;s3cards();setTimeout(()=>{gh.innerHTML='';S3.mirBusy=false;},1500);});}
-document.getElementById('s3pin').onclick=()=>{if(!S3.snap)return;S3.found[S3.fn][S3.snap.k].add(S3.snap.m);S3.sel=S3.snap.k;s3draw();};
-function s3fn(fn){S3.fn=fn;S3.ghost.innerHTML='';document.getElementById('s3cmp').classList.remove('on');S3.probe=null;S3.snap=null;
+document.getElementById('s3pin').onclick=()=>{if(!S3.snap)return;S3.ask={k:S3.snap.k,m:S3.snap.m,tries:0};document.getElementById('s3ask').style.display='';document.getElementById('s3pin').disabled=true;};
+document.querySelectorAll('#s3ask .btn').forEach(b=>b.onclick=()=>{const A=S3.ask;if(!A)return;const K=KIND[A.k],msg=document.getElementById('s3msg'),fix=()=>{S3.found[S3.fn][A.k].add(A.m);S3.sel=A.k;S3.ask=null;document.getElementById('s3ask').style.display='none';s3draw();};
+  if(b.dataset.k===A.k){fix();msg.innerHTML=`<span style="color:#4ADE80">Richtig, ein ${K.n}!</span>`;return;}
+  A.tries++;if(A.tries===1){msg.innerHTML='<span style="color:#FACC15">Prüfe noch einmal.</span>';return;}
+  fix();msg.innerHTML=`<span style="color:#F87171">Das ist ein ${K.n}.</span>`;});
+function s3fn(fn){S3.fn=fn;S3.ask=null;document.getElementById('s3ask').style.display='none';S3.ghost.innerHTML='';document.getElementById('s3cmp').classList.remove('on');S3.probe=null;S3.snap=null;
   document.getElementById('s3sin').classList.toggle('on',fn==='sin');document.getElementById('s3cos').classList.toggle('on',fn==='cos');
   document.getElementById('s3msg').textContent='Fahr über den Graphen …';document.getElementById('s3pin').disabled=true;s3draw();}
 document.getElementById('s3sin').onclick=()=>s3fn('sin');document.getElementById('s3cos').onclick=()=>s3fn('cos');
