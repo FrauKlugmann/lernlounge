@@ -187,7 +187,7 @@ footer{text-align:right;font-size:12px;color:#64748B;padding:14px 22px;max-width
         <div class="pop" id="ptour" style="top:30%"><h3 id="tourH"></h3><div id="tourX" style="line-height:1.8;font-size:16px"></div>
           <div class="row" style="margin-top:10px"><button class="btn" id="tourBack">Zurück</button><button class="btn on" id="tourNext">Weiter</button><span id="tourN" style="color:#8BA3B8;font-size:13px"></span><span style="flex:1"></span><button class="btn" id="tourEnd">Beenden</button></div></div>
         <div class="pop" id="p1" style="width:auto"><button class="x" data-close>×</button><h3>Umrechnung</h3>
-          <div class="eqbox bigfrac"><span class="dg"><span class="frac"><span>Gradmaß</span><span>360°</span></span></span> = <span class="bg"><span class="frac"><span>Bogenmaß</span><span>2π</span></span></span></div></div>
+          <div class="eqbox bigfrac"><span class="dg"><span class="frac"><span>Gradmaß</span><span>180°</span></span></span> = <span class="bg"><span class="frac"><span>Bogenmaß</span><span>π</span></span></span></div></div>
         <div class="pop" id="p3"><button class="x" data-close>×</button><h3>Warum ist der ganze Kreis 2π lang?</h3>
           <div class="row" style="gap:6px;font-size:16px"><span class="eqbox">u = π · d</span><span>→ d = 2 · r →</span><span class="eqbox">u = 2 · π · r</span><span>→ Einheitskreis: r = 1 →</span><span class="eqbox keybox" style="font-size:20px"><span class="bg">u = 2π ≈ 6,28</span></span></div>
           <div class="row" style="gap:6px;margin-top:8px;font-size:18px"><span class="eqbox"><span class="dg">360°</span> ≙ <span class="bg">2π</span></span><span class="eqbox"><span class="dg">180°</span> ≙ <span class="bg">π</span></span><span class="eqbox"><span class="dg">90°</span> ≙ <span class="bg"><span class="frac"><span>π</span><span>2</span></span></span></span></div>
@@ -891,8 +891,8 @@ const radH=d=>piHTML(piParts(d*PI/180,12));
 const genA=()=>{const deg=rnd(U1A);return{key:'a'+deg,type:'a',deg,text:`Stelle den Winkel so ein, dass der Bogen <span class="bg">x = ${radH(deg)}</span> lang ist.`};};
 const genB=()=>{const deg=rnd(U1B);return{key:'b'+deg,type:'b',deg,text:`Der Winkel ist <span class="dg">α = ${deg}°</span>. Markiere auf dem Zahlenstrahl, wie lang der Bogen ist.`};};
 const genC=()=>{const x=rnd(U1C);return{key:'c'+x,type:'c',x,text:`Der Bogen ist <span class="bg">x ≈ ${fmt(x,1)}</span> lang (siehe Zahlenstrahl). Wie groß ist der Winkel? Runde auf eine Stelle nach dem Komma.`};};
-const u1sol=T=>T.type==='c'?`${frac('α','360°')} = ${frac(fmt(T.x,1),'2π')} → α = ${frac(fmt(T.x,1)+' · 360°','2π')} ≈ <span class="dg">${fmt(T.x*180/PI,1)}°</span>`
-  :`${frac(T.deg+'°','360°')} = ${frac('x','2π')} → x = ${frac(T.deg+'° · 2π','360°')} = <span class="bg">${radH(T.deg)} ≈ ${fmt(T.deg*PI/180)}</span>`;
+const u1sol=T=>T.type==='c'?`${frac('α','180°')} = ${frac(fmt(T.x,1),'π')} → α = ${frac(fmt(T.x,1)+' · 180°','π')} ≈ <span class="dg">${fmt(T.x*180/PI,1)}°</span>`
+  :`${frac(T.deg+'°','180°')} = ${frac('x','π')} → x = ${frac(T.deg+'° · π','180°')} = <span class="bg">${radH(T.deg)} ≈ ${fmt(T.deg*PI/180)}</span>`;
 const E1=uEngine(1,[[genA],[genB],[genA],[genB],[genC]],{
   start(T){U1.ang=0;U1.xm=null;U1.t=0;U1.showC=false;U1.mark=null;$u('u1inp').style.display=T.type==='c'?'':'none';$u('u1val').value='';u1draw();},
   clear(){$u('u1inp').style.display='none';U1.dyn.innerHTML='';},
