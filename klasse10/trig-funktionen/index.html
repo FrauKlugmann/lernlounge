@@ -89,6 +89,7 @@ function tfKreis(o){
   s+='<path d="M'+X(1.34)+' '+c+' l-7 -4 v8 z"/><path d="M'+c+' '+Y(1.34)+' l-4 7 h8 z"/>';
   s+='<text x="'+X(1.24)+'" y="'+(c+15)+'" font-size="12" font-style="italic">x</text><text x="'+(c+7)+'" y="'+Y(1.24)+'" font-size="12" font-style="italic">y</text>';
   s+='<circle cx="'+c+'" cy="'+c+'" r="'+R+'" fill="none" stroke="#000" stroke-width="2"/>';
+  if(o.teil)for(let k=0;k<24;k++){const w=k*15*r,l=k%6===0?7:4,cs=Math.cos(w),sn=Math.sin(w);s+='<line x1="'+(c+(R-l)*cs).toFixed(1)+'" y1="'+(c-(R-l)*sn).toFixed(1)+'" x2="'+(c+(R+l)*cs).toFixed(1)+'" y2="'+(c-(R+l)*sn).toFixed(1)+'" stroke="#000" stroke-width="1.3"/>';}
   [[1,"1"],[-1,"−1"]].forEach(([v,t])=>{s+='<text x="'+(X(v)+(v>0?8:-10))+'" y="'+(c+14)+'" font-size="11" text-anchor="middle">'+t+'</text><text x="'+(c-5)+'" y="'+(Y(v)+(v>0?-3:12))+'" font-size="11" text-anchor="end">'+t+'</text>';});
   if(o.gitter)[[.5,"0,5"],[-.5,"−0,5"]].forEach(([v,t])=>{s+='<text x="'+X(v)+'" y="'+(c+12)+'" font-size="9.5" text-anchor="middle" fill="#444">'+t+'</text><text x="'+(c-3)+'" y="'+(Y(v)+3.5)+'" font-size="9.5" text-anchor="end" fill="#444">'+t+'</text>';});
   const g=o.g;
@@ -137,7 +138,7 @@ function tfGraph(k0,k1,u,namen,o){const K=tfSys(k0,k1,u,o);return K.auf()+K.achs
 const TF_ENT1='<div class="tf-ent"><div class="regler"><label>Winkel α: <input type="range" class="rw" min="0" max="360" step="15" value="60"></label></div><div class="k"></div><div><div class="tf-wert"></div><div class="str"></div></div></div>';
 function tfInitEnt1(K){const q=c=>K.querySelector(c),u=52;
   const z=()=>{const g=+q(".rw").value,b=g*Math.PI/180;
-    q(".k").innerHTML=tfKreis({S:250,g:g,bogen:true,punkt:false});
+    q(".k").innerHTML=tfKreis({S:250,g:g,bogen:true,punkt:false,teil:true});
     q(".tf-wert").innerHTML='<span class="a">α = '+g+'°</span> &nbsp; <span class="b">b ≈ '+deK(b)+'</span>';
     const W=Math.round(2*Math.PI*u+50);let s='<svg viewBox="0 0 '+W+' 74" width="'+W+'" style="font-family:Arial,sans-serif"><line x1="20" y1="30" x2="'+(W-12)+'" y2="30" stroke="#000" stroke-width="1.5"/>';
     for(let i=0;i<=6;i++)s+='<line x1="'+(20+i*u)+'" y1="24" x2="'+(20+i*u)+'" y2="36" stroke="#000"/><text x="'+(20+i*u)+'" y="50" font-size="12" text-anchor="middle">'+i+'</text>';
@@ -149,7 +150,7 @@ function tfInitEnt1(K){const q=c=>K.querySelector(c),u=52;
 /* ── Winkel einstellen (geprüft): modus "bogen" oder "punkt" ── */
 function tfStellHtml(items,modus){return '<div class="tf-r3">'+items.map(it=>'<div class="tf-stell epr" data-soll="'+it.soll.join(",")+'" data-m="'+modus+'"><div class="t">'+it.t+'</div><div class="k"></div><div>α = <b class="w"></b></div><input type="range" min="0" max="360" step="'+(it.schritt||15)+'" value="0" aria-label="Winkel einstellen"></div>').join("")+'</div>';}
 function tfInitStell(K){K.querySelectorAll(".tf-stell").forEach(w=>{const r=w.querySelector("input"),m=w.dataset.m;
-  const z=()=>{const g=+r.value;w.querySelector(".k").innerHTML=m==="punkt"?tfKreis({S:210,g:g,gitter:true,proj:true,grad:false}):tfKreis({S:200,g:g,bogen:true,punkt:false,grad:false});w.querySelector(".w").textContent=g+"°";};
+  const z=()=>{const g=+r.value;w.querySelector(".k").innerHTML=m==="punkt"?tfKreis({S:210,g:g,gitter:true,proj:true,grad:false,teil:true}):tfKreis({S:200,g:g,bogen:true,punkt:false,grad:false,teil:true});w.querySelector(".w").textContent=g+"°";};
   r.addEventListener("input",()=>{w.classList.remove("ok","falsch");z();});z();
   w._pruef=()=>w.dataset.soll.split(",").includes(r.value);});}
 
@@ -215,12 +216,15 @@ const BLATT = {
               "<p><b>c)</b> Der volle Kreis (360°) hat den Bogen b = [2] · π.</p>" },
       { art: "zuordnen", name: "Wichtige Winkel", auftrag: "Ordne jedem Gradmaß das passende Bogenmaß zu.",
         paare: [["30°","{π/6}"],["45°","{π/4}"],["60°","{π/3}"],["90°","{π/2}"],["180°","π"],["270°","{3π/2}"],["360°","2π"]] },
-      { art: "luecke", name: "Gradmaß → Bogenmaß", auftrag: "Rechne ins Bogenmaß um. π bleibt stehen. Kürze den Bruch.", spalten: 3,
-        items: ["120°: &nbsp; b = {[2]π/[3]}","150°: &nbsp; b = {[5]π/[6]}","135°: &nbsp; b = {[3]π/[4]}","210°: &nbsp; b = {[7]π/[6]}","240°: &nbsp; b = {[4]π/[3]}","300°: &nbsp; b = {[5]π/[3]}"] },
+      { art: "luecke", name: "Gradmaß → Bogenmaß", auftrag: "Rechne ins Bogenmaß um. π bleibt stehen. Kürze den Bruch. Bei a) bis c) gehst du über die Verhältnisgleichung.",
+        items: [ { s: "α = 120°", z: ["{b/π} = {[120]°/[180]°}","→ &nbsp; b = {[120]° · π/[180]°}","→ &nbsp; b = {[2]π/[3]}"] },
+                 { s: "α = 135°", z: ["{b/π} = {[135]°/[180]°}","→ &nbsp; b = {[135]° · π/[180]°}","→ &nbsp; b = {[3]π/[4]}"] },
+                 { s: "α = 210°", z: ["{b/π} = {[210]°/[180]°}","→ &nbsp; b = {[210]° · π/[180]°}","→ &nbsp; b = {[7]π/[6]}"] },
+                 "α = 150° &nbsp;→&nbsp; b = {[5]π/[6]}","α = 240° &nbsp;→&nbsp; b = {[4]π/[3]}","α = 300° &nbsp;→&nbsp; b = {[5]π/[3]}" ] },
       { art: "luecke", name: "Bogenmaß → Gradmaß", auftrag: "Rechne ins Gradmaß um.", spalten: 3,
-        items: ["b = {2π/3}: &nbsp; α = [120]°","b = {5π/4}: &nbsp; α = [225]°","b = {7π/4}: &nbsp; α = [315]°","b = {11π/6}: &nbsp; α = [330]°","b = {4π/3}: &nbsp; α = [240]°","b = {π/12}: &nbsp; α = [15]°"] },
+        items: ["b = {2π/3} &nbsp;→&nbsp; α = [120]°","b = {5π/4} &nbsp;→&nbsp; α = [225]°","b = {7π/4} &nbsp;→&nbsp; α = [315]°","b = {11π/6} &nbsp;→&nbsp; α = [330]°","b = {4π/3} &nbsp;→&nbsp; α = [240]°","b = {π/12} &nbsp;→&nbsp; α = [15]°"] },
       { art: "luecke", name: "Mit dem Taschenrechner", auftrag: "Hier ergibt sich kein schöner Bruch. Rechne mit dem Taschenrechner und runde auf zwei Stellen nach dem Komma.", spalten: 2,
-        items: ["α = 50°: &nbsp; b ≈ [0,87]","α = 100°: &nbsp; b ≈ [1,75]","α = 75°: &nbsp; b ≈ [1,31]","α = 200°: &nbsp; b ≈ [3,49]"] },
+        items: ["α = 50° &nbsp;→&nbsp; b ≈ [0,87]","α = 100° &nbsp;→&nbsp; b ≈ [1,75]","α = 75° &nbsp;→&nbsp; b ≈ [1,31]","α = 200° &nbsp;→&nbsp; b ≈ [3,49]"] },
       { art: "eigen", name: "Winkel am Einheitskreis darstellen", auftrag: "Stelle den Winkel mit dem Regler ein.", init: tfInitStell,
         html: tfStellHtml([{t:"b = <span class=\"frac\"><span class=\"fz\">3π</span><span class=\"fn\">4</span></span>",soll:[135]},{t:"b = <span class=\"frac\"><span class=\"fz\">7π</span><span class=\"fn\">6</span></span>",soll:[210]},{t:"b = <span class=\"frac\"><span class=\"fz\">5π</span><span class=\"fn\">3</span></span>",soll:[300]}],"bogen"),
         nach: "<p class=\"klein\">Wenn du fertig bist, tippe auf „Prüfen“.</p>" },
@@ -230,7 +234,11 @@ const BLATT = {
       { art: "luecke", name: "Für Profis", stern: true, auftrag: "Jetzt wird es knifflig.",
         items: [ "Ein Kreis hat den Radius r = 2 LE. Zum Winkel 90° gehört dort ein Bogen der Länge b ≈ [3,14] LE.",
                  "Bogenmaß ohne π: Zu b = 2,5 gehört der Winkel α ≈ [143]° (auf ganze Grad runden).",
-                 "Zu b = 1 gehört der Winkel α ≈ [57]°." ] }
+                 "Zu b = 1 gehört der Winkel α ≈ [57]°." ] },
+      { art: "luecke", name: "Für Superprofis ★★", auftrag: "Die Erde dreht sich in 24 Stunden einmal ganz um sich selbst. Der Fuchs steht am Äquator und dreht sich mit, ohne es zu merken.", nummern: false,
+        items: [ { s: "<b>a)</b> Um welchen Winkel dreht sich die Erde in 1 Stunde?", z: ["α = [15]°","b = {π/[12]}"] },
+                 { s: "<b>b)</b> Der Erdradius ist r ≈ 6370 km. Die Bogenlänge ist b · r. Wie weit reist der Fuchs in 1 Stunde? Runde auf ganze km.", z: ["≈ [1668|1667] km"] },
+                 { s: "<b>c)</b> Wie viele km sind das an einem ganzen Tag? Runde auf ganze km.", z: ["≈ [40024|40023|40025|40032] km"] } ] }
     ]},
     /* ───────────── Übung 2 · Z2 ───────────── */
     { reiter: "Z2 Einheitskreis", titel: "Sinus und Kosinus am Einheitskreis", aufgaben: [
@@ -255,7 +263,12 @@ const BLATT = {
       { art: "luecke", name: "Für Profis", stern: true, auftrag: "Zwischen 0° und 360° gibt es immer zwei Winkel mit demselben Sinuswert.",
         items: [ "sin α = 0,5 gilt für α₁ = [30]° und α₂ = [150]°.",
                  "Die beiden Punkte liegen ((*symmetrisch zur y-Achse|symmetrisch zur x-Achse)).",
-                 "cos α = 0,5 gilt für α₁ = [60]° und α₂ = [300]°." ] }
+                 "cos α = 0,5 gilt für α₁ = [60]° und α₂ = [300]°." ] },
+      { art: "luecke", name: "Für Superprofis ★★", auftrag: "Die Achse des Riesenrads (Radius 10 m) liegt 12 m über dem Boden. Die Gondel startet wieder ganz rechts. Ihre Höhe über dem Boden ist h = 12 m + 10 m · sin α.", nummern: false,
+        items: [ "<b>a)</b> Nach 150° ist die Gondel h = [17] m hoch.",
+                 "<b>b)</b> Nach 240° ist sie h ≈ [3,3|3,34] m hoch (eine Stelle nach dem Komma).",
+                 "<b>c)</b> Genau 17 m hoch ist sie bei α₁ = [30]° und α₂ = [150]°.",
+                 "<b>d)</b> Am tiefsten Punkt ist sie [2] m über dem Boden." ] }
     ]},
     /* ───────────── Übung 3 · Z3 ───────────── */
     { reiter: "Z3 Graphen", titel: "Die Graphen von Sinus und Kosinus zeichnen", aufgaben: [
@@ -278,7 +291,12 @@ const BLATT = {
       { art: "luecke", name: "Auf Papier", stern: true, auftrag: "Zeichne f(x) = sin x und g(x) = cos x im Intervall "+IV("0","2π")+" in ein Koordinatensystem auf Papier (1 LE = 1 cm). Kontrolliere dich dann selbst.",
         items: [ "Der Hochpunkt deines Sinusgraphen liegt bei x ≈ [1,6] cm.",
                  "Die beiden Graphen schneiden sich bei x ≈ [0,8] und bei x ≈ [3,9].",
-                 "Zwischen den beiden Schnittstellen liegt der ((*Sinusgraph|Kosinusgraph)) oben." ] }
+                 "Zwischen den beiden Schnittstellen liegt der ((*Sinusgraph|Kosinusgraph)) oben." ] },
+      { art: "luecke", name: "Für Superprofis ★★", auftrag: "Wo schneiden sich Sinus und Kosinus genau? Denke an den Einheitskreis: Dort sind x- und y-Koordinate von P gleich.", nummern: false,
+        items: [ "Der erste Schnittpunkt liegt bei x = {π/[4]}, also bei α = [45]°.",
+                 "Dort gilt sin x = cos x ≈ [0,71] (zwei Stellen nach dem Komma).",
+                 "Der zweite Schnittpunkt liegt bei x = {[5]π/4}. Dort sind beide Werte ((positiv|*negativ)).",
+                 "Im Intervall "+IV("0","4π")+" schneiden sich die Graphen [4]-mal." ] }
     ]},
     /* ───────────── Übung 4 · Z4 ───────────── */
     { reiter: "Z4 Eigenschaften", titel: "Eigenschaften der Sinus- und Kosinusfunktion", aufgaben: [
@@ -287,11 +305,11 @@ const BLATT = {
               tfTippHtml({f:"cos",t:"alle Nullstellen von g(x) = cos x",soll:[1,3]})+tfTippHtml({f:"cos",t:"alle Hochpunkte von g(x) = cos x",soll:[0,4]})+'</div>',
         nach: "<p class=\"klein\">Wenn du fertig bist, tippe auf „Prüfen“.</p>" },
       { art: "luecke", name: "Nullstellen, Hochpunkte, Tiefpunkte", auftrag: "Gib die Punkte im Intervall "+IV("0","2π")+" an.", nummern: false,
-        items: [ "Nullstellen von g(x) = cos x: &nbsp; x = {π/[2]} und x = {[3]π/[2]}",
-                 "Hochpunkt von f(x) = sin x: &nbsp; H( {π/[2]} | [1] )",
-                 "Tiefpunkt von f(x) = sin x: &nbsp; T( {[3]π/[2]} | [-1] )",
-                 "Tiefpunkt von g(x) = cos x: &nbsp; T( π | [-1] )",
-                 "Hochpunkte von g(x) = cos x: &nbsp; H( 0 | [1] ) und H( [2]π | [1] )" ] },
+        items: [ "Nullstellen von g(x) = cos x &nbsp;→&nbsp; x = {π/[2]} und x = {[3]π/[2]}",
+                 "Hochpunkt von f(x) = sin x &nbsp;→&nbsp; H( {π/[2]} | [1] )",
+                 "Tiefpunkt von f(x) = sin x &nbsp;→&nbsp; T( {[3]π/[2]} | [-1] )",
+                 "Tiefpunkt von g(x) = cos x &nbsp;→&nbsp; T( π | [-1] )",
+                 "Hochpunkte von g(x) = cos x &nbsp;→&nbsp; H( 0 | [1] ) und H( [2]π | [1] )" ] },
       { art: "tabelle", name: "Definitionsbereich, Wertebereich, Periode, Symmetrie", auftrag: "Wähle aus.", nummern: false,
         kopf: ["","f(x) = sin x","g(x) = cos x"],
         zeilen: [ ["Definitionsbereich","D = ((*ℝ|"+IV("−1","1")+"|"+IV("0","2π")+"))","D = ((*ℝ|"+IV("−1","1")+"|"+IV("0","2π")+"))"],
@@ -308,7 +326,12 @@ const BLATT = {
         items: [ "Die nächste Nullstelle von f(x) = sin x nach 2π liegt bei x = [3]π.",
                  "Die nächste Nullstelle von g(x) = cos x nach {3π/2} liegt bei x = {[5]π/2}.",
                  "Im Intervall "+IV("0","10π")+" hat f(x) = sin x genau [11] Nullstellen.",
-                 "sin {5π/2} = [1], denn {5π/2} = {π/2} + 2π." ] }
+                 "sin {5π/2} = [1], denn {5π/2} = {π/2} + 2π." ] },
+      { art: "luecke", name: "Für Superprofis ★★", auftrag: "Ein Blick über den Tellerrand: Funktionen, die mit Sinus und Kosinus verwandt sind.", nummern: false,
+        items: [ "<b>a)</b> Der Kosinusgraph ist der Sinusgraph, um {π/[2]} nach ((*links|rechts)) verschoben.",
+                 "<b>b)</b> h(x) = sin(2x) hat im Intervall "+IV("0","2π")+" genau [5] Nullstellen.",
+                 "<b>c)</b> Die Periode von h(x) = sin(2x) ist ((2π|*π|4π)).",
+                 "<b>d)</b> k(x) = 3 · sin x hat den Wertebereich W = "+IV("[-3]","[3]")+"." ] }
     ]}
   ]
 };
