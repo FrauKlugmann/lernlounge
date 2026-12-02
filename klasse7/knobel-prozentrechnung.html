@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Knobelprobleme – Prozentrechnung</title>
+<style>
+:root{color-scheme:light;--t:#0A7F8C;--td:#075E68;--tl:#DFF5F6}
+*{box-sizing:border-box}html{background:#fff}
+body{margin:0;background:#fff;color:#000;font-family:Arial,"Liberation Sans",Helvetica,sans-serif;font-size:18px;line-height:1.45;padding:14px 16px 28px}
+.wrap{max-width:900px;margin:0 auto}
+.oben{display:flex;justify-content:space-between;align-items:center;gap:.6em;flex-wrap:wrap;font-size:.8em;color:#5a5a5a;margin-bottom:.4em}
+.oben a{color:var(--td);font-weight:700;text-decoration:none;border:1.5px solid var(--t);border-radius:999px;padding:.25em .8em;background:var(--tl)}
+.kopf{background:var(--t);color:#fff;text-align:center;padding:.5em .6em .6em;border-radius:10px}
+.kopf small{display:block;letter-spacing:.08em;text-transform:uppercase;font-size:.7em;font-weight:700}
+.kopf h1{margin:.1em 0 0;font-size:1.55em}
+.liste{display:grid;gap:.8em;margin-top:1em}
+.kp{display:grid;grid-template-columns:auto 1fr auto;gap:.9em;align-items:center;border:2px solid var(--t);border-radius:10px;padding:.7em .9em;text-decoration:none;color:#000}
+.kp:hover{background:var(--tl)}
+.kp svg{width:54px;height:54px}
+.kp small{display:block;color:#444}
+.kp b{font-size:1.15em}
+.kp .st{font-weight:700;color:var(--td);text-align:right}
+.bald{color:#555;margin-top:1em}
+.fuss{text-align:right;font-size:.75em;color:#444;margin-top:1.4em}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="oben"><a href="index.html">← 7. Klasse</a><span>Emil-Petri-Schule Arnstadt</span></div>
+<div class="kopf"><small>Knobelproblem der Woche · Klasse 7</small><h1>Prozentrechnung</h1></div>
+<div class="liste">
+  <a class="kp" href="grundwert/knobelproblem.html" data-key="knobel-k7-grundwert-download-v2">
+    <svg viewBox="0 0 120 120" aria-hidden="true"><path class="p" d="M34 14 H86 V44 Q86 72 60 74 Q34 72 34 44 Z" fill="#D0D5DA"/><path class="s" d="M34 22 H16 Q14 50 38 54 M86 22 H104 Q106 50 82 54" fill="none" stroke="#D0D5DA" stroke-width="7"/><rect class="p" x="54" y="72" width="12" height="18" fill="#D0D5DA"/><rect x="36" y="90" width="48" height="14" rx="3" fill="#3A2A20"/><path d="M60 26 l5 11 12 1 -9 8 3 12 -11 -6 -11 6 3 -12 -9 -8 12 -1 Z" fill="#fff"/></svg>
+    <span><small>Grundwert</small><b>Der Download-Krimi</b></span>
+    <span class="st">Noch offen</span>
+  </a>
+</div>
+<p class="bald">Weitere Knobelprobleme folgen.</p>
+<p class="fuss">Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</p>
+</div>
+<script>
+(function(){
+var F={Gold:"#E0A100",Silber:"#9AA3AD",Bronze:"#B5702C"};
+[].forEach.call(document.querySelectorAll(".kp"),function(k){
+  try{
+    var s=JSON.parse(localStorage.getItem(k.dataset.key)||"null");
+    if(s&&s.fertig&&F[s.pokal]){
+      [].forEach.call(k.querySelectorAll(".p"),function(e){e.setAttribute("fill",F[s.pokal]);});
+      k.querySelector(".s").setAttribute("stroke",F[s.pokal]);
+      k.querySelector(".st").textContent="Pokal in "+s.pokal;
+    }
+  }catch(e){}
+});
+})();
+</script>
+</body>
+</html>
