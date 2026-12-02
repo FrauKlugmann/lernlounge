@@ -1,4 +1,13 @@
-<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>
+/* Lern-Lounge: Zurück-Knopf */
+.ll-oben{max-width:1080px;margin:0 auto;padding:10px 16px 0;box-sizing:border-box}
+.ll-leiste{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 4px}
+.ll-zurueck{font:700 16px/1.2 Arial,Helvetica,sans-serif;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:8px 16px;border-radius:999px;cursor:pointer;text-decoration:none;box-sizing:border-box;background:#fff;color:#1b1f20;border:2px solid #5a4a8a}
+.ll-zurueck:hover{background:#f1edfb}.ll-zurueck:focus-visible{outline:3px solid #1b1f20;outline-offset:2px}
+@media print{.ll-oben{display:none!important}}
+</style>
+</head><body><div class="ll-oben"><div class="ll-leiste"><a class="ll-zurueck" id="ll-zurueck" href="../" onclick="if(document.referrer&&document.referrer.indexOf(location.host)>-1&&history.length>1){history.back();return false;}">← Lern-Lounge</a></div></div>
+
 <title>Zeichenwerkstatt</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -687,5 +696,12 @@ let startCode=null;try{startCode=localStorage.getItem('zw-code')}catch(e){}
 const st0=startCode&&makeTask(startCode);
 if(st0){Object.assign(st,st0.sel);renderOpts();loadTask(st0)}else newTask();
 window.__zw={makeTask,ck,get task(){return task},setImage,makeSample,SHEET,V,s2i,i2s,fit,updateUI};
+</script>
+<script>
+(function(){
+  function still(){try{if('speechSynthesis' in window)speechSynthesis.cancel();}catch(e){}}
+  var z=document.getElementById('ll-zurueck');if(z)z.addEventListener('click',still);
+  window.addEventListener('pagehide',still);
+})();
 </script>
 </body></html>

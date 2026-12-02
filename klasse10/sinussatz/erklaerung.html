@@ -74,7 +74,17 @@ svg .seite.vglow{animation:vglow .9s ease-in-out infinite}
 input.f,.box{scroll-margin-top:150px}
 @media print{.videoctl{display:none!important}}
 </style>
-</head><body>
+<style>
+/* Lern-Lounge: Zurück-Knopf */
+.ll-oben{max-width:1080px;margin:0 auto;padding:10px 16px 0;box-sizing:border-box}
+.ll-leiste{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 4px}
+.ll-zurueck{font:700 16px/1.2 Arial,Helvetica,sans-serif;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:8px 16px;border-radius:999px;cursor:pointer;text-decoration:none;box-sizing:border-box;background:#fff;color:#1b1f20;border:2px solid #5a4a8a}
+.ll-zurueck:hover{background:#f1edfb}.ll-zurueck:focus-visible{outline:3px solid #1b1f20;outline-offset:2px}
+.ll-oben.ll-fix{position:fixed;left:12px;bottom:12px;z-index:2147483000;padding:0;margin:0;max-width:none;width:auto}.ll-fix .ll-leiste{margin:0}.ll-fix .ll-zurueck{box-shadow:0 3px 12px rgba(0,0,0,.3)}
+@media print{.ll-oben{display:none!important}}
+</style>
+</head><body><div class="ll-oben ll-fix"><div class="ll-leiste"><a class="ll-zurueck" id="ll-zurueck" href="../">← Lern-Lounge</a></div></div>
+
 <div class="bar"><button class="tab" data-p="z1">Z1</button><button class="tab" data-p="z2">Z2</button><button class="tab" data-p="z4">Z4</button>
 <span class="gr" title="Buchstabe ins gewählte Feld einsetzen"><button>α</button><button>β</button><button>γ</button><button>δ</button><button>ε</button><button>φ</button><button>κ</button><button>λ</button><button>μ</button><button>ρ</button><button>σ</button><button>τ</button><button>sin⁻¹</button></span>
 <span class="hinw">Seiten und Winkel antippen: blau → orange → grün (Paare färben)</span><span class="sp"></span><button id="clr1">Seite leeren</button><button id="clrA">Alles löschen</button></div>
@@ -311,4 +321,11 @@ document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',stopAlle
 window.addEventListener('pagehide',()=>{if(synth)synth.cancel();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&lauf&&!lauf.pausiert)pause();});
 })();
-</script></body></html>
+</script><script>
+(function(){
+  function still(){try{if('speechSynthesis' in window)speechSynthesis.cancel();}catch(e){}}
+  var z=document.getElementById('ll-zurueck');if(z)z.addEventListener('click',still);
+  window.addEventListener('pagehide',still);
+})();
+</script>
+</body></html>

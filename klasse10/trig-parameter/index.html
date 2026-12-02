@@ -562,7 +562,7 @@ function baueAufgabe(a,n){
 }
 function baueBlatt(u,i){
   const s=document.createElement("section");s.className="blatt";s.id="uebung"+(i+1);s.hidden=true;
-  s.innerHTML='<div class="titel">'+esc(u.titel)+'</div>'+u.aufgaben.map((a,k)=>baueAufgabe(a,k+1)).join("");
+  s.innerHTML='<div class="titel"><a class="ll-zurueck" href="../" aria-label="Zurück zur Lern-Lounge 10. Klasse">← Zurück</a><span>'+esc(u.titel)+'</span><button type="button" class="ll-spick" aria-haspopup="dialog">Spickzettel</button></div>'+u.aufgaben.map((a,k)=>baueAufgabe(a,k+1)).join("");
   binde(s);const K=s.querySelectorAll("section.kasten");u.aufgaben.forEach((a,k)=>{if(typeof a.init==="function")a.init(K[k]);});return s;
 }
 
@@ -760,7 +760,28 @@ addEventListener('resize',()=>{for(const k in linien)linien[k]=[];zeichne()});
 
 zeichne();
 })();
-</script><!-- ═══ BAUSTEIN „Kopieren · Für OneNote drucken · Merkfunktion“ für Übungen nach dem Übungsblatt-Motor ═══
+</script><style>
+.titel{position:relative;display:flex;align-items:center;justify-content:center;gap:.6em;min-height:2.3em;padding-left:6.2em!important;padding-right:7.6em!important}
+.ll-zurueck,.ll-spick{position:absolute;top:50%;transform:translateY(-50%);font:700 .62em/1 Arial,sans-serif;text-decoration:none;cursor:pointer;border-radius:999px;padding:.6em 1.1em;white-space:nowrap}
+.ll-zurueck{left:.5em;color:#00805F;background:#fff;border:2px solid #fff}
+.ll-spick{right:.5em;color:#fff;background:#C62828;border:2px solid #fff;box-shadow:0 0 0 2px #C62828,0 2px 8px rgba(0,0,0,.35)}
+.ll-zurueck:hover{background:#D3F2E5}.ll-spick:hover{background:#A31515}
+.ll-zurueck:focus-visible,.ll-spick:focus-visible{outline:3px solid #FFE873;outline-offset:2px}
+@media (max-width:620px){.titel{flex-direction:column;padding:.4em .5em!important}.ll-zurueck,.ll-spick{position:static;transform:none}}
+.ll-pop{position:fixed;inset:0;z-index:999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:14px}
+.ll-pop[hidden]{display:none!important}
+.ll-box{width:min(1080px,100%);height:min(92vh,100%);background:#fff;border-radius:10px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 0 30px rgba(0,0,0,.4)}
+.ll-zu{align-self:flex-end;margin:8px 10px;font:700 15px Arial,sans-serif;color:#fff;background:#C62828;border:0;border-radius:999px;padding:8px 16px;cursor:pointer}
+.ll-box iframe{flex:1;width:100%;border:0;border-top:1px solid #ddd}
+@media print{.ll-zurueck,.ll-spick,.ll-pop{display:none!important}.titel{padding:.35em .5em!important}}
+</style>
+<div class="ll-pop" id="llpop" hidden><div class="ll-box" role="dialog" aria-modal="true" aria-label="Spickzettel"><button type="button" class="ll-zu" id="llzu">✕ Schließen</button><iframe id="llframe" title="Spickzettel"></iframe></div></div>
+<script>(function(){var o=document.getElementById("llpop"),f=document.getElementById("llframe"),last=null;
+function zu(){o.hidden=true;f.removeAttribute("src");document.body.style.overflow="";if(last)last.focus();}
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".ll-spick");if(!b)return;last=b;f.src="spickzettel.html";o.hidden=false;document.body.style.overflow="hidden";document.getElementById("llzu").focus();});
+document.getElementById("llzu").addEventListener("click",zu);o.addEventListener("click",function(e){if(e.target===o)zu();});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!o.hidden)zu();});})();</script>
+<!-- ═══ BAUSTEIN „Kopieren · Für OneNote drucken · Merkfunktion“ für Übungen nach dem Übungsblatt-Motor ═══
      Unverändert direkt vor </body> einsetzen (Stand 27.11.2026). -->
 <!-- ═══ Für OneNote drucken (Lern-Lounge) ═══ -->
 <style>

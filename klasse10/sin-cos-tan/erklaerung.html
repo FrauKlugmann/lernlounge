@@ -84,7 +84,17 @@ svg .seite.vglow{animation:vglow .9s ease-in-out infinite}
 @keyframes vglow{50%{stroke-width:10}}
 input.f,.box{scroll-margin-top:150px}
 @media print{.videoctl{display:none!important}}
-</style></head><body>
+</style><style>
+/* Lern-Lounge: Zurück-Knopf */
+.ll-oben{max-width:1080px;margin:0 auto;padding:10px 16px 0;box-sizing:border-box}
+.ll-leiste{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 4px}
+.ll-zurueck{font:700 16px/1.2 Arial,Helvetica,sans-serif;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:8px 16px;border-radius:999px;cursor:pointer;text-decoration:none;box-sizing:border-box;background:#fff;color:#1b1f20;border:2px solid #5a4a8a}
+.ll-zurueck:hover{background:#f1edfb}.ll-zurueck:focus-visible{outline:3px solid #1b1f20;outline-offset:2px}
+.ll-oben.ll-fix{position:fixed;left:12px;bottom:12px;z-index:2147483000;padding:0;margin:0;max-width:none;width:auto}.ll-fix .ll-leiste{margin:0}.ll-fix .ll-zurueck{box-shadow:0 3px 12px rgba(0,0,0,.3)}
+@media print{.ll-oben{display:none!important}}
+</style>
+</head><body><div class="ll-oben ll-fix"><div class="ll-leiste"><a class="ll-zurueck" id="ll-zurueck" href="../">← Lern-Lounge</a></div></div>
+
 <div class="bar"><button class="tab" data-p="z1">Z1 + Z2</button><button class="tab" data-p="z3">Z3</button><button class="tab" data-p="z4">Z4</button><span class="hinw">Seiten antippen: <b style="color:#C62828">rot</b> = Hypotenuse, <b style="color:#1565C0">blau</b> = Gegenkathete, <b style="color:#2E7D32">grün</b> = Ankathete</span><span class="sp"></span><button id="clr1">Seite leeren</button><button id="clrA">Alles löschen</button></div>
 <div class="wrap"><section class="page" id="z1"><div class="title">Gegenkathete, Ankathete und Sinus</div>
 <div class="zn">Z1 · Ich kann die Begriffe Hypotenuse, Ankathete und Gegenkathete korrekt zuordnen.<br>Z2 · Ich kann den Sinus zu einem Winkel korrekt aufstellen und zu Berechnungen nutzen.</div>
@@ -481,4 +491,11 @@ document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',stopAlle
 window.addEventListener('pagehide',()=>{if(synth)synth.cancel();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&lauf&&!lauf.pausiert)pause();});
 })();
-</script></body></html>
+</script><script>
+(function(){
+  function still(){try{if('speechSynthesis' in window)speechSynthesis.cancel();}catch(e){}}
+  var z=document.getElementById('ll-zurueck');if(z)z.addEventListener('click',still);
+  window.addEventListener('pagehide',still);
+})();
+</script>
+</body></html>

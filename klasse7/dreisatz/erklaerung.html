@@ -68,8 +68,17 @@ svg .seite.vglow{animation:vglow .9s ease-in-out infinite}
 input.f,.kasten{scroll-margin-top:150px}
 @media print{.videoctl{display:none!important}}
 </style>
+<style>
+/* Lern-Lounge: Zurück-Knopf */
+.ll-oben{max-width:1080px;margin:0 auto;padding:10px 16px 0;box-sizing:border-box}
+.ll-leiste{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 4px}
+.ll-zurueck{font:700 16px/1.2 Arial,Helvetica,sans-serif;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:8px 16px;border-radius:999px;cursor:pointer;text-decoration:none;box-sizing:border-box;background:#fff;color:#1b1f20;border:2px solid #5a4a8a}
+.ll-zurueck:hover{background:#f1edfb}.ll-zurueck:focus-visible{outline:3px solid #1b1f20;outline-offset:2px}
+@media print{.ll-oben{display:none!important}}
+</style>
 </head>
-<body><main class="blatt page" id="z1">
+<body><div class="ll-oben"><div class="ll-leiste"><a class="ll-zurueck" id="ll-zurueck" href="../">← Lern-Lounge</a></div></div>
+<main class="blatt page" id="z1">
 <h1 class="titel">Der Dreisatz</h1>
 <div class="kopf"><p class="ziel">Z1 · Zuordnungen mit dem Dreisatz lösen</p><button type="button" id="leeren" class="knopf-oben">Seite leeren</button></div>
 <section class="kasten" style="--c:var(--prop);--ch:var(--prop-hell)">
@@ -254,4 +263,11 @@ document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',stopAlle
 window.addEventListener('pagehide',()=>{if(synth)synth.cancel();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&lauf&&!lauf.pausiert)pause();});
 })();</script>
+<script>
+(function(){
+  function still(){try{if('speechSynthesis' in window)speechSynthesis.cancel();}catch(e){}}
+  var z=document.getElementById('ll-zurueck');if(z)z.addEventListener('click',still);
+  window.addEventListener('pagehide',still);
+})();
+</script>
 </body></html>

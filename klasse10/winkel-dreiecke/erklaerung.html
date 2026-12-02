@@ -4,8 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<style>
+/* Lern-Lounge: Zurück-Knopf */
+.ll-oben{max-width:1080px;margin:0 auto;padding:10px 16px 0;box-sizing:border-box}
+.ll-leiste{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 4px}
+.ll-zurueck{font:700 16px/1.2 Arial,Helvetica,sans-serif;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:8px 16px;border-radius:999px;cursor:pointer;text-decoration:none;box-sizing:border-box;background:#fff;color:#1b1f20;border:2px solid #5a4a8a}
+.ll-zurueck:hover{background:#f1edfb}.ll-zurueck:focus-visible{outline:3px solid #1b1f20;outline-offset:2px}
+@media print{.ll-oben{display:none!important}}
+</style>
 </head>
-<body>
+<body><div class="ll-oben"><div class="ll-leiste"><a class="ll-zurueck" id="ll-zurueck" href="../">← Lern-Lounge</a></div></div>
+
 <title>Winkel und Dreiecke</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
@@ -511,6 +520,13 @@ stop.addEventListener('click',beenden);
 document.querySelectorAll('nav [data-tab]').forEach(btn=>btn.addEventListener('click',()=>{if(internalTab)return;const c=Number(btn.dataset.tab.slice(1));if(aktiv)starten(c);else{currentChapter=c;status.textContent='Kapitel '+c+' · '+names[c-1]+' – mit „Erklärung starten“ abspielen.';}}));
 window.addEventListener('pagehide',()=>{try{synth&&synth.cancel();}catch(e){}});
 if(synth){synth.getVoices();synth.addEventListener&&synth.addEventListener('voiceschanged',voice);}
+})();
+</script>
+<script>
+(function(){
+  function still(){try{if('speechSynthesis' in window)speechSynthesis.cancel();}catch(e){}}
+  var z=document.getElementById('ll-zurueck');if(z)z.addEventListener('click',still);
+  window.addEventListener('pagehide',still);
 })();
 </script>
 </body>
