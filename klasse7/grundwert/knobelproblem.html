@@ -73,6 +73,14 @@ body{margin:0;background:#fff;color:#000;font-family:Arial,"Liberation Sans",Hel
 .lsg .abk{color:var(--td);border:1.5px dashed var(--t);border-radius:8px;padding:.4em .7em;margin-top:.7em}
 .unten{display:flex;justify-content:space-between;align-items:center;gap:.6em;flex-wrap:wrap;margin-top:1em}
 .fuss{text-align:right;font-size:.75em;color:#444;margin-top:1.2em}
+.bild{margin:.9em 0 .3em;text-align:center}.bild svg{max-width:100%;height:auto}
+.bild text{font-family:Arial,Helvetica,sans-serif}
+.zettel{display:flex;gap:.8em;flex-wrap:wrap;justify-content:center}
+.zettel>div{border:2px solid #222;border-radius:10px;padding:.5em .8em;min-width:8.5em;background:#fff;text-align:center}
+.zettel b{display:block}.zettel .w{font-size:1.3em;font-weight:700}
+.zettel small{display:block;color:#444}
+.tab{border-collapse:collapse;margin:0 auto}.tab th,.tab td{border:1.5px solid #000;padding:.3em .8em;text-align:center}.tab th{background:#E6E6E6}
+.wahl{display:inline-flex;flex-wrap:wrap;gap:.3em}.wahl button{margin-right:0;padding:0 .7em}
 @media (max-width:560px){.story{grid-template-columns:1fr}.story svg.fuchs{width:70px}}
 @media print{.knopf,.sprech,.oben a,.unten{display:none!important}}
 </style>
@@ -81,12 +89,12 @@ body{margin:0;background:#fff;color:#000;font-family:Arial,"Liberation Sans",Hel
 <div class="wrap">
 
 <div class="oben">
-  <a href="../knobel-prozentrechnung.html">← Knobelprobleme</a>
+  <a href="../index.html">← Lern-Lounge</a>
   <span>Emil-Petri-Schule Arnstadt</span>
 </div>
 
 <div class="kopf">
-  <small>Knobelproblem der Woche · Klasse 7 · Grundwert</small>
+  <small>Knobelproblem der Woche · Klasse 7 · Prozentrechnung · Grundwert</small>
   <h1>Der Download-Krimi</h1>
 </div>
 
@@ -113,20 +121,16 @@ body{margin:0;background:#fff;color:#000;font-family:Arial,"Liberation Sans",Hel
     </div>
   </div>
 
-  <div class="handys">
-    <div class="handy"><div class="uhr">16:00 Uhr</div><div class="spiel">Wald Royale wird geladen</div><div class="balken"><i data-w="20"></i></div><div class="proz">20 %</div><div class="spiel">12 GB geladen</div></div>
-    <div class="handy"><div class="uhr">16:12 Uhr</div><div class="spiel">Wald Royale wird geladen</div><div class="balken"><i data-w="35"></i></div><div class="proz">35 %</div></div>
-  </div>
-
+  <div class="bild"><div class="handys" style="margin:0"><div class="handy"><div class="uhr">16:00 Uhr</div><div class="spiel">Wald Royale wird geladen</div><div class="balken"><i data-w="20"></i></div><div class="proz">20 %</div><div class="spiel">12 GB geladen</div></div><div class="handy"><div class="uhr">16:12 Uhr</div><div class="spiel">Wald Royale wird geladen</div><div class="balken"><i data-w="35"></i></div><div class="proz">35 %</div></div></div></div>
   <p class="frage">Ist das Spiel fertig, bevor der Fuchs um 18:00 Uhr los muss?</p>
 </div>
 
 <div class="block">
   <h2><span>Deine Ergebnisse</span><span class="pokalinfo" id="pokalinfo"></span></h2>
-  <div>
-    <div class="zeile"><label for="gb">Das ganze Spiel ist so groß:</label><input class="ein" id="gb" inputmode="decimal" autocomplete="off"> GB</div>
+  <div id="haupt">
+    <div class="zeile"><label for="gb">Das ganze Spiel ist so groß:</label><span><input class="ein" id="gb" inputmode="decimal" autocomplete="off"> GB</span></div>
     <div class="zeile"><label for="sh">Der Fuchs hat den Download gestartet um:</label><span><input class="ein kurz" id="sh" inputmode="numeric" autocomplete="off" aria-label="Stunde"> : <input class="ein kurz" id="sm" inputmode="numeric" autocomplete="off" aria-label="Minute"> Uhr</span></div>
-    <div class="zeile"><label for="hh">Der Download ist fertig um:</label><span><input class="ein kurz" id="hh" inputmode="numeric" autocomplete="off" aria-label="Stunde"> : <input class="ein kurz" id="mm" inputmode="numeric" autocomplete="off" aria-label="Minute"> Uhr</span></div>
+    <div class="zeile"><label for="hh">Der Download ist fertig um:</label><span><input class="ein kurz" id="hh" inputmode="numeric" autocomplete="off" aria-label="Stunde"> : <input class="ein kurz" id="hm" inputmode="numeric" autocomplete="off" aria-label="Minute"> Uhr</span></div>
     <div class="zeile"><label>Schafft es der Fuchs?</label><span class="wahl" id="ja"><button type="button" data-v="ja">Ja</button><button type="button" data-v="nein">Nein</button></span></div>
     <div class="zeile"><input class="ein satz" id="satz" placeholder="Antwortsatz" autocomplete="off" aria-label="Antwortsatz"></div>
     <button class="knopf" id="pruef" type="button">Prüfen</button>
@@ -166,8 +170,8 @@ body{margin:0;background:#fff;color:#000;font-family:Arial,"Liberation Sans",Hel
   <h2><span>Zugabe für Unermüdliche ★★</span></h2>
   <div>
     <p>Es ist 17:00 Uhr. Der Fuchs schaut noch einmal auf sein Handy.</p>
-    <div class="zeile"><label for="zp">Um 17:00 Uhr zeigt der Balken:</label><input class="ein" id="zp" inputmode="decimal" autocomplete="off"> %</div>
-    <div class="zeile"><label for="zg">Dann fehlen noch:</label><input class="ein" id="zg" inputmode="decimal" autocomplete="off"> GB</div>
+    <div class="zeile"><label for="zp">Um 17:00 Uhr zeigt der Balken:</label><span><input class="ein" id="zp" inputmode="decimal" autocomplete="off"> %</span></div>
+    <div class="zeile"><label for="zg">Dann fehlen noch:</label><span><input class="ein" id="zg" inputmode="decimal" autocomplete="off"> GB</span></div>
     <button class="knopf" id="pruef2" type="button">Prüfen</button>
     <p class="meld" id="meld2" aria-live="polite"></p>
   </div>
@@ -190,11 +194,13 @@ body{margin:0;background:#fff;color:#000;font-family:Arial,"Liberation Sans",Hel
     <h3>Antwort</h3>
     <p>Ja. Der Download ist um 17:56 Uhr fertig. Das sind 4 Minuten vor 18:00 Uhr.</p>
     <p class="abk"><b>Fuchs-Abkürzung im Kopf:</b> 15 % ≙ 12 min &nbsp;→&nbsp; 5 % ≙ 4 min &nbsp;→&nbsp; 100 % ≙ 80 min</p>
+
     <div id="lsgbonus" hidden>
       <h3>Zugabe</h3>
-      <p>Von 16:12 Uhr bis 17:00 Uhr sind es 48 min. Halb so schnell, das zählt wie 24 min bei normalem Tempo.</p>
-      <p><span class="frac"><span>80</span><span>100 %</span></span> = <span class="frac"><span>24</span><span>x</span></span> &nbsp;→&nbsp; x = <span class="frac"><span>24 · 100</span><span>80</span></span> = 30 &nbsp;→&nbsp; 35 % + 30 % = 65 %</p>
-      <p>Es fehlen: 100 % − 65 % = 35 % &nbsp;→&nbsp; 0,35 · 60 GB = 21 GB</p>
+    <p>Von 16:12 Uhr bis 17:00 Uhr sind es 48 min. Halb so schnell, das zählt wie 24 min bei normalem Tempo.</p>
+    <p><span class="frac"><span>80</span><span>100 %</span></span> = <span class="frac"><span>24</span><span>x</span></span> &nbsp;→&nbsp; x = <span class="frac"><span>24 · 100</span><span>80</span></span> = 30 &nbsp;→&nbsp; 35 % + 30 % = 65 %</p>
+    <p>Es fehlen: 100 % − 65 % = 35 % &nbsp;→&nbsp; 0,35 · 60 GB = 21 GB</p>
+
     </div>
   </div>
 </div>
@@ -214,10 +220,10 @@ body{margin:0;background:#fff;color:#000;font-family:Arial,"Liberation Sans",Hel
 (function(){
 "use strict";
 var KEY="knobel-k7-grundwert-download-v2";
-var SOLL={gb:60,sh:15,sm:44,hh:17,mm:56,ja:"ja"}, SOLL2={zp:65,zg:21}, TMAX=5;
-var S={v:{},n:{},tipps:0,checks:0,fertig:false,pokal:null,bonus:false,frei:false,lsg:false};
+var SOLL={"gb": {"t": "z", "s": 60, "tol": 0}, "sh": {"t": "z", "s": 15, "tol": 0}, "sm": {"t": "z", "s": 44, "tol": 0}, "hh": {"t": "z", "s": 17, "tol": 0}, "hm": {"t": "z", "s": 56, "tol": 0}, "ja": {"t": "w", "s": "ja"}}, SOLL2={"zp": {"t": "z", "s": 65, "tol": 0}, "zg": {"t": "z", "s": 21, "tol": 0}}, TMAX=5;
+var S={v:{},n:{},g:{},tipps:0,checks:0,fertig:false,pokal:null,bonus:false,frei:false,lsg:false};
 var $=function(id){return document.getElementById(id);};
-try{var a=JSON.parse(localStorage.getItem(KEY)||"null");if(a&&a.v)S=a;}catch(e){}
+try{var a=JSON.parse(localStorage.getItem(KEY)||"null");if(a&&a.v){S=a;S.g=S.g||{};}}catch(e){}
 function merk(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 function zahl(t){t=String(t||"").trim().replace(",",".");if(t===""||isNaN(t))return null;return Number(t);}
 
@@ -229,7 +235,7 @@ $("sprech").addEventListener("click",function(){
   try{
     var sy=window.speechSynthesis;if(!sy)return;
     if(sy.speaking){sy.cancel();return;}
-    var u=new SpeechSynthesisUtterance($("storytext").textContent.replace("Zuerst","Um 16 Uhr zeigt der Balken 20 Prozent, 12 Gigabyte sind geladen. Um 16 Uhr 12 zeigt er 35 Prozent. Zuerst")+" Ist das Spiel fertig, bevor der Fuchs um 18 Uhr los muss?");
+    var u=new SpeechSynthesisUtterance("Der Fuchs lädt das neue Spiel Wald Royale herunter. Um 16 Uhr zeigt der Balken 20 Prozent, 12 Gigabyte sind geladen. Um 16 Uhr 12 zeigt er 35 Prozent. Zuerst läuft der Download gleichmäßig. Um 16 Uhr 12 startet seine Schwester einen Film. Ab jetzt lädt das Spiel nur noch halb so schnell. Um 18 Uhr muss der Fuchs zum Fußballtraining los. Ist das Spiel fertig, bevor der Fuchs um 18 Uhr los muss?");
     u.lang="de-DE";u.rate=0.9;sy.speak(u);
   }catch(e){}
 });
@@ -237,10 +243,10 @@ $("sprech").addEventListener("click",function(){
 /* Stern wird Malpunkt */
 $("satz").addEventListener("input",function(){if(this.value.indexOf("*")>=0)this.value=this.value.replace(/\*/g,"·");S.v.satz=this.value;merk();});
 
-/* Auswahl Ja/Nein */
-[].forEach.call($("ja").children,function(b){b.addEventListener("click",function(){
-  if($("ja").dataset.fest)return;S.v.ja=b.dataset.v;zeigWahl();merk();});});
-function zeigWahl(){[].forEach.call($("ja").children,function(b){b.classList.toggle("an",S.v.ja===b.dataset.v);});}
+/* Auswahl */
+[].forEach.call(document.querySelectorAll(".wahl"),function(w){[].forEach.call(w.children,function(b){b.addEventListener("click",function(){
+  if(w.dataset.fest)return;S.v[w.id]=b.dataset.v;zeigWahl();merk();});});});
+function zeigWahl(){[].forEach.call(document.querySelectorAll(".wahl"),function(w){[].forEach.call(w.children,function(b){b.classList.toggle("an",S.v[w.id]===b.dataset.v);});});}
 
 function pokalName(t){return t<=1?"Gold":(t<=3?"Silber":"Bronze");}
 function zeigPokalinfo(){
@@ -263,21 +269,23 @@ $("tippbtn").addEventListener("click",function(){if(S.tipps<TMAX){S.tipps++;merk
 function pruefe(soll,meldId){
   var alle=true,leer=false,gelb=false;
   Object.keys(soll).forEach(function(id){
-    var el=$(id),ok;
-    if(id==="ja"){
-      if(!S.v.ja){leer=true;alle=false;return;}
-      ok=S.v.ja===soll.ja;
+    var el=$(id),ok,so=soll[id];
+    if(so.t==="w"){
+      if(el.dataset.fest)return;
+      if(!S.v[id]){leer=true;alle=false;return;}
+      ok=S.v[id]===so.s;
       [].forEach.call(el.children,function(b){b.classList.remove("ok","gelb","rot");
-        if(b.dataset.v===S.v.ja)b.classList.add(ok?"ok":((S.n.ja||0)===0?"gelb":"rot"));});
-      if(ok){el.dataset.fest="1";}else{if((S.n.ja||0)===0)gelb=true;S.n.ja=(S.n.ja||0)+1;alle=false;}
+        if(b.dataset.v===S.v[id])b.classList.add(ok?"ok":((S.n[id]||0)===0?"gelb":"rot"));});
+      if(ok){el.dataset.fest="1";}else{if((S.n[id]||0)===0)gelb=true;S.n[id]=(S.n[id]||0)+1;alle=false;}
       return;
     }
+    if(el.disabled)return;
     S.v[id]=el.value;
     var z=zahl(el.value);
-    if(z===null){leer=true;alle=false;el.classList.remove("ok","gelb","rot");return;}
-    ok=Math.abs(z-soll[id])<1e-9;
     el.classList.remove("ok","gelb","rot");
-    if(ok){el.classList.add("ok");el.disabled=true;}
+    if(z===null){leer=true;alle=false;return;}
+    ok=Math.abs(z-so.s)<=(so.tol||0)+1e-9;
+    if(ok){el.classList.add("ok");el.disabled=true;S.g[id]=1;}
     else{if((S.n[id]||0)===0){el.classList.add("gelb");gelb=true;}else el.classList.add("rot");S.n[id]=(S.n[id]||0)+1;alle=false;}
   });
   var m=$(meldId);
@@ -340,17 +348,19 @@ $("neu").addEventListener("click",function(){
 });
 
 /* Enter springt weiter */
-var felder=["gb","sh","sm","hh","mm","satz"];
+var felder=Object.keys(SOLL).filter(function(i){return SOLL[i].t!=="w";}).concat(["satz"]);
 felder.forEach(function(id,i){$(id).addEventListener("keydown",function(e){if(e.key==="Enter"){var n=$(felder[i+1]);if(n&&!n.disabled)n.focus();else $("pruef").focus();}});});
 
 /* Stand wiederherstellen */
-["gb","sh","sm","hh","mm","zp","zg","satz"].forEach(function(id){
-  if(S.v[id]!=null)$(id).value=S.v[id];
-  var soll=SOLL[id]!=null?SOLL[id]:SOLL2[id];
-  if(soll!=null&&zahl($(id).value)===soll&&(S.n[id]!=null||S.fertig||S.bonusfertig||S.checks>0)){$(id).classList.add("ok");$(id).disabled=true;}
-});
+[SOLL,SOLL2].forEach(function(so){Object.keys(so).forEach(function(id){
+  var el=$(id);
+  if(so[id].t==="w"){if(S.v[id]===so[id].s&&(S.n[id]!=null||S.fertig)&&(so===SOLL?S.fertig||S.checks>0:S.bonusfertig)){el.dataset.fest="1";[].forEach.call(el.children,function(b){if(b.dataset.v===so[id].s)b.classList.add("ok");});}return;}
+  if(S.v[id]!=null)el.value=S.v[id];
+  if(S.g[id]){el.classList.add("ok");el.disabled=true;}
+});});
+if(S.v.satz!=null)$("satz").value=S.v.satz;
 zeigWahl();
-if(S.fertig){$("ja").dataset.fest="1";[].forEach.call($("ja").children,function(b){if(b.dataset.v==="ja")b.classList.add("ok");});sieg(false);}
+if(S.fertig){[].forEach.call(document.querySelectorAll("#haupt .wahl"),function(w){w.dataset.fest="1";[].forEach.call(w.children,function(b){if(b.dataset.v===SOLL[w.id].s)b.classList.add("ok");});});sieg(false);}
 if(S.frei)$("bonusblock").hidden=false;
 if(S.bonusfertig)$("meld2").textContent="Stark! Auch die Zugabe ist geknackt.";
 zeigTipps();
