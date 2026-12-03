@@ -1,0 +1,335 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Erklärvideo · Zufallsexperimente</title><style>
+:root{--g:#00805F;--gl:#D3F2E5}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#000;font-family:Arial,"Liberation Sans",Helvetica,sans-serif}
+.page{font-size:var(--fs);line-height:1.35}
+.title{background:var(--g);color:#fff;font-weight:bold;font-size:1.45em;padding:.35em .7em;border-radius:3px}
+.zn{font-weight:bold;font-size:.95em;padding:.3em .1em .45em}
+.box{border:2px solid var(--g);border-radius:4px;margin:0 0 .55em;break-inside:avoid}
+.box>h3{background:var(--gl);margin:0;padding:.2em .6em;font-size:1em;border-bottom:2px solid var(--g);display:flex;align-items:center;justify-content:space-between}
+.box .in{padding:.4em .6em .45em}
+.box p{margin:.25em 0}
+.f{display:inline-block;vertical-align:baseline;border:0;border-bottom:1.5px solid #222;height:1.45em;min-width:1em;margin:0 .12em;padding:0 .1em;font:inherit;text-align:center;background:transparent;border-radius:0;color:#1565C0;font-weight:bold;outline:none}
+.f.rot{color:#C62828!important;-webkit-text-fill-color:#C62828;opacity:1}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55em}
+.card{border:1.5px solid var(--g);border-radius:6px;padding:.3em .5em .45em}
+.card h4{margin:0 0 .3em;font-size:1em;color:var(--g);border-bottom:1.5px solid var(--gl);padding-bottom:.15em}
+.card h4 b{font-size:1.05em}
+.chip{display:block;margin:.35em 0}
+.formel{margin:.4em 0;padding:.35em .5em;background:#f2f2f2;border-radius:5px;font-weight:bold;text-align:center;line-height:1.9}
+.formel.riesig{font-size:1.45em;line-height:1.5;border:2px solid var(--g);background:#fffdf0}
+.fz{margin-top:.45em;border:1.5px dashed var(--g);border-radius:6px;padding:.3em .6em;text-align:center;font-weight:bold;background:#fffdf0;font-size:.95em}
+.klein{font-size:.85em;color:#333;font-weight:normal}
+.bsp{display:flex;gap:.8em;align-items:center}
+.bsp>div:not(.fig){flex:1;min-width:0}
+.bsp.col{flex-direction:column;align-items:flex-start}
+.bsp.col .fig{align-self:center}
+.fig{text-align:center;line-height:0}
+.fig svg{touch-action:manipulation;width:var(--w);max-width:100%}
+.sg{display:none}
+svg.s1 .sg1{display:inline}svg.s2 .sg2{display:inline}svg.s3 .sg3{display:inline}svg.s4 .sg4{display:inline}svg.s5 .sg5{display:inline}
+.dynctl.schritte{line-height:1.3}.dynctl.schritte button{min-width:2.4em}
+@media screen{.fig svg{width:calc(var(--w)*1.35)}}
+svg .hl{paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+.zl{margin:.5em 0;line-height:2.1}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .15em;line-height:1.15}
+.nu{border-bottom:1.5px solid currentColor;padding:0 .2em .1em}.nu .f,.de .f{border-bottom:0;height:1.25em;background:#f3f6fa}.de{padding:.1em .2em 0}
+.tb{border-collapse:collapse;width:100%}
+.tb th,.tb td{border:1px solid #000;padding:.2em .3em;text-align:center}
+.tb th{background:#F2F2F2}
+.dynctl{display:flex;flex-wrap:wrap;gap:.4em;align-items:center;justify-content:center;margin-top:.35em;font-size:.9em}
+.dynctl button{font:inherit;border:1.5px solid var(--g);background:#fff;border-radius:6px;padding:.2em .7em;cursor:pointer}
+.dynctl button.on{background:var(--g);color:#fff;font-weight:bold}
+.dynctl label{display:flex;align-items:center;gap:.4em;font-weight:bold}
+.dynctl input{width:13em;accent-color:#1565C0}
+.dval{display:inline-block;min-width:3.2em;text-align:center}
+.stern{border:1.5px dashed var(--g);border-radius:6px;padding:.35em .6em;background:#fffdf0}
+.foot{text-align:right;font-style:italic;color:#555;font-size:.75em;margin-top:.3em}
+.lsgfig,.kurve{display:none}
+.box.lsgan .lsgfig,.kfig.kurvean .kurve{display:inline}
+.klickg{cursor:crosshair}
+button.lsg{font:inherit;font-size:.8em;font-weight:bold;background:#C62828;color:#fff;border:0;border-radius:6px;padding:.25em .8em;cursor:pointer}
+button.kbtn{display:block;margin:.3em auto 0;font:inherit;font-size:.8em;line-height:1.3;border:1.5px solid var(--g);background:#fff;border-radius:6px;padding:.25em .8em;cursor:pointer}
+@media screen{
+ :root{--fs:19px}
+ .bar{position:sticky;top:0;z-index:10;background:#fff;border-bottom:2px solid #ddd;padding:8px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+ .bar button{font:inherit;font-size:16px;border:2px solid var(--g);background:#fff;color:#000;border-radius:8px;padding:8px 16px;cursor:pointer}
+ .bar .tab.on{background:var(--g);color:#fff;font-weight:bold}
+ .bar .sp{flex:1}.bar .hinw{font-size:14px;color:#555}
+ .bar button.warn{background:#C62828;border-color:#C62828;color:#fff;font-weight:bold}
+ .bar .gr button{padding:6px 10px;font-size:17px;min-width:2.2em}
+ .bar .gr{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+ .wrap{max-width:1050px;margin:0 auto;padding:14px 18px 40px}
+ .page{display:none}.page.on{display:block}
+ input.f:focus{background:#FFFDE7;box-shadow:0 0 0 2px #FDD835}
+ @media (max-width:760px){.grid2{grid-template-columns:1fr!important}}
+}
+@page{size:A4;margin:1.0cm 1.5cm 0.9cm 2.5cm}
+@page :left{margin-left:1.5cm;margin-right:2.5cm}
+@page :right{margin-left:2.5cm;margin-right:1.5cm}
+@media print{
+ :root{--fs:12.6px}
+ .bar,button.lsg,button.kbtn,.eigen,.videoctl,.dynctl{display:none!important}.wrap{padding:0;max-width:none}
+ .page{display:block!important;break-after:page;page-break-after:always}
+ .page:last-of-type{break-after:auto;page-break-after:auto}
+ .f{color:#000}.nu .f,.de .f{background:transparent}
+ .lsgfig,.kurve{display:none!important}
+ .zl{margin:.3em 0;line-height:1.9}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.55em}
+.chip{display:block;margin:.35em 0}
+.nr{display:inline-block;width:1.35em;height:1.35em;line-height:1.35em;border-radius:50%;background:var(--g);color:#fff;text-align:center;font-weight:bold;font-size:.85em;margin-right:.3em}
+.f.cb{border-bottom-color:#1565C0}.f.co{border-bottom-color:#C2410C}.f.cg{border-bottom-color:#555}
+.mb{font-weight:bold}
+.cB{color:#1565C0}.cO{color:#C2410C}.cG{color:#555}
+.lbl{display:inline-block;font-weight:bold;border-radius:4px;padding:0 .35em;color:#fff;font-size:.85em}
+.lbl.b{background:#1565C0}.lbl.o{background:#C2410C}.lbl.g{background:#555}
+.om{display:inline-flex;gap:3px;vertical-align:middle;margin:0 .3em;user-select:none;-webkit-user-select:none}
+.oz{display:inline-block;width:1.75em;height:1.75em;line-height:1.6em;text-align:center;border:1.5px solid #1565C0;border-radius:4px;font-weight:bold;color:#1565C0;background:#fff;cursor:pointer}
+.oz.e{background:#C2410C;border-color:#C2410C;color:#fff}
+.om.g.hat .oz:not(.e){background:#9e9e9e;border-color:#555;color:#fff}
+.om.lsgz .oz{cursor:default}
+.om.lsgz .oz.e{background:#C62828;border-color:#C62828}
+.om.g.hat.lsgz .oz:not(.e){background:#e0e0e0;color:#C62828;border-color:#C62828}
+.mz{font-weight:bold;white-space:nowrap}.nw{white-space:nowrap}
+.zl2{margin:.45em 0;line-height:2.15}
+.tb td.l{text-align:left}
+.tb td{vertical-align:middle}
+.rad{display:inline-block;vertical-align:middle;line-height:0}
+.legende{font-size:.85em;margin-top:.25em}
+.legende .sw{display:inline-block;width:1em;height:1em;border-radius:3px;vertical-align:-.15em;margin:0 .2em 0 .6em}
+@media print{
+ .oz{width:1.6em;height:1.6em;line-height:1.45em}
+ .oz.e,.om.g.hat .oz:not(.e){background:#fff!important;color:#1565C0!important;border-color:#1565C0!important}
+ #z1{--fs:13.2px}#z2{--fs:13.2px}#z3{--fs:13.2px}
+ .rad svg{width:3cm;height:auto}
+}
+</style><style id="video-style">
+.videoctl{position:sticky;top:60px;z-index:12;background:#fff;padding:6px 8px;border:1.5px solid #00805F;border-radius:8px;display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:6px 0 8px;font:15px Arial,sans-serif}
+.videoctl button{font:inherit;font-weight:bold;border:1.5px solid #00805F;background:#fff;color:#000;border-radius:7px;padding:7px 12px;cursor:pointer}
+.videoctl button:disabled{opacity:.4;cursor:default}
+.videoctl .go{background:#00805F;color:#fff}.videoctl .go.warn{background:#C62828;border-color:#C62828}
+.videoctl .hint{color:#444;flex-basis:100%}
+.videoctl select{font:inherit;padding:5px;border:1.5px solid #00805F;border-radius:6px;background:#fff;max-width:16em}
+.videoctl .status{color:#555;font-size:13px}
+.speaking{background:#FFF2BD!important;box-shadow:0 0 0 3px #E9B72B!important;border-radius:4px}
+svg .seite.vglow{animation:vglow .9s ease-in-out infinite}
+@keyframes vglow{50%{stroke-width:10}}
+input.f,.box{scroll-margin-top:150px}
+@media print{.videoctl{display:none!important}}
+</style>
+</head><body><div class="bar"><button class="tab" data-p="z1">Z1</button><button class="tab" data-p="z2">Z2</button><button class="tab" data-p="z3">Z3</button><span class="gr" title="Zeichen ins gewählte Feld einsetzen"><button>;</button><button>Ω</button><button>:=</button><button>Ā</button><button>„</button><button>“</button><button>…</button></span><span class="hinw">Streifen antippen = Ergebnis dazu</span><span class="sp"></span><button id="clr1">Seite leeren</button><button id="clrA">Alles löschen</button></div><div class="wrap"><section class="page" id="z1"><div class="title">Zufallsexperimente</div><div class="zn">Z1 · Ich kann Zufallsexperimente erkennen und alle möglichen Ergebnisse angeben.</div><div class="box"><h3><span>Merke</span></h3><div class="in"><div class="grid2">
+<div class="card"><h4>Zufallsexperiment</h4>
+<span class="chip"><span class="nr">1</span>Es gibt mehrere mögliche <input data-k="z1-0" class="f cb" style="width:7em" aria-label="Lücke" data-l="Ergebnisse">.</span>
+<span class="chip"><span class="nr">2</span>Das Ergebnis ist vorher nicht <input data-k="z1-1" class="f" style="width:8em" aria-label="Lücke" data-l="vorhersagbar">.</span>
+<span class="chip"><span class="nr">3</span>Man kann es beliebig oft unter gleichen Bedingungen <input data-k="z1-2" class="f" style="width:8em" aria-label="Lücke" data-l="wiederholen">.</span>
+<div class="fz">Fehlt nur eine Bedingung, ist es kein Zufallsexperiment.</div></div>
+<div class="card"><h4>Mögliche Ergebnisse angeben</h4>
+<span class="chip">✔ Alle Ergebnisse aufzählen – keins <input data-k="z1-3" class="f" style="width:7em" aria-label="Lücke" data-l="vergessen">.</span>
+<span class="chip">✔ Jedes Ergebnis nur <input data-k="z1-4" class="f" style="width:5em" aria-label="Lücke" data-l="einmal"> nennen, auch wenn es mehrmals vorkommt.</span>
+<div class="formel">Münze: <span class="cB">Wappen</span>, <span class="cB">Zahl</span></div>
+<div class="klein">Die Ergebnisse schreiben wir in Blau.</div></div></div></div></div><div class="box"><h3><span>Musterbeispiel</span></h3><div class="in"><p style="margin-top:0">Ist das ein Zufallsexperiment? Wenn ja: Gib alle möglichen Ergebnisse an. Wenn nein: Begründe.</p>
+<div class="bsp"><div><table class="tb"><tr><th style="width:44%">Vorgang</th><th style="width:13%">Zufalls&shy;experiment?</th><th>Mögliche Ergebnisse oder Begründung</th></tr>
+<tr><td class="l">a) Einen Würfel werfen</td><td><input data-k="z1-5" class="f" style="width:3em" aria-label="Lücke" data-l="ja"></td><td class="l"><input data-k="z1-6" class="f cb" style="width:14em" aria-label="Lücke" data-l="1, 2, 3, 4, 5, 6"></td></tr>
+<tr><td class="l">b) Das Glücksrad rechts drehen</td><td><input data-k="z1-7" class="f" style="width:3em" aria-label="Lücke" data-l="ja"></td><td class="l"><input data-k="z1-8" class="f cb" style="width:14em" aria-label="Lücke" data-l="rot, blau, gelb"></td></tr>
+<tr><td class="l">c) Das Handy fallen lassen: Fällt es nach unten?</td><td><input data-k="z1-9" class="f" style="width:3em" aria-label="Lücke" data-l="nein"></td><td class="l"><input data-k="z1-10" class="f cb" style="width:17em" aria-label="Lücke" data-l="vorhersagbar, es fällt immer nach unten"></td></tr>
+</table></div><div class="fig"><span class="rad"><svg viewBox="0 -2 132 134" width="132" height="132" style="font-family:Arial,sans-serif"><path d="M66 66 L30.7 17.5 A60 60 0 0 1 101.3 17.5 Z" fill="#E53935" stroke="#333" stroke-width="1.2"/><text x="66.0" y="31.9" font-size="12" font-weight="700" text-anchor="middle" fill="#fff">rot</text><path d="M66 66 L101.3 17.5 A60 60 0 0 1 123.1 84.5 Z" fill="#1E88E5" stroke="#333" stroke-width="1.2"/><text x="102.5" y="58.5" font-size="12" font-weight="700" text-anchor="middle" fill="#fff">blau</text><path d="M66 66 L123.1 84.5 A60 60 0 0 1 66.0 126.0 Z" fill="#E53935" stroke="#333" stroke-width="1.2"/><text x="88.6" y="101.4" font-size="12" font-weight="700" text-anchor="middle" fill="#fff">rot</text><path d="M66 66 L66.0 126.0 A60 60 0 0 1 8.9 84.5 Z" fill="#FFD54F" stroke="#333" stroke-width="1.2"/><text x="43.4" y="101.4" font-size="12" font-weight="700" text-anchor="middle" fill="#000">gelb</text><path d="M66 66 L8.9 84.5 A60 60 0 0 1 30.7 17.5 Z" fill="#1E88E5" stroke="#333" stroke-width="1.2"/><text x="29.5" y="58.5" font-size="12" font-weight="700" text-anchor="middle" fill="#fff">blau</text><circle cx="66" cy="66" r="4" fill="#333"/><path d="M59 0 L73 0 L66 13 Z" fill="#000"/></svg></span></div></div></div></div><div class="box"><h3><span>Jetzt ihr</span><button type="button" class="lsg">Lösung zeigen</button></h3><div class="in"><div class="bsp"><div><table class="tb"><tr><th style="width:44%">Vorgang</th><th style="width:13%">Zufalls&shy;experiment?</th><th>Mögliche Ergebnisse oder Begründung</th></tr>
+<tr><td class="l">a) Eine Münze werfen</td><td><input data-k="z1-11" class="f" style="width:3em" aria-label="Lücke" data-j="ja"></td><td class="l"><input data-k="z1-12" class="f cb" style="width:14em" aria-label="Lücke" data-j="Wappen, Zahl"></td></tr>
+<tr><td class="l">b) Beim Schulfest ein Los aus der Lostrommel ziehen (Lose 1 bis 50)</td><td><input data-k="z1-13" class="f" style="width:3em" aria-label="Lücke" data-j="ja"></td><td class="l"><input data-k="z1-14" class="f cb" style="width:14em" aria-label="Lücke" data-j="1, 2, 3, …, 50"></td></tr>
+<tr><td class="l">c) Das Glücksrad rechts drehen</td><td><input data-k="z1-15" class="f" style="width:3em" aria-label="Lücke" data-j="ja"></td><td class="l"><input data-k="z1-16" class="f cb" style="width:14em" aria-label="Lücke" data-j="grün, rot, lila"></td></tr>
+<tr><td class="l">d) Die Shuffle-Funktion wählt den ersten Song einer Playlist mit Song A, B, C und D</td><td><input data-k="z1-17" class="f" style="width:3em" aria-label="Lücke" data-j="ja"></td><td class="l"><input data-k="z1-18" class="f cb" style="width:14em" aria-label="Lücke" data-j="A, B, C, D"></td></tr>
+<tr><td class="l">e) Der Wecker des Fuchses klingelt um 6:30 Uhr – genau wie eingestellt.</td><td><input data-k="z1-19" class="f" style="width:3em" aria-label="Lücke" data-j="nein"></td><td class="l"><input data-k="z1-20" class="f cb" style="width:17em" aria-label="Lücke" data-j="vorhersagbar, er klingelt immer zur eingestellten Zeit"></td></tr>
+</table></div><div class="fig"><span class="rad"><svg viewBox="0 -2 132 134" width="132" height="132" style="font-family:Arial,sans-serif"><path d="M66 66 L36.0 14.0 A60 60 0 0 1 96.0 14.0 Z" fill="#43A047" stroke="#333" stroke-width="1.2"/><text x="66.0" y="31.7" font-size="11.5" font-weight="700" text-anchor="middle" fill="#fff">grün</text><path d="M66 66 L96.0 14.0 A60 60 0 0 1 126.0 66.0 Z" fill="#43A047" stroke="#333" stroke-width="1.2"/><text x="99.3" y="50.9" font-size="11.5" font-weight="700" text-anchor="middle" fill="#fff">grün</text><path d="M66 66 L126.0 66.0 A60 60 0 0 1 96.0 118.0 Z" fill="#43A047" stroke="#333" stroke-width="1.2"/><text x="99.3" y="89.3" font-size="11.5" font-weight="700" text-anchor="middle" fill="#fff">grün</text><path d="M66 66 L96.0 118.0 A60 60 0 0 1 36.0 118.0 Z" fill="#E53935" stroke="#333" stroke-width="1.2"/><text x="66.0" y="108.5" font-size="11.5" font-weight="700" text-anchor="middle" fill="#fff">rot</text><path d="M66 66 L36.0 118.0 A60 60 0 0 1 6.0 66.0 Z" fill="#E53935" stroke="#333" stroke-width="1.2"/><text x="32.7" y="89.3" font-size="11.5" font-weight="700" text-anchor="middle" fill="#fff">rot</text><path d="M66 66 L6.0 66.0 A60 60 0 0 1 36.0 14.0 Z" fill="#8E24AA" stroke="#333" stroke-width="1.2"/><text x="32.7" y="50.9" font-size="11.5" font-weight="700" text-anchor="middle" fill="#fff">lila</text><circle cx="66" cy="66" r="4" fill="#333"/><path d="M59 0 L73 0 L66 13 Z" fill="#000"/></svg></span></div></div></div></div><p class="foot">Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</p></section><section class="page" id="z2"><div class="title">Ereignisse</div><div class="zn">Z2 · Ich kann Ereignisse in Worten und in Mengenschreibweise angeben.</div><div class="box"><h3><span>Merke</span></h3><div class="in"><div class="grid2">
+<div class="card"><h4>Ergebnis und Ereignis</h4>
+<span class="chip"><input data-k="z2-0" class="f cb" style="width:6em" aria-label="Lücke" data-l="Ergebnis">: ein einzelner möglicher Ausgang<br><span class="klein">Beispiel: Augenzahl <b class="cB">4</b></span></span>
+<span class="chip"><input data-k="z2-1" class="f co" style="width:6em" aria-label="Lücke" data-l="Ereignis">: fasst mehrere Ergebnisse zusammen, in Worten beschrieben<br><span class="klein">Beispiel: <b class="cO">„gerade Augenzahl“</b></span></span>
+<div class="fz">Ein Ereignis tritt ein, wenn eines seiner <input data-k="z2-2" class="f" style="width:7em" aria-label="Lücke" data-l="Ergebnisse"> eintritt.</div></div>
+<div class="card"><h4>Mengenschreibweise</h4>
+<div>Ergebnismenge <b class="cB">Ω</b> <span class="klein">(lies: Omega)</span> = Menge aller Ergebnisse</div>
+<div class="formel"><span class="cB"><span class="nw">Ω = { <input data-k="z2-3" class="f cb" style="width:8em" aria-label="Lücke" data-l="1; 2; 3; 4; 5; 6"> }</span></span></div>
+<div class="formel"><span class="cO">A := „gerade Augenzahl“ &nbsp;→&nbsp; <span class="nw">A = { <input data-k="z2-4" class="f co" style="width:5em" aria-label="Lücke" data-l="2; 4; 6"> }</span></span></div>
+<div class="klein">Ereignisse heißen A, B, C … · geschweifte Klammern, zwischen den Ergebnissen ein Semikolon.</div></div></div></div></div><div class="box"><h3><span>Musterbeispiel</span></h3><div class="in"><p style="margin-top:0">Ein Würfel wird geworfen. &nbsp;<span class="mz cB">Ω = {1; 2; 3; 4; 5; 6}</span></p>
+<p class="zl2"><b>a)</b> Gib die Ereignisse als Menge an. Tippe die Ergebnisse im Streifen an.<br>
+A := „Augenzahl größer als 4“ <span class="om" data-s="z2-s0"><span class="oz" data-v="1">1</span><span class="oz" data-v="2">2</span><span class="oz" data-v="3">3</span><span class="oz" data-v="4">4</span><span class="oz" data-v="5">5</span><span class="oz" data-v="6">6</span></span> &nbsp;<span class="nw">A = { <input data-k="z2-5" class="f co" style="width:4em" aria-label="Lücke" data-l="5; 6"> }</span><br>
+B := „gerade Augenzahl“ <span class="om" data-s="z2-s1"><span class="oz" data-v="1">1</span><span class="oz" data-v="2">2</span><span class="oz" data-v="3">3</span><span class="oz" data-v="4">4</span><span class="oz" data-v="5">5</span><span class="oz" data-v="6">6</span></span> &nbsp;<span class="nw">B = { <input data-k="z2-6" class="f co" style="width:5em" aria-label="Lücke" data-l="2; 4; 6"> }</span></p>
+<p class="zl2"><b>b)</b> Der Würfel zeigt 5. Ist das Ereignis eingetreten? &nbsp;<span class="nw">A: <input data-k="z2-7" class="f" style="width:3em" aria-label="Lücke" data-l="ja"></span> &nbsp;&nbsp; <span class="nw">B: <input data-k="z2-8" class="f" style="width:3em" aria-label="Lücke" data-l="nein"></span></p>
+<p class="zl2"><b>c)</b> Beschreibe in Worten: C = {1; 2; 3} &nbsp;→&nbsp; <span class="nw">C := „<input data-k="z2-9" class="f co" style="width:14em" aria-label="Lücke" data-l="Augenzahl kleiner als 4">“</span></p></div></div><div class="box"><h3><span>Jetzt ihr</span><button type="button" class="lsg">Lösung zeigen</button></h3><div class="in"><div class="bsp"><div>
+<p style="margin-top:0">Das Glücksrad wird gedreht. &nbsp;<span class="mz cB"><span class="nw">Ω = { <input data-k="z2-10" class="f cb" style="width:10em" aria-label="Lücke" data-j="1; 2; 3; 4; 5; 6; 7; 8"> }</span></span></p>
+<p class="zl2"><b>a)</b> A := „ungerade Zahl“ <span class="om" data-s="z2-s2" data-j="1,3,5,7"><span class="oz" data-v="1">1</span><span class="oz" data-v="2">2</span><span class="oz" data-v="3">3</span><span class="oz" data-v="4">4</span><span class="oz" data-v="5">5</span><span class="oz" data-v="6">6</span><span class="oz" data-v="7">7</span><span class="oz" data-v="8">8</span></span> &nbsp;<span class="nw">A = { <input data-k="z2-11" class="f co" style="width:6em" aria-label="Lücke" data-j="1; 3; 5; 7"> }</span><br>
+B := „Zahl größer als 5“ <span class="om" data-s="z2-s3" data-j="6,7,8"><span class="oz" data-v="1">1</span><span class="oz" data-v="2">2</span><span class="oz" data-v="3">3</span><span class="oz" data-v="4">4</span><span class="oz" data-v="5">5</span><span class="oz" data-v="6">6</span><span class="oz" data-v="7">7</span><span class="oz" data-v="8">8</span></span> &nbsp;<span class="nw">B = { <input data-k="z2-12" class="f co" style="width:5em" aria-label="Lücke" data-j="6; 7; 8"> }</span></p>
+<p class="zl2"><b>b)</b> Das Rad bleibt bei 6 stehen. Ist das Ereignis eingetreten? &nbsp;<span class="nw">A: <input data-k="z2-13" class="f" style="width:3em" aria-label="Lücke" data-j="nein"></span> &nbsp;&nbsp; <span class="nw">B: <input data-k="z2-14" class="f" style="width:3em" aria-label="Lücke" data-j="ja"></span></p>
+<p class="zl2"><b>c)</b> Beschreibe in Worten: C = {1; 2; 3; 4} &nbsp;→&nbsp; <span class="nw">C := „<input data-k="z2-15" class="f co" style="width:12em" aria-label="Lücke" data-j="Zahl kleiner als 5">“</span></p>
+</div><div class="fig"><span class="rad"><svg viewBox="0 -2 128 130" width="128" height="128" style="font-family:Arial,sans-serif"><path d="M64 64 L41.8 10.4 A58 58 0 0 1 86.2 10.4 Z" fill="#FFE0B2" stroke="#333" stroke-width="1.2"/><text x="64.0" y="31.9" font-size="14" font-weight="700" text-anchor="middle" fill="#000">1</text><path d="M64 64 L86.2 10.4 A58 58 0 0 1 117.6 41.8 Z" fill="#BBDEFB" stroke="#333" stroke-width="1.2"/><text x="90.2" y="42.8" font-size="14" font-weight="700" text-anchor="middle" fill="#000">2</text><path d="M64 64 L117.6 41.8 A58 58 0 0 1 117.6 86.2 Z" fill="#C8E6C9" stroke="#333" stroke-width="1.2"/><text x="101.1" y="69.0" font-size="14" font-weight="700" text-anchor="middle" fill="#000">3</text><path d="M64 64 L117.6 86.2 A58 58 0 0 1 86.2 117.6 Z" fill="#F8BBD0" stroke="#333" stroke-width="1.2"/><text x="90.2" y="95.3" font-size="14" font-weight="700" text-anchor="middle" fill="#000">4</text><path d="M64 64 L86.2 117.6 A58 58 0 0 1 41.8 117.6 Z" fill="#FFF59D" stroke="#333" stroke-width="1.2"/><text x="64.0" y="106.2" font-size="14" font-weight="700" text-anchor="middle" fill="#000">5</text><path d="M64 64 L41.8 117.6 A58 58 0 0 1 10.4 86.2 Z" fill="#D1C4E9" stroke="#333" stroke-width="1.2"/><text x="37.8" y="95.3" font-size="14" font-weight="700" text-anchor="middle" fill="#000">6</text><path d="M64 64 L10.4 86.2 A58 58 0 0 1 10.4 41.8 Z" fill="#B2EBF2" stroke="#333" stroke-width="1.2"/><text x="26.9" y="69.0" font-size="14" font-weight="700" text-anchor="middle" fill="#000">7</text><path d="M64 64 L10.4 41.8 A58 58 0 0 1 41.8 10.4 Z" fill="#FFCCBC" stroke="#333" stroke-width="1.2"/><text x="37.8" y="42.8" font-size="14" font-weight="700" text-anchor="middle" fill="#000">8</text><circle cx="64" cy="64" r="4" fill="#333"/><path d="M57 0 L71 0 L64 13 Z" fill="#000"/></svg></span></div></div></div></div><p class="foot">Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</p></section><section class="page" id="z3"><div class="title">Sichere, unmögliche und Gegenereignisse</div><div class="zn">Z3 · Ich kann sichere und unmögliche Ereignisse sowie Gegenereignisse unterscheiden und angeben.</div><div class="box"><h3><span>Merke</span></h3><div class="in"><div class="grid3">
+<div class="card"><h4>Sicheres Ereignis</h4>
+<span class="chip">tritt <input data-k="z3-0" class="f" style="width:5em" aria-label="Lücke" data-l="immer"> ein</span><span class="chip">enthält <input data-k="z3-1" class="f" style="width:4em" aria-label="Lücke" data-l="alle"> Ergebnisse</span>
+<div class="formel">A = Ω</div></div>
+<div class="card"><h4>Unmögliches Ereignis</h4>
+<span class="chip">tritt <input data-k="z3-2" class="f" style="width:5em" aria-label="Lücke" data-l="nie"> ein</span><span class="chip">enthält <input data-k="z3-3" class="f" style="width:4em" aria-label="Lücke" data-l="kein"> Ergebnis</span>
+<div class="formel">A = { }</div></div>
+<div class="card"><h4>Gegenereignis <span class="cG">Ā</span> <span class="klein">(lies: A quer)</span></h4>
+<span class="chip">enthält alle Ergebnisse, die <input data-k="z3-4" class="f cg" style="width:4em" aria-label="Lücke" data-l="nicht"> zu A gehören</span>
+<div class="fz" style="font-size:.9em">Ā tritt genau dann ein, wenn A <input data-k="z3-5" class="f" style="width:4em" aria-label="Lücke" data-l="nicht"> eintritt.</div></div>
+</div>
+<div class="legende">Im Streifen: <span class="sw" style="background:#C2410C"></span>Ereignis A <span class="sw" style="background:#9e9e9e"></span>Gegenereignis Ā &nbsp;<span class="klein">– A und Ā ergeben zusammen Ω.</span></div></div></div><div class="box"><h3><span>Musterbeispiel</span></h3><div class="in"><p style="margin-top:0">Ein Würfel wird geworfen. &nbsp;<span class="mz cB">Ω = {1; 2; 3; 4; 5; 6}</span></p>
+<p class="zl2"><b>a)</b> Sicher, unmöglich oder weder noch?<br>
+<span class="nw">„Augenzahl kleiner als 7“: <input data-k="z3-6" class="f" style="width:7em" aria-label="Lücke" data-l="sicher"></span> &nbsp; <span class="nw">„Augenzahl 0“: <input data-k="z3-7" class="f" style="width:7em" aria-label="Lücke" data-l="unmöglich"></span> &nbsp; <span class="nw">„Augenzahl 6“: <input data-k="z3-8" class="f" style="width:7em" aria-label="Lücke" data-l="weder noch"></span></p>
+<p class="zl2"><b>b)</b> Gib das Gegenereignis an. Tippe A im Streifen an.<br>
+A := „Augenzahl mindestens 5“ <span class="om g" data-s="z3-s0"><span class="oz" data-v="1">1</span><span class="oz" data-v="2">2</span><span class="oz" data-v="3">3</span><span class="oz" data-v="4">4</span><span class="oz" data-v="5">5</span><span class="oz" data-v="6">6</span></span> &nbsp;<span class="nw">A = { <input data-k="z3-9" class="f co" style="width:4em" aria-label="Lücke" data-l="5; 6"> }</span> &nbsp;→&nbsp; <span class="nw"><span class="cG"><b>Ā</b></span> = { <input data-k="z3-10" class="f cg" style="width:6em" aria-label="Lücke" data-l="1; 2; 3; 4"> }</span><br>
+<span class="nw"><span class="cG"><b>Ā</b></span> := „<input data-k="z3-11" class="f cg" style="width:14em" aria-label="Lücke" data-l="Augenzahl höchstens 4">“</span></p></div></div><div class="box"><h3><span>Jetzt ihr</span><button type="button" class="lsg">Lösung zeigen</button></h3><div class="in"><div class="bsp"><div>
+<p style="margin-top:0">Das Glücksrad wird gedreht. &nbsp;<span class="mz cB">Ω = {1; 2; 3; 4; 5; 6; 7; 8}</span></p>
+<p class="zl2"><b>a)</b> Sicher, unmöglich oder weder noch?<br>
+<span class="nw">„Zahl kleiner als 10“: <input data-k="z3-12" class="f" style="width:7em" aria-label="Lücke" data-j="sicher"></span> &nbsp; <span class="nw">„Zahl 9“: <input data-k="z3-13" class="f" style="width:7em" aria-label="Lücke" data-j="unmöglich"></span> &nbsp; <span class="nw">„gerade Zahl“: <input data-k="z3-14" class="f" style="width:7em" aria-label="Lücke" data-j="weder noch"></span></p>
+<p class="zl2"><b>b)</b> A := „Zahl größer als 5“ <span class="om g" data-s="z3-s1" data-j="6,7,8"><span class="oz" data-v="1">1</span><span class="oz" data-v="2">2</span><span class="oz" data-v="3">3</span><span class="oz" data-v="4">4</span><span class="oz" data-v="5">5</span><span class="oz" data-v="6">6</span><span class="oz" data-v="7">7</span><span class="oz" data-v="8">8</span></span><br><span class="nw">A = { <input data-k="z3-15" class="f co" style="width:5em" aria-label="Lücke" data-j="6; 7; 8"> }</span> &nbsp;→&nbsp; <span class="nw"><span class="cG"><b>Ā</b></span> = { <input data-k="z3-16" class="f cg" style="width:7em" aria-label="Lücke" data-j="1; 2; 3; 4; 5"> }</span> &nbsp;&nbsp;<span class="nw"><span class="cG"><b>Ā</b></span> := „<input data-k="z3-17" class="f cg" style="width:10em" aria-label="Lücke" data-j="Zahl höchstens 5">“</span></p>
+<p class="zl2"><b>c)</b> Gib das Gegenereignis in Worten an.<br>
+Münze – A := „Wappen“ &nbsp;→&nbsp; <span class="nw"><span class="cG"><b>Ā</b></span> := „<input data-k="z3-18" class="f cg" style="width:5em" aria-label="Lücke" data-j="Zahl">“</span><br>Losbude beim Schulfest – B := „Gewinn“ &nbsp;→&nbsp; <span class="nw"><span class="cG"><b>B̄</b></span> := „<input data-k="z3-19" class="f cg" style="width:5em" aria-label="Lücke" data-j="Niete">“</span></p>
+</div><div class="fig"><span class="rad"><svg viewBox="0 -2 128 130" width="128" height="128" style="font-family:Arial,sans-serif"><path d="M64 64 L41.8 10.4 A58 58 0 0 1 86.2 10.4 Z" fill="#FFE0B2" stroke="#333" stroke-width="1.2"/><text x="64.0" y="31.9" font-size="14" font-weight="700" text-anchor="middle" fill="#000">1</text><path d="M64 64 L86.2 10.4 A58 58 0 0 1 117.6 41.8 Z" fill="#BBDEFB" stroke="#333" stroke-width="1.2"/><text x="90.2" y="42.8" font-size="14" font-weight="700" text-anchor="middle" fill="#000">2</text><path d="M64 64 L117.6 41.8 A58 58 0 0 1 117.6 86.2 Z" fill="#C8E6C9" stroke="#333" stroke-width="1.2"/><text x="101.1" y="69.0" font-size="14" font-weight="700" text-anchor="middle" fill="#000">3</text><path d="M64 64 L117.6 86.2 A58 58 0 0 1 86.2 117.6 Z" fill="#F8BBD0" stroke="#333" stroke-width="1.2"/><text x="90.2" y="95.3" font-size="14" font-weight="700" text-anchor="middle" fill="#000">4</text><path d="M64 64 L86.2 117.6 A58 58 0 0 1 41.8 117.6 Z" fill="#FFF59D" stroke="#333" stroke-width="1.2"/><text x="64.0" y="106.2" font-size="14" font-weight="700" text-anchor="middle" fill="#000">5</text><path d="M64 64 L41.8 117.6 A58 58 0 0 1 10.4 86.2 Z" fill="#D1C4E9" stroke="#333" stroke-width="1.2"/><text x="37.8" y="95.3" font-size="14" font-weight="700" text-anchor="middle" fill="#000">6</text><path d="M64 64 L10.4 86.2 A58 58 0 0 1 10.4 41.8 Z" fill="#B2EBF2" stroke="#333" stroke-width="1.2"/><text x="26.9" y="69.0" font-size="14" font-weight="700" text-anchor="middle" fill="#000">7</text><path d="M64 64 L10.4 41.8 A58 58 0 0 1 41.8 10.4 Z" fill="#FFCCBC" stroke="#333" stroke-width="1.2"/><text x="37.8" y="42.8" font-size="14" font-weight="700" text-anchor="middle" fill="#000">8</text><circle cx="64" cy="64" r="4" fill="#333"/><path d="M57 0 L71 0 L64 13 Z" fill="#000"/></svg></span></div></div></div></div><p class="foot">Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</p></section></div><script>
+(()=>{
+const $$=(q,r)=>[...(r||document).querySelectorAll(q)];
+const tabs=$$('.tab'),pages=$$('.page');
+function zeigeSeite(id){pages.forEach(p=>p.classList.toggle('on',p.id===id));tabs.forEach(t=>t.classList.toggle('on',t.dataset.p===id));window.scrollTo(0,0);}
+tabs.forEach(t=>t.onclick=()=>zeigeSeite(t.dataset.p));
+const h=location.hash.slice(1);zeigeSeite(pages.some(p=>p.id===h)?h:'z1');
+let letztes=null;
+document.addEventListener('focusin',e=>{if(e.target.matches('input.f'))letztes=e.target;});
+$$('.gr button').forEach(b=>{b.addEventListener('mousedown',e=>e.preventDefault());b.onclick=()=>{const i=letztes;if(!i||i.disabled)return;
+ const a=i.selectionStart??i.value.length,z=i.selectionEnd??a;i.value=i.value.slice(0,a)+b.textContent+i.value.slice(z);i.focus();const p=a+b.textContent.length;try{i.setSelectionRange(p,p)}catch(e){}};});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.matches('input.f'))return;const f=$$('input.f',e.target.closest('.page')).filter(x=>!x.disabled);const k=f.indexOf(e.target);if(f[k+1])f[k+1].focus();});
+document.addEventListener('input',e=>{const i=e.target;if(i.matches&&i.matches('input')&&i.value.includes('*')){const p=i.selectionStart;i.value=i.value.replace(/\*/g,'·');try{i.setSelectionRange(p,p)}catch(x){}}});
+// Ergebnis-Streifen
+function omSetze(om,werte){$$('.oz',om).forEach(z=>z.classList.toggle('e',werte.includes(z.dataset.v)));omStand(om);}
+function omStand(om){om.classList.toggle('hat',!!om.querySelector('.oz.e'));}
+function omWerte(om){return $$('.oz.e',om).map(z=>z.dataset.v);}
+window.omSetze=omSetze;
+document.addEventListener('click',e=>{const z=e.target.closest('.oz');if(!z)return;const om=z.closest('.om');if(om.classList.contains('lsgz'))return;z.classList.toggle('e');omStand(om);});
+$$('button.lsg').forEach(b=>{b.onclick=()=>{const box=b.closest('.box'),an=!box.classList.contains('lsgan');box.classList.toggle('lsgan',an);
+ $$('input.f[data-j]',box).forEach(i=>{if(an){i.dataset.alt=i.value;i.dataset.w=i.style.width;i.value=i.dataset.j;i.classList.add('rot');i.disabled=true;
+   const n=i.dataset.j.length*0.62+0.7;if(n>parseFloat(i.style.width))i.style.width=n+'em';}
+  else{i.value=i.dataset.alt||'';i.style.width=i.dataset.w;i.classList.remove('rot');i.disabled=false;}});
+ $$('.om[data-j]',box).forEach(om=>{if(an){om.dataset.alt=omWerte(om).join(',');omSetze(om,om.dataset.j.split(','));om.classList.add('lsgz');}
+  else{om.classList.remove('lsgz');omSetze(om,(om.dataset.alt||'').split(',').filter(Boolean));}});
+ b.textContent=an?'Lösung ausblenden':'Lösung zeigen';};});
+function leere(p){$$('button.lsg',p).forEach(b=>{if(b.closest('.box').classList.contains('lsgan'))b.click();});
+ $$('input.f',p).forEach(i=>{i.value='';});$$('.om',p).forEach(om=>omSetze(om,[]));}
+function sicher(b,text,tun){let t=null;b.onclick=()=>{if(t){clearTimeout(t);t=null;b.textContent=text;b.classList.remove('warn');tun();return;}
+ b.textContent='Wirklich? Nochmal tippen';b.classList.add('warn');t=setTimeout(()=>{t=null;b.textContent=text;b.classList.remove('warn');},3500);};}
+sicher(document.getElementById('clr1'),'Seite leeren',()=>leere(document.querySelector('.page.on')));
+sicher(document.getElementById('clrA'),'Alles löschen',()=>pages.forEach(leere));
+})();
+</script><script id="video-script">(()=>{
+const ROT="#C62828",BLAU="#1565C0",GRUEN="#2E7D32",FC={h:ROT,g:BLAU,a:GRUEN};
+const SKRIPT={"z1": [{"kap": "Zufallsexperiment", "t": "Heute geht es um den Zufall. Wenn du einen Würfel wirfst, weißt du vorher nicht, welche Zahl oben liegt. So einen Vorgang nennt man Zufallsexperiment.", "q": ".card"}, {"t": "Ein Vorgang ist ein Zufallsexperiment, wenn drei Bedingungen erfüllt sind. Erstens: Es gibt mehrere mögliche Ergebnisse.", "f": ["z1-0"]}, {"t": "Zweitens: Das Ergebnis ist vorher nicht vorhersagbar.", "f": ["z1-1"]}, {"t": "Drittens: Man kann den Vorgang beliebig oft unter gleichen Bedingungen wiederholen.", "f": ["z1-2"]}, {"t": "Fehlt nur eine dieser drei Bedingungen, dann ist es kein Zufallsexperiment.", "q": ".fz"}, {"kap": "Ergebnisse angeben", "t": "Wenn du die möglichen Ergebnisse angibst, zählst du alle auf. Du darfst keins vergessen.", "f": ["z1-3"]}, {"t": "Jedes Ergebnis nennst du nur einmal, auch wenn es mehrmals vorkommt. Bei einer Münze gibt es zum Beispiel die Ergebnisse Wappen und Zahl. Die Ergebnisse schreiben wir in Blau.", "f": ["z1-4"]}, {"kap": "Musterbeispiel", "box": "Musterbeispiel", "t": "Jetzt kommt das Musterbeispiel. Bei jedem Vorgang prüfen wir die drei Bedingungen."}, {"t": "a: Einen Würfel werfen. Es gibt mehrere Ergebnisse. Man weiß vorher nicht, welche Zahl fällt. Und man kann immer wieder würfeln. Also ist es ein Zufallsexperiment. Wir schreiben ja.", "f": ["z1-5"]}, {"t": "Die möglichen Ergebnisse sind eins, zwei, drei, vier, fünf und sechs.", "f": ["z1-6"]}, {"t": "b: Das Glücksrad hat fünf Felder: rot, blau, rot, gelb und blau. Man weiß vorher nicht, wo der Zeiger stehen bleibt. Also ist es ein Zufallsexperiment.", "f": ["z1-7"], "q": ".bsp .rad"}, {"t": "Achtung, Falle! Rot und Blau kommen zweimal vor. Trotzdem nennen wir jedes Ergebnis nur einmal: rot, blau und gelb.", "f": ["z1-8"]}, {"t": "c: Du lässt dein Handy fallen. Fällt es nach unten? Das weißt du schon vorher, denn es fällt immer nach unten. Das Ergebnis ist vorhersagbar. Also ist es kein Zufallsexperiment. Bitte probiere das lieber nicht aus.", "f": ["z1-9", "z1-10"]}, {"kap": "Jetzt ihr", "box": "Jetzt ihr", "t": "Jetzt bist du dran! Bearbeite die Aufgaben im Kasten „Jetzt ihr“ selbstständig. Prüfe bei jedem Vorgang die drei Bedingungen. Danach geht es mit dem Reiter Z2 weiter."}], "z2": [{"kap": "Ergebnis und Ereignis", "t": "Beim Würfeln ist jede einzelne Augenzahl ein Ergebnis. Ein einzelner möglicher Ausgang heißt Ergebnis, zum Beispiel die Augenzahl vier.", "f": ["z2-0"]}, {"t": "Oft interessiert uns aber mehr als eine Zahl. Bei einem Spiel gewinnst du zum Beispiel mit jeder geraden Augenzahl. Fasst man mehrere Ergebnisse zusammen, nennt man das ein Ereignis. Ein Ereignis beschreiben wir in Worten, zum Beispiel: gerade Augenzahl. Ereignisse schreiben wir in Orange.", "f": ["z2-1"]}, {"t": "Ein Ereignis tritt ein, wenn eines seiner Ergebnisse eintritt. Würfelst du eine Zwei, eine Vier oder eine Sechs, dann ist das Ereignis gerade Augenzahl eingetreten.", "f": ["z2-2"]}, {"kap": "Mengenschreibweise", "t": "In der Mathematik schreibt man Ergebnisse gern kurz als Menge. Die Menge aller Ergebnisse heißt Ergebnismenge. Dafür schreibt man den griechischen Buchstaben Omega.", "q": ".formel"}, {"t": "Beim Würfel ist Omega gleich, in geschweiften Klammern, eins, zwei, drei, vier, fünf, sechs. Zwischen die Ergebnisse kommt jeweils ein Semikolon.", "f": ["z2-3"]}, {"t": "Ereignisse bekommen große Buchstaben: A, B, C und so weiter. Wir schreiben A, Doppelpunkt gleich, gerade Augenzahl. Das bedeutet: A steht für das Ereignis gerade Augenzahl. Dann ist A gleich, in geschweiften Klammern, zwei, vier, sechs.", "f": ["z2-4"]}, {"kap": "Musterbeispiel", "box": "Musterbeispiel", "t": "Im Musterbeispiel wird ein Würfel geworfen. Die Ergebnismenge kennst du schon."}, {"t": "a: A ist das Ereignis Augenzahl größer als vier. Größer als vier sind nur die Fünf und die Sechs. Wir tippen sie im Streifen an. Sie werden orange.", "z": {"z2-s0": ["5", "6"]}}, {"t": "Also ist A gleich, in geschweiften Klammern, fünf, sechs.", "f": ["z2-5"]}, {"t": "B ist das Ereignis gerade Augenzahl. Gerade sind die Zwei, die Vier und die Sechs. B ist gleich, in geschweiften Klammern, zwei, vier, sechs.", "z": {"z2-s1": ["2", "4", "6"]}, "f": ["z2-6"]}, {"t": "b: Der Würfel zeigt eine Fünf. Die Fünf gehört zu A. Also ist A eingetreten.", "f": ["z2-7"]}, {"t": "Die Fünf gehört aber nicht zu B, denn fünf ist ungerade. B ist nicht eingetreten.", "f": ["z2-8"]}, {"t": "c: Jetzt gehen wir den umgekehrten Weg. C enthält die Ergebnisse eins, zwei und drei. Das sind alle Augenzahlen kleiner als vier. Wir schreiben: Augenzahl kleiner als vier. Auch höchstens drei wäre richtig.", "f": ["z2-9"]}, {"kap": "Jetzt ihr", "box": "Jetzt ihr", "t": "Jetzt bist du dran! Bearbeite die Aufgaben im Kasten „Jetzt ihr“ selbstständig. Das Glücksrad hat acht Felder mit den Zahlen eins bis acht. Tippe die Ergebnisse im Streifen an, das hilft dir. Danach geht es mit dem Reiter Z3 weiter."}], "z3": [{"kap": "Sicheres Ereignis", "t": "Manche Ereignisse sind etwas Besonderes. Ein sicheres Ereignis tritt immer ein.", "f": ["z3-0"]}, {"t": "Es enthält alle Ergebnisse. Deshalb ist A gleich Omega.", "f": ["z3-1"]}, {"kap": "Unmögliches Ereignis", "t": "Ein unmögliches Ereignis tritt nie ein.", "f": ["z3-2"]}, {"t": "Es enthält kein Ergebnis. Die Menge bleibt leer. Wir schreiben nur die beiden geschweiften Klammern.", "f": ["z3-3"]}, {"kap": "Gegenereignis", "t": "Zu jedem Ereignis A gibt es ein Gegenereignis. Man schreibt ein A mit einem Strich darüber und liest A quer. Das Gegenereignis enthält alle Ergebnisse, die nicht zu E gehören.", "f": ["z3-4"]}, {"t": "A quer tritt genau dann ein, wenn A nicht eintritt. Gegenereignisse schreiben wir in Grau. A und A quer ergeben zusammen die ganze Ergebnismenge.", "f": ["z3-5"], "q": ".legende"}, {"kap": "Musterbeispiel", "box": "Musterbeispiel", "t": "Im Musterbeispiel wird wieder ein Würfel geworfen."}, {"t": "a: Augenzahl kleiner als sieben. Jede Augenzahl auf dem Würfel ist kleiner als sieben. Dieses Ereignis tritt immer ein. Es ist sicher.", "f": ["z3-6"]}, {"t": "Augenzahl null. Eine Null gibt es auf dem Würfel nicht. Dieses Ereignis tritt nie ein. Es ist unmöglich.", "f": ["z3-7"]}, {"t": "Augenzahl sechs. Die Sechs kann fallen, muss aber nicht. Das Ereignis ist weder sicher noch unmöglich. Wir schreiben: weder noch.", "f": ["z3-8"]}, {"t": "b: A ist das Ereignis Augenzahl mindestens fünf. Mindestens fünf heißt: fünf oder mehr. Wir tippen die Fünf und die Sechs an. Sie werden orange, und der Rest wird grau.", "z": {"z3-s0": ["5", "6"]}}, {"t": "A ist also gleich, in geschweiften Klammern, fünf, sechs.", "f": ["z3-9"]}, {"t": "Die grauen Felder bilden das Gegenereignis. A quer ist gleich, in geschweiften Klammern, eins, zwei, drei, vier.", "f": ["z3-10"]}, {"t": "In Worten heißt das: Augenzahl höchstens vier. Achtung: Das Gegenteil von mindestens fünf ist höchstens vier, nicht höchstens fünf.", "f": ["z3-11"]}, {"kap": "Jetzt ihr", "box": "Jetzt ihr", "t": "Jetzt bist du dran! Bearbeite die Aufgaben im Kasten „Jetzt ihr“ selbstständig. Tippe das Ereignis im Streifen an, dann siehst du das Gegenereignis sofort in Grau. Damit hast du alle Ziele dieser Woche geschafft."}]};
+const synth=window.speechSynthesis;let stimme=null;
+function waehleStimme(){if(!synth)return;const v=synth.getVoices().filter(x=>/^de/i.test(x.lang));
+ stimme=v.find(x=>/natural/i.test(x.name)&&/de-DE/i.test(x.lang))||v.find(x=>/google deutsch/i.test(x.name))||v.find(x=>/anna|helena|petra|markus|yannick/i.test(x.name)&&/de-DE/i.test(x.lang))||v.find(x=>/de-DE/i.test(x.lang))||v[0]||null;}
+if(synth){waehleStimme();try{synth.addEventListener('voiceschanged',waehleStimme)}catch(e){synth.onvoiceschanged=waehleStimme}}
+const saetze=t=>t.match(/[^.!?]+[.!?]*/g).map(s=>s.trim()).filter(Boolean);
+let lauf=null,token=0,wachhund=null;
+function stopWachhund(){if(wachhund){clearTimeout(wachhund);wachhund=null;}}
+function sprich(liste,fertig){
+ const my=++token;let k=0;
+ const weiter=()=>{if(my!==token)return;stopWachhund();
+  if(k>=liste.length){fertig();return;}
+  const text=liste[k++];let u;
+  try{u=new SpeechSynthesisUtterance(text);u.lang='de-DE';u.rate=.92;if(stimme)u.voice=stimme;}catch(e){keineStimme();return;}
+  let gestartet=false;
+  u.onstart=()=>{if(my!==token)return;gestartet=true;stopWachhund();
+    wachhund=setTimeout(()=>{if(my===token){synth.cancel();weiter();}},text.length*110+5000);};
+  u.onend=()=>{if(my===token)weiter();};
+  u.onerror=e=>{if(my!==token)return;if(e&&(e.error==='interrupted'||e.error==='canceled'))return;weiter();};
+  synth.speak(u);
+  wachhund=setTimeout(()=>{if(my===token&&!gestartet)keineStimme();},6000);
+ };
+ weiter();
+}
+function keineStimme(){const r=lauf;stopAlles();if(r)status(r.id,'Keine Sprachausgabe. iPad: Stummschalter und Lautstärke prüfen. Computer: Chrome, Edge oder Safari verwenden.');}
+function abbrechen(){token++;stopWachhund();if(synth)synth.cancel();}
+const page=id=>document.getElementById(id);
+const feld=k=>document.querySelector('input.f[data-k="'+k+'"]');
+const fig=k=>document.querySelector('[data-fk="'+k+'"]');
+function linie(fk,s){const d=fig(fk);return d&&d.querySelector('.seite[data-s="'+s+'"]');}
+function boxMit(p,titel){return [...p.querySelectorAll('.box')].find(b=>b.querySelector('h3')?.textContent.trim()===titel);}
+let aktiv=[],ziel0=null;
+function markiereAus(){aktiv.forEach(el=>el.classList.remove('speaking','vglow'));aktiv=[];}
+function markiere(el,cls){if(!el)return;el.classList.add(cls||'speaking');aktiv.push(el);}
+function wirkung(st){
+ if(st.z)Object.entries(st.z).forEach(([s,v])=>{const om=document.querySelector('.om[data-s="'+s+'"]');if(om&&window.omSetze)window.omSetze(om,v);});
+ (st.f||[]).forEach(k=>{const i=feld(k);if(i)i.value=i.dataset.l;});
+ if(st.farbe)Object.entries(st.farbe).forEach(([s,c])=>{const l=linie(st.fig,s);if(l){l.setAttribute('stroke',FC[c]);l.setAttribute('stroke-width',5);}});
+}
+function zeige(st,p){
+ markiereAus();wirkung(st);
+ (st.f||[]).forEach(k=>markiere(feld(k)));
+ if(st.z)Object.keys(st.z).forEach(s=>{const om=document.querySelector('.om[data-s="'+s+'"]');markiere(om);if(!st.f||!st.f.length)ziel0=om;});
+ (st.glow||[]).forEach(s=>markiere(linie(st.fig,s),'vglow'));
+ if(st.farbe)Object.keys(st.farbe).forEach(s=>markiere(linie(st.fig,s),'vglow'));
+ let ziel=ziel0;ziel0=null;
+ if(st.q){const el=p.querySelector(st.q);markiere(el);ziel=el;}
+ if(st.box){const b=boxMit(p,st.box);if(b){b.scrollIntoView({block:'start',behavior:'smooth'});ziel=null;}}
+ const f0=(st.f||[]).map(feld).find(Boolean);
+ ziel=ziel||(st.fig?fig(st.fig):null)||f0;
+ if(ziel)ziel.scrollIntoView({block:'center',behavior:'smooth'});
+}
+function status(id,t){const c=page(id)?.querySelector('.videoctl .status');if(c)c.textContent=t;}
+function knoepfe(){document.querySelectorAll('.videoctl').forEach(c=>{const an=lauf&&lauf.id===c.parentNode.id;
+ c.querySelector('.pause').textContent=an&&lauf.pausiert?'▶ Weiter':'⏸ Pause';
+ c.querySelector('.pause').disabled=!an;c.querySelector('.zur').disabled=!an;c.querySelector('.vor').disabled=!an;});}
+function schritt(){
+ const r=lauf;if(!r||r.pausiert)return;
+ if(r.i>=r.schritte.length){markiereAus();status(r.id,'Erklärung beendet');lauf=null;knoepfe();return;}
+ const st=r.schritte[r.i],p=page(r.id);
+ zeige(st,p);kapitelAnzeige(r);
+ status(r.id,'Schritt '+(r.i+1)+' von '+r.schritte.length);
+ sprich(saetze(st.t),()=>{if(lauf!==r)return;r.i++;schritt();});
+}
+function kapitelAnzeige(r){const sel=page(r.id).querySelector('.videoctl select');let k=0;
+ r.schritte.forEach((s,i)=>{if(s.kap&&i<=r.i)k=i;});sel.value=String(k);}
+function starte(id,ab){
+ abbrechen();markiereAus();
+ const schritte=SKRIPT[id];ab=ab||0;
+ schritte.slice(0,ab).forEach(wirkung);
+ lauf={id,schritte,i:ab,pausiert:false};knoepfe();
+ const los=()=>{if(lauf&&lauf.id===id)schritt();};
+ if(synth&&synth.speaking)setTimeout(los,80);else los();
+}
+function springe(n){const r=lauf;if(!r)return;abbrechen();
+ n=Math.max(0,Math.min(r.schritte.length-1,n));
+ if(n>r.i)r.schritte.slice(r.i,n).forEach(wirkung);
+ r.i=n;r.pausiert=false;knoepfe();setTimeout(schritt,80);}
+function pause(){const r=lauf;if(!r)return;
+ if(r.pausiert){r.pausiert=false;knoepfe();schritt();}
+ else{r.pausiert=true;abbrechen();status(r.id,'Pausiert – tippe auf ▶ Weiter');knoepfe();}}
+function stopAlles(){abbrechen();markiereAus();if(lauf){status(lauf.id,'Gestoppt');}lauf=null;knoepfe();}
+function eigeneEintraege(id){return [...page(id).querySelectorAll('input.f[data-l]')].some(i=>i.value.trim()!==''&&i.value.trim()!==i.dataset.l);}
+for(const p of document.querySelectorAll('.page')){
+ const id=p.id,sk=SKRIPT[id];if(!sk)continue;
+ const c=document.createElement('div');c.className='videoctl';
+ const opts=sk.map((s,i)=>s.kap?'<option value="'+i+'">'+s.kap+'</option>':'').join('');
+ c.innerHTML='<span class="hint">Tippe auf ▶ Start, um dir die Erklärung anzuhören.</span>'+
+  '<button class="go" type="button">▶ Start</button><button class="pause" type="button">⏸ Pause</button>'+
+  '<button class="zur" type="button" title="Einen Schritt zurück">◀ Zurück</button><button class="vor" type="button" title="Einen Schritt weiter">Vor ▶</button>'+
+  '<button class="stop" type="button">■ Stopp</button>'+
+  '<label class="kap">Abschnitt: <select>'+opts+'</select></label><span class="status" aria-live="polite"></span>';
+ p.insertBefore(c,p.firstChild);
+ const go=c.querySelector('.go'),sel=c.querySelector('select');
+ if(!synth||typeof SpeechSynthesisUtterance==='undefined'){c.querySelector('.status').textContent='Sprachausgabe in diesem Browser nicht verfügbar';}
+ let warn=null;
+ const startMitPruefung=ab=>{
+  if(!warn&&eigeneEintraege(id)){warn=setTimeout(()=>{warn=null;go.textContent='▶ Start';go.classList.remove('warn');},4000);
+   go.textContent='Deine Einträge werden überschrieben – nochmal tippen';go.classList.add('warn');go.dataset.ab=ab;return;}
+  clearTimeout(warn);warn=null;go.textContent='▶ Start';go.classList.remove('warn');delete go.dataset.ab;starte(id,+ab||0);};
+ go.onclick=()=>startMitPruefung(go.dataset.ab||0);
+ sel.onchange=()=>{if(lauf&&lauf.id===id)springe(+sel.value);else{go.dataset.ab=sel.value;startMitPruefung(sel.value);}};
+ c.querySelector('.pause').onclick=pause;
+ c.querySelector('.zur').onclick=()=>lauf&&springe(lauf.i-1);
+ c.querySelector('.vor').onclick=()=>lauf&&springe(lauf.i+1);
+ c.querySelector('.stop').onclick=stopAlles;
+}
+knoepfe();
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',stopAlles));
+window.addEventListener('pagehide',()=>{if(synth)synth.cancel();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&lauf&&!lauf.pausiert)pause();});
+})();</script>
+<script src="../../fortschritt.js"></script>
+</body></html>
