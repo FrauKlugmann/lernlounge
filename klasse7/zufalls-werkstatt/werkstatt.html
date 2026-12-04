@@ -618,13 +618,234 @@ neu(true);
 })();
 </script>
 
+<style>
+.w5tabs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 12px}
+.w5tabs button{font:inherit;font-weight:bold;font-size:16px;border:3px solid #14a3a3;background:#fff;color:#0d6b6b;border-radius:999px;padding:8px 14px;cursor:pointer}
+.w5tabs button.an{background:#14a3a3;color:#fff}
+.w5tabs .lh{font-size:11px;background:#C62828;color:#fff;border-radius:999px;padding:1px 6px;margin-left:4px;vertical-align:middle}
+.w5feld svg{display:block;width:100%;max-width:440px;margin:0 auto}
+.w5knopf{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}
+.w5tab{width:100%;border-collapse:collapse;font-size:15px;margin-top:6px}
+.w5tab th,.w5tab td{border:1px solid #bbb;padding:3px 6px;text-align:center}
+.w5tab th{background:#f1f1f1}
+.w5tab .l{color:#6A1B9A;font-weight:bold}
+.w5gross{font-size:19px;text-align:center;margin:6px 0}
+.w5w6{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:8px 0}
+.w5c{min-width:44px;height:40px;border:2px solid #999;border-radius:8px;background:#fff;font-weight:bold;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none}
+.w5c.du{background:#14a3a3;border-color:#0d6b6b;color:#fff}
+.w5c.fu{background:#C2410C;border-color:#8a2e08;color:#fff}
+.w5taf{display:inline-grid;grid-template-columns:repeat(7,auto);gap:3px;margin:6px auto}
+.w5taf .hd{display:flex;align-items:center;justify-content:center;min-width:34px;height:30px;border-radius:6px;font-weight:bold;color:#fff;font-size:15px}
+.w5taf .hd.r{background:#D32F2F}.w5taf .hd.b{background:#1565C0}.w5taf .hd.x{background:transparent;color:#333}
+.w5taf .w5c{min-width:44px;height:30px;font-size:13px;border-radius:6px}
+.w5leg{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;font-size:14px;margin:4px 0}
+.w5leg span{display:inline-flex;align-items:center;gap:4px}.w5leg i{display:inline-block;width:14px;height:14px;border-radius:3px}
+.w5bal{display:flex;gap:10px;align-items:flex-end;justify-content:center;height:150px;margin:8px 0}
+.w5bal div{width:70px;border-radius:8px 8px 0 0;display:flex;align-items:flex-start;justify-content:center;color:#fff;font-weight:bold;padding-top:4px;transition:height .5s}
+.w5stell{display:grid;grid-template-columns:auto auto auto auto;gap:8px 10px;align-items:center;justify-content:center;font-size:17px;margin:6px 0}
+.w5stell button{font:inherit;font-weight:bold;width:36px;height:36px;border-radius:50%;border:2px solid #14a3a3;background:#fff;cursor:pointer}
+.w5stell b{min-width:2em;text-align:center;font-size:22px}
+.w5topf{display:flex;height:34px;border-radius:8px;overflow:hidden;margin:8px 0;font-weight:bold;color:#fff;font-size:14px}
+.w5topf div{display:flex;align-items:center;justify-content:center;transition:width .5s}
+.w5vgl{font-size:15px;text-align:center;color:#555}
+.w5loot{font-size:60px;text-align:center;min-height:80px;transition:transform .3s}
+.w5loot.auf{transform:scale(1.25) rotate(-6deg)}
+.w5zeile input{font:inherit;width:5em;padding:3px 6px;border:2px solid #14a3a3;border-radius:6px}
+.w5sl{width:100%;max-width:300px}
+</style>
+<div id="w5" class="versteckt">
+ <div id="w5ueb" class="versteckt" style="margin-bottom:16px">
+  <div class="rahmen pink"><div class="karte">
+   <div class="akopf"><h2>Aufträge vom Fuchs</h2><div class="auftraege" id="w5anr"></div></div>
+   <div class="azeile"><div class="auftrag w2auf"><div class="ak" id="w5ak"></div><div class="at" id="w5at"></div></div>
+   <div class="los aknoepfe"><button class="btn tuerkis" id="w5pruef">Prüfen</button><button class="btn grau versteckt" id="w5weiter">Nächster Auftrag →</button><div class="rueck" id="w5rueck"></div></div></div>
+  </div></div>
+  <p style="color:#fff;text-align:center;font-size:16px;margin:10px 0 0">Für die Aufträge brauchst du die Buden unten.</p>
+ </div>
+ <div class="w5tabs" id="w5tabs"><button data-b="um">📊 Umfragebude</button><button data-b="fa">⚖️ Fairness-Check</button><button data-b="te">✂️ Teilungsmaschine<span class="lh">nur LH1</span></button><button data-b="lo">🎁 Lootbox ★★</button></div>
+ <div class="w2grid">
+  <div class="panel">
+   <div class="rahmen"><div class="karte" id="w5links"></div></div>
+  </div>
+  <div class="panel">
+   <div class="rahmen gold"><div class="karte" id="w5rechts"></div></div>
+   <div class="rahmen"><div class="karte"><div class="fuchs"><img id="w5fuchs" alt="Fuchs"><div class="blase" id="w5blase"></div></div></div></div>
+  </div>
+ </div>
+</div>
+<script>
+(function(){
+const $=id=>document.getElementById(id),LILA="#6A1B9A",GRUEN="#2E7D32",TUE="#14a3a3",ORA="#C2410C";
+const kom=x=>String(Math.round(x*100)/100).replace(".",",");
+const fr=(z,n)=>`<span class="w3fr"><span>${z}</span><span>${n}</span></span>`;
+const zahl=s=>parseFloat(String(s||"").replace(",",".").replace(/[^\d.\-]/g,""));
+const sag=t=>{$("w5blase").innerHTML=t;};
+const R={bude:"um",
+ um:{p:0.35,proben:[],zeig:false,mark:new Set()},
+ fa:{spiel:"w6",w6:{},ww:{},n:0,du:0,fu:0},
+ te:{ziel:3,f:2,h:1,topf:24},
+ lo:{rate:5,preis:1,offen:0,versuche:[],akt:0,skin:false}};
+function neueSchule(){R.um.p=[0.2,0.25,0.3,0.35,0.4,0.45,0.55,0.6,0.65][Math.floor(Math.random()*9)];R.um.proben=[];R.um.zeig=false;R.um.mark=new Set();const P=[...Array(600).keys()];for(let i=599;i>0;i--){const j=Math.floor(Math.random()*(i+1));[P[i],P[j]]=[P[j],P[i]];}R.um.ja=P.map(v=>v<600*R.um.p);}
+neueSchule();
+
+/* ---------- Umfragebude ---------- */
+function stichprobe(n){const idx=new Set();while(idx.size<n)idx.add(Math.floor(Math.random()*600));let k=0;idx.forEach(i=>{if(R.um.ja[i])k++;});
+ R.um.mark=idx;R.um.proben.push({n,k});}
+function feldSvg(){let s='<svg viewBox="0 0 440 300">';const W=30;
+ for(let i=0;i<600;i++){const x=10+(i%W)*14,y=10+Math.floor(i/W)*14;const ja=R.um.ja[i],m=R.um.mark.has(i);
+  /* Reihenfolge der „Ja“-Schüler mischen, damit man sie nicht abzählen kann */
+  s+=`<circle cx="${x+3}" cy="${y+3}" r="${m?5:3.4}" fill="${m?(ja?LILA:"#B39DDB"):R.um.zeig&&ja?"#81C784":"#90CAF9"}" ${m?'stroke="#fff" stroke-width="1"':""}/>`;}
+ return s+'</svg>';}
+function umLinks(){return `<h2>Die Umfragebude</h2><p style="text-align:center;margin:0 0 6px">Eine Schule mit <b style="color:#1565C0">600 Schülern</b>. Wie viele finden die neue <b>Chill-Ecke</b> gut? Frag eine Stichprobe!</p>
+ <div class="w5feld">${feldSvg()}</div>
+ <div class="w5leg"><span><i style="background:#90CAF9"></i>nicht befragt</span><span><i style="background:${LILA}"></i>befragt: ja</span><span><i style="background:#B39DDB"></i>befragt: nein</span>${R.um.zeig?`<span><i style="background:#81C784"></i>alle, die ja sagen</span>`:""}</div>
+ <div class="w5knopf"><button class="btn gelb" data-s="10">10 fragen</button><button class="btn gelb" data-s="50">50 fragen</button><button class="btn gelb" data-s="200">200 fragen</button></div>
+ <div class="w5knopf"><button class="btn grau" id="w5zeig">${R.um.zeig?"Wahrheit verstecken":"🔍 Wahren Anteil zeigen"}</button><button class="btn grau" id="w5neuS">🏫 Neue Schule</button></div>`;}
+function umRechts(){const P=R.um.proben;const last=P[P.length-1];
+ let h=`<h2>Ergebnisse der Stichproben</h2>`;
+ if(last){const pr=last.k/last.n*100;h+=`<div class="w5gross"><b>${last.k}</b> von ${last.n} sagen ja → ${fr(last.k,last.n)} = <b style="color:${LILA}">${kom(pr)} %</b><br>Hochgerechnet: ${fr(last.k,last.n)} = ${fr("x",600)} → x = <b>${kom(last.k*600/last.n)}</b> Schüler</div>`;}
+ /* Streudiagramm: Schätzungen je Stichprobengröße */
+ const X={10:80,50:190,200:300},y=v=>190-v*1.7;let s='<svg class="w2chart" viewBox="0 0 360 215">';
+ for(let v=0;v<=100;v+=20)s+=`<line x1="40" x2="350" y1="${y(v)}" y2="${y(v)}" stroke="#e3e3e3"/><text x="34" y="${y(v)+4}" font-size="11" text-anchor="end">${v} %</text>`;
+ [10,50,200].forEach(n=>s+=`<text x="${X[n]}" y="208" font-size="12" text-anchor="middle">n = ${n}</text>`);
+ if(R.um.zeig)s+=`<line x1="40" x2="350" y1="${y(R.um.p*100)}" y2="${y(R.um.p*100)}" stroke="${GRUEN}" stroke-width="3"/><text x="46" y="${y(R.um.p*100)-5}" font-size="12" fill="${GRUEN}" font-weight="bold">wahr: ${Math.round(R.um.p*100)} %</text>`;
+ P.forEach((q,i)=>{const j=((i*37)%21-10)*1.6;s+=`<circle cx="${X[q.n]+j}" cy="${y(q.k/q.n*100)}" r="5" fill="${LILA}" opacity=".75"/>`;});
+ h+=s+'</svg>';
+ const st=n=>{const L=P.filter(q=>q.n===n).map(q=>q.k/q.n*100);if(L.length<2)return "–";return kom(Math.min(...L))+" % bis "+kom(Math.max(...L))+" %";};
+ h+=`<table class="w5tab"><tr><th>Stichprobe</th><th>Anzahl</th><th>Ergebnisse von … bis …</th></tr>${[10,50,200].map(n=>`<tr><td>n = ${n}</td><td>${P.filter(q=>q.n===n).length}</td><td class="l">${st(n)}</td></tr>`).join("")}</table>`;
+ return h;}
+function umBind(){document.querySelectorAll("#w5links [data-s]").forEach(b=>b.onclick=()=>{stichprobe(+b.dataset.s);zeichne();
+  const n=+b.dataset.s;sag(n===10?"Nur 10 Leute? Da kann viel Zufall drinstecken! 🎲":n===50?"Schon besser. Frag ruhig noch ein paarmal – ändert sich das Ergebnis?":"200 Leute! Schau, wie dicht die Punkte jetzt beieinanderliegen. 😎");});
+ $("w5zeig").onclick=()=>{R.um.zeig=!R.um.zeig;zeichne();if(R.um.zeig)sag(`Psst … in Wahrheit sagen ${Math.round(R.um.p*100)} % ja. Welche Stichproben lagen nah dran?`);};
+ $("w5neuS").onclick=()=>{neueSchule();zeichne();sag("Neue Schule, neues Glück! Der wahre Anteil ist wieder geheim. 🤫");};}
+
+/* ---------- Fairness-Check ---------- */
+const FA=R.fa;
+const zyk=v=>v==="du"?"fu":v==="fu"?"":"du";
+function faZaehl(){if(FA.spiel==="w6"){const v=[1,2,3,4,5,6].map(k=>FA.w6[k]||"");return{N:6,du:v.filter(x=>x==="du").length,fu:v.filter(x=>x==="fu").length};}
+ let du=0,fu=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const x=FA.ww[a+"|"+b];if(x==="du")du++;else if(x==="fu")fu++;}return{N:36,du,fu};}
+function faLinks(){let h=`<h2>Der Fairness-Check</h2><div class="w4exp"><button data-g="w6" class="${FA.spiel==="w6"?"an":""}">🎲 Ein Würfel</button><button data-g="ww" class="${FA.spiel==="ww"?"an":""}">🎲🎲 Zwei Würfel</button></div>
+ <p style="text-align:center;margin:4px 0">Tippe die Ergebnisse an: 1-mal = <b style="color:${TUE}">du gewinnst</b>, 2-mal = <b style="color:${ORA}">der Fuchs gewinnt</b>, 3-mal = noch einmal.</p>`;
+ if(FA.spiel==="w6")h+=`<div class="w5w6">${[1,2,3,4,5,6].map(k=>`<span class="w5c ${FA.w6[k]||""}" data-k="${k}">${k}</span>`).join("")}</div>`;
+ else{h+=`<div style="text-align:center"><div class="w5taf"><span class="hd x">r|b</span>${[1,2,3,4,5,6].map(b=>`<span class="hd b">${b}</span>`).join("")}`;
+  for(let a=1;a<=6;a++){h+=`<span class="hd r">${a}</span>`;for(let b=1;b<=6;b++){const p=a+"|"+b;h+=`<span class="w5c ${FA.ww[p]||""}" data-k="${p}">${a}|${b}</span>`;}}h+=`</div></div>`;}
+ h+=`<div class="w5leg"><span><i style="background:${TUE}"></i>du</span><span><i style="background:${ORA}"></i>Fuchs</span><span><i style="background:#fff;border:1px solid #999"></i>noch einmal</span></div>
+ <div class="w5knopf"><button class="btn grau" id="w5faLeer">Alles leeren</button></div>`;return h;}
+function faRechts(){const z=faZaehl();let h=`<h2>Wer hat die besseren Chancen?</h2>`;
+ if(!z.du||!z.fu)return h+`<p style="text-align:center">Tippe für <b style="color:${TUE}">dich</b> und für den <b style="color:${ORA}">Fuchs</b> Ergebnisse an.</p>`;
+ const fair=z.du===z.fu;
+ h+=`<div class="w5gross">P(du) = <b style="color:${GRUEN}">${fr(z.du,z.N)}</b> &nbsp; P(Fuchs) = <b style="color:${GRUEN}">${fr(z.fu,z.N)}</b><br><b style="font-size:24px;color:${fair?GRUEN:ORA}">${fair?"fair ✓":"unfair ✗"}</b></div>
+ <div class="w2wurf" style="justify-content:center"><button class="btn gelb" data-n="100">100-mal spielen</button><button class="btn gelb" data-n="1000">1000-mal spielen</button><button class="btn grau" id="w5faNeu">Zähler auf 0</button></div>`;
+ const n=FA.du+FA.fu,mx=Math.max(FA.du,FA.fu,1);
+ h+=`<div class="w5bal"><div style="height:${FA.du/mx*130+20}px;background:${TUE}">${FA.du}</div><div style="height:${FA.fu/mx*130+20}px;background:${ORA}">${FA.fu}</div></div>
+ <div class="w5leg"><span>du: ${n?kom(FA.du/n*100)+" %":"–"} der Siege</span><span>Fuchs: ${n?kom(FA.fu/n*100)+" %":"–"} der Siege</span><span>gespielt (ohne Wiederholung): ${n}</span></div>`;return h;}
+function faBind(){document.querySelectorAll("#w5links [data-g]").forEach(b=>b.onclick=()=>{FA.spiel=b.dataset.g;FA.n=FA.du=FA.fu=0;zeichne();});
+ document.querySelectorAll("#w5links .w5c").forEach(c=>c.onclick=()=>{const o=FA.spiel==="w6"?FA.w6:FA.ww;o[c.dataset.k]=zyk(o[c.dataset.k]||"");FA.n=FA.du=FA.fu=0;zeichne();
+  const z=faZaehl();if(z.du&&z.fu)sag(z.du===z.fu?"Gleich viele Ergebnisse für uns beide – das ist fair! 🤝":z.du>z.fu?"Moment mal … du hast mehr Ergebnisse als ich! Das ist unfair! 😤":"Hehe, ich habe mehr Ergebnisse. Das gefällt mir! 🦊");});
+ $("w5faLeer").onclick=()=>{if(FA.spiel==="w6")FA.w6={};else FA.ww={};FA.n=FA.du=FA.fu=0;zeichne();};
+ const nz=$("w5faNeu");if(nz)nz.onclick=()=>{FA.n=FA.du=FA.fu=0;zeichne();};
+ document.querySelectorAll("#w5rechts [data-n]").forEach(b=>b.onclick=()=>{const m=+b.dataset.n;let k=0;
+  while(k<m){let x;if(FA.spiel==="w6")x=FA.w6[1+Math.floor(Math.random()*6)];else x=FA.ww[(1+Math.floor(Math.random()*6))+"|"+(1+Math.floor(Math.random()*6))];
+   if(x==="du"){FA.du++;k++;}else if(x==="fu"){FA.fu++;k++;}}FA.n+=m;zeichne();
+  sag("Bei vielen Spielen zeigt sich, ob ein Spiel fair ist. Vergleiche die Prozente mit den Wahrscheinlichkeiten!");});}
+
+/* ---------- Teilungsmaschine ---------- */
+const TE=R.te;
+function teil(){const a=TE.ziel-TE.f,b=TE.ziel-TE.h,m=a+b-1,W=[];for(let s=0;s<(1<<m);s++){const w=[];let f=0,hh=0,sieger="";for(let k=0;k<m;k++){const F=!(s>>(m-1-k)&1);w.push(F?"F":"H");if(F)f++;else hh++;if(!sieger){if(f>=a)sieger="F";else if(hh>=b)sieger="H";}}W.push({w,sieger});}return{a,b,m,W,g:W.filter(x=>x.sieger==="F").length,N:W.length};}
+function teLinks(){const T=teil();let h=`<h2>Die Teilungsmaschine</h2><p style="text-align:center;margin:0 0 6px">Fuchs 🦊 und Hase 🐰 spielen gleich gut. Wer zuerst <b>${TE.ziel}</b> Runden gewinnt, bekommt den Einsatz. Dann fängt es an zu regnen …</p>
+ <div class="w5stell"><span>Spiel bis</span><button data-t="ziel-">−</button><b>${TE.ziel}</b><button data-t="ziel+">+</button>
+ <span>🦊 Fuchs</span><button data-t="f-">−</button><b>${TE.f}</b><button data-t="f+">+</button>
+ <span>🐰 Hase</span><button data-t="h-">−</button><b>${TE.h}</b><button data-t="h+">+</button>
+ <span>Einsatz</span><button data-t="topf-">−</button><b>${TE.topf} €</b><button data-t="topf+">+</button></div>`;
+ if(T.m>4)return h+`<p style="text-align:center;color:${ORA}"><b>Zu viele fehlende Runden für den Baum.</b> Stelle einen Spielstand ein, bei dem höchstens 4 Runden fehlen.</p>`;
+ /* Baum */
+ const L=T.N,W=440,H=Math.max(120,L*26+30),xs=k=>30+k*(260/(T.m||1));let s=`<svg viewBox="0 0 ${W} ${H}" style="font-family:Arial,sans-serif;display:block;width:100%;max-width:440px;margin:0 auto">`;
+ const knot=(pre,k)=>{const lo=pre.length?parseInt(pre.map(c=>c==="F"?0:1).join(""),2)*(1<<(T.m-k)):0,span=1<<(T.m-k);return 20+(lo+span/2)*(H-30)/L;};
+ for(let k=0;k<T.m;k++){const n=1<<k;for(let j=0;j<n;j++){const pre=j.toString(2).padStart(k,"0").split("").filter((_,i)=>k).map(c=>c==="0"?"F":"H");const y0=k?knot(pre,k):H/2;
+  ["F","H"].forEach(c=>{const p2=[...pre,c],y1=knot(p2,k+1);s+=`<line x1="${xs(k)+8}" y1="${y0}" x2="${xs(k+1)-12}" y2="${y1}" stroke="#555" stroke-width="2"/><text x="${xs(k+1)}" y="${y1+5}" font-size="15" font-weight="bold" text-anchor="middle" fill="${c==="F"?ORA:"#6d4c41"}">${c}</text>`;});}}
+ s+=`<circle cx="${xs(0)+4}" cy="${H/2}" r="4" fill="#333"/>`;
+ T.W.forEach((x,i)=>{const y=knot(x.w,T.m);s+=`<text x="${xs(T.m)+22}" y="${y+5}" font-size="14" fill="${x.sieger==="F"?ORA:"#6d4c41"}" font-weight="bold">→ ${x.sieger==="F"?"🦊 Fuchs":"🐰 Hase"}</text>`;});
+ return h+s+"</svg>";}
+function teRechts(){const T=teil();if(T.m>4)return `<h2>Gerecht teilen</h2>`;const ef=TE.topf*T.g/T.N,eh=TE.topf-ef;
+ const vf=TE.f+TE.h?TE.topf*TE.f/(TE.f+TE.h):TE.topf/2;
+ return `<h2>Gerecht teilen</h2><div class="w5gross">Es fehlen höchstens <b>${T.m}</b> ${T.m===1?"Runde":"Runden"} → <b>${T.N}</b> gleich wahrscheinliche Wege.<br>
+ Der Fuchs gewinnt auf <b style="color:${ORA}">${T.g}</b>, der Hase auf <b style="color:#6d4c41">${T.N-T.g}</b> Wegen.<br>
+ P(Fuchs) = <b style="color:${GRUEN}">${fr(T.g,T.N)}</b> &nbsp; P(Hase) = <b style="color:${GRUEN}">${fr(T.N-T.g,T.N)}</b></div>
+ <div class="w5topf"><div style="width:${ef/TE.topf*100}%;background:${ORA}">${ef?"🦊 "+kom(ef)+" €":""}</div><div style="width:${eh/TE.topf*100}%;background:#6d4c41">${eh?"🐰 "+kom(eh)+" €":""}</div></div>
+ <div class="w5vgl">Zum Vergleich – falsch nach dem Spielstand ${TE.f} : ${TE.h} geteilt: Fuchs ${kom(vf)} €, Hase ${kom(TE.topf-vf)} €</div>`;}
+function teBind(){document.querySelectorAll("#w5links [data-t]").forEach(b=>b.onclick=()=>{const [k,op]=[b.dataset.t.slice(0,-1),b.dataset.t.slice(-1)],d=op==="+"?1:-1;
+  if(k==="ziel")TE.ziel=Math.max(2,Math.min(5,TE.ziel+d));if(k==="f")TE.f=Math.max(0,Math.min(TE.ziel-1,TE.f+d));if(k==="h")TE.h=Math.max(0,Math.min(TE.ziel-1,TE.h+d));if(k==="topf")TE.topf=Math.max(4,Math.min(120,TE.topf+4*d));
+  TE.f=Math.min(TE.f,TE.ziel-1);TE.h=Math.min(TE.h,TE.ziel-1);zeichne();const T=teil();
+  if(T.m<=4)sag(TE.f>TE.h?`Ich führe ${TE.f} : ${TE.h}! Nach den Chancen bekomme ich ${fr(T.g,T.N)} vom Einsatz. 🦊`:TE.f<TE.h?"Oh nein, der Hase führt. Aber eine kleine Chance habe ich noch!":"Gleichstand – dann ist Halbe-halbe gerecht.");});}
+
+/* ---------- Lootbox ★★ ---------- */
+const LO=R.lo;
+function loLinks(){return `<h2>Die Lootbox-Bude ★★</h2><p style="text-align:center;margin:0 0 6px">Im Spiel gibt es einen seltenen <b>goldenen Fuchs-Skin</b>. Jede Kiste kostet Geld.</p>
+ <div class="w5zeile" style="text-align:center">Drop-Rate: <b id="w5rate">${LO.rate} %</b><br><input type="range" class="w5sl" id="w5rateR" min="1" max="20" value="${LO.rate}"></div>
+ <div class="w5zeile" style="text-align:center;margin:6px 0">Preis pro Kiste: <b>${kom(LO.preis)} €</b> <button class="btn grau" id="w5preis">ändern</button></div>
+ <div class="w5loot" id="w5loot">${LO.skin?"🦊✨":"🎁"}</div>
+ <div class="w5knopf"><button class="btn gelb" id="w5eine">1 Kiste öffnen</button><button class="btn gelb" id="w5bis">Öffnen bis zum Skin</button><button class="btn gelb" id="w5zehn">10-mal bis zum Skin</button></div>
+ <div class="w5gross">Diesmal: <b>${LO.offen}</b> Kisten · <b>${kom(LO.offen*LO.preis)} €</b>${LO.skin?" – Skin da! 🎉":""}</div>`;}
+function loRechts(){const V=LO.versuche,n=V.length,m=n?V.reduce((a,b)=>a+b,0)/n:0;
+ return `<h2>So viel kostet das Glück</h2><table class="w5tab"><tr><th>Versuch</th><th>Kisten bis zum Skin</th><th>Kosten</th></tr>${V.slice(-8).map((v,i)=>`<tr><td>${n-Math.min(8,n)+i+1}</td><td>${v}</td><td>${kom(v*LO.preis)} €</td></tr>`).join("")}</table>
+ <div class="w5gross">${n?`Im Mittel: <b>${kom(m)}</b> Kisten · <b style="color:${LILA}">${kom(m*LO.preis)} €</b><br>`:""}Erwartet: 100 : ${LO.rate} = <b style="color:${GRUEN}">${kom(100/LO.rate)}</b> Kisten · <b style="color:${GRUEN}">${kom(100/LO.rate*LO.preis)} €</b></div>
+ <div class="w5knopf"><button class="btn grau" id="w5loNeu">Tabelle leeren</button></div>`;}
+function oeffne(){LO.offen++;if(Math.random()<LO.rate/100){LO.skin=true;LO.versuche.push(LO.offen);return true;}return false;}
+function loBind(){$("w5rateR").oninput=e=>{LO.rate=+e.target.value;LO.versuche=[];LO.offen=0;LO.skin=false;zeichne();};
+ $("w5preis").onclick=()=>{const L=[0.5,1,2,5];LO.preis=L[(L.indexOf(LO.preis)+1)%L.length];LO.versuche=[];LO.offen=0;LO.skin=false;zeichne();};
+ const start=()=>{if(LO.skin){LO.skin=false;LO.offen=0;}};
+ $("w5eine").onclick=()=>{start();const g=oeffne();zeichne();const b=$("w5loot");b.classList.add("auf");setTimeout(()=>b.classList.remove("auf"),300);sag(g?"WOW! Der goldene Skin! 🤩":"Nur ein Kaugummi … 🫤 Noch eine?");};
+ $("w5bis").onclick=()=>{start();while(!oeffne()&&LO.offen<10000);zeichne();sag(`${LO.offen} Kisten für ${kom(LO.offen*LO.preis)} € … Hat sich das gelohnt? 🤔`);};
+ $("w5zehn").onclick=()=>{for(let i=0;i<10;i++){LO.skin=false;LO.offen=0;while(!oeffne()&&LO.offen<10000);}zeichne();sag("Zehnmal ausprobiert. Vergleiche deinen Mittelwert mit dem erwarteten Wert!");};
+ $("w5loNeu").onclick=()=>{LO.versuche=[];LO.offen=0;LO.skin=false;zeichne();};}
+
+function zeichne(){const b=R.bude;document.querySelectorAll("#w5tabs button").forEach(x=>x.classList.toggle("an",x.dataset.b===b));
+ const L={um:umLinks,fa:faLinks,te:teLinks,lo:loLinks}[b],Rr={um:umRechts,fa:faRechts,te:teRechts,lo:loRechts}[b],B={um:umBind,fa:faBind,te:teBind,lo:loBind}[b];
+ $("w5links").innerHTML=L();$("w5rechts").innerHTML=Rr();B();}
+document.querySelectorAll("#w5tabs button").forEach(x=>x.onclick=()=>{R.bude=x.dataset.b;zeichne();
+ sag({um:"Willkommen in der Umfragebude! Frag mal ein paar Schüler. 📋",fa:"Lass uns ein Spiel bauen. Aber bitte fair … oder? 😏",te:"Regen! Das Spiel ist abgebrochen. Wie teilen wir den Einsatz gerecht?",lo:"Lootboxen … Wie viel kostet so ein seltener Skin wirklich? 💸"}[R.bude]);});
+
+/* ---------- Aufträge ---------- */
+const letzte=n=>{const L=R.um.proben.filter(q=>q.n===n);return L[L.length-1];};
+const AUF=[
+ {t:"Umfragebude: Frag <b>50 Schüler</b>. Wie viel Prozent sagen ja? <div class='w2zeile'><input id='w5a' style='width:4em'> %</div>",tip:"Teile die Ja-Stimmen durch 50 und rechne in Prozent um.",ok:()=>{const q=letzte(50);return q&&Math.abs(zahl($("w5a").value)-q.k/q.n*100)<0.01;}},
+ {t:"Umfragebude: Frag <b>200 Schüler</b> und rechne auf alle 600 Schüler hoch. <div class='w2zeile'>etwa <input id='w5a' style='width:4em'> Schüler</div>",tip:"Verhältnisgleichung: Ja-Stimmen durch 200 = x durch 600.",ok:()=>{const q=letzte(200);return q&&Math.abs(zahl($("w5a").value)-q.k*3)<0.01;}},
+ {t:"Umfragebude: Frag je <b>mindestens 5-mal</b> 10 und 200 Schüler. Welche Stichproben schwanken mehr? <div class='w2zeile'>n = <input id='w5a' style='width:4em'></div>",tip:"Schau in die Tabelle: Bei welcher Stichprobe liegen die Ergebnisse weiter auseinander?",ok:()=>R.um.proben.filter(q=>q.n===10).length>=5&&R.um.proben.filter(q=>q.n===200).length>=5&&zahl($("w5a").value)===10},
+ {t:"Fairness-Check, ein Würfel: Baue ein <b>faires</b> Spiel, bei dem du bei <b>genau 2 Zahlen</b> gewinnst.",tip:"Tippe 2 Zahlen für dich (türkis) und 2 Zahlen für den Fuchs (orange) an.",ok:()=>{const z=FA.spiel==="w6"&&faZaehl();return z&&z.du===2&&z.fu===2;}},
+ {t:"Fairness-Check, zwei Würfel: Der Fuchs gewinnt bei <b>Augensumme 7</b>. Tippe für dich andere Paare an, sodass das Spiel <b>fair</b> ist.",tip:"Die 7 hat 6 Paare. Du brauchst also auch 6 Paare – zum Beispiel alle Päsche.",ok:()=>{if(FA.spiel!=="ww")return false;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const x=FA.ww[a+"|"+b]||"";if((a+b===7)!==(x==="fu"))return false;}return faZaehl().du===6;}},
+ {t:"Fairness-Check: Spiele dein faires Spiel mindestens <b>1000-mal</b>. Wie viel Prozent der Siege hast du? <div class='w2zeile'><input id='w5a' style='width:4em'> %</div>",tip:"Lies den Prozentwert unter den Säulen ab. Er sollte ungefähr 50 % sein.",ok:()=>{const z=faZaehl();const n=FA.du+FA.fu;return z.du&&z.du===z.fu&&n>=1000&&Math.abs(zahl($("w5a").value)-FA.du/n*100)<0.6;}},
+ {pro:1,t:"<b>Nur für LH1:</b> Teilungsmaschine: Spiel bis 3, Stand <b>2 : 0</b> für den Fuchs, Einsatz <b>32 €</b>. Wie viel bekommt der Fuchs? <div class='w2zeile'><input id='w5a' style='width:4em'> €</div>",tip:"Stelle Spiel bis 3, Fuchs 2, Hase 0 und 32 € ein. Es fehlen 3 Runden – zähle die Wege.",ok:()=>TE.ziel===3&&TE.f===2&&TE.h===0&&TE.topf===32&&zahl($("w5a").value)===28},
+ {pro:2,t:"Lootbox-Bude: Stelle <b>5 %</b> Drop-Rate und <b>1 €</b> pro Kiste ein. Öffne mindestens 10-mal „bis zum Skin“. Wie viel Euro hast du im Mittel bezahlt? <div class='w2zeile'><input id='w5a' style='width:4em'> €</div>",tip:"Drücke „10-mal bis zum Skin“ und lies den Mittelwert ab. Erwartet sind ungefähr 20 €.",ok:()=>{const V=LO.versuche;if(LO.rate!==5||LO.preis!==1||V.length<10)return false;const m=V.reduce((a,b)=>a+b,0)/V.length;return Math.abs(zahl($("w5a").value)-m)<0.06;}}];
+const G={i:0,ok:{}};try{const g=JSON.parse(localStorage.getItem("zufallswerkstatt-w5")||"null");if(g)G.ok=g;}catch(e){}
+function zeigeAuf(){const a=AUF[G.i];
+ $("w5anr").innerHTML=AUF.map((x,q)=>`<button class="anr${q===G.i?" an":""}${G.ok[q]?" ok":""}${x.pro?" st":""}" data-k="${q}">${x.pro?"★".repeat(x.pro):q+1}</button>`).join("");
+ $("w5anr").querySelectorAll(".anr").forEach(b=>b.onclick=()=>{G.i=+b.dataset.k;zeigeAuf();});
+ $("w5ak").className="ak"+(a.pro?" pro":"");$("w5ak").innerHTML=`<span>${a.pro===1?"Für Profis ★":a.pro===2?"Für Superprofis ★★":"Auftrag "+(G.i+1)}</span><span>${G.ok[G.i]?"✓ geschafft ":""}<button class="laut" id="w5laut" aria-label="Vorlesen">🔊</button></span>`;
+ $("w5laut").onclick=()=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(a.t.replace(/<div[\s\S]*$/,"").replace(/<[^>]+>/g,""));u.lang="de-DE";u.rate=.92;speechSynthesis.speak(u);}catch(e){}};
+ $("w5at").innerHTML=a.t;$("w5rueck").textContent="";$("w5rueck").className="rueck";$("w5weiter").classList.add("versteckt");
+ const ziel=G.i<3?"um":G.i<6?"fa":G.i===6?"te":"lo";if(R.bude!==ziel){R.bude=ziel;zeichne();}}
+$("w5pruef").onclick=()=>{const a=AUF[G.i];if(a.ok()){G.ok[G.i]=1;try{localStorage.setItem("zufallswerkstatt-w5",JSON.stringify(G.ok));}catch(e){}const v=$("w5a")?$("w5a").value:"";zeigeAuf();if($("w5a"))$("w5a").value=v;
+  $("w5rueck").className="rueck ok";$("w5rueck").innerHTML="✓ "+["Super!","Stark!","Der Fuchs staunt!","Perfekt!"][G.i%4]+(AUF.every((_,q)=>G.ok[q])?" 🏆 Alle Aufträge geschafft!":"");if(G.i<AUF.length-1)$("w5weiter").classList.remove("versteckt");}
+ else{$("w5rueck").className="rueck nein";$("w5rueck").innerHTML="Noch nicht ganz. Tipp: "+a.tip;}};
+$("w5weiter").onclick=()=>{G.i=Math.min(AUF.length-1,G.i+1);zeigeAuf();};
+const fu=document.querySelector(".fuchs img");if(fu)$("w5fuchs").src=fu.src;
+window.w5Test={R,AUF,zeichne,stichprobe,G};
+/* Umschalten: Woche 5 */
+const alt=window.zeigeWoche;
+window.zeigeWoche=function(w,r){const f=w===5;alt(f?4:w,f?"ent":r);
+ if(f){$("w4").classList.add("versteckt");$("w5").classList.remove("versteckt");$("w5ueb").classList.toggle("versteckt",r!=="ueb");if(r==="ueb")zeigeAuf();}
+ else $("w5").classList.add("versteckt");};
+zeichne();sag("Willkommen in der Umfragebude! Frag mal ein paar Schüler. 📋");
+})();
+</script>
+
  <div class="bald versteckt" id="bald"></div>
 </main>
 <div class="fuss">Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</div>
 
 <script>
 (function(){
-const WOCHEN=[{n:1,name:"Zufallsexperimente",da:true},{n:2,name:"Ausprobieren",da:true},{n:3,name:"Laplace",da:true},{n:4,name:"Zweistufig",da:true},{n:5,name:"Alltag"}];
+const WOCHEN=[{n:1,name:"Zufallsexperimente",da:true},{n:2,name:"Ausprobieren",da:true},{n:3,name:"Laplace",da:true},{n:4,name:"Zweistufig",da:true},{n:5,name:"Alltag",da:true}];
 const FARBEN=[["rot","#E53935"],["blau","#1E88E5"],["gelb","#FFD54F"],["grün","#43A047"],["lila","#8E24AA"],["orange","#FB8C00"]];
 const FC=Object.fromEntries(FARBEN);
 const $=id=>document.getElementById(id);
