@@ -319,13 +319,149 @@ neu();
 })();
 </script>
 
+<style>
+.w3modus{display:flex;gap:6px;justify-content:center;margin:6px 0}
+.w3modus button{font-weight:bold;font-size:15px;padding:7px 12px;border-radius:999px;border:2px solid var(--t);background:#fff;color:var(--t);cursor:pointer}
+.w3modus button.an{background:var(--t);color:#fff}
+.w3farben{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:16px;margin:6px 0}
+.w3farben button{font-weight:bold;font-size:15px;padding:6px 12px;border-radius:999px;border:3px solid #ccc;background:#fff;cursor:pointer}
+.w3farben button.an{border-color:var(--O);box-shadow:0 0 0 2px rgba(194,65,12,.25)}
+.w3farben i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:5px;vertical-align:-2px;border:1px solid #333}
+.w3p{font-size:20px;margin:6px 0;text-align:center}
+.w3p .gp{color:var(--P);font-weight:bold}
+.w3fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.1;margin:0 3px}
+.w3fr span:first-child{border-bottom:2px solid currentColor;padding:0 4px}
+.w3lap{display:inline-block;font-weight:bold;padding:4px 10px;border-radius:10px;font-size:16px}
+.w3lap.ja{background:#e8f5e9;color:var(--P)}.w3lap.nein{background:#fdecea;color:#b3261e}
+</style>
+<div id="w3" class="versteckt">
+ <div id="w3ueb" class="versteckt" style="margin-bottom:16px">
+  <div class="rahmen pink"><div class="karte">
+   <div class="akopf"><h2>Aufträge vom Fuchs</h2><div class="auftraege" id="w3anr"></div></div>
+   <div class="azeile"><div class="auftrag w2auf"><div class="ak" id="w3ak"></div><div class="at" id="w3at"></div></div>
+   <div class="los aknoepfe"><button class="btn tuerkis" id="w3pruef">Prüfen</button><button class="btn grau versteckt" id="w3weiter">Nächster Auftrag →</button><div class="rueck" id="w3rueck"></div></div></div>
+  </div></div>
+  <p style="color:#fff;text-align:center;font-size:16px;margin:10px 0 0">Für die Aufträge brauchst du die Glücksradbude unten.</p>
+ </div>
+ <div class="w2grid">
+  <div class="rahmen"><div class="karte">
+   <h2>Die Glücksradbude des Fuchses</h2>
+   <div class="buehne" id="w3buehne"></div>
+   <div class="bau"><button class="pm" id="w3m">−</button><span class="anz" id="w3anz">8</span><button class="pm" id="w3p">+</button><span>Felder</span></div>
+   <div class="w3modus"><button data-m="farbe" class="an">🎨 Farbe ändern</button><button data-m="groesse">↔ Größe ändern</button><button data-m="gleich">⚖ alle gleich groß</button></div>
+   <div class="hinweis" id="w3hint">Tippe ein Feld an, um seine Farbe zu ändern.</div>
+   <div class="w2wurf"><button class="btn gelb" data-n="1">🎡 1-mal</button><button class="btn gelb" data-n="10">10-mal</button><button class="btn gelb" data-n="100">100-mal</button><button class="btn gelb" data-n="1000">1000-mal</button><button class="btn grau" id="w3neu">↺ Neu</button></div>
+  </div></div>
+  <div class="panel">
+   <div class="rahmen gold"><div class="karte">
+    <div class="w3farben" id="w3farben"></div>
+    <div class="w3p" id="w3P"></div>
+    <table class="w2tab"><tr><th>n</th><th>H</th><th style="color:#6A1B9A">h</th><th style="color:#6A1B9A">in %</th></tr><tr><td id="w3n">0</td><td id="w3H">0</td><td id="w3h" style="color:#6A1B9A;font-weight:bold">–</td><td id="w3pz" style="color:#6A1B9A;font-weight:bold">–</td></tr></table>
+    <svg class="w2chart" id="w3chart" viewBox="0 0 360 210"></svg>
+   </div></div>
+   <div class="rahmen"><div class="karte"><div class="fuchs"><img id="w3fuchs" alt="Fuchs"><div class="blase" id="w3blase"></div></div></div></div>
+  </div>
+ </div>
+</div>
+<script>
+(function(){
+const $=id=>document.getElementById(id),LILA="#6A1B9A",GRUEN="#2E7D32";
+const F={rot:"#E53935",blau:"#1E88E5",grün:"#43A047",gold:"#FFC107",lila:"#8E24AA"},FN=Object.keys(F);
+const R={f:["gold","blau","rot","blau","gold","blau","rot","blau"],w:[1,1,1,1,1,1,1,1],z:"gold",dreh:0,modus:"farbe",n:0,H:0,pfad:[],letzt:null,dreht:false};
+const kom=x=>String(Math.round(x*100)/100).replace(".",",");
+const fr=(z,n)=>`<span class="w3fr"><span>${z}</span><span>${n}</span></span>`;
+const gleich=()=>R.w.every(x=>x===R.w[0]);
+const summe=()=>R.w.reduce((a,b)=>a+b,0);
+const P=()=>R.f.reduce((s,c,i)=>s+(c===R.z?R.w[i]:0),0)/summe();
+const k=()=>R.f.filter(c=>c===R.z).length;
+function radSVG(){const S=summe(),r=130,c=150;let a=-90,p="";
+ R.f.forEach((col,i)=>{const d=R.w[i]/S*360,a0=a*Math.PI/180,a1=(a+d)*Math.PI/180;a+=d;
+  p+=`<path class="w3feld" data-i="${i}" d="M${c} ${c} L${(c+r*Math.cos(a0)).toFixed(1)} ${(c+r*Math.sin(a0)).toFixed(1)} A${r} ${r} 0 ${d>180?1:0} 1 ${(c+r*Math.cos(a1)).toFixed(1)} ${(c+r*Math.sin(a1)).toFixed(1)} Z" fill="${F[col]}" stroke="#fff" stroke-width="3" style="cursor:pointer"/>`;});
+ return `<svg class="rad" viewBox="0 0 300 300"><circle cx="150" cy="150" r="140" fill="#333"/>${Array.from({length:24},(_,i)=>{const b=i*15*Math.PI/180;return `<circle cx="${(150+136*Math.cos(b)).toFixed(1)}" cy="${(150+136*Math.sin(b)).toFixed(1)}" r="3.4" fill="#ffe9a8"/>`}).join("")}
+ <g class="drehen" id="w3radG" style="transform-origin:150px 150px;transform:rotate(${R.dreh}deg)">${p}</g><circle cx="150" cy="150" r="12" fill="#fff" stroke="#333" stroke-width="3"/><path d="M138 2 L162 2 L150 30 Z" fill="#111" stroke="#fff" stroke-width="2"/></svg>`;}
+function buehne(){const b=$("w3buehne");b.innerHTML=radSVG()+(R.letzt?`<div class="ergebnis">Ergebnis: <b style="color:${F[R.letzt]==="#FFC107"?"#a67c00":F[R.letzt]}">${R.letzt}</b></div>`:"");
+ b.querySelectorAll(".w3feld").forEach(p=>p.onclick=()=>{if(R.dreht)return;const i=+p.dataset.i;
+  if(R.modus==="farbe")R.f[i]=FN[(FN.indexOf(R.f[i])+1)%FN.length];else R.w[i]=R.w[i]%3+1;neu();});}
+function neu(){R.n=0;R.H=0;R.pfad=[];R.letzt=null;if(!R.f.includes(R.z))R.z=R.f[0];buehne();zeichne();}
+function wirf(m){const S=summe();let e=null;const schritt=Math.max(1,Math.ceil((R.n+m)/400));
+ for(let j=0;j<m;j++){let x=Math.random()*S,i=0;while(x>=R.w[i]){x-=R.w[i];i++;}e=i;R.n++;if(R.f[i]===R.z)R.H++;if(R.n%schritt===0||j===m-1)R.pfad.push([R.n,R.H/R.n]);}
+ if(R.pfad.length>600)R.pfad=R.pfad.filter((p,i)=>i%2===0||i===R.pfad.length-1);
+ if(m===1){R.dreht=true;let a=-90;for(let i=0;i<e;i++)a+=R.w[i]/S*360;const mitte=a+R.w[e]/S*360*(.3+Math.random()*.4)+90;
+  const ziel=R.dreh+360*4+(((-mitte-R.dreh)%360)+360)%360;R.dreh=ziel;R.letzt=null;buehne();zeichne();
+  requestAnimationFrame(()=>{$("w3radG").style.transform=`rotate(${ziel}deg)`;});setTimeout(()=>{R.dreht=false;R.letzt=R.f[e];buehne();zeichne();},2700);}
+ else{R.letzt=null;zeichne();}}
+function zeichne(){
+ $("w3anz").textContent=R.f.length;$("w3m").disabled=R.f.length<=2;$("w3p").disabled=R.f.length>=20;
+ const farben=[...new Set(R.f)];
+ $("w3farben").innerHTML=`<b>Gezählt wird:</b> `+farben.map(c=>`<button data-c="${c}" class="${c===R.z?"an":""}"><i style="background:${F[c]}"></i>${c}</button>`).join("");
+ $("w3farben").querySelectorAll("button").forEach(b=>b.onclick=()=>{R.z=b.dataset.c;R.n=0;R.H=0;R.pfad=[];zeichne();});
+ const n=R.f.length,kk=k(),p=P(),lap=gleich();
+ $("w3P").innerHTML=lap?`<span class="w3lap ja">Laplace-Rad</span><br><span class="gp">P(${R.z}) = ${fr(kk,n)} ${Number.isInteger(kk*100/n)?"= "+fr(kk*100/n,100)+" = "+kom(kk/n)+" = "+kk*100/n+" %":"≈ "+kom(kk/n)+" ≈ "+Math.round(kk*100/n)+" %"}</span>`
+   :`<span class="w3lap nein">kein Laplace-Rad</span><br><span class="gp">P(${R.z}) = ?</span> <span style="font-size:15px">– nur schätzen!</span>`;
+ $("w3n").textContent=R.n;$("w3H").textContent=R.H;$("w3h").textContent=R.n?kom(R.H/R.n):"–";$("w3pz").textContent=R.n?Math.round(R.H/R.n*100)+" %":"–";
+ const L=40,Rr=350,T=12,B=175,y=v=>B-v*(B-T),N=Math.max(10,R.n);let s="";
+ for(let q=0;q<=10;q++){const v=q/10;s+=`<line x1="${L}" x2="${Rr}" y1="${y(v)}" y2="${y(v)}" stroke="${q%5?"#e6e6e6":"#bdbdbd"}"/>`;if(q%2===0)s+=`<text x="${L-5}" y="${y(v)+4}" font-size="11" text-anchor="end">${kom(v)}</text>`;}
+ s+=`<line x1="${L}" x2="${L}" y1="${T}" y2="${B}" stroke="#000"/><line x1="${L}" x2="${Rr}" y1="${B}" y2="${B}" stroke="#000"/><text x="${L-6}" y="10" font-size="12" font-weight="bold" fill="${LILA}" text-anchor="end">h</text>`;
+ s+=`<text x="${L}" y="${B+18}" font-size="12">0</text><text x="${Rr}" y="${B+18}" font-size="12" text-anchor="end">${N} Drehungen</text>`;
+ if(lap)s+=`<line x1="${L}" x2="${Rr}" y1="${y(p)}" y2="${y(p)}" stroke="${GRUEN}" stroke-width="2.4" stroke-dasharray="8 5"/><text x="${Rr}" y="${y(p)-5}" font-size="12" font-weight="bold" fill="${GRUEN}" text-anchor="end">P</text>`;
+ if(R.pfad.length>1)s+=`<polyline points="${R.pfad.map(q=>(L+q[0]/N*(Rr-L)).toFixed(1)+","+y(q[1]).toFixed(1)).join(" ")}" fill="none" stroke="${LILA}" stroke-width="2.2"/>`;
+ else if(R.pfad.length===1)s+=`<circle cx="${L+R.pfad[0][0]/N*(Rr-L)}" cy="${y(R.pfad[0][1])}" r="4" fill="${LILA}"/>`;
+ $("w3chart").innerHTML=s;
+ const dopp=farben.length<n;let t;
+ if(!lap)t=`Die Felder sind <b>unterschiedlich groß</b>. Dann sind die Ergebnisse nicht gleich wahrscheinlich – <b>kein Laplace-Experiment</b>! Abzählen geht nicht. Dreh ganz oft und schätze P mit der lila Linie.`;
+ else if(R.n>=500)t=`${R.n} Drehungen! Siehst du? Die lila Linie (h) pendelt sich bei der grünen Linie P = ${kom(p)} ein. Beim Laplace-Rad kann man P <b>ausrechnen</b> statt ausprobieren.`;
+ else t=`Alle ${n} Felder sind gleich groß – ein <b>Laplace-Rad</b>! Jedes Feld hat P = ${fr(1,n)}.${dopp?` <b>${R.z}</b> hat ${kk} Felder, also P(${R.z}) = ${fr(kk,n)}.`:""} Dreh mindestens 500-mal und vergleiche!`;
+ $("w3blase").innerHTML=t;
+ if(window.w3Pruefstand)window.w3Pruefstand();}
+$("w3m").onclick=()=>{if(R.f.length>2){R.f.pop();R.w.pop();neu();}};
+$("w3p").onclick=()=>{if(R.f.length<20){R.f.push(FN[R.f.length%FN.length]);R.w.push(gleich()?R.w[0]:1);neu();}};
+document.querySelectorAll(".w3modus button").forEach(b=>b.onclick=()=>{const m=b.dataset.m;
+ if(m==="gleich"){R.w=R.w.map(()=>1);neu();return;}
+ R.modus=m;document.querySelectorAll(".w3modus button").forEach(x=>x.classList.toggle("an",x.dataset.m===m));
+ $("w3hint").textContent=m==="farbe"?"Tippe ein Feld an, um seine Farbe zu ändern.":"Tippe ein Feld an, um es größer zu machen (klein → mittel → groß).";});
+document.querySelectorAll("#w3 .w2wurf [data-n]").forEach(b=>b.onclick=()=>{if(!R.dreht)wirf(+b.dataset.n);});
+$("w3neu").onclick=()=>{R.n=0;R.H=0;R.pfad=[];R.letzt=null;buehne();zeichne();};
+const fu=document.querySelector(".fuchs img");if(fu)$("w3fuchs").src=fu.src;
+/* ---------- Aufträge ---------- */
+const zahl=v=>parseFloat(String(v).replace(",",".").replace("%","").trim());
+const anz=c=>R.f.filter(x=>x===c).length;
+const AUF=[
+ {t:"Baue ein Laplace-Rad mit <b>4 Feldern</b>, bei dem P(rot) = "+fr(1,4)+" ist.",tip:"4 gleich große Felder, genau eines davon rot.",ok:()=>gleich()&&R.f.length===4&&anz("rot")===1},
+ {t:"Baue ein Laplace-Rad mit <b>10 Feldern</b> und P(gold) = 30 %.",tip:"30 % von 10 Feldern sind 3 Felder.",ok:()=>gleich()&&R.f.length===10&&anz("gold")===3},
+ {t:"Baue ein Glücksrad, das <b>kein Laplace-Experiment</b> ist.",tip:"Wähle „Größe ändern“ und mache ein Feld größer als die anderen.",ok:()=>!gleich()},
+ {t:"Baue ein Laplace-Rad mit <b>8 Feldern</b> und P(blau) = 50 %.",tip:"Die Hälfte der 8 Felder muss blau sein.",ok:()=>gleich()&&R.f.length===8&&anz("blau")===4},
+ {t:"Baue ein Laplace-Rad mit P(grün) = "+fr(1,3)+". Die Anzahl der Felder darfst du selbst wählen.",tip:"Ein Drittel der Felder muss grün sein, z. B. 2 von 6 oder 3 von 9.",ok:()=>gleich()&&anz("grün")*3===R.f.length},
+ {t:"Baue ein Laplace-Rad mit P(gold) = 25 %. Zähle gold und drehe mindestens <b>1000-mal</b>. Wie groß ist h(gold)? <div class='w2zeile'>h(gold) = <input id='w3a'></div>",tip:"Zum Beispiel 1 von 4 oder 2 von 8 Feldern gold. Lies h in der Tabelle ab.",ok:()=>gleich()&&anz("gold")*4===R.f.length&&R.z==="gold"&&R.n>=1000&&Math.abs(zahl($("w3a").value)-R.H/R.n)<.006},
+ {pro:1,t:"Baue ein Laplace-Rad mit <b>12 Feldern</b>: P(rot) = "+fr(1,4)+", P(blau) = "+fr(1,3)+", alle anderen Felder sind lila. Wie groß ist P(lila)? <div class='w2zeile'>P(lila) = <input id='w3a' style='width:4em'> von 12 Feldern</div>",tip:""+fr(1,4)+" von 12 = 3 rote, "+fr(1,3)+" von 12 = 4 blaue Felder. Der Rest ist lila.",ok:()=>gleich()&&R.f.length===12&&anz("rot")===3&&anz("blau")===4&&anz("lila")===5&&zahl($("w3a").value)===5},
+ {pro:2,t:"Die Klasse baut fürs Schulfest ein Laplace-Rad: <b>2 goldene Gewinnfelder</b>, aber höchstens <b>20 %</b> Gewinnchance. Das Rad soll so <b>wenige Felder wie möglich</b> haben. Baue es!",tip:"2 Felder sollen höchstens 20 % sein. Wie viele Felder braucht man dann mindestens?",ok:()=>gleich()&&anz("gold")===2&&R.f.length===10}];
+const G={i:0,ok:{}};try{const g=JSON.parse(localStorage.getItem("zufallswerkstatt-w3")||"null");if(g)G.ok=g;}catch(e){}
+function zeigeAuf(){const a=AUF[G.i];
+ $("w3anr").innerHTML=AUF.map((x,q)=>`<button class="anr${q===G.i?" an":""}${G.ok[q]?" ok":""}${x.pro?" st":""}" data-k="${q}">${x.pro?"★".repeat(x.pro):q+1}</button>`).join("");
+ $("w3anr").querySelectorAll(".anr").forEach(b=>b.onclick=()=>{G.i=+b.dataset.k;zeigeAuf();});
+ $("w3ak").className="ak"+(a.pro?" pro":"");$("w3ak").innerHTML=`<span>${a.pro===1?"Für Profis ★":a.pro===2?"Für Superprofis ★★":"Auftrag "+(G.i+1)}</span><span>${G.ok[G.i]?"✓ geschafft ":""}<button class="laut" id="w3laut" aria-label="Vorlesen">🔊</button></span>`;
+ $("w3laut").onclick=()=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(a.t.replace(/<div[\s\S]*$/,"").replace(/<[^>]+>/g,"").replace(/1\s*4/g,"ein Viertel").replace(/1\s*3/g,"ein Drittel"));u.lang="de-DE";u.rate=.92;speechSynthesis.speak(u);}catch(e){}};
+ $("w3at").innerHTML=a.t;$("w3rueck").textContent="";$("w3rueck").className="rueck";$("w3weiter").classList.add("versteckt");}
+$("w3pruef").onclick=()=>{const a=AUF[G.i];if(a.ok()){G.ok[G.i]=1;try{localStorage.setItem("zufallswerkstatt-w3",JSON.stringify(G.ok));}catch(e){}zeigeAuf();
+  $("w3rueck").className="rueck ok";$("w3rueck").innerHTML="✓ "+["Super!","Stark gebaut!","Der Fuchs staunt!","Perfekt!"][G.i%4]+(AUF.every((_,q)=>G.ok[q])?" 🏆 Alle Aufträge geschafft!":"");if(G.i<AUF.length-1)$("w3weiter").classList.remove("versteckt");}
+ else{$("w3rueck").className="rueck nein";$("w3rueck").innerHTML="Noch nicht ganz. Tipp: "+a.tip;}};
+$("w3weiter").onclick=()=>{G.i=Math.min(AUF.length-1,G.i+1);zeigeAuf();};
+window.w3Test={R,neu,AUF,zeichne};
+/* Umschalten: Woche 3 */
+const alt=window.zeigeWoche;
+window.zeigeWoche=function(w,r){const drei=w===3;alt(drei?2:w,drei?"ent":r);
+ if(drei){$("w2").classList.add("versteckt");$("w3").classList.remove("versteckt");$("w3ueb").classList.toggle("versteckt",r!=="ueb");if(r==="ueb")zeigeAuf();}
+ else $("w3").classList.add("versteckt");};
+neu();
+})();
+</script>
+
  <div class="bald versteckt" id="bald"></div>
 </main>
 <div class="fuss">Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</div>
 
 <script>
 (function(){
-const WOCHEN=[{n:1,name:"Zufallsexperimente",da:true},{n:2,name:"Ausprobieren",da:true},{n:3,name:"Laplace"},{n:4,name:"Zweistufig"},{n:5,name:"Alltag"}];
+const WOCHEN=[{n:1,name:"Zufallsexperimente",da:true},{n:2,name:"Ausprobieren",da:true},{n:3,name:"Laplace",da:true},{n:4,name:"Zweistufig"},{n:5,name:"Alltag"}];
 const FARBEN=[["rot","#E53935"],["blau","#1E88E5"],["gelb","#FFD54F"],["grün","#43A047"],["lila","#8E24AA"],["orange","#FB8C00"]];
 const FC=Object.fromEntries(FARBEN);
 const $=id=>document.getElementById(id);
@@ -449,7 +585,7 @@ function wochen(){$("wochen").innerHTML=WOCHEN.map(w=>`<button class="woche${w.d
  $("wochen").querySelectorAll(".woche").forEach(b=>b.onclick=()=>{const w=WOCHEN[+b.dataset.w-1];if(!w.da)return;S.woche=w.n;history.replaceState(null,"","#woche"+w.n);wochen();if(window.zeigeWoche)zeigeWoche(S.woche,S.reiter);});}
 function reiter(r){S.reiter=r;document.querySelectorAll("#reiter button").forEach(b=>b.classList.toggle("an",b.dataset.r===r));
  $("auftragRahmen").classList.toggle("versteckt",r!=="ueb");$("buehneTitel").textContent=r==="ueb"?"Deine Werkbank":"Die Bastelbude des Fuchses";
- if(r==="ueb"&&S.woche!==2)auftragZeigen();if(window.zeigeWoche)zeigeWoche(S.woche,r);}
+ if(r==="ueb"&&S.woche===1)auftragZeigen();if(window.zeigeWoche)zeigeWoche(S.woche,r);}
 document.querySelectorAll("#reiter button").forEach(b=>b.onclick=()=>reiter(b.dataset.r));
 const h=(location.hash.match(/woche(\d)/)||[])[1];S.woche=(h&&WOCHEN[h-1]&&WOCHEN[h-1].da)?+h:1;
 wochen();neuAufbau();if(window.zeigeWoche)zeigeWoche(S.woche,S.reiter);
