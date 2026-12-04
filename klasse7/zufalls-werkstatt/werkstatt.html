@@ -184,13 +184,148 @@ h3{margin:12px 0 6px;font-size:18px}
 
   </div>
  </div>
+ <style>
+.w2grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:860px){.w2grid{grid-template-columns:1fr}}
+.w2obj{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.w2obj button{flex:1;min-width:100px;font-weight:bold;font-size:16px;padding:8px 6px;border-radius:14px;border:3px solid var(--t);background:#fff;color:var(--t);cursor:pointer}
+.w2obj button.an{background:var(--t);color:#fff}
+.w2stage{background:#fff8e8;background-image:radial-gradient(circle at 50% 120%,#ffe2b0,transparent 70%);border-radius:16px;min-height:170px;display:flex;align-items:center;justify-content:center;gap:18px;padding:10px;position:relative}
+.w2stage .gross{font-size:86px;line-height:1}
+.w2stage .gross.hops{animation:hops .45s ease}
+@keyframes hops{0%{transform:translateY(0) rotate(0)}40%{transform:translateY(-40px) rotate(160deg)}100%{transform:translateY(0) rotate(360deg)}}
+.w2erg{background:#fff;border-radius:12px;padding:8px 14px;font-size:18px;box-shadow:0 3px 10px rgba(0,0,0,.15);text-align:center}
+.w2erg b{display:block;font-size:24px;color:var(--O)}
+.w2wurf{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0}
+.w2wurf .btn{font-size:17px;padding:10px 16px}
+.w2tab{border-collapse:collapse;font-size:18px;margin:4px auto}.w2tab th,.w2tab td{border:1px solid #000;padding:4px 12px;text-align:center}.w2tab th{background:#f2f2f2}
+.w2tab td{min-width:4.2em}
+.w2saeulen{display:flex;gap:8px;align-items:flex-end;justify-content:center;height:130px;margin-top:8px;border-bottom:2px solid #333;padding:0 6px}
+.w2s{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;flex:1;max-width:64px}
+.w2s i{display:block;width:100%;background:#90CAF9;border:1.5px solid #1565C0;border-bottom:0;border-radius:4px 4px 0 0;transition:height .3s}
+.w2s i.e{background:#F4A582;border-color:var(--O)}
+.w2s small{font-size:13px;font-weight:bold}
+.w2s span{font-size:12px;color:#333}
+.w2sl{display:flex;gap:8px;justify-content:center}.w2sl div{flex:1;max-width:64px;text-align:center;font-size:13px;font-weight:bold}
+.w2chart{width:100%;background:#fff;border-radius:10px}
+.w2echt{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:16px;margin-top:8px}
+.w2echt input{width:4.5em;font-size:17px;padding:5px;border:2px solid #bbb;border-radius:8px;text-align:center}
+.w2auf input,.w2auf select{font-size:18px;padding:5px 8px;border:2px solid #bbb;border-radius:8px}
+.w2auf input{width:6em;text-align:center}
+.w2zeile{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;font-size:18px}
+</style>
+<div id="w2" class="versteckt">
+ <div id="w2ent" class="w2grid">
+  <div class="rahmen"><div class="karte">
+   <h2>Die Wurfbude des Fuchses</h2>
+   <div class="w2obj" id="w2obj"></div>
+   <div class="w2stage"><div class="gross" id="w2gross">🪙</div><div class="w2erg" id="w2erg">Tippe auf einen Wurf-Knopf.</div></div>
+   <div class="w2wurf"><button class="btn gelb" data-n="1">1-mal</button><button class="btn gelb" data-n="10">10-mal</button><button class="btn gelb" data-n="100">100-mal</button><button class="btn gelb" data-n="1000">1000-mal</button><button class="btn grau" id="w2neu">↺ Neu</button></div>
+   <h3>Absolute Häufigkeiten</h3>
+   <div class="w2saeulen" id="w2saeulen"></div><div class="w2sl" id="w2sl"></div>
+   <div class="w2echt" id="w2echtBox"><b>Echte Würfe dazu:</b> n = <input id="w2en" inputmode="numeric" value="50"> davon <span id="w2eErg">Noppen oben</span>: <input id="w2eH" inputmode="numeric" placeholder="H"> <button class="btn tuerkis" id="w2eBtn" style="font-size:16px;padding:8px 14px">+ eintragen</button></div>
+  </div></div>
+  <div class="panel">
+   <div class="rahmen gold"><div class="karte">
+    <h3 style="margin-top:0">Relative Häufigkeit <span style="color:#6A1B9A" id="w2hName">h</span></h3>
+    <table class="w2tab"><tr><th>n</th><th>H</th><th style="color:#6A1B9A">h</th><th style="color:#6A1B9A">in %</th></tr><tr><td id="w2n">0</td><td id="w2H">0</td><td id="w2h" style="color:#6A1B9A;font-weight:bold">–</td><td id="w2p" style="color:#6A1B9A;font-weight:bold">–</td></tr></table>
+    <svg class="w2chart" id="w2chart" viewBox="0 0 360 210"></svg>
+   </div></div>
+   <div class="rahmen"><div class="karte"><div class="fuchs"><img id="w2fuchs" alt="Fuchs"><div class="blase" id="w2blase"></div></div></div></div>
+  </div>
+ </div>
+ <div id="w2ueb" class="versteckt" style="margin-bottom:16px">
+  <div class="rahmen pink"><div class="karte">
+   <div class="akopf"><h2>Aufträge vom Fuchs</h2><div class="auftraege" id="w2anr"></div></div>
+   <div class="azeile"><div class="auftrag w2auf"><div class="ak" id="w2ak"></div><div class="at" id="w2at"></div></div>
+   <div class="los aknoepfe"><button class="btn tuerkis" id="w2pruef">Prüfen</button><button class="btn grau versteckt" id="w2weiter">Nächster Auftrag →</button><div class="rueck" id="w2rueck"></div></div></div>
+  </div></div>
+  <p style="color:#fff;text-align:center;font-size:16px;margin:10px 0 0">Für die Aufträge brauchst du die Wurfbude unten.</p>
+ </div>
+</div>
+<script>
+(function(){
+const $=id=>document.getElementById(id),LILA="#6A1B9A";
+const OBJ={
+ m:{name:"Münze",icon:"🪙",ergs:["Wappen","Zahl"],p:[.5,.5],e:0,verb:"werfen"},
+ w:{name:"Würfel",icon:"🎲",ergs:["1","2","3","4","5","6"],p:[1,1,1,1,1,1].map(x=>x/6),e:5,verb:"würfeln"},
+ l:{name:"Lego-Stein",icon:'<svg viewBox="0 0 44 40" style="width:1em;height:.9em;vertical-align:-.1em"><rect x="4" y="18" width="36" height="18" rx="2" fill="#E53935" stroke="#9B1C1C" stroke-width="1.6"/><rect x="9" y="10" width="10" height="8" rx="1.5" fill="#E53935" stroke="#9B1C1C" stroke-width="1.6"/><rect x="25" y="10" width="10" height="8" rx="1.5" fill="#E53935" stroke="#9B1C1C" stroke-width="1.6"/></svg>',ergs:["Noppen oben","andere Lage"],p:[.35,.65],e:0,verb:"werfen"},
+ r:{name:"Reißzwecke",icon:"📌",ergs:["Spitze oben","Spitze schräg"],p:[.6,.4],e:0,verb:"werfen"}};
+const W={o:"m",n:0,H:[],pfad:[]};
+function neu(){const o=OBJ[W.o];W.n=0;W.H=o.ergs.map(()=>0);W.pfad=[];W.letzt=null;zeichne();}
+function eName(){const o=OBJ[W.o];return o.ergs[o.e];}
+function wirf(k){const o=OBJ[W.o];const schritt=Math.max(1,Math.ceil((W.n+k)/400));let e=0;
+ for(let i=0;i<k;i++){let r=Math.random(),j=0;while(j<o.p.length-1&&r>=o.p[j]){r-=o.p[j];j++;}W.H[j]++;W.n++;e=j;
+  if(W.n%schritt===0||i===k-1)W.pfad.push([W.n,W.H[o.e]/W.n]);}
+ if(W.pfad.length>600)W.pfad=W.pfad.filter((p,i)=>i%2===0||i===W.pfad.length-1);
+ W.letzt=k===1?o.ergs[e]:null;const g=$("w2gross");g.classList.remove("hops");void g.offsetWidth;g.classList.add("hops");zeichne();}
+const kom=x=>String(Math.round(x*100)/100).replace(".",",");
+function zeichne(){const o=OBJ[W.o];
+ $("w2obj").innerHTML=Object.keys(OBJ).map(k=>`<button data-o="${k}" class="${k===W.o?"an":""}">${OBJ[k].icon} ${OBJ[k].name}</button>`).join("");
+ $("w2obj").querySelectorAll("button").forEach(b=>b.onclick=()=>{W.o=b.dataset.o;neu();});
+ $("w2gross").innerHTML=o.icon;
+ $("w2erg").innerHTML=W.n===0?`Gezählt wird:<b>„${eName()}“</b>`:W.letzt?`Ergebnis:<b>${W.letzt}</b>`:`${W.n}-mal geworfen<b>„${eName()}“: ${W.H[o.e]}-mal</b>`;
+ const mx=Math.max(1,...W.H);
+ $("w2saeulen").innerHTML=o.ergs.map((e,i)=>`<div class="w2s"><small>${W.H[i]}</small><i class="${i===o.e?"e":""}" style="height:${W.H[i]/mx*100}%"></i></div>`).join("");
+ $("w2sl").innerHTML=o.ergs.map(e=>`<div>${e}</div>`).join("");
+ $("w2hName").textContent=`h(${eName()})`;$("w2eErg").textContent=eName();
+ const H=W.H[o.e]||0;$("w2n").textContent=W.n;$("w2H").textContent=H;$("w2h").textContent=W.n?kom(H/W.n):"–";$("w2p").textContent=W.n?Math.round(H/W.n*100)+" %":"–";
+ const L=40,R=350,T=12,B=175,y=v=>B-v*(B-T),N=Math.max(10,W.n);let s="";
+ for(let k=0;k<=10;k++){const v=k/10;s+=`<line x1="${L}" x2="${R}" y1="${y(v)}" y2="${y(v)}" stroke="${k%5?"#e6e6e6":"#bdbdbd"}"/>`;if(k%2===0)s+=`<text x="${L-5}" y="${y(v)+4}" font-size="11" text-anchor="end">${kom(v)}</text>`;}
+ s+=`<line x1="${L}" x2="${L}" y1="${T}" y2="${B}" stroke="#000"/><line x1="${L}" x2="${R}" y1="${B}" y2="${B}" stroke="#000"/><text x="${L-6}" y="10" font-size="12" font-weight="bold" fill="${LILA}" text-anchor="end">h</text>`;
+ s+=`<text x="${L}" y="${B+18}" font-size="12">0</text><text x="${R}" y="${B+18}" font-size="12" text-anchor="end">${N} Würfe</text>`;
+ if(W.pfad.length>1)s+=`<polyline points="${W.pfad.map(p=>(L+p[0]/N*(R-L)).toFixed(1)+","+y(p[1]).toFixed(1)).join(" ")}" fill="none" stroke="${LILA}" stroke-width="2.2"/>`;
+ else if(W.pfad.length===1)s+=`<circle cx="${L+W.pfad[0][0]/N*(R-L)}" cy="${y(W.pfad[0][1])}" r="4" fill="${LILA}"/>`;
+ $("w2chart").innerHTML=s;
+ let t;if(W.n===0)t=`Wähle etwas aus und wirf! Ich zähle für dich, wie oft <b>„${eName()}“</b> kommt.`;
+ else if(W.n<30)t=`Erst ${W.n} Würfe – da springt die lila Linie noch wild herum. Wenige Versuche sagen wenig aus!`;
+ else if(W.n<500)t=`Schon ${W.n} Würfe. Siehst du, wie die Linie ruhiger wird? Wirf noch öfter!`;
+ else t=`${W.n} Würfe! Die relative Häufigkeit pendelt sich ein, ungefähr bei <b style="color:${LILA}">${kom(H/W.n)}</b>. Das ist ein guter Schätzwert für die Wahrscheinlichkeit.`;
+ $("w2blase").innerHTML=t;}
+document.querySelectorAll(".w2wurf [data-n]").forEach(b=>b.onclick=()=>wirf(+b.dataset.n));
+$("w2neu").onclick=neu;
+$("w2eBtn").onclick=()=>{const n=parseInt($("w2en").value),h=parseInt($("w2eH").value),o=OBJ[W.o];if(!(n>0)||!(h>=0)||h>n){$("w2blase").innerHTML="Prüfe deine Zahlen: H darf nicht größer als n sein.";return;}
+ W.n+=n;W.H[o.e]+=h;W.H[(o.e+1)%o.ergs.length]+=n-h;W.pfad.push([W.n,W.H[o.e]/W.n]);W.letzt=null;$("w2eH").value="";zeichne();};
+const fu=document.querySelector(".fuchs img");if(fu)$("w2fuchs").src=fu.src;
+/* ---------- Aufträge ---------- */
+const zahl=v=>parseFloat(String(v).replace(",",".").replace("%","").trim());
+const hJetzt=()=>W.n?W.H[OBJ[W.o].e]/W.n:NaN;
+const AUF=[
+ {t:"Wähle die <b>Münze</b> und wirf sie genau <b>10-mal</b> (zehnmal „1-mal“ oder einmal „10-mal“). Wie groß ist h(Wappen)? <div class='w2zeile'>h(Wappen) = <input id='w2a'></div>",tip:"Genau 10 Würfe mit der Münze, dann H ÷ 10.",ok:()=>W.o==="m"&&W.n===10&&Math.abs(zahl($("w2a").value)-hJetzt())<.001},
+ {t:"Wirf die Münze noch einmal 10-mal (also n = 20). Hat sich h(Wappen) verändert? <div class='w2zeile'><select id='w2a'><option value=''>– wählen –</option><option value='ja'>Ja, h hat sich verändert.</option><option value='egal'>h bleibt immer gleich.</option></select></div>",tip:"Mit 20 Würfen vergleichen. Bei wenigen Würfen springt h oft.",ok:()=>W.o==="m"&&W.n===20&&$("w2a").value==="ja"},
+ {t:"Wähle den <b>Würfel</b> und würfle mindestens <b>600-mal</b>. Trage h(6) ein (auf Hundertstel gerundet). <div class='w2zeile'>h(6) = <input id='w2a'></div>",tip:"Mindestens 600 Würfe mit dem Würfel. Lies h in der Tabelle ab.",ok:()=>W.o==="w"&&W.n>=600&&Math.abs(zahl($("w2a").value)-hJetzt())<.006},
+ {t:"Wähle den <b>Lego-Stein</b> und wirf ihn mindestens <b>1000-mal</b>. Schätze P(Noppen oben) auf Hundertstel. <div class='w2zeile'>P(Noppen oben) ≈ <input id='w2a'></div>",tip:"1000 Würfe mit dem Lego-Stein, dann h ablesen.",ok:()=>W.o==="l"&&W.n>=1000&&Math.abs(zahl($("w2a").value)-hJetzt())<.011},
+ {t:"Nimm deinen Schätzwert vom Lego-Stein. Wie oft landet er bei <b>200 Würfen</b> ungefähr mit den Noppen oben? <div class='w2zeile'>ungefähr <input id='w2a'>-mal</div>",tip:"Erwartete Anzahl ≈ n · P.",ok:()=>{const v=zahl($("w2a").value);return v>=60&&v<=80;}},
+ {t:"Sechs Gruppen haben echte Lego-Steine je 50-mal geworfen: 18, 16, 19, 17, 15 und 20-mal Noppen oben. Trage sie bei „Echte Würfe dazu“ ein (Lego-Stein, vorher ↺ Neu). Wie groß ist h insgesamt? <div class='w2zeile'>h = <input id='w2a'></div>",tip:"Zusammen 300 Würfe, 105-mal Noppen oben.",ok:()=>Math.abs(zahl($("w2a").value)-.35)<.001},
+ {pro:1,t:"Der Fuchs ruft: „Meine Münze ist gezinkt! Nach 10 Würfen kam 8-mal Wappen!“ Prüfe mit mindestens 1000 Münzwürfen. <div class='w2zeile'><select id='w2a'><option value=''>– wählen –</option><option value='j'>Ja, die Münze ist gezinkt.</option><option value='n'>Nein, 10 Würfe waren zu wenige.</option></select></div>",tip:"Wirf die Münze mindestens 1000-mal und schau, wo sich h einpendelt.",ok:()=>W.o==="m"&&W.n>=1000&&$("w2a").value==="n"},
+ {pro:2,t:"Lootbox-Rechnung mit der <b>Reißzwecke</b>: Wirf sie mindestens 500-mal. Der Fuchs braucht 30-mal „Spitze oben“ für ein Level. Wie viele Würfe braucht er ungefähr? <div class='w2zeile'>ungefähr <input id='w2a'> Würfe</div>",tip:"n ≈ 30 ÷ P. P liest du nach vielen Würfen ab.",ok:()=>{const v=zahl($("w2a").value);return W.o==="r"&&W.n>=500&&v>=42&&v<=58;}}];
+const G={i:0,ok:{}};try{const g=JSON.parse(localStorage.getItem("zufallswerkstatt-w2")||"null");if(g)G.ok=g;}catch(e){}
+function zeigeAuf(){const a=AUF[G.i];
+ $("w2anr").innerHTML=AUF.map((x,k)=>`<button class="anr${k===G.i?" an":""}${G.ok[k]?" ok":""}${x.pro?" st":""}" data-k="${k}">${x.pro?"★".repeat(x.pro):k+1}</button>`).join("");
+ $("w2anr").querySelectorAll(".anr").forEach(b=>b.onclick=()=>{G.i=+b.dataset.k;zeigeAuf();});
+ $("w2ak").className="ak"+(a.pro?" pro":"");$("w2ak").innerHTML=`<span>${a.pro===1?"Für Profis ★":a.pro===2?"Für Superprofis ★★":"Auftrag "+(G.i+1)}</span><span>${G.ok[G.i]?"✓ geschafft ":""}<button class="laut" id="w2laut" aria-label="Vorlesen">🔊</button></span>`;
+ $("w2laut").onclick=()=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(a.t.replace(/<div[\s\S]*$/,"").replace(/<[^>]+>/g,"").replace(/≈/g,"ungefähr"));u.lang="de-DE";u.rate=.92;speechSynthesis.speak(u);}catch(e){}};
+ $("w2at").innerHTML=a.t;$("w2rueck").textContent="";$("w2rueck").className="rueck";$("w2weiter").classList.add("versteckt");}
+$("w2pruef").onclick=()=>{const a=AUF[G.i];if(a.ok()){G.ok[G.i]=1;try{localStorage.setItem("zufallswerkstatt-w2",JSON.stringify(G.ok));}catch(e){}zeigeAuf();
+  $("w2rueck").className="rueck ok";$("w2rueck").innerHTML="✓ "+["Super!","Stark!","Der Fuchs staunt!","Perfekt!"][G.i%4]+(AUF.every((_,k)=>G.ok[k])?" 🏆 Alle Aufträge geschafft!":"");if(G.i<AUF.length-1)$("w2weiter").classList.remove("versteckt");}
+ else{$("w2rueck").className="rueck nein";$("w2rueck").innerHTML="Noch nicht ganz. Tipp: "+a.tip;}};
+$("w2weiter").onclick=()=>{G.i=Math.min(AUF.length-1,G.i+1);zeigeAuf();};
+/* Umschalten zwischen den Wochen */
+window.zeigeWoche=function(w,r){const zwei=w===2;
+ $("werk").classList.toggle("versteckt",zwei);if(zwei)$("auftragRahmen").classList.add("versteckt");else $("auftragRahmen").classList.toggle("versteckt",r!=="ueb");
+ $("w2").classList.toggle("versteckt",!zwei);$("w2ueb").classList.toggle("versteckt",r!=="ueb");
+ if(zwei&&r==="ueb"){zeigeAuf();const ent=$("w2ent"),ueb=$("w2ueb");ueb.parentNode.insertBefore(ueb,ent);}};
+neu();
+})();
+</script>
+
  <div class="bald versteckt" id="bald"></div>
 </main>
 <div class="fuss">Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</div>
 
 <script>
 (function(){
-const WOCHEN=[{n:1,name:"Zufallsexperimente",da:true},{n:2,name:"Ausprobieren"},{n:3,name:"Laplace"},{n:4,name:"Zweistufig"},{n:5,name:"Alltag"}];
+const WOCHEN=[{n:1,name:"Zufallsexperimente",da:true},{n:2,name:"Ausprobieren",da:true},{n:3,name:"Laplace"},{n:4,name:"Zweistufig"},{n:5,name:"Alltag"}];
 const FARBEN=[["rot","#E53935"],["blau","#1E88E5"],["gelb","#FFD54F"],["grün","#43A047"],["lila","#8E24AA"],["orange","#FB8C00"]];
 const FC=Object.fromEntries(FARBEN);
 const $=id=>document.getElementById(id);
@@ -311,13 +446,13 @@ function neuerAuftrag(){S.A={wuerfel:[],rad:[],lose:[]};S.verlauf=[];S.letzt=nul
 
 /* ---------- Wochen und Reiter ---------- */
 function wochen(){$("wochen").innerHTML=WOCHEN.map(w=>`<button class="woche${w.da?"":" zu"}${S.woche===w.n?" an":""}" data-w="${w.n}"><b>${w.n}</b>${w.name}${w.da?"":"<i>· kommt bald</i>"}</button>`).join("");
- $("wochen").querySelectorAll(".woche").forEach(b=>b.onclick=()=>{const w=WOCHEN[+b.dataset.w-1];if(!w.da)return;S.woche=w.n;history.replaceState(null,"","#woche"+w.n);wochen();});}
+ $("wochen").querySelectorAll(".woche").forEach(b=>b.onclick=()=>{const w=WOCHEN[+b.dataset.w-1];if(!w.da)return;S.woche=w.n;history.replaceState(null,"","#woche"+w.n);wochen();if(window.zeigeWoche)zeigeWoche(S.woche,S.reiter);});}
 function reiter(r){S.reiter=r;document.querySelectorAll("#reiter button").forEach(b=>b.classList.toggle("an",b.dataset.r===r));
  $("auftragRahmen").classList.toggle("versteckt",r!=="ueb");$("buehneTitel").textContent=r==="ueb"?"Deine Werkbank":"Die Bastelbude des Fuchses";
- if(r==="ueb")auftragZeigen();}
+ if(r==="ueb"&&S.woche!==2)auftragZeigen();if(window.zeigeWoche)zeigeWoche(S.woche,r);}
 document.querySelectorAll("#reiter button").forEach(b=>b.onclick=()=>reiter(b.dataset.r));
 const h=(location.hash.match(/woche(\d)/)||[])[1];S.woche=(h&&WOCHEN[h-1]&&WOCHEN[h-1].da)?+h:1;
-wochen();neuAufbau();
+wochen();neuAufbau();if(window.zeigeWoche)zeigeWoche(S.woche,S.reiter);
 })();
 </script>
 </body>

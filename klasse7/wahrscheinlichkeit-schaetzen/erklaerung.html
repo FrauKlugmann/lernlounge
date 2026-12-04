@@ -1,0 +1,419 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Erklärvideo · Vom Ausprobieren zur Wahrscheinlichkeit</title><style>
+:root{--g:#00805F;--gl:#D3F2E5}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#000;font-family:Arial,"Liberation Sans",Helvetica,sans-serif}
+.page{font-size:var(--fs);line-height:1.35}
+.title{background:var(--g);color:#fff;font-weight:bold;font-size:1.45em;padding:.35em .7em;border-radius:3px}
+.zn{font-weight:bold;font-size:.95em;padding:.3em .1em .45em}
+.box{border:2px solid var(--g);border-radius:4px;margin:0 0 .55em;break-inside:avoid}
+.box>h3{background:var(--gl);margin:0;padding:.2em .6em;font-size:1em;border-bottom:2px solid var(--g);display:flex;align-items:center;justify-content:space-between}
+.box .in{padding:.4em .6em .45em}
+.box p{margin:.25em 0}
+.f{display:inline-block;vertical-align:baseline;border:0;border-bottom:1.5px solid #222;height:1.45em;min-width:1em;margin:0 .12em;padding:0 .1em;font:inherit;text-align:center;background:transparent;border-radius:0;color:#1565C0;font-weight:bold;outline:none}
+.f.rot{color:#C62828!important;-webkit-text-fill-color:#C62828;opacity:1}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55em}
+.card{border:1.5px solid var(--g);border-radius:6px;padding:.3em .5em .45em}
+.card h4{margin:0 0 .3em;font-size:1em;color:var(--g);border-bottom:1.5px solid var(--gl);padding-bottom:.15em}
+.chip{display:block;margin:.35em 0}
+.formel{margin:.4em 0;padding:.35em .5em;background:#f2f2f2;border-radius:5px;font-weight:bold;text-align:center;line-height:1.9}
+.fz{margin-top:.45em;border:1.5px dashed var(--g);border-radius:6px;padding:.3em .6em;text-align:center;font-weight:bold;background:#fffdf0;font-size:.95em}
+.klein{font-size:.85em;color:#333;font-weight:normal}
+.bsp{display:flex;gap:.8em;align-items:center}
+.bsp>div:not(.fig){flex:1;min-width:0}
+.fig{text-align:center;line-height:0}
+.zl{margin:.5em 0;line-height:2.1}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .15em;line-height:1.15}
+.nu{border-bottom:1.5px solid currentColor;padding:0 .2em .1em}.nu .f,.de .f{border-bottom:0;height:1.25em;background:#f3f6fa}.de{padding:.1em .2em 0}
+.tb{border-collapse:collapse;width:100%}
+.tb th,.tb td{border:1px solid #000;padding:.2em .3em;text-align:center}
+.tb th{background:#F2F2F2}
+.tb td.l,.tb th.l{text-align:left}
+.foot{text-align:right;font-style:italic;color:#555;font-size:.75em;margin-top:.3em}
+button.lsg{font:inherit;font-size:.8em;font-weight:bold;background:#C62828;color:#fff;border:0;border-radius:6px;padding:.25em .8em;cursor:pointer}
+.nr{display:inline-block;width:1.35em;height:1.35em;line-height:1.35em;border-radius:50%;background:var(--g);color:#fff;text-align:center;font-weight:bold;font-size:.85em;margin-right:.3em}
+.nw{white-space:nowrap}
+@media screen{
+ :root{--fs:19px}
+ .bar{position:sticky;top:0;z-index:10;background:#fff;border-bottom:2px solid #ddd;padding:8px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+ .bar button{font:inherit;font-size:16px;border:2px solid var(--g);background:#fff;color:#000;border-radius:8px;padding:8px 16px;cursor:pointer}
+ .bar .tab.on{background:var(--g);color:#fff;font-weight:bold}
+ .bar .sp{flex:1}
+ .bar button.warn{background:#C62828;border-color:#C62828;color:#fff;font-weight:bold}
+ .bar .gr button{padding:6px 10px;font-size:17px;min-width:2.2em}
+ .bar .gr{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+ .wrap{max-width:1050px;margin:0 auto;padding:14px 18px 40px}
+ .page{display:none}.page.on{display:block}
+ input.f:focus{background:#FFFDE7;box-shadow:0 0 0 2px #FDD835}
+ @media (max-width:760px){.grid2{grid-template-columns:1fr!important}.bsp{flex-direction:column}}
+}
+@page{size:A4;margin:1.0cm 1.5cm 0.9cm 2.5cm}
+@page :left{margin-left:1.5cm;margin-right:2.5cm}
+@page :right{margin-left:2.5cm;margin-right:1.5cm}
+@media print{
+ :root{--fs:12.6px}
+ .bar,button.lsg,.eigen,.videoctl{display:none!important}.wrap{padding:0;max-width:none}
+ .page{display:block!important;break-after:page;page-break-after:always}
+ .page:last-of-type{break-after:auto;page-break-after:auto}
+ .f{color:#000}.nu .f,.de .f{background:transparent}
+ .zl{margin:.3em 0;line-height:1.9}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
+.cL{color:#6A1B9A}.cP{color:#2E7D32}
+.f.cl{color:#6A1B9A;border-bottom-color:#6A1B9A}.f.cp{color:#2E7D32;border-bottom-color:#2E7D32}
+.fr .f{min-width:1.6em}
+.tb td .fr{margin:.1em .1em}
+.fig svg.hd{width:300px;max-width:100%;height:auto;overflow:visible}
+@media screen{.fig svg.hd{width:330px}}
+.nb{border-collapse:collapse;font-size:.92em}
+.nb td,.nb th{border:1px solid #b9b9b9;padding:.15em .55em;text-align:right;min-width:3.4em;background:#fff}
+.nb th.ec{background:#eef0f3;color:#555;font-weight:normal;text-align:center;min-width:1.8em}
+.nb tr:nth-child(2) td{background:#f7f7f7;text-align:center}
+.schr{margin:.3em 0;line-height:1.85}
+.check{margin:.45em 0 0;font-size:.9em;border-top:1px dashed #999;padding-top:.3em}
+@media print{
+ #z2,#z3,#z4{--fs:12.4px}#z1{--fs:11.6px}
+ #z1 .tb td .fr{line-height:1.02;margin:0 .1em}#z1 .tb td,#z1 .tb th{padding:.05em .25em}
+ .fig svg.hd{width:6.4cm}
+ .tb th,.tb td{padding:.12em .25em}
+}
+svg.ico{vertical-align:middle;width:auto;margin:0 .25em 0 0;overflow:visible}
+svg.strf{display:block;width:100%;max-width:19em;margin:.35em auto .1em}
+.flr{float:right;margin:0 0 .1em .6em;white-space:nowrap}
+.flr svg.ico{margin:0 0 0 -.2em}
+.tb td.l svg.ico{margin-right:.35em}
+</style><style id="video-style">
+.videoctl{position:sticky;top:60px;z-index:12;background:#fff;padding:6px 8px;border:1.5px solid #00805F;border-radius:8px;display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:6px 0 8px;font:15px Arial,sans-serif}
+.videoctl button{font:inherit;font-weight:bold;border:1.5px solid #00805F;background:#fff;color:#000;border-radius:7px;padding:7px 12px;cursor:pointer}
+.videoctl button:disabled{opacity:.4;cursor:default}
+.videoctl .go{background:#00805F;color:#fff}.videoctl .go.warn{background:#C62828;border-color:#C62828}
+.videoctl .hint{color:#444;flex-basis:100%}
+.videoctl select{font:inherit;padding:5px;border:1.5px solid #00805F;border-radius:6px;background:#fff;max-width:16em}
+.videoctl .status{color:#555;font-size:13px}
+.speaking{background:#FFF2BD!important;box-shadow:0 0 0 3px #E9B72B!important;border-radius:4px}
+svg .seite.vglow{animation:vglow .9s ease-in-out infinite}
+@keyframes vglow{50%{stroke-width:10}}
+input.f,.box{scroll-margin-top:150px}
+@media print{.videoctl{display:none!important}}
+</style></head><body><div class="bar"><button class="tab" data-p="z1">Z1</button><button class="tab" data-p="z2">Z2</button><button class="tab" data-p="z3">Z3</button><button class="tab" data-p="z4">Z4</button><span class="gr" title="Zeichen ins gewählte Feld einsetzen"><button>≈</button><button>·</button><button>%</button><button>=</button><button>/</button></span><span class="sp"></span><button id="clr1">Seite leeren</button><button id="clrA">Alles löschen</button></div><div class="wrap"><section class="page" id="z1"><div class="title">Absolute und relative Häufigkeit</div><div class="zn">Z1 · Ich kann absolute und relative Häufigkeiten bestimmen – als Bruch, Dezimalzahl und in Prozent.</div><div class="box "><h3><span>Merke</span></h3><div class="in"><div class="grid2">
+<div class="card"><h4>Absolute Häufigkeit H</h4>
+<span class="chip"><b>H(A)</b> gibt an, <input data-k="z1-0" data-l="wie oft" class="f" style="width:6em" aria-label="Lücke"> das Ereignis A eingetreten ist.</span>
+<span class="chip"><b>n</b> = Anzahl der <input data-k="z1-1" data-l="Versuche" class="f" style="width:7em" aria-label="Lücke"></span>
+<div class="klein"><svg class="ico" viewBox="0 0 40 40" style="height:1.4em" role="img" aria-label="Würfel"><title>Würfel</title><rect x="2" y="2" width="36" height="36" rx="8" fill="#fff" stroke="#222" stroke-width="2.2"/><circle cx="11" cy="10" r="3.4" fill="#222"/><circle cx="29" cy="10" r="3.4" fill="#222"/><circle cx="11" cy="20" r="3.4" fill="#222"/><circle cx="29" cy="20" r="3.4" fill="#222"/><circle cx="11" cy="30" r="3.4" fill="#222"/><circle cx="29" cy="30" r="3.4" fill="#222"/></svg> Beispiel: 50-mal würfeln, 9-mal eine 6 &nbsp;→&nbsp; n = 50, H(6) = 9</div><svg class="strf" style="max-width:19em" viewBox="-1 -1 206.0 17.4" role="img" aria-label="9 von 50 Kästchen gefärbt"><rect x="0.0" y="0.0" width="7" height="7" rx="1.2" fill="#C2410C" stroke="#C2410C" stroke-width=".7"/><rect x="8.2" y="0.0" width="7" height="7" rx="1.2" fill="#C2410C" stroke="#C2410C" stroke-width=".7"/><rect x="16.4" y="0.0" width="7" height="7" rx="1.2" fill="#C2410C" stroke="#C2410C" stroke-width=".7"/><rect x="24.6" y="0.0" width="7" height="7" rx="1.2" fill="#C2410C" stroke="#C2410C" stroke-width=".7"/><rect x="32.8" y="0.0" width="7" height="7" rx="1.2" fill="#C2410C" stroke="#C2410C" stroke-width=".7"/><rect x="41.0" y="0.0" width="7" height="7" rx="1.2" fill="#C2410C" stroke="#C2410C" stroke-width=".7"/><rect x="49.2" y="0.0" width="7" height="7" rx="1.2" fill="#C2410C" stroke="#C2410C" stroke-width=".7"/><rect x="57.4" y="0.0" width="7" height="7" rx="1.2" fill="#C2410C" stroke="#C2410C" stroke-width=".7"/><rect x="65.6" y="0.0" width="7" height="7" rx="1.2" fill="#C2410C" stroke="#C2410C" stroke-width=".7"/><rect x="73.8" y="0.0" width="7" height="7" rx="1.2" fill="#fff" stroke="#9e9e9e" stroke-width=".7"/><rect x="82.0" y="0.0" width="7" height="7" rx="1.2" fill="#fff" stroke="#9e9e9e" stroke-width=".7"/><rect x="90.2" y="0.0" width="7" height="7" rx="1.2" fill="#fff" stroke="#9e9e9e" stroke-width=".7"/><rect x="98.4" y="0.0" width="7" height="7" rx="1.2" fill="#fff" stroke="#9e9e9e" stroke-width=".7"/><rect x="106.6" y="0.0" width="7" height="7" rx="1.2" fill="#fff" stroke="#9e9e9e" stroke-width=".7"/><rect x="114.8" y="0.0" width="7" height="7" rx="1.2" fill="#fff" stroke="#9e9e9e" stroke-width=".7"/><rect x="123.0" y="0.0" width="7" height="7" rx="1.2" fill="#fff" stroke="#9e9e9e" stroke-width=".7"/><rect x="131.2" y="0.0" width="7" height="7" rx="1.2" fill="#fff" stroke="#9e9e9e" stroke-width=".7"/><rect x="139.4" y="0.0" width="7" height="7" rx="1.2" fill="#fff" stroke="#9e9e9e" stroke-width=".7"/><rect x="147.6" y="0.0" width="7" height="7" rx="1.2" fill="#fff" stroke="#9e9e9e" stroke-width=".7"/><rect x="155.8" y="0.0" width="7" height="7" rx="1.2" fill="#fff" stroke="#9e9e9e" stroke-width=".7"/><rect x="164.0" y="0.0" width="7" height="7" rx="1.2" fill="#fff" stroke="#9e9e9e" stroke-width=".7"/><rect x="172.2" y="0.0" width="7" height="7" rx="1.2" fill="#fff" stroke="#9e9e9e" stroke-width=".7"/><rect x="180.4" y="0.0" width="7" height="7" rx="1.2" fill="#fff" stroke="#9e9e9e" stroke-width=".7"/><rect x="188.6" y="0.0" width="7" height="7" rx="1.2" fill="#fff" stroke="#9e9e9e" stroke-width=".7"/><rect x="196.8" y="0.0" width="7" height="7" rx="1.2" fill="#fff" stroke="#9e9e9e" stroke-width=".7"/><rect x="0.0" y="8.2" width="7" height="7" rx="1.2" fill="#fff" stroke="#9e9e9e" stroke-width=".7"/><rect x="8.2" y="8.2" width="7" height="7" rx="1.2" fill="#fff" stroke="#9e9e9e" stroke-width=".7"/><rect x="16.4" y="8.2" width="7" height="7" rx="1.2" fill="#fff" stroke="#9e9e9e" stroke-width=".7"/><rect x="24.6" y="8.2" width="7" height="7" rx="1.2" fill="#fff" stroke="#9e9e9e" stroke-width=".7"/><rect x="32.8" y="8.2" width="7" height="7" rx="1.2" fill="#fff" stroke="#9e9e9e" stroke-width=".7"/><rect x="41.0" y="8.2" width="7" height="7" rx="1.2" fill="#fff" stroke="#9e9e9e" stroke-width=".7"/><rect x="49.2" y="8.2" width="7" height="7" rx="1.2" fill="#fff" stroke="#9e9e9e" stroke-width=".7"/><rect x="57.4" y="8.2" width="7" height="7" rx="1.2" fill="#fff" stroke="#9e9e9e" stroke-width=".7"/><rect x="65.6" y="8.2" width="7" height="7" rx="1.2" fill="#fff" stroke="#9e9e9e" stroke-width=".7"/><rect x="73.8" y="8.2" width="7" height="7" rx="1.2" fill="#fff" stroke="#9e9e9e" stroke-width=".7"/><rect x="82.0" y="8.2" width="7" height="7" rx="1.2" fill="#fff" stroke="#9e9e9e" stroke-width=".7"/><rect x="90.2" y="8.2" width="7" height="7" rx="1.2" fill="#fff" stroke="#9e9e9e" stroke-width=".7"/><rect x="98.4" y="8.2" width="7" height="7" rx="1.2" fill="#fff" stroke="#9e9e9e" stroke-width=".7"/><rect x="106.6" y="8.2" width="7" height="7" rx="1.2" fill="#fff" stroke="#9e9e9e" stroke-width=".7"/><rect x="114.8" y="8.2" width="7" height="7" rx="1.2" fill="#fff" stroke="#9e9e9e" stroke-width=".7"/><rect x="123.0" y="8.2" width="7" height="7" rx="1.2" fill="#fff" stroke="#9e9e9e" stroke-width=".7"/><rect x="131.2" y="8.2" width="7" height="7" rx="1.2" fill="#fff" stroke="#9e9e9e" stroke-width=".7"/><rect x="139.4" y="8.2" width="7" height="7" rx="1.2" fill="#fff" stroke="#9e9e9e" stroke-width=".7"/><rect x="147.6" y="8.2" width="7" height="7" rx="1.2" fill="#fff" stroke="#9e9e9e" stroke-width=".7"/><rect x="155.8" y="8.2" width="7" height="7" rx="1.2" fill="#fff" stroke="#9e9e9e" stroke-width=".7"/><rect x="164.0" y="8.2" width="7" height="7" rx="1.2" fill="#fff" stroke="#9e9e9e" stroke-width=".7"/><rect x="172.2" y="8.2" width="7" height="7" rx="1.2" fill="#fff" stroke="#9e9e9e" stroke-width=".7"/><rect x="180.4" y="8.2" width="7" height="7" rx="1.2" fill="#fff" stroke="#9e9e9e" stroke-width=".7"/><rect x="188.6" y="8.2" width="7" height="7" rx="1.2" fill="#fff" stroke="#9e9e9e" stroke-width=".7"/><rect x="196.8" y="8.2" width="7" height="7" rx="1.2" fill="#fff" stroke="#9e9e9e" stroke-width=".7"/></svg></div>
+<div class="card"><h4>Relative Häufigkeit <span class="cL">h</span></h4>
+<div class="formel cL">h(A) = <span class="fr"><span class="nu">H(A)</span><span class="de">n</span></span></div>
+<div class="klein" style="text-align:center">Bruch &nbsp;→&nbsp; Hundertstel &nbsp;→&nbsp; Dezimalzahl &nbsp;→&nbsp; Prozent<br>
+<span class="nw"><span class="fr"><span class="nu">7</span><span class="de">20</span></span> = <span class="fr"><span class="nu">35</span><span class="de">100</span></span> = 0,35 = 35 %</span></div>
+<div class="fz">Alle relativen Häufigkeiten zusammen ergeben <input data-k="z1-2" data-l="1" class="f" style="width:2.5em" aria-label="Lücke"> = 100 %.</div></div></div></div></div><div class="box "><h3><span>Musterbeispiel</span></h3><div class="in"><p style="margin-top:0"><svg class="ico" viewBox="0 0 40 40" style="height:2.1em" role="img" aria-label="Würfel"><title>Würfel</title><rect x="2" y="2" width="36" height="36" rx="8" fill="#fff" stroke="#222" stroke-width="2.2"/><circle cx="11" cy="10" r="3.4" fill="#222"/><circle cx="29" cy="10" r="3.4" fill="#222"/><circle cx="11" cy="20" r="3.4" fill="#222"/><circle cx="29" cy="20" r="3.4" fill="#222"/><circle cx="11" cy="30" r="3.4" fill="#222"/><circle cx="29" cy="30" r="3.4" fill="#222"/></svg> Ein Würfel wird 50-mal geworfen. &nbsp;<b>n = 50</b></p>
+<table class="tb"><tr><th style="width:17%">Augenzahl</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>Summe</th></tr>
+<tr><th>H</th><td>8</td><td>7</td><td>10</td><td>9</td><td>7</td><td>9</td><td>50</td></tr>
+<tr><th class="cL">h</th><td><input data-k="z1-3" data-l="0,16" class="f cl" style="width:3.2em" aria-label="Lücke"></td><td><input data-k="z1-4" data-l="0,14" class="f cl" style="width:3.2em" aria-label="Lücke"></td><td><input data-k="z1-5" data-l="0,20" class="f cl" style="width:3.2em" aria-label="Lücke"></td><td><input data-k="z1-6" data-l="0,18" class="f cl" style="width:3.2em" aria-label="Lücke"></td><td><input data-k="z1-7" data-l="0,14" class="f cl" style="width:3.2em" aria-label="Lücke"></td><td><input data-k="z1-8" data-l="0,18" class="f cl" style="width:3.2em" aria-label="Lücke"></td><td><input data-k="z1-9" data-l="1" class="f cl" style="width:3em" aria-label="Lücke"></td></tr></table>
+<p class="zl"><b>a)</b> <span class="nw cL">h(6) = <span class="fr"><span class="nu"><input data-k="z1-10" data-l="9" class="f" style="width:2.2em" aria-label="Lücke"></span><span class="de"><input data-k="z1-11" data-l="50" class="f" style="width:2.2em" aria-label="Lücke"></span></span> = <span class="fr"><span class="nu"><input data-k="z1-12" data-l="18" class="f" style="width:2.2em" aria-label="Lücke"></span><span class="de">100</span></span> = <input data-k="z1-13" data-l="0,18" class="f cl" style="width:3em" aria-label="Lücke"> = <input data-k="z1-14" data-l="18 %" class="f cl" style="width:3.5em" aria-label="Lücke"></span> &nbsp;<span class="klein">Fülle damit auch die Zeile h aus.</span></p>
+<p class="zl"><b>b)</b> A := „gerade Augenzahl“ &nbsp;→&nbsp; <span class="nw">H(A) = <input data-k="z1-15" data-l="7 + 9 + 9" class="f" style="width:7em" aria-label="Lücke"> = <input data-k="z1-16" data-l="25" class="f" style="width:2.5em" aria-label="Lücke"></span> &nbsp;→&nbsp;
+<span class="nw cL">h(A) = <span class="fr"><span class="nu"><input data-k="z1-17" data-l="25" class="f" style="width:2.2em" aria-label="Lücke"></span><span class="de"><input data-k="z1-18" data-l="50" class="f" style="width:2.2em" aria-label="Lücke"></span></span> = <span class="fr"><span class="nu"><input data-k="z1-19" data-l="50" class="f" style="width:2.2em" aria-label="Lücke"></span><span class="de">100</span></span> = <input data-k="z1-20" data-l="0,5" class="f cl" style="width:3em" aria-label="Lücke"> = <input data-k="z1-21" data-l="50 %" class="f cl" style="width:3.5em" aria-label="Lücke"></span></p></div></div><div class="box "><h3><span>Wer hatte am meisten Glück?</span><button type="button" class="lsg">Lösung zeigen</button></h3><div class="in"><p style="margin-top:0"><span class="flr"><svg class="ico" viewBox="0 0 44 40" style="height:2.6em" role="img" aria-label="Gummiente"><title>Gummiente</title><ellipse cx="22" cy="34" rx="20" ry="4.5" fill="#B3E5FC"/><path d="M6 24 Q6 34 20 34 L30 34 Q40 33 40 24 Q40 19 33 19 L18 21 Q8 21 6 24Z" fill="#FFD600" stroke="#C49000" stroke-width="1.4"/><circle cx="31" cy="13" r="8.5" fill="#FFD600" stroke="#C49000" stroke-width="1.4"/><path d="M38 13 L44 15 L38 17 Z" fill="#FB8C00"/><circle cx="33" cy="11" r="1.6" fill="#222"/><path d="M13 25 Q20 22 25 27" fill="none" stroke="#C49000" stroke-width="1.4"/></svg><svg class="ico" viewBox="0 0 44 40" style="height:2.6em" role="img" aria-label="Gummiente"><title>Gummiente</title><ellipse cx="22" cy="34" rx="20" ry="4.5" fill="#B3E5FC"/><path d="M6 24 Q6 34 20 34 L30 34 Q40 33 40 24 Q40 19 33 19 L18 21 Q8 21 6 24Z" fill="#FFD600" stroke="#C49000" stroke-width="1.4"/><circle cx="31" cy="13" r="8.5" fill="#FFD600" stroke="#C49000" stroke-width="1.4"/><path d="M38 13 L44 15 L38 17 Z" fill="#FB8C00"/><circle cx="33" cy="11" r="1.6" fill="#222"/><path d="M13 25 Q20 22 25 27" fill="none" stroke="#C49000" stroke-width="1.4"/></svg><svg class="ico" viewBox="0 0 44 40" style="height:2.6em" role="img" aria-label="Gummiente"><title>Gummiente</title><ellipse cx="22" cy="34" rx="20" ry="4.5" fill="#B3E5FC"/><path d="M6 24 Q6 34 20 34 L30 34 Q40 33 40 24 Q40 19 33 19 L18 21 Q8 21 6 24Z" fill="#FFD600" stroke="#C49000" stroke-width="1.4"/><circle cx="31" cy="13" r="8.5" fill="#FFD600" stroke="#C49000" stroke-width="1.4"/><path d="M38 13 L44 15 L38 17 Z" fill="#FB8C00"/><circle cx="33" cy="11" r="1.6" fill="#222"/><path d="M13 25 Q20 22 25 27" fill="none" stroke="#C49000" stroke-width="1.4"/></svg></span>Beim Entenangeln hatte <b>Mia</b> 3 Gewinne bei 10 Versuchen, <b>Ben</b> 12 Gewinne bei 50 Versuchen und <b>Lea</b> 20 Gewinne bei 100 Versuchen.</p>
+<table class="tb"><tr><th style="width:22%">Name</th><th>h(Gewinn) als Bruch</th><th>Dezimalzahl</th><th>Prozent</th></tr>
+<tr><td class="l">Mia</td><td class="cL nw"><span class="fr"><span class="nu"><input data-k="z1-22" data-l="3" class="f" style="width:2em" aria-label="Lücke" data-j="3"></span><span class="de"><input data-k="z1-23" data-l="10" class="f" style="width:2em" aria-label="Lücke" data-j="10"></span></span> = <span class="fr"><span class="nu"><input data-k="z1-24" data-l="30" class="f" style="width:2em" aria-label="Lücke" data-j="30"></span><span class="de">100</span></span></td><td><input data-k="z1-25" data-l="0,3" class="f cl" style="width:3em" aria-label="Lücke" data-j="0,3"></td><td><input data-k="z1-26" data-l="30 %" class="f cl" style="width:3.5em" aria-label="Lücke" data-j="30 %"></td></tr><tr><td class="l">Ben</td><td class="cL nw"><span class="fr"><span class="nu"><input data-k="z1-27" data-l="12" class="f" style="width:2em" aria-label="Lücke" data-j="12"></span><span class="de"><input data-k="z1-28" data-l="50" class="f" style="width:2em" aria-label="Lücke" data-j="50"></span></span> = <span class="fr"><span class="nu"><input data-k="z1-29" data-l="24" class="f" style="width:2em" aria-label="Lücke" data-j="24"></span><span class="de">100</span></span></td><td><input data-k="z1-30" data-l="0,24" class="f cl" style="width:3em" aria-label="Lücke" data-j="0,24"></td><td><input data-k="z1-31" data-l="24 %" class="f cl" style="width:3.5em" aria-label="Lücke" data-j="24 %"></td></tr><tr><td class="l">Lea</td><td class="cL nw"><span class="fr"><span class="nu"><input data-k="z1-32" data-l="20" class="f" style="width:2em" aria-label="Lücke" data-j="20"></span><span class="de"><input data-k="z1-33" data-l="100" class="f" style="width:2em" aria-label="Lücke" data-j="100"></span></span> = <span class="fr"><span class="nu"><input data-k="z1-34" data-l="20" class="f" style="width:2em" aria-label="Lücke" data-j="20"></span><span class="de">100</span></span></td><td><input data-k="z1-35" data-l="0,2" class="f cl" style="width:3em" aria-label="Lücke" data-j="0,2"></td><td><input data-k="z1-36" data-l="20 %" class="f cl" style="width:3.5em" aria-label="Lücke" data-j="20 %"></td></tr></table>
+<p class="zl" style="margin-bottom:0">Am meisten Glück hatte <input data-k="z1-37" data-l="Mia" class="f" style="width:4em" aria-label="Lücke" data-j="Mia">, denn ihre relative Häufigkeit ist am größten.</p></div></div><div class="box "><h3><span>Jetzt ihr</span><button type="button" class="lsg">Lösung zeigen</button></h3><div class="in"><table class="tb"><tr><th style="width:40%">Versuch</th><th>h als Bruch</th><th>Dezimalzahl</th><th>Prozent</th></tr>
+<tr><td class="l"><svg class="ico" viewBox="0 0 40 40" style="height:1.7em" role="img" aria-label="Münze"><title>Münze</title><circle cx="20" cy="20" r="17.5" fill="#F9C74F" stroke="#B7791F" stroke-width="2.2"/><circle cx="20" cy="20" r="12.5" fill="none" stroke="#B7791F" stroke-width="1.4"/><path d="M14 23 L20 13 L26 23 Z" fill="#B7791F"/><rect x="15" y="24" width="10" height="2.6" fill="#B7791F"/></svg>Münze 20-mal: <b>Wappen</b> 11-mal</td><td class="cL nw"><span class="fr"><span class="nu"><input data-k="z1-38" class="f" style="width:2em" aria-label="Lücke" data-j="11"></span><span class="de"><input data-k="z1-39" class="f" style="width:2em" aria-label="Lücke" data-j="20"></span></span> = <span class="fr"><span class="nu"><input data-k="z1-40" class="f" style="width:2em" aria-label="Lücke" data-j="55"></span><span class="de">100</span></span></td><td><input data-k="z1-41" class="f cl" style="width:3em" aria-label="Lücke" data-j="0,55"></td><td><input data-k="z1-42" class="f cl" style="width:3.5em" aria-label="Lücke" data-j="55 %"></td></tr>
+<tr><td class="l"><svg class="ico" viewBox="0 0 40 40" style="height:1.7em" role="img" aria-label="Münze"><title>Münze</title><circle cx="20" cy="20" r="17.5" fill="#F9C74F" stroke="#B7791F" stroke-width="2.2"/><circle cx="20" cy="20" r="12.5" fill="none" stroke="#B7791F" stroke-width="1.4"/><path d="M14 23 L20 13 L26 23 Z" fill="#B7791F"/><rect x="15" y="24" width="10" height="2.6" fill="#B7791F"/></svg>Münze 20-mal: <b>Zahl</b> 9-mal</td><td class="cL nw"><span class="fr"><span class="nu"><input data-k="z1-43" class="f" style="width:2em" aria-label="Lücke" data-j="9"></span><span class="de"><input data-k="z1-44" class="f" style="width:2em" aria-label="Lücke" data-j="20"></span></span> = <span class="fr"><span class="nu"><input data-k="z1-45" class="f" style="width:2em" aria-label="Lücke" data-j="45"></span><span class="de">100</span></span></td><td><input data-k="z1-46" class="f cl" style="width:3em" aria-label="Lücke" data-j="0,45"></td><td><input data-k="z1-47" class="f cl" style="width:3.5em" aria-label="Lücke" data-j="45 %"></td></tr>
+<tr><td class="l"><svg class="ico" viewBox="0 0 40 40" style="height:1.7em" role="img" aria-label="Glücksrad"><title>Glücksrad</title><path d="M20 22 L20.0 6.0 A16 16 0 0 1 33.9 14.0 Z" fill="#E53935" stroke="#333" stroke-width="1"/><path d="M20 22 L33.9 14.0 A16 16 0 0 1 33.9 30.0 Z" fill="#1E88E5" stroke="#333" stroke-width="1"/><path d="M20 22 L33.9 30.0 A16 16 0 0 1 20.0 38.0 Z" fill="#FFD54F" stroke="#333" stroke-width="1"/><path d="M20 22 L20.0 38.0 A16 16 0 0 1 6.1 30.0 Z" fill="#E53935" stroke="#333" stroke-width="1"/><path d="M20 22 L6.1 30.0 A16 16 0 0 1 6.1 14.0 Z" fill="#1E88E5" stroke="#333" stroke-width="1"/><path d="M20 22 L6.1 14.0 A16 16 0 0 1 20.0 6.0 Z" fill="#FFD54F" stroke="#333" stroke-width="1"/><circle cx="20" cy="22" r="2.5" fill="#333"/><path d="M16 1 L24 1 L20 8 Z" fill="#000"/></svg>Glücksrad 25-mal: <b>rot</b> 12-mal</td><td class="cL nw"><span class="fr"><span class="nu"><input data-k="z1-48" class="f" style="width:2em" aria-label="Lücke" data-j="12"></span><span class="de"><input data-k="z1-49" class="f" style="width:2em" aria-label="Lücke" data-j="25"></span></span> = <span class="fr"><span class="nu"><input data-k="z1-50" class="f" style="width:2em" aria-label="Lücke" data-j="48"></span><span class="de">100</span></span></td><td><input data-k="z1-51" class="f cl" style="width:3em" aria-label="Lücke" data-j="0,48"></td><td><input data-k="z1-52" class="f cl" style="width:3.5em" aria-label="Lücke" data-j="48 %"></td></tr>
+<tr><td class="l"><svg class="ico" viewBox="0 0 40 40" style="height:1.7em" role="img" aria-label="Glücksrad"><title>Glücksrad</title><path d="M20 22 L20.0 6.0 A16 16 0 0 1 33.9 14.0 Z" fill="#E53935" stroke="#333" stroke-width="1"/><path d="M20 22 L33.9 14.0 A16 16 0 0 1 33.9 30.0 Z" fill="#1E88E5" stroke="#333" stroke-width="1"/><path d="M20 22 L33.9 30.0 A16 16 0 0 1 20.0 38.0 Z" fill="#FFD54F" stroke="#333" stroke-width="1"/><path d="M20 22 L20.0 38.0 A16 16 0 0 1 6.1 30.0 Z" fill="#E53935" stroke="#333" stroke-width="1"/><path d="M20 22 L6.1 30.0 A16 16 0 0 1 6.1 14.0 Z" fill="#1E88E5" stroke="#333" stroke-width="1"/><path d="M20 22 L6.1 14.0 A16 16 0 0 1 20.0 6.0 Z" fill="#FFD54F" stroke="#333" stroke-width="1"/><circle cx="20" cy="22" r="2.5" fill="#333"/><path d="M16 1 L24 1 L20 8 Z" fill="#000"/></svg>Glücksrad 25-mal: <b>blau</b> 8-mal</td><td class="cL nw"><span class="fr"><span class="nu"><input data-k="z1-53" class="f" style="width:2em" aria-label="Lücke" data-j="8"></span><span class="de"><input data-k="z1-54" class="f" style="width:2em" aria-label="Lücke" data-j="25"></span></span> = <span class="fr"><span class="nu"><input data-k="z1-55" class="f" style="width:2em" aria-label="Lücke" data-j="32"></span><span class="de">100</span></span></td><td><input data-k="z1-56" class="f cl" style="width:3em" aria-label="Lücke" data-j="0,32"></td><td><input data-k="z1-57" class="f cl" style="width:3.5em" aria-label="Lücke" data-j="32 %"></td></tr>
+<tr><td class="l"><svg class="ico" viewBox="0 0 40 40" style="height:1.7em" role="img" aria-label="Glücksrad"><title>Glücksrad</title><path d="M20 22 L20.0 6.0 A16 16 0 0 1 33.9 14.0 Z" fill="#E53935" stroke="#333" stroke-width="1"/><path d="M20 22 L33.9 14.0 A16 16 0 0 1 33.9 30.0 Z" fill="#1E88E5" stroke="#333" stroke-width="1"/><path d="M20 22 L33.9 30.0 A16 16 0 0 1 20.0 38.0 Z" fill="#FFD54F" stroke="#333" stroke-width="1"/><path d="M20 22 L20.0 38.0 A16 16 0 0 1 6.1 30.0 Z" fill="#E53935" stroke="#333" stroke-width="1"/><path d="M20 22 L6.1 30.0 A16 16 0 0 1 6.1 14.0 Z" fill="#1E88E5" stroke="#333" stroke-width="1"/><path d="M20 22 L6.1 14.0 A16 16 0 0 1 20.0 6.0 Z" fill="#FFD54F" stroke="#333" stroke-width="1"/><circle cx="20" cy="22" r="2.5" fill="#333"/><path d="M16 1 L24 1 L20 8 Z" fill="#000"/></svg>Glücksrad 25-mal: <b>gelb</b> 5-mal</td><td class="cL nw"><span class="fr"><span class="nu"><input data-k="z1-58" class="f" style="width:2em" aria-label="Lücke" data-j="5"></span><span class="de"><input data-k="z1-59" class="f" style="width:2em" aria-label="Lücke" data-j="25"></span></span> = <span class="fr"><span class="nu"><input data-k="z1-60" class="f" style="width:2em" aria-label="Lücke" data-j="20"></span><span class="de">100</span></span></td><td><input data-k="z1-61" class="f cl" style="width:3em" aria-label="Lücke" data-j="0,2"></td><td><input data-k="z1-62" class="f cl" style="width:3.5em" aria-label="Lücke" data-j="20 %"></td></tr>
+<tr><td class="l"><svg class="ico" viewBox="0 0 44 40" style="height:1.8em" role="img" aria-label="Lootbox"><title>Lootbox</title><ellipse cx="22" cy="21" rx="21" ry="17" fill="#FFF3C4"/><path d="M7 18 Q22 4 37 18 Z" fill="#8E24AA" stroke="#4A148C" stroke-width="1.6"/><rect x="7" y="18" width="30" height="16" rx="2" fill="#AB47BC" stroke="#4A148C" stroke-width="1.6"/><rect x="7" y="17" width="30" height="3.5" fill="#FFC107" stroke="#4A148C" stroke-width="1"/><rect x="19" y="20" width="6" height="7" rx="1.2" fill="#FFC107" stroke="#4A148C" stroke-width="1"/><path d="M8 6 l1.5 3 3 1.5 -3 1.5 -1.5 3 -1.5 -3 -3 -1.5 3 -1.5Z M36 4 l1.2 2.4 2.4 1.2 -2.4 1.2 -1.2 2.4 -1.2 -2.4 -2.4 -1.2 2.4 -1.2Z" fill="#FFB300"/></svg>Handyspiel: 20 Lootboxen, 3-mal <b>selten</b></td><td class="cL nw"><span class="fr"><span class="nu"><input data-k="z1-63" class="f" style="width:2em" aria-label="Lücke" data-j="3"></span><span class="de"><input data-k="z1-64" class="f" style="width:2em" aria-label="Lücke" data-j="20"></span></span> = <span class="fr"><span class="nu"><input data-k="z1-65" class="f" style="width:2em" aria-label="Lücke" data-j="15"></span><span class="de">100</span></span></td><td><input data-k="z1-66" class="f cl" style="width:3em" aria-label="Lücke" data-j="0,15"></td><td><input data-k="z1-67" class="f cl" style="width:3.5em" aria-label="Lücke" data-j="15 %"></td></tr></table></div></div><p class="foot">Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</p></section><section class="page" id="z2"><div class="title">Viele Versuche – die relative Häufigkeit pendelt sich ein</div><div class="zn">Z2 · Ich kann Zufallsexperimente oft wiederholen und simulieren und beobachten, wie sich die relative Häufigkeit einpendelt.</div><div class="box "><h3><span>Merke</span></h3><div class="in"><div class="grid2"><div class="card"><h4>Je mehr Versuche …</h4>
+<span class="chip">Je <input data-k="z2-0" data-l="mehr" class="f" style="width:5em" aria-label="Lücke"> Versuche, desto weniger <input data-k="z2-1" data-l="schwankt" class="f" style="width:6em" aria-label="Lücke"> die relative Häufigkeit.</span>
+<span class="chip">Sie <input data-k="z2-2" data-l="pendelt sich ein" class="f" style="width:9em" aria-label="Lücke"> bei einem festen Wert.</span>
+<div style="text-align:center"><svg class="ico" viewBox="0 0 124 40" style="height:3.6em" role="img" aria-label="Linie, die sich einpendelt"><title>Linie, die sich einpendelt</title><line x1="4" x2="120" y1="38" y2="38" stroke="#333" stroke-width="1"/><line x1="4" x2="4" y1="2" y2="38" stroke="#333" stroke-width="1"/><line x1="4" x2="120" y1="22" y2="22" stroke="#6A1B9A" stroke-width="1.2" stroke-dasharray="4 3"/><polyline points="4.0,22.0 5.9,32.7 7.8,34.2 9.7,26.9 11.6,17.4 13.5,12.7 15.4,15.3 17.3,22.1 19.2,27.8 21.1,28.4 23.0,24.5 24.9,19.5 26.8,17.1 28.7,18.5 30.6,22.1 32.5,25.1 34.4,25.4 36.3,23.3 38.2,20.6 40.1,19.4 42.0,20.2 43.9,22.1 45.8,23.7 47.7,23.8 49.6,22.6 51.5,21.2 53.4,20.6 55.3,21.0 57.2,22.1 59.1,22.9 61.0,22.9 62.9,22.3 64.8,21.6 66.7,21.3 68.6,21.5 70.5,22.1 72.4,22.5 74.3,22.5 76.2,22.2 78.1,21.8 80.0,21.6 81.9,21.7 83.8,22.0 85.7,22.3 87.6,22.3 89.5,22.1 91.4,21.9 93.3,21.8 95.2,21.9 97.1,22.0 99.0,22.1 100.9,22.1 102.8,22.0 104.7,21.9 106.6,21.9 108.5,21.9 110.4,22.0 112.3,22.1 114.2,22.1 116.1,22.0 118.0,22.0" fill="none" stroke="#6A1B9A" stroke-width="2"/></svg></div><div class="klein">★ Man nennt das das <b>Gesetz der großen Zahlen</b>.</div></div>
+<div class="card"><h4>Oft wiederholen – so geht's</h4>
+<span class="chip">✔ selbst ausprobieren und eine Strichliste führen</span>
+<span class="chip">✔ die Ergebnisse vieler Gruppen zusammenzählen</span>
+<span class="chip">✔ am Computer simulieren (Zufallswerkstatt)</span>
+<div class="fz">Wenige Versuche sagen wenig aus!</div></div></div></div></div><div class="box "><h3><span>Musterbeispiel</span></h3><div class="in"><p style="margin-top:0">Ein Lego-Stein wird geworfen. Wie oft landet er mit den <b>Noppen oben</b>? &nbsp;<span class="nw"><svg class="ico" viewBox="0 0 44 40" style="height:2.5em" role="img" aria-label="Lego-Stein, Noppen oben"><title>Lego-Stein, Noppen oben</title><rect x="4" y="18" width="36" height="18" rx="2" fill="#E53935" stroke="#9B1C1C" stroke-width="1.6"/><rect x="9" y="10" width="10" height="8" rx="1.5" fill="#E53935" stroke="#9B1C1C" stroke-width="1.6"/><rect x="25" y="10" width="10" height="8" rx="1.5" fill="#E53935" stroke="#9B1C1C" stroke-width="1.6"/><rect x="10.5" y="11.5" width="3" height="5" rx="1" fill="#fff" opacity=".45"/><rect x="26.5" y="11.5" width="3" height="5" rx="1" fill="#fff" opacity=".45"/></svg><span class="klein">ja</span> &nbsp;<svg class="ico" viewBox="0 0 44 40" style="height:2.5em" role="img" aria-label="Lego-Stein, auf der Seite"><title>Lego-Stein, auf der Seite</title><rect x="10" y="4" width="18" height="34" rx="2" fill="#E53935" stroke="#9B1C1C" stroke-width="1.6"/><rect x="28" y="9" width="8" height="10" rx="1.5" fill="#E53935" stroke="#9B1C1C" stroke-width="1.6"/><rect x="28" y="24" width="8" height="10" rx="1.5" fill="#E53935" stroke="#9B1C1C" stroke-width="1.6"/></svg><span class="klein">nein</span></span></p>
+<div class="bsp"><div><table class="tb"><tr><th>n</th><th>10</th><th>50</th><th>100</th><th>200</th><th>500</th></tr>
+<tr><th>H</th><td>5</td><td>14</td><td>37</td><td>68</td><td>176</td></tr>
+<tr><th class="cL">h</th><td><input data-k="z2-3" data-l="0,5" class="f cl" style="width:3em" aria-label="Lücke"></td><td><input data-k="z2-4" data-l="0,28" class="f cl" style="width:3em" aria-label="Lücke"></td><td><input data-k="z2-5" data-l="0,37" class="f cl" style="width:3em" aria-label="Lücke"></td><td><input data-k="z2-6" data-l="0,34" class="f cl" style="width:3em" aria-label="Lücke"></td><td><input data-k="z2-7" data-l="0,35" class="f cl" style="width:3em" aria-label="Lücke"></td></tr></table>
+<p class="zl">Die relative Häufigkeit pendelt sich bei ca. <input data-k="z2-8" data-l="0,35" class="f cl" style="width:3em" aria-label="Lücke"> ein.</p>
+<p class="klein" style="margin:0">Nach 10 Würfen hätten wir noch 0,5 geschätzt – viel zu ungenau.</p></div>
+<div class="fig"><svg class="hd" id="ch1" data-n="10,50,100,200,500" data-src="z2-3,z2-4,z2-5,z2-6,z2-7" data-line="z2-8" data-ymax="1.0" viewBox="0 0 300 200" width="300" height="200"></svg></div></div></div></div><div class="box "><h3><span>Unser Lego-Experiment</span></h3><div class="in"><p style="margin-top:0"><svg class="ico" viewBox="0 0 40 34" style="height:1.6em" role="img" aria-label="Gruppe"><title>Gruppe</title><circle cx="8" cy="12" r="5" fill="#1565C0"/><path d="M1 30 Q1 19 8 19 Q15 19 15 30Z" fill="#1565C0"/><circle cx="20" cy="12" r="5" fill="#C2410C"/><path d="M13 30 Q13 19 20 19 Q27 19 27 30Z" fill="#C2410C"/><circle cx="32" cy="12" r="5" fill="#2E7D32"/><path d="M25 30 Q25 19 32 19 Q39 19 39 30Z" fill="#2E7D32"/></svg><svg class="ico" viewBox="0 0 44 40" style="height:1.5em" role="img" aria-label="Lego-Stein, Noppen oben"><title>Lego-Stein, Noppen oben</title><rect x="4" y="18" width="36" height="18" rx="2" fill="#E53935" stroke="#9B1C1C" stroke-width="1.6"/><rect x="9" y="10" width="10" height="8" rx="1.5" fill="#E53935" stroke="#9B1C1C" stroke-width="1.6"/><rect x="25" y="10" width="10" height="8" rx="1.5" fill="#E53935" stroke="#9B1C1C" stroke-width="1.6"/><rect x="10.5" y="11.5" width="3" height="5" rx="1" fill="#fff" opacity=".45"/><rect x="26.5" y="11.5" width="3" height="5" rx="1" fill="#fff" opacity=".45"/></svg> Jede Gruppe wirft ihren Lego-Stein <b>50-mal</b> und zählt „Noppen oben“. Dann zählen wir alles zusammen.</p>
+<div class="bsp"><div><table class="tb" data-gruppe="z2-9,z2-10,z2-11,z2-12,z2-13,z2-14" data-sum="z2-15,z2-16,z2-17,z2-18,z2-19,z2-20" data-rel="z2-21,z2-22,z2-23,z2-24,z2-25,z2-26">
+<tr><th>Gruppe</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr>
+<tr><th class="l">H der Gruppe</th><td><input data-k="z2-9" class="f gin" style="width:2.6em" aria-label="Lücke"></td><td><input data-k="z2-10" class="f gin" style="width:2.6em" aria-label="Lücke"></td><td><input data-k="z2-11" class="f gin" style="width:2.6em" aria-label="Lücke"></td><td><input data-k="z2-12" class="f gin" style="width:2.6em" aria-label="Lücke"></td><td><input data-k="z2-13" class="f gin" style="width:2.6em" aria-label="Lücke"></td><td><input data-k="z2-14" class="f gin" style="width:2.6em" aria-label="Lücke"></td></tr>
+<tr><th class="l">n insgesamt</th><td>50</td><td>100</td><td>150</td><td>200</td><td>250</td><td>300</td></tr>
+<tr><th class="l">H insgesamt</th><td><input data-k="z2-15" class="f gsum" style="width:2.6em" aria-label="Lücke"></td><td><input data-k="z2-16" class="f gsum" style="width:2.6em" aria-label="Lücke"></td><td><input data-k="z2-17" class="f gsum" style="width:2.6em" aria-label="Lücke"></td><td><input data-k="z2-18" class="f gsum" style="width:2.6em" aria-label="Lücke"></td><td><input data-k="z2-19" class="f gsum" style="width:2.6em" aria-label="Lücke"></td><td><input data-k="z2-20" class="f gsum" style="width:2.6em" aria-label="Lücke"></td></tr>
+<tr><th class="l cL">h insgesamt</th><td><input data-k="z2-21" class="f cl ghr" style="width:2.8em" aria-label="Lücke"></td><td><input data-k="z2-22" class="f cl ghr" style="width:2.8em" aria-label="Lücke"></td><td><input data-k="z2-23" class="f cl ghr" style="width:2.8em" aria-label="Lücke"></td><td><input data-k="z2-24" class="f cl ghr" style="width:2.8em" aria-label="Lücke"></td><td><input data-k="z2-25" class="f cl ghr" style="width:2.8em" aria-label="Lücke"></td><td><input data-k="z2-26" class="f cl ghr" style="width:2.8em" aria-label="Lücke"></td></tr></table>
+<p class="klein" style="margin:.3em 0 0">Tafel: „H insgesamt“ und „h insgesamt“ rechnet die Tafel selbst aus.</p></div>
+<div class="fig"><svg class="hd" id="ch2" data-n="50,100,150,200,250,300" data-src="z2-21,z2-22,z2-23,z2-24,z2-25,z2-26" data-line="" data-ymax="1.0" viewBox="0 0 300 200" width="300" height="200"></svg></div></div></div></div><div class="box "><h3><span>Jetzt ihr</span><button type="button" class="lsg">Lösung zeigen</button></h3><div class="in"><div class="bsp"><div><p style="margin-top:0"><b>a)</b> <svg class="ico" viewBox="0 0 40 40" style="height:2em" role="img" aria-label="Münze"><title>Münze</title><circle cx="20" cy="20" r="17.5" fill="#F9C74F" stroke="#B7791F" stroke-width="2.2"/><circle cx="20" cy="20" r="12.5" fill="none" stroke="#B7791F" stroke-width="1.4"/><path d="M14 23 L20 13 L26 23 Z" fill="#B7791F"/><rect x="15" y="24" width="10" height="2.6" fill="#B7791F"/></svg> Der Fuchs wirft eine Münze und zählt „Wappen“.</p>
+<table class="tb"><tr><th>n</th><th>10</th><th>100</th><th>1000</th></tr>
+<tr><th>H</th><td>7</td><td>46</td><td>507</td></tr>
+<tr><th class="cL">h</th><td><input data-k="z2-27" class="f cl" style="width:3em" aria-label="Lücke" data-j="0,7"></td><td><input data-k="z2-28" class="f cl" style="width:3em" aria-label="Lücke" data-j="0,46"></td><td><input data-k="z2-29" class="f cl" style="width:3em" aria-label="Lücke" data-j="0,51"></td></tr></table>
+<p class="zl">Die relative Häufigkeit pendelt sich bei ca. <input data-k="z2-30" class="f cl" style="width:3em" aria-label="Lücke" data-j="0,5"> ein.</p>
+<p class="zl" style="margin-bottom:0"><b>b)</b> Ole: „7-mal Wappen bei 10 Würfen – die Münze ist unfair!“<br>Hat Ole recht? <input data-k="z2-31" class="f" style="width:3.5em" aria-label="Lücke" data-j="nein">, denn <input data-k="z2-32" class="f" style="width:13em" aria-label="Lücke" data-j="10 Würfe sind viel zu wenige Versuche">.</p></div>
+<div class="fig"><svg class="hd" id="ch3" data-n="10,100,1000" data-src="z2-27,z2-28,z2-29" data-line="z2-30" data-ymax="1.0" viewBox="0 0 300 200" width="300" height="200"></svg></div></div></div></div><p class="foot">Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</p></section><section class="page" id="z3"><div class="title">Wahrscheinlichkeit schätzen</div><div class="zn">Z3 · Ich kann mit der relativen Häufigkeit die Wahrscheinlichkeit schätzen und die erwartete Anzahl angeben.</div><div class="box "><h3><span>Merke</span></h3><div class="in"><div class="grid2"><div class="card"><h4>Wahrscheinlichkeit <span class="cP">P</span></h4>
+<span class="chip">Bei <input data-k="z3-0" data-l="vielen" class="f" style="width:5em" aria-label="Lücke"> Versuchen ist die relative Häufigkeit ein guter <input data-k="z3-1" data-l="Schätzwert" class="f" style="width:7em" aria-label="Lücke"> für die Wahrscheinlichkeit.</span>
+<div class="formel"><span class="cP">P(A)</span> ≈ <span class="cL">h(A)</span></div>
+<div class="klein">P(A) lies: „P von A“ · ≈ lies: „ungefähr gleich“</div></div>
+<div class="card"><h4>Erwartete Anzahl</h4>
+<div class="formel">erwartete Anzahl ≈ n · <span class="cP">P(A)</span></div>
+<span class="chip">Das ist nur <input data-k="z3-2" data-l="ungefähr" class="f" style="width:6em" aria-label="Lücke"> – es kann auch etwas mehr oder weniger herauskommen.</span><div class="klein" style="text-align:center;margin-top:.3em"><svg class="ico" viewBox="0 0 40 40" style="height:1.8em" role="img" aria-label="Glücksrad"><title>Glücksrad</title><path d="M20 22 L20.0 6.0 A16 16 0 0 1 33.9 14.0 Z" fill="#E53935" stroke="#333" stroke-width="1"/><path d="M20 22 L33.9 14.0 A16 16 0 0 1 33.9 30.0 Z" fill="#1E88E5" stroke="#333" stroke-width="1"/><path d="M20 22 L33.9 30.0 A16 16 0 0 1 20.0 38.0 Z" fill="#FFD54F" stroke="#333" stroke-width="1"/><path d="M20 22 L20.0 38.0 A16 16 0 0 1 6.1 30.0 Z" fill="#E53935" stroke="#333" stroke-width="1"/><path d="M20 22 L6.1 30.0 A16 16 0 0 1 6.1 14.0 Z" fill="#1E88E5" stroke="#333" stroke-width="1"/><path d="M20 22 L6.1 14.0 A16 16 0 0 1 20.0 6.0 Z" fill="#FFD54F" stroke="#333" stroke-width="1"/><circle cx="20" cy="22" r="2.5" fill="#333"/><path d="M16 1 L24 1 L20 8 Z" fill="#000"/></svg> Beispiel: P(Gewinn) ≈ 30 % &nbsp;→&nbsp; bei 20 Drehungen ungefähr 6 Gewinne</div><svg class="strf" style="max-width:15em" viewBox="-1 -1 165.0 9.2" role="img" aria-label="6 von 20 Kästchen gefärbt"><rect x="0.0" y="0.0" width="7" height="7" rx="1.2" fill="#2E7D32" stroke="#2E7D32" stroke-width=".7"/><rect x="8.2" y="0.0" width="7" height="7" rx="1.2" fill="#2E7D32" stroke="#2E7D32" stroke-width=".7"/><rect x="16.4" y="0.0" width="7" height="7" rx="1.2" fill="#2E7D32" stroke="#2E7D32" stroke-width=".7"/><rect x="24.6" y="0.0" width="7" height="7" rx="1.2" fill="#2E7D32" stroke="#2E7D32" stroke-width=".7"/><rect x="32.8" y="0.0" width="7" height="7" rx="1.2" fill="#2E7D32" stroke="#2E7D32" stroke-width=".7"/><rect x="41.0" y="0.0" width="7" height="7" rx="1.2" fill="#2E7D32" stroke="#2E7D32" stroke-width=".7"/><rect x="49.2" y="0.0" width="7" height="7" rx="1.2" fill="#fff" stroke="#9e9e9e" stroke-width=".7"/><rect x="57.4" y="0.0" width="7" height="7" rx="1.2" fill="#fff" stroke="#9e9e9e" stroke-width=".7"/><rect x="65.6" y="0.0" width="7" height="7" rx="1.2" fill="#fff" stroke="#9e9e9e" stroke-width=".7"/><rect x="73.8" y="0.0" width="7" height="7" rx="1.2" fill="#fff" stroke="#9e9e9e" stroke-width=".7"/><rect x="82.0" y="0.0" width="7" height="7" rx="1.2" fill="#fff" stroke="#9e9e9e" stroke-width=".7"/><rect x="90.2" y="0.0" width="7" height="7" rx="1.2" fill="#fff" stroke="#9e9e9e" stroke-width=".7"/><rect x="98.4" y="0.0" width="7" height="7" rx="1.2" fill="#fff" stroke="#9e9e9e" stroke-width=".7"/><rect x="106.6" y="0.0" width="7" height="7" rx="1.2" fill="#fff" stroke="#9e9e9e" stroke-width=".7"/><rect x="114.8" y="0.0" width="7" height="7" rx="1.2" fill="#fff" stroke="#9e9e9e" stroke-width=".7"/><rect x="123.0" y="0.0" width="7" height="7" rx="1.2" fill="#fff" stroke="#9e9e9e" stroke-width=".7"/><rect x="131.2" y="0.0" width="7" height="7" rx="1.2" fill="#fff" stroke="#9e9e9e" stroke-width=".7"/><rect x="139.4" y="0.0" width="7" height="7" rx="1.2" fill="#fff" stroke="#9e9e9e" stroke-width=".7"/><rect x="147.6" y="0.0" width="7" height="7" rx="1.2" fill="#fff" stroke="#9e9e9e" stroke-width=".7"/><rect x="155.8" y="0.0" width="7" height="7" rx="1.2" fill="#fff" stroke="#9e9e9e" stroke-width=".7"/></svg></div></div></div></div><div class="box "><h3><span>Musterbeispiel</span></h3><div class="in"><p style="margin-top:0"><b>a)</b> <svg class="ico" viewBox="0 0 44 40" style="height:2.6em" role="img" aria-label="Lego-Stein, Noppen oben"><title>Lego-Stein, Noppen oben</title><rect x="4" y="18" width="36" height="18" rx="2" fill="#E53935" stroke="#9B1C1C" stroke-width="1.6"/><rect x="9" y="10" width="10" height="8" rx="1.5" fill="#E53935" stroke="#9B1C1C" stroke-width="1.6"/><rect x="25" y="10" width="10" height="8" rx="1.5" fill="#E53935" stroke="#9B1C1C" stroke-width="1.6"/><rect x="10.5" y="11.5" width="3" height="5" rx="1" fill="#fff" opacity=".45"/><rect x="26.5" y="11.5" width="3" height="5" rx="1" fill="#fff" opacity=".45"/></svg> Der Lego-Stein: Nach 500 Würfen lag er mit h = 0,35 „Noppen oben“.</p>
+<p class="zl"><span class="nw cP">P(Noppen oben) ≈ <input data-k="z3-3" data-l="0,35" class="f cp" style="width:3em" aria-label="Lücke"> = <input data-k="z3-4" data-l="35 %" class="f cp" style="width:3.5em" aria-label="Lücke"></span><br>
+Bei 200 Würfen erwartet man ungefähr <span class="nw"><input data-k="z3-5" data-l="0,35" class="f" style="width:3em" aria-label="Lücke"> · <input data-k="z3-6" data-l="200" class="f" style="width:3em" aria-label="Lücke"> = <input data-k="z3-7" data-l="70" class="f" style="width:3em" aria-label="Lücke"></span>-mal „Noppen oben“.</p>
+<p class="zl" style="margin-bottom:0"><b>b)</b> <svg class="ico" viewBox="0 0 44 40" style="height:2.6em" role="img" aria-label="Lootbox"><title>Lootbox</title><ellipse cx="22" cy="21" rx="21" ry="17" fill="#FFF3C4"/><path d="M7 18 Q22 4 37 18 Z" fill="#8E24AA" stroke="#4A148C" stroke-width="1.6"/><rect x="7" y="18" width="30" height="16" rx="2" fill="#AB47BC" stroke="#4A148C" stroke-width="1.6"/><rect x="7" y="17" width="30" height="3.5" fill="#FFC107" stroke="#4A148C" stroke-width="1"/><rect x="19" y="20" width="6" height="7" rx="1.2" fill="#FFC107" stroke="#4A148C" stroke-width="1"/><path d="M8 6 l1.5 3 3 1.5 -3 1.5 -1.5 3 -1.5 -3 -3 -1.5 3 -1.5Z M36 4 l1.2 2.4 2.4 1.2 -2.4 1.2 -1.2 2.4 -1.2 -2.4 -2.4 -1.2 2.4 -1.2Z" fill="#FFB300"/></svg> Spieler haben zusammen 2000 Lootboxen geöffnet, 100-mal war ein <b>legendäres</b> Item drin.<br>
+<span class="nw cP">P(legendär) ≈ <span class="fr"><span class="nu"><input data-k="z3-8" data-l="100" class="f" style="width:2.5em" aria-label="Lücke"></span><span class="de"><input data-k="z3-9" data-l="2000" class="f" style="width:2.5em" aria-label="Lücke"></span></span> = <span class="fr"><span class="nu"><input data-k="z3-10" data-l="5" class="f" style="width:2.2em" aria-label="Lücke"></span><span class="de">100</span></span> = <input data-k="z3-11" data-l="0,05" class="f cp" style="width:3em" aria-label="Lücke"> = <input data-k="z3-12" data-l="5 %" class="f cp" style="width:3em" aria-label="Lücke"></span><br>
+Du öffnest 60 Boxen. Erwartet: ungefähr <span class="nw"><input data-k="z3-13" data-l="0,05" class="f" style="width:3em" aria-label="Lücke"> · <input data-k="z3-14" data-l="60" class="f" style="width:3em" aria-label="Lücke"> = <input data-k="z3-15" data-l="3" class="f" style="width:3em" aria-label="Lücke"></span> legendäre Items.
+<span class="klein">&nbsp;Fuchs: „Und wenn ich nur 2 bekomme?“ – Kann passieren!</span></p></div></div><div class="box "><h3><span>Jetzt ihr</span><button type="button" class="lsg">Lösung zeigen</button></h3><div class="in"><p style="margin-top:0"><b>a)</b> <svg class="ico" viewBox="0 0 40 40" style="height:2.6em" role="img" aria-label="Reißzwecke, Spitze oben"><title>Reißzwecke, Spitze oben</title><ellipse cx="20" cy="33" rx="15" ry="5" fill="#E53935" stroke="#9B1C1C" stroke-width="1.6"/><rect x="15" y="24" width="10" height="8" fill="#E53935" stroke="#9B1C1C" stroke-width="1.6"/><path d="M20 24 L20 3" stroke="#757575" stroke-width="2.6" stroke-linecap="round"/></svg> Eine Reißzwecke wird 400-mal geworfen. 240-mal landet sie mit der <b>Spitze oben</b>.</p>
+<p class="zl"><span class="nw cP">P(Spitze oben) ≈ <span class="fr"><span class="nu"><input data-k="z3-16" class="f" style="width:2.5em" aria-label="Lücke" data-j="240"></span><span class="de"><input data-k="z3-17" class="f" style="width:2.5em" aria-label="Lücke" data-j="400"></span></span> = <span class="fr"><span class="nu"><input data-k="z3-18" class="f" style="width:2.2em" aria-label="Lücke" data-j="60"></span><span class="de">100</span></span> = <input data-k="z3-19" class="f cp" style="width:3em" aria-label="Lücke" data-j="0,6"> = <input data-k="z3-20" class="f cp" style="width:3em" aria-label="Lücke" data-j="60 %"></span><br>
+Bei 300 Würfen erwartet man ungefähr <span class="nw"><input data-k="z3-21" class="f" style="width:3em" aria-label="Lücke" data-j="0,6"> · <input data-k="z3-22" class="f" style="width:3em" aria-label="Lücke" data-j="300"> = <input data-k="z3-23" class="f" style="width:3em" aria-label="Lücke" data-j="180"></span>-mal „Spitze oben“.</p>
+<p class="zl" style="margin-bottom:0"><b>b)</b> <svg class="ico" viewBox="0 0 40 40" style="height:2.6em" role="img" aria-label="Glücksrad"><title>Glücksrad</title><path d="M20 22 L20.0 6.0 A16 16 0 0 1 33.9 14.0 Z" fill="#E53935" stroke="#333" stroke-width="1"/><path d="M20 22 L33.9 14.0 A16 16 0 0 1 33.9 30.0 Z" fill="#1E88E5" stroke="#333" stroke-width="1"/><path d="M20 22 L33.9 30.0 A16 16 0 0 1 20.0 38.0 Z" fill="#FFD54F" stroke="#333" stroke-width="1"/><path d="M20 22 L20.0 38.0 A16 16 0 0 1 6.1 30.0 Z" fill="#E53935" stroke="#333" stroke-width="1"/><path d="M20 22 L6.1 30.0 A16 16 0 0 1 6.1 14.0 Z" fill="#1E88E5" stroke="#333" stroke-width="1"/><path d="M20 22 L6.1 14.0 A16 16 0 0 1 20.0 6.0 Z" fill="#FFD54F" stroke="#333" stroke-width="1"/><circle cx="20" cy="22" r="2.5" fill="#333"/><path d="M16 1 L24 1 L20 8 Z" fill="#000"/></svg> Das Glücksrad auf dem Jahrmarkt wurde 1000-mal gedreht, dabei gab es 250 Gewinne.<br>
+<span class="nw cP">P(Gewinn) ≈ <span class="fr"><span class="nu"><input data-k="z3-24" class="f" style="width:2.5em" aria-label="Lücke" data-j="250"></span><span class="de"><input data-k="z3-25" class="f" style="width:2.5em" aria-label="Lücke" data-j="1000"></span></span> = <span class="fr"><span class="nu"><input data-k="z3-26" class="f" style="width:2.2em" aria-label="Lücke" data-j="25"></span><span class="de">100</span></span> = <input data-k="z3-27" class="f cp" style="width:3em" aria-label="Lücke" data-j="0,25"> = <input data-k="z3-28" class="f cp" style="width:3em" aria-label="Lücke" data-j="25 %"></span><br>
+Du drehst 80-mal. Erwartet: ungefähr <span class="nw"><input data-k="z3-29" class="f" style="width:3em" aria-label="Lücke" data-j="0,25"> · <input data-k="z3-30" class="f" style="width:3em" aria-label="Lücke" data-j="80"> = <input data-k="z3-31" class="f" style="width:3em" aria-label="Lücke" data-j="20"></span> Gewinne.</p></div></div><p class="foot">Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</p></section><section class="page" id="z4"><div class="title">Daten digital darstellen mit Numbers</div><div class="zn">Z4 · Ich kann Versuchsdaten mit einer Tabellenkalkulation in Tabellen und Diagrammen darstellen.</div><div class="box "><h3><span>Merke</span></h3><div class="in"><div class="grid2"><div class="card"><h4>Formeln</h4>
+<span class="chip">Eine Formel beginnt immer mit <input data-k="z4-0" data-l="=" class="f" style="width:2em" aria-label="Lücke">.</span>
+<span class="chip">Statt Zahlen schreibt man die Namen der <input data-k="z4-1" data-l="Zellen" class="f" style="width:5em" aria-label="Lücke">, z. B. B2.</span>
+<span class="chip">Ändert sich eine Zahl, rechnet Numbers <input data-k="z4-2" data-l="automatisch" class="f" style="width:6em" aria-label="Lücke"> neu.</span></div>
+<div class="card"><h4>Welches Diagramm?</h4>
+<span class="chip">Wie oft kam jedes Ergebnis? &nbsp;→&nbsp; <input data-k="z4-3" data-l="Säulendiagramm" class="f" style="width:9em" aria-label="Lücke"></span>
+<span class="chip">Wie pendelt sich h ein? &nbsp;→&nbsp; <input data-k="z4-4" data-l="Liniendiagramm" class="f" style="width:9em" aria-label="Lücke"></span>
+<div class="klein">Numbers: Taste <b>+</b> → Diagramm</div></div></div></div></div><div class="box "><h3><span>Musterbeispiel</span></h3><div class="in"><p style="margin-top:0"><svg class="ico" viewBox="0 0 80 60" style="height:4.6em" role="img" aria-label="Tablet mit Tabelle und Diagramm"><title>Tablet mit Tabelle und Diagramm</title><rect x="2" y="2" width="76" height="56" rx="6" fill="#263238"/><rect x="6" y="6" width="68" height="48" rx="2" fill="#fff"/><rect x="9" y="9" width="27" height="42" fill="#fff" stroke="#bbb" stroke-width=".8"/><line x1="9" x2="36" y1="15" y2="15" stroke="#ccc" stroke-width=".7"/><line x1="9" x2="36" y1="21" y2="21" stroke="#ccc" stroke-width=".7"/><line x1="9" x2="36" y1="27" y2="27" stroke="#ccc" stroke-width=".7"/><line x1="9" x2="36" y1="33" y2="33" stroke="#ccc" stroke-width=".7"/><line x1="9" x2="36" y1="39" y2="39" stroke="#ccc" stroke-width=".7"/><line x1="9" x2="36" y1="45" y2="45" stroke="#ccc" stroke-width=".7"/><line x1="18" x2="18" y1="9" y2="51" stroke="#ccc" stroke-width=".7"/><line x1="27" x2="27" y1="9" y2="51" stroke="#ccc" stroke-width=".7"/><rect x="9" y="9" width="27" height="6" fill="#E8F5E9"/><line x1="41" x2="71" y1="49" y2="49" stroke="#333" stroke-width="1"/><line x1="41" x2="41" y1="12" y2="49" stroke="#333" stroke-width="1"/><polyline points="44,22 50,40 56,30 62,33 69,32" fill="none" stroke="#6A1B9A" stroke-width="2"/><circle cx="44" cy="22" r="1.8" fill="#6A1B9A"/><circle cx="50" cy="40" r="1.8" fill="#6A1B9A"/><circle cx="56" cy="30" r="1.8" fill="#6A1B9A"/><circle cx="62" cy="33" r="1.8" fill="#6A1B9A"/><circle cx="69" cy="32" r="1.8" fill="#6A1B9A"/></svg> Die Lego-Daten aus Z2 kommen in eine Numbers-Tabelle auf dem iPad.</p>
+<div class="bsp"><div style="flex:0 0 auto"><table class="nb"><tr><th class="ec"></th><th class="ec">A</th><th class="ec">B</th><th class="ec">C</th></tr><tr><th class="ec">1</th><td><b>n</b></td><td><b>H</b></td><td class="cL"><b>h</b></td></tr><tr><th class="ec">2</th><td>10</td><td>5</td><td class="cL"><input data-k="z4-5" data-l="0,5" class="f cl" style="width:5.5em" aria-label="Lücke"></td></tr><tr><th class="ec">3</th><td>50</td><td>14</td><td class="cL"></td></tr><tr><th class="ec">4</th><td>100</td><td>37</td><td class="cL"></td></tr><tr><th class="ec">5</th><td>200</td><td>68</td><td class="cL"></td></tr><tr><th class="ec">6</th><td>500</td><td>176</td><td class="cL"></td></tr></table></div><div>
+<p class="schr"><span class="nr">1</span>Daten eintragen: Spalte A die Anzahl <input data-k="z4-6" data-l="der Versuche n" class="f" style="width:7em" aria-label="Lücke">, Spalte B die <input data-k="z4-7" data-l="absolute Häufigkeit" class="f" style="width:11em" aria-label="Lücke"> H.</p>
+<p class="schr"><span class="nr">2</span>Formel in C2: <input data-k="z4-8" data-l="=B2/A2" class="f" style="width:5.5em" aria-label="Lücke"> &nbsp;<span class="klein">(Numbers zeigt B2 ÷ A2)</span></p>
+<p class="schr"><span class="nr">3</span>Zelle C2 am gelben Punkt nach unten ziehen – Numbers rechnet alle Zeilen aus.</p>
+<p class="schr"><span class="nr">4</span>Spalte C in Prozent: Pinsel → Zelle → Datenformat <input data-k="z4-9" data-l="Prozent" class="f" style="width:6em" aria-label="Lücke">. Aus 0,35 wird <input data-k="z4-10" data-l="35 %" class="f" style="width:4em" aria-label="Lücke">.</p>
+<p class="schr"><span class="nr">5</span>Spalten A und C markieren → + → Diagramm → <input data-k="z4-11" data-l="Linien" class="f" style="width:6em" aria-label="Lücke">diagramm.</p></div></div></div></div><div class="box "><h3><span>Jetzt ihr</span><button type="button" class="lsg">Lösung zeigen</button></h3><div class="in"><p style="margin-top:0"><svg class="ico" viewBox="0 0 40 34" style="height:1.6em" role="img" aria-label="Gruppe"><title>Gruppe</title><circle cx="8" cy="12" r="5" fill="#1565C0"/><path d="M1 30 Q1 19 8 19 Q15 19 15 30Z" fill="#1565C0"/><circle cx="20" cy="12" r="5" fill="#C2410C"/><path d="M13 30 Q13 19 20 19 Q27 19 27 30Z" fill="#C2410C"/><circle cx="32" cy="12" r="5" fill="#2E7D32"/><path d="M25 30 Q25 19 32 19 Q39 19 39 30Z" fill="#2E7D32"/></svg><svg class="ico" viewBox="0 0 44 40" style="height:1.5em" role="img" aria-label="Lego-Stein, Noppen oben"><title>Lego-Stein, Noppen oben</title><rect x="4" y="18" width="36" height="18" rx="2" fill="#E53935" stroke="#9B1C1C" stroke-width="1.6"/><rect x="9" y="10" width="10" height="8" rx="1.5" fill="#E53935" stroke="#9B1C1C" stroke-width="1.6"/><rect x="25" y="10" width="10" height="8" rx="1.5" fill="#E53935" stroke="#9B1C1C" stroke-width="1.6"/><rect x="10.5" y="11.5" width="3" height="5" rx="1" fill="#fff" opacity=".45"/><rect x="26.5" y="11.5" width="3" height="5" rx="1" fill="#fff" opacity=".45"/></svg> Tragt die Daten eures Lego-Experiments in Numbers ein und erstellt beide Diagramme. Fügt sie in OneNote ein.</p>
+<p class="zl"><b>a)</b> Eure Daten stehen in den Zeilen 2 bis 7. Formel in Zelle C5: <input data-k="z4-12" class="f" style="width:5.5em" aria-label="Lücke" data-j="=B5/A5"></p>
+<p class="zl"><b>b)</b> Die Zelle C5 zeigt 0,345. Im Prozentformat steht dort <input data-k="z4-13" class="f" style="width:5em" aria-label="Lücke" data-j="34,5 %">.</p>
+<p class="zl"><b>c)</b> Diagramm für „Wie oft kam bei 60 Würfen jede Seite des Lego-Steins oben?“: <input data-k="z4-14" class="f" style="width:9em" aria-label="Lücke" data-j="Säulendiagramm"></p>
+<p class="zl" style="margin-bottom:0"><b>d)</b> Ihr tippt in B4 eine neue Zahl ein. Was passiert mit C4 und dem Diagramm? <input data-k="z4-15" class="f" style="width:16em" aria-label="Lücke" data-j="Sie ändern sich automatisch."></p>
+<p class="check">☐ Daten eingetragen &nbsp; ☐ Formel nach unten gezogen &nbsp; ☐ Prozentformat &nbsp; ☐ Liniendiagramm &nbsp; ☐ Säulendiagramm &nbsp; ☐ in OneNote eingefügt</p></div></div><p class="foot">Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</p></section></div><script>
+(()=>{
+const $$=(q,r)=>[...(r||document).querySelectorAll(q)];
+const tabs=$$('.tab'),pages=$$('.page');
+function zeigeSeite(id){pages.forEach(p=>p.classList.toggle('on',p.id===id));tabs.forEach(t=>t.classList.toggle('on',t.dataset.p===id));window.scrollTo(0,0);}
+tabs.forEach(t=>t.onclick=()=>zeigeSeite(t.dataset.p));
+const h0=location.hash.slice(1);zeigeSeite(pages.some(p=>p.id===h0)?h0:'z1');
+let letztes=null;
+document.addEventListener('focusin',e=>{if(e.target.matches('input.f'))letztes=e.target;});
+$$('.gr button').forEach(b=>{b.addEventListener('mousedown',e=>e.preventDefault());b.onclick=()=>{const i=letztes;if(!i||i.disabled)return;
+ const a=i.selectionStart??i.value.length,z=i.selectionEnd??a;i.value=i.value.slice(0,a)+b.textContent+i.value.slice(z);i.focus();const p=a+b.textContent.length;try{i.setSelectionRange(p,p)}catch(e){}
+ i.dispatchEvent(new Event('input',{bubbles:true}));};});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.matches('input.f'))return;const f=$$('input.f',e.target.closest('.page')).filter(x=>!x.disabled);const k=f.indexOf(e.target);if(f[k+1])f[k+1].focus();});
+const feld=k=>document.querySelector('input[data-k="'+k+'"]');
+function zahl(v){v=(v||'').trim().replace(/\s/g,'');if(!v)return null;let pz=false;if(v.endsWith('%')){pz=true;v=v.slice(0,-1);}
+ v=v.replace(',','.');if(!/^\d*\.?\d+$/.test(v))return null;let x=parseFloat(v);if(pz)x/=100;return x;}
+const komma=x=>String(Math.round(x*100)/100).replace('.',',');
+/* Diagramme: relative Häufigkeit über n */
+const NS='http://www.w3.org/2000/svg';
+function zeichne(svg){
+ const ns=svg.dataset.n.split(','),src=svg.dataset.src.split(','),lk=svg.dataset.line,ym=parseFloat(svg.dataset.ymax);
+ const L=40,R=288,T=14,B=164,y=v=>B-(v/ym)*(B-T),x=i=>L+18+i*((R-L-36)/Math.max(1,ns.length-1));
+ let s='';
+ for(let k=0;k<=10;k++){const v=ym*k/10,yy=y(v);s+=`<line x1="${L}" x2="${R}" y1="${yy}" y2="${yy}" stroke="${k%5?'#e3e3e3':'#bdbdbd'}" stroke-width="1"/>`;
+  if(k%2===0)s+=`<text x="${L-5}" y="${yy+4}" font-size="11" text-anchor="end">${komma(v)}</text>`;}
+ s+=`<line x1="${L}" x2="${L}" y1="${T-6}" y2="${B}" stroke="#000" stroke-width="1.3"/><line x1="${L}" x2="${R+6}" y1="${B}" y2="${B}" stroke="#000" stroke-width="1.3"/>`;
+ s+=`<text x="${L-6}" y="${T-6}" font-size="12" font-weight="bold" fill="#6A1B9A" text-anchor="end">h</text><text x="${R+6}" y="${B+28}" font-size="12" font-weight="bold" text-anchor="end">n</text>`;
+ ns.forEach((n,i)=>{s+=`<line x1="${x(i)}" x2="${x(i)}" y1="${B}" y2="${B+4}" stroke="#000"/><text x="${x(i)}" y="${B+16}" font-size="11" text-anchor="middle">${n}</text>`;});
+ if(lk){const lv=zahl(feld(lk)&&feld(lk).value);if(lv!=null&&lv<=ym)s+=`<line x1="${L}" x2="${R}" y1="${y(lv)}" y2="${y(lv)}" stroke="#6A1B9A" stroke-width="2" stroke-dasharray="7 5"/>`;}
+ const pts=src.map((k,i)=>{const v=zahl(feld(k)&&feld(k).value);return v!=null&&v<=ym?[x(i),y(v)]:null;});
+ let seg=[];const fl=()=>{if(seg.length>1)s+=`<polyline points="${seg.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#6A1B9A" stroke-width="2.4"/>`;seg=[];};
+ pts.forEach(p=>{if(p)seg.push(p);else fl();});fl();
+ pts.forEach(p=>{if(p)s+=`<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="#6A1B9A" stroke="#fff" stroke-width="1.2"/>`;});
+ svg.innerHTML=s;}
+const alleD=()=>$$('svg.hd').forEach(zeichne);
+/* Gruppenexperiment: Tafel rechnet H insgesamt und h insgesamt */
+function gruppen(){$$('table[data-gruppe]').forEach(t=>{const g=t.dataset.gruppe.split(','),su=t.dataset.sum.split(','),re=t.dataset.rel.split(',');
+ let sum=0,ok=true;g.forEach((k,i)=>{const v=zahl(feld(k).value);if(v==null||!ok){ok=false;feld(su[i]).value='';feld(re[i]).value='';return;}
+  sum+=v;feld(su[i]).value=String(sum);feld(re[i]).value=komma(sum/(50*(i+1)));});});}
+document.addEventListener('input',e=>{const i=e.target;if(!i.matches||!i.matches('input'))return;
+ if(i.value.includes('*')){const p=i.selectionStart;i.value=i.value.replace(/\*/g,'·');try{i.setSelectionRange(p,p)}catch(x){}}
+ if(i.classList.contains('gin'))gruppen();alleD();});
+$$('button.lsg').forEach(b=>{b.onclick=()=>{const box=b.closest('.box'),an=!box.classList.contains('lsgan');box.classList.toggle('lsgan',an);
+ $$('input.f[data-j]',box).forEach(i=>{if(an){i.dataset.alt=i.value;i.dataset.w=i.style.width;i.value=i.dataset.j;i.classList.add('rot');i.disabled=true;
+   const n=i.dataset.j.length*0.62+0.7;if(n>parseFloat(i.style.width))i.style.width=n+'em';}
+  else{i.value=i.dataset.alt||'';i.style.width=i.dataset.w;i.classList.remove('rot');i.disabled=false;}});
+ b.textContent=an?'Lösung ausblenden':'Lösung zeigen';alleD();};});
+function leere(p){$$('button.lsg',p).forEach(b=>{if(b.closest('.box').classList.contains('lsgan'))b.click();});
+ $$('input.f',p).forEach(i=>{i.value='';});alleD();}
+function sicher(b,text,tun){let t=null;b.onclick=()=>{if(t){clearTimeout(t);t=null;b.textContent=text;b.classList.remove('warn');tun();return;}
+ b.textContent='Wirklich? Nochmal tippen';b.classList.add('warn');t=setTimeout(()=>{t=null;b.textContent=text;b.classList.remove('warn');},3500);};}
+sicher(document.getElementById('clr1'),'Seite leeren',()=>leere(document.querySelector('.page.on')));
+sicher(document.getElementById('clrA'),'Alles löschen',()=>pages.forEach(leere));
+window.alleD=alleD;window.gruppen=gruppen;
+alleD();
+})();
+</script><script id="video-script">(()=>{
+const ROT="#C62828",BLAU="#1565C0",GRUEN="#2E7D32",FC={h:ROT,g:BLAU,a:GRUEN};
+const SKRIPT={
+z1:[
+{kap:'Merke',box:'Merke',t:'Heute geht es um Häufigkeiten. Die absolute Häufigkeit groß H von A gibt an, wie oft das Ereignis A eingetreten ist.',f:['z1-0']},
+{t:'Mit n bezeichnen wir die Anzahl der Versuche. Beispiel: Wir würfeln fünfzigmal und bekommen neunmal eine Sechs. Dann ist n gleich fünfzig, und die absolute Häufigkeit der Sechs ist neun.',f:['z1-1']},
+{t:'Die relative Häufigkeit klein h gibt den Anteil an. Wir teilen die absolute Häufigkeit durch die Anzahl der Versuche, also groß H von A durch n. Relative Häufigkeiten schreiben wir in Lila.',q:'.formel'},
+{t:'So rechnen wir: Den Bruch erweitern wir auf Hundertstel. Zum Beispiel sieben Zwanzigstel. Wir erweitern mit fünf und erhalten fünfunddreißig Hundertstel. Das ist null Komma drei fünf, also fünfunddreißig Prozent.',q:'.card:nth-child(2) .klein'},
+{t:'Wichtig: Alle relativen Häufigkeiten zusammen ergeben eins, also hundert Prozent.',f:['z1-2']},
+{kap:'Musterbeispiel',box:'Musterbeispiel',t:'Im Musterbeispiel wird ein Würfel fünfzigmal geworfen. Also ist n gleich fünfzig. In der Tabelle steht, wie oft jede Augenzahl gefallen ist. Das sind die absoluten Häufigkeiten.'},
+{t:'Aufgabe a. Wie groß ist die relative Häufigkeit der Sechs? Die Sechs fiel neunmal bei fünfzig Würfen. Also ist h von sechs gleich neun Fünfzigstel.',f:['z1-10','z1-11']},
+{t:'Wir erweitern mit zwei auf Hundertstel. Neun mal zwei ist achtzehn. Das sind achtzehn Hundertstel.',f:['z1-12']},
+{t:'Achtzehn Hundertstel sind null Komma eins acht, also achtzehn Prozent.',f:['z1-13','z1-14']},
+{t:'Die null Komma eins acht tragen wir in der Tabelle unter der Sechs ein.',f:['z1-8']},
+{t:'Genauso rechnen wir bei den anderen Augenzahlen. Acht Fünfzigstel sind sechzehn Hundertstel, also null Komma eins sechs. Sieben Fünfzigstel sind null Komma eins vier. Zehn Fünfzigstel sind null Komma zwei null. Neun Fünfzigstel sind null Komma eins acht. Und sieben Fünfzigstel sind wieder null Komma eins vier.',f:['z1-3','z1-4','z1-5','z1-6','z1-7']},
+{t:'Zusammen ergibt das genau eins. Das passt zu unserer Regel.',f:['z1-9']},
+{kap:'Musterbeispiel b',t:'Aufgabe b. A ist das Ereignis gerade Augenzahl. Dazu gehören die Zwei, die Vier und die Sechs. Wir zählen ihre absoluten Häufigkeiten zusammen: sieben plus neun plus neun gleich fünfundzwanzig.',f:['z1-15','z1-16']},
+{t:'Die relative Häufigkeit ist dann fünfundzwanzig Fünfzigstel. Erweitert mit zwei sind das fünfzig Hundertstel.',f:['z1-17','z1-18','z1-19']},
+{t:'Das sind null Komma fünf, also fünfzig Prozent. Die Hälfte der Würfe zeigte eine gerade Augenzahl.',f:['z1-20','z1-21']},
+{kap:'Wer hatte Glück?',box:'Wer hatte am meisten Glück?',t:'Jetzt lösen wir die Frage vom Anfang: Wer hatte beim Entenangeln am meisten Glück? Lea hat zwar die meisten Gewinne, aber sie hatte auch die meisten Versuche. Deshalb vergleichen wir die relativen Häufigkeiten.'},
+{t:'Mia hatte drei Gewinne bei zehn Versuchen. Drei Zehntel sind dreißig Hundertstel, also null Komma drei oder dreißig Prozent.',f:['z1-22','z1-23','z1-24','z1-25','z1-26']},
+{t:'Ben hatte zwölf Gewinne bei fünfzig Versuchen. Zwölf Fünfzigstel, erweitert mit zwei, sind vierundzwanzig Hundertstel. Das sind vierundzwanzig Prozent.',f:['z1-27','z1-28','z1-29','z1-30','z1-31']},
+{t:'Lea hatte zwanzig Gewinne bei hundert Versuchen. Das sind zwanzig Hundertstel, also zwanzig Prozent.',f:['z1-32','z1-33','z1-34','z1-35','z1-36']},
+{t:'Also hatte Mia am meisten Glück, obwohl sie die wenigsten Gewinne hat.',f:['z1-37']},
+{kap:'Jetzt ihr',box:'Jetzt ihr',t:'Jetzt bist du dran! Bearbeite die Aufgaben im Kasten Jetzt ihr selbstständig. Danach geht es mit dem Reiter Z2 weiter.'}
+],
+z2:[
+{kap:'Merke',box:'Merke',t:'Was passiert, wenn wir ein Zufallsexperiment sehr oft wiederholen? Je mehr Versuche wir machen, desto weniger schwankt die relative Häufigkeit.',f:['z2-0','z2-1']},
+{t:'Sie pendelt sich bei einem festen Wert ein. Das nennt man das Gesetz der großen Zahlen.',f:['z2-2']},
+{t:'Wie können wir oft wiederholen? Wir können selbst ausprobieren und eine Strichliste führen. Wir können die Ergebnisse vieler Gruppen zusammenzählen. Oder wir simulieren am Computer, zum Beispiel in der Zufallswerkstatt. Merke dir: Wenige Versuche sagen wenig aus!',q:'.card:nth-child(2)'},
+{kap:'Musterbeispiel',box:'Musterbeispiel',t:'Im Musterbeispiel werfen wir einen Lego-Stein und zählen, wie oft er mit den Noppen oben landet. In der Tabelle stehen die absoluten Häufigkeiten nach zehn, fünfzig, hundert, zweihundert und fünfhundert Würfen.'},
+{t:'Nach zehn Würfen lag der Stein fünfmal mit den Noppen oben. Fünf Zehntel sind null Komma fünf. Im Diagramm erscheint ein lila Punkt.',f:['z2-3']},
+{t:'Nach fünfzig Würfen: vierzehn Fünfzigstel, das sind achtundzwanzig Hundertstel, also null Komma zwei acht. Die relative Häufigkeit springt noch stark.',f:['z2-4']},
+{t:'Nach hundert Würfen: siebenunddreißig Hundertstel, also null Komma drei sieben.',f:['z2-5']},
+{t:'Nach zweihundert Würfen: achtundsechzig Zweihundertstel. Das sind vierunddreißig Hundertstel, also null Komma drei vier.',f:['z2-6']},
+{t:'Nach fünfhundert Würfen: hundertsechsundsiebzig Fünfhundertstel. Das ist ungefähr null Komma drei fünf.',f:['z2-7']},
+{t:'Schau dir die lila Linie an. Am Anfang springt sie hin und her. Dann bleibt sie fast gleich. Die relative Häufigkeit pendelt sich bei ungefähr null Komma drei fünf ein.',f:['z2-8']},
+{t:'Nach nur zehn Würfen hätten wir null Komma fünf geschätzt. Das wäre viel zu ungenau.'},
+{kap:'Lego-Experiment',box:'Unser Lego-Experiment',t:'In der Klasse macht ihr das selbst. Jede Gruppe wirft ihren Lego-Stein fünfzigmal und zählt, wie oft die Noppen oben liegen. An der Tafel tragen wir die Zahlen aller Gruppen ein. Die Tafel zählt alles zusammen und rechnet die relative Häufigkeit aus. So kommen wir am Ende auf dreihundert Würfe.'},
+{kap:'Jetzt ihr',box:'Jetzt ihr',t:'Jetzt bist du dran! Bearbeite die Aufgaben im Kasten Jetzt ihr selbstständig. Danach geht es mit dem Reiter Z3 weiter.'}
+],
+z3:[
+{kap:'Merke',box:'Merke',t:'Bei vielen Versuchen ist die relative Häufigkeit ein guter Schätzwert für die Wahrscheinlichkeit.',f:['z3-0','z3-1']},
+{t:'Die Wahrscheinlichkeit kürzen wir mit P ab und schreiben sie grün. P von A ist ungefähr gleich h von A. Das Zeichen mit den zwei Wellen heißt ungefähr gleich.',q:'.formel'},
+{t:'Mit der Wahrscheinlichkeit können wir vorhersagen, wie oft etwas ungefähr passiert. Die erwartete Anzahl ist ungefähr n mal P von A, also Anzahl der Versuche mal Wahrscheinlichkeit.',q:'.card:nth-child(2) .formel'},
+{t:'Das ist aber nur ungefähr. Es kann auch etwas mehr oder etwas weniger herauskommen.',f:['z3-2']},
+{kap:'Musterbeispiel',box:'Musterbeispiel',t:'Aufgabe a. Unser Lego-Stein lag nach fünfhundert Würfen mit einer relativen Häufigkeit von null Komma drei fünf mit den Noppen oben. Fünfhundert Würfe sind viele Versuche.'},
+{t:'Deshalb schätzen wir: Die Wahrscheinlichkeit für Noppen oben ist ungefähr null Komma drei fünf, also fünfunddreißig Prozent.',f:['z3-3','z3-4']},
+{t:'Wie oft erwarten wir Noppen oben bei zweihundert Würfen? Wir rechnen null Komma drei fünf mal zweihundert. Das ist siebzig. Also ungefähr siebzigmal.',f:['z3-5','z3-6','z3-7']},
+{kap:'Musterbeispiel b',t:'Aufgabe b. Spieler haben zweitausend Lootboxen geöffnet. Hundertmal war ein legendäres Item drin. Das sind sehr viele Versuche. Die relative Häufigkeit ist hundert Zweitausendstel.',f:['z3-8','z3-9']},
+{t:'Wir kürzen durch zwanzig und erhalten fünf Hundertstel.',f:['z3-10']},
+{t:'Das sind null Komma null fünf, also fünf Prozent. So groß ist ungefähr die Wahrscheinlichkeit für ein legendäres Item.',f:['z3-11','z3-12']},
+{t:'Du öffnest sechzig Boxen. Wir rechnen null Komma null fünf mal sechzig. Das ist drei. Du kannst also ungefähr drei legendäre Items erwarten. Vielleicht werden es auch nur zwei oder vier. Es ist eben nur ungefähr.',f:['z3-13','z3-14','z3-15']},
+{kap:'Jetzt ihr',box:'Jetzt ihr',t:'Jetzt bist du dran! Bearbeite die Aufgaben im Kasten Jetzt ihr selbstständig. Wenn du Z4 bearbeitest, geht es danach dort weiter.'}
+],
+z4:[
+{kap:'Merke',box:'Merke',t:'In diesem Abschnitt stellst du Versuchsdaten mit der App Numbers dar. Numbers funktioniert wie Excel. Eine Formel beginnt immer mit einem Gleichheitszeichen.',f:['z4-0']},
+{t:'In eine Formel schreiben wir nicht die Zahlen, sondern die Namen der Zellen, zum Beispiel B zwei. Das ist die Zelle in Spalte B und Zeile zwei.',f:['z4-1']},
+{t:'Der Vorteil: Ändert sich eine Zahl, rechnet Numbers automatisch neu.',f:['z4-2']},
+{t:'Welches Diagramm passt? Wenn wir zeigen wollen, wie oft jedes Ergebnis kam, nehmen wir ein Säulendiagramm.',f:['z4-3']},
+{t:'Wenn wir zeigen wollen, wie sich die relative Häufigkeit einpendelt, nehmen wir ein Liniendiagramm. In Numbers findest du Diagramme über die Plus-Taste.',f:['z4-4']},
+{kap:'Musterbeispiel',box:'Musterbeispiel',t:'Im Musterbeispiel tragen wir die Lego-Daten in eine Numbers-Tabelle ein. In Spalte A steht die Anzahl der Versuche n. In Spalte B steht die absolute Häufigkeit H.',f:['z4-6','z4-7']},
+{t:'In Zelle C zwei soll die relative Häufigkeit stehen. Wir tippen: gleich, B zwei, geteilt durch, A zwei. Numbers zeigt dafür ein Geteiltzeichen an.',f:['z4-8']},
+{t:'Numbers rechnet fünf durch zehn und zeigt null Komma fünf.',f:['z4-5']},
+{t:'Nun ziehen wir die Zelle C zwei am gelben Punkt nach unten. Dann rechnet Numbers alle Zeilen aus.'},
+{t:'Über den Pinsel, dann Zelle und Datenformat stellen wir Prozent ein. Aus null Komma drei fünf wird fünfunddreißig Prozent.',f:['z4-9','z4-10']},
+{t:'Zum Schluss markieren wir die Spalten A und C, tippen auf Plus und wählen Diagramm. Für das Einpendeln nehmen wir ein Liniendiagramm.',f:['z4-11']},
+{kap:'Jetzt ihr',box:'Jetzt ihr',t:'Jetzt bist du dran! Bearbeite die Aufgaben im Kasten Jetzt ihr selbstständig. Trage die Daten eures Lego-Experiments in Numbers ein und füge die Diagramme in OneNote ein.'}
+]
+};
+const synth=window.speechSynthesis;let stimme=null;
+function waehleStimme(){if(!synth)return;const v=synth.getVoices().filter(x=>/^de/i.test(x.lang));
+ stimme=v.find(x=>/natural/i.test(x.name)&&/de-DE/i.test(x.lang))||v.find(x=>/google deutsch/i.test(x.name))||v.find(x=>/anna|helena|petra|markus|yannick/i.test(x.name)&&/de-DE/i.test(x.lang))||v.find(x=>/de-DE/i.test(x.lang))||v[0]||null;}
+if(synth){waehleStimme();try{synth.addEventListener('voiceschanged',waehleStimme)}catch(e){synth.onvoiceschanged=waehleStimme}}
+const saetze=t=>t.match(/[^.!?]+[.!?]*/g).map(s=>s.trim()).filter(Boolean);
+let lauf=null,token=0,wachhund=null;
+function stopWachhund(){if(wachhund){clearTimeout(wachhund);wachhund=null;}}
+function sprich(liste,fertig){
+ const my=++token;let k=0;
+ const weiter=()=>{if(my!==token)return;stopWachhund();
+  if(k>=liste.length){fertig();return;}
+  const text=liste[k++];let u;
+  try{u=new SpeechSynthesisUtterance(text);u.lang='de-DE';u.rate=.92;if(stimme)u.voice=stimme;}catch(e){keineStimme();return;}
+  let gestartet=false;
+  u.onstart=()=>{if(my!==token)return;gestartet=true;stopWachhund();
+    wachhund=setTimeout(()=>{if(my===token){synth.cancel();weiter();}},text.length*110+5000);};
+  u.onend=()=>{if(my===token)weiter();};
+  u.onerror=e=>{if(my!==token)return;if(e&&(e.error==='interrupted'||e.error==='canceled'))return;weiter();};
+  synth.speak(u);
+  wachhund=setTimeout(()=>{if(my===token&&!gestartet)keineStimme();},6000);
+ };
+ weiter();
+}
+function keineStimme(){const r=lauf;stopAlles();if(r)status(r.id,'Keine Sprachausgabe. iPad: Stummschalter und Lautstärke prüfen. Computer: Chrome, Edge oder Safari verwenden.');}
+function abbrechen(){token++;stopWachhund();if(synth)synth.cancel();}
+const page=id=>document.getElementById(id);
+const feld=k=>document.querySelector('input.f[data-k="'+k+'"]');
+const fig=k=>document.querySelector('[data-fk="'+k+'"]');
+function linie(fk,s){const d=fig(fk);return d&&d.querySelector('.seite[data-s="'+s+'"]');}
+function boxMit(p,titel){return [...p.querySelectorAll('.box')].find(b=>b.querySelector('h3')?.textContent.trim()===titel);}
+let aktiv=[];
+function markiereAus(){aktiv.forEach(el=>el.classList.remove('speaking','vglow'));aktiv=[];}
+function markiere(el,cls){if(!el)return;el.classList.add(cls||'speaking');aktiv.push(el);}
+function wirkung(st){
+ (st.f||[]).forEach(k=>{const i=feld(k);if(i)i.value=i.dataset.l;});if(window.alleD)window.alleD();
+ if(st.farbe)Object.entries(st.farbe).forEach(([s,c])=>{const l=linie(st.fig,s);if(l){l.setAttribute('stroke',FC[c]);l.setAttribute('stroke-width',5);}});
+}
+function zeige(st,p){
+ markiereAus();wirkung(st);
+ (st.f||[]).forEach(k=>markiere(feld(k)));
+ (st.glow||[]).forEach(s=>markiere(linie(st.fig,s),'vglow'));
+ if(st.farbe)Object.keys(st.farbe).forEach(s=>markiere(linie(st.fig,s),'vglow'));
+ let ziel=null;
+ if(st.q){const el=p.querySelector(st.q);markiere(el);ziel=el;}
+ if(st.box){const b=boxMit(p,st.box);if(b){b.scrollIntoView({block:'start',behavior:'smooth'});ziel=null;}}
+ const f0=(st.f||[]).map(feld).find(Boolean);
+ ziel=ziel||(st.fig?fig(st.fig):null)||f0;
+ if(ziel)ziel.scrollIntoView({block:'center',behavior:'smooth'});
+}
+function status(id,t){const c=page(id)?.querySelector('.videoctl .status');if(c)c.textContent=t;}
+function knoepfe(){document.querySelectorAll('.videoctl').forEach(c=>{const an=lauf&&lauf.id===c.parentNode.id;
+ c.querySelector('.pause').textContent=an&&lauf.pausiert?'▶ Weiter':'⏸ Pause';
+ c.querySelector('.pause').disabled=!an;c.querySelector('.zur').disabled=!an;c.querySelector('.vor').disabled=!an;});}
+function schritt(){
+ const r=lauf;if(!r||r.pausiert)return;
+ if(r.i>=r.schritte.length){markiereAus();status(r.id,'Erklärung beendet');lauf=null;knoepfe();return;}
+ const st=r.schritte[r.i],p=page(r.id);
+ zeige(st,p);kapitelAnzeige(r);
+ status(r.id,'Schritt '+(r.i+1)+' von '+r.schritte.length);
+ sprich(saetze(st.t),()=>{if(lauf!==r)return;r.i++;schritt();});
+}
+function kapitelAnzeige(r){const sel=page(r.id).querySelector('.videoctl select');let k=0;
+ r.schritte.forEach((s,i)=>{if(s.kap&&i<=r.i)k=i;});sel.value=String(k);}
+function starte(id,ab){
+ abbrechen();markiereAus();
+ const schritte=SKRIPT[id];ab=ab||0;
+ schritte.slice(0,ab).forEach(wirkung);
+ lauf={id,schritte,i:ab,pausiert:false};knoepfe();
+ const los=()=>{if(lauf&&lauf.id===id)schritt();};
+ if(synth&&synth.speaking)setTimeout(los,80);else los();
+}
+function springe(n){const r=lauf;if(!r)return;abbrechen();
+ n=Math.max(0,Math.min(r.schritte.length-1,n));
+ if(n>r.i)r.schritte.slice(r.i,n).forEach(wirkung);
+ r.i=n;r.pausiert=false;knoepfe();setTimeout(schritt,80);}
+function pause(){const r=lauf;if(!r)return;
+ if(r.pausiert){r.pausiert=false;knoepfe();schritt();}
+ else{r.pausiert=true;abbrechen();status(r.id,'Pausiert – tippe auf ▶ Weiter');knoepfe();}}
+function stopAlles(){abbrechen();markiereAus();if(lauf){status(lauf.id,'Gestoppt');}lauf=null;knoepfe();}
+function eigeneEintraege(id){return [...page(id).querySelectorAll('input.f[data-l]')].some(i=>i.value.trim()!==''&&i.value.trim()!==i.dataset.l);}
+for(const p of document.querySelectorAll('.page')){
+ const id=p.id,sk=SKRIPT[id];if(!sk)continue;
+ const c=document.createElement('div');c.className='videoctl';
+ const opts=sk.map((s,i)=>s.kap?'<option value="'+i+'">'+s.kap+'</option>':'').join('');
+ c.innerHTML='<span class="hint">Tippe auf ▶ Start, um dir die Erklärung anzuhören.</span>'+
+  '<button class="go" type="button">▶ Start</button><button class="pause" type="button">⏸ Pause</button>'+
+  '<button class="zur" type="button" title="Einen Schritt zurück">◀ Zurück</button><button class="vor" type="button" title="Einen Schritt weiter">Vor ▶</button>'+
+  '<button class="stop" type="button">■ Stopp</button>'+
+  '<label class="kap">Abschnitt: <select>'+opts+'</select></label><span class="status" aria-live="polite"></span>';
+ p.insertBefore(c,p.firstChild);
+ const go=c.querySelector('.go'),sel=c.querySelector('select');
+ if(!synth||typeof SpeechSynthesisUtterance==='undefined'){c.querySelector('.status').textContent='Sprachausgabe in diesem Browser nicht verfügbar';}
+ let warn=null;
+ const startMitPruefung=ab=>{
+  if(!warn&&eigeneEintraege(id)){warn=setTimeout(()=>{warn=null;go.textContent='▶ Start';go.classList.remove('warn');},4000);
+   go.textContent='Deine Einträge werden überschrieben – nochmal tippen';go.classList.add('warn');go.dataset.ab=ab;return;}
+  clearTimeout(warn);warn=null;go.textContent='▶ Start';go.classList.remove('warn');delete go.dataset.ab;starte(id,+ab||0);};
+ go.onclick=()=>startMitPruefung(go.dataset.ab||0);
+ sel.onchange=()=>{if(lauf&&lauf.id===id)springe(+sel.value);else{go.dataset.ab=sel.value;startMitPruefung(sel.value);}};
+ c.querySelector('.pause').onclick=pause;
+ c.querySelector('.zur').onclick=()=>lauf&&springe(lauf.i-1);
+ c.querySelector('.vor').onclick=()=>lauf&&springe(lauf.i+1);
+ c.querySelector('.stop').onclick=stopAlles;
+}
+knoepfe();
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',stopAlles));
+window.addEventListener('pagehide',()=>{if(synth)synth.cancel();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&lauf&&!lauf.pausiert)pause();});
+})();</script></body></html>
