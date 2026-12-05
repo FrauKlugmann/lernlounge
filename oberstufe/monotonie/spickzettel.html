@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spickzettel · Monotonie und Ableitungsgraph</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#000;font:17px/1.4 Arial,Helvetica,sans-serif;padding:16px}
+.wrap{max-width:1000px;margin:0 auto}
+.kopf{background:#B3261E;color:#fff;text-align:center;padding:10px 12px 12px;border-radius:4px}
+.kopf small{display:block;font-size:13px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;opacity:.92}
+.kopf h1{margin:2px 0 0;font-size:28px}
+.spalten{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+@media(max-width:700px){.spalten{grid-template-columns:1fr}}
+.box{border:2px solid #B3261E;border-radius:4px;break-inside:avoid}
+.box h2{margin:0;background:#FBE3E1;font-size:17px;padding:6px 10px;border-bottom:2px solid #B3261E}
+.in{padding:8px 10px}
+.in p{margin:.3em 0}
+.pille{display:inline-block;border-radius:999px;padding:3px 12px;font-weight:700;border:2px solid currentColor;margin:2px 0}
+.pf{color:#E65100}.pw{color:#6A1B9A}.pp{color:#000}
+.pfeil{font-weight:700;margin:0 .3em}
+.merk.xy .pf,.merk.xy .pw{font-weight:700}
+.spw{display:flex;justify-content:center;align-items:flex-start;gap:4px;flex-wrap:wrap}
+.sp1{display:inline-flex;flex-direction:column;align-items:center}
+.lab{font-size:14px;font-weight:700;line-height:1.15;margin-top:2px;text-align:center}
+.punkt{font-size:19px;padding:4px 16px 4px}
+.kk{display:inline-flex;flex-direction:column;align-items:center;vertical-align:top}
+.kk b{font-size:19px}
+.kk .lab{font-size:12.5px;white-space:nowrap}
+.spw .pfeil{margin-top:6px}
+
+.graue{background:#F2F2F2;border-radius:6px;padding:6px 10px;font-weight:700;text-align:center;margin:.4em 0}
+.merk{border:2px dashed #555;border-radius:6px;padding:5px 10px;margin:.5em 0}
+table{border-collapse:collapse;width:100%;font-size:16px}
+td,th{border:1.5px solid #000;padding:4px 6px;text-align:left;vertical-align:middle}
+th{background:#F2F2F2}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.1;margin:0 .1em;font-size:.95em}
+.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .12em}
+sup.x{font-size:.7em;vertical-align:.8em;display:inline-block;line-height:1}
+sup.x .fr{font-size:.95em}
+.f{color:#1565C0;font-weight:700}.d{color:#C62828;font-weight:700}
+.kette{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:16px}
+.kette span.k{border:1.5px solid #000;border-radius:6px;padding:3px 8px;background:#fff}
+.falle{margin-top:14px;border:2px dashed #B3261E;background:#fff8f7;border-radius:4px;padding:8px 12px}
+.falle h2{margin:0 0 4px;font-size:17px;color:#B3261E}
+.falle ul{margin:0;padding-left:1.2em}
+.svg{display:block;margin:4px auto;max-width:100%}
+.fuss{text-align:right;font-style:italic;color:#666;font-size:13px;margin-top:10px}
+.rot{color:#C62828;font-weight:700}.gr{color:#2E7D32;font-weight:700}.pk{color:#AD1457;font-weight:700}
+.bed{font-size:20px;text-align:center;margin:.3em 0}.bed b{color:#C62828}
+.kern{border:2px solid #00838F;background:#E6F4F5;border-radius:6px;padding:6px 10px;margin:.4em 0;font-size:17px}
+.ast{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;font-size:15px;margin:.4em 0}
+.ast div{border:1.5px solid #000;border-radius:6px;padding:4px}
+.ast .e{font-weight:700;margin-top:3px}
+ol.schema{margin:.2em 0 .4em;padding-left:1.3em}ol.schema li{margin:.15em 0}
+.bsp{font-size:15px;background:#F7F7F7;border-radius:6px;padding:6px 10px;line-height:1.5}
+.cas{font:15px "Courier New",monospace;background:#F2F4F7;border:1px solid #999;border-radius:4px;padding:2px 6px}
+.vzt{width:auto;margin:.4em 0;font-size:15px}.vzt td,.vzt th{text-align:center;padding:3px 8px}.vzt th{text-align:left}
+.ue td{font-size:15px}.ue td:first-child{white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="kopf"><small>Spickzettel · Differentialrechnung</small><h1>Monotonie und Ableitungsgraph</h1></div>
+
+<div class="spalten">
+<div>
+  <section class="box"><h2>Monotonie</h2><div class="in">
+    <div class="kern">An einer Extremstelle <b>ändert sich das Monotonieverhalten</b> –<br>f′ wechselt dort das Vorzeichen.</div>
+    <div class="ast" style="grid-template-columns:1fr 1fr">
+      <div>f′(x) &gt; 0 im Intervall<div class="e gr">f streng monoton steigend (sms)</div></div>
+      <div>f′(x) &lt; 0 im Intervall<div class="e pk">f streng monoton fallend (smf)</div></div>
+    </div>
+    <div class="graue"><u>Monotonieintervalle</u><br>(−∞; −1): <span class="gr">sms</span> · (−1; 1): <span class="pk">smf</span> · (1; ∞): <span class="gr">sms</span></div>
+  </div></section>
+
+  <section class="box" style="margin-top:14px"><h2>Vorgehen mit der Vorzeichentabelle</h2><div class="in">
+    <ol class="schema">
+      <li>Ableitung bilden: f′(x)</li>
+      <li>Mögliche Extremstellen: <span class="rot">f′(x) = 0</span> → x₁, x₂ …</li>
+      <li>Intervalle festlegen</li>
+      <li>Testwert aus jedem Intervall wählen (gut zu rechnen!)</li>
+      <li>Anstieg f′(Testwert) berechnen: <span class="rot">&gt; 0</span> oder <span class="rot">&lt; 0</span>?</li>
+      <li>Ergebnis: Monotonieintervalle und Art der Extrempunkte</li>
+    </ol>
+    <div class="bsp"><b>Beispiel:</b> f(x) = x³ − 3x + 2 &emsp; f′(x) = 3x² − 3 = 0 → x₁ = −1 ; x₂ = 1
+      <table class="vzt"><tr><th>Intervall</th><td>(−∞; −1)</td><td>(−1; 1)</td><td>(1; ∞)</td></tr>
+      <tr><th>Testwert</th><td>−2</td><td>0</td><td>2</td></tr>
+      <tr><th>Anstieg</th><td>9 &gt; 0</td><td>−3 &lt; 0</td><td>9 &gt; 0</td></tr>
+      <tr><th>f</th><td class="gr">↗ sms</td><td class="pk">↘ smf</td><td class="gr">↗ sms</td></tr></table>
+      bei −1: + → − → <b>H(−1 | 4)</b> &emsp; bei 1: − → + → <b>T(1 | 0)</b></div>
+  </div></section>
+</div>
+
+<div>
+  <section class="box"><h2>Vorzeichenwechsel (VZW) von f′</h2><div class="in">
+    <div class="ast">
+      <div>+ → −<div class="e">Hochpunkt</div></div>
+      <div>− → +<div class="e">Tiefpunkt</div></div>
+      <div>kein VZW<div class="e">Sattelpunkt</div></div>
+    </div>
+    <div class="merk"><b>Sattelpunkt:</b> waagerechte Tangente, aber <b>kein</b> Extrempunkt. Schreibweise: P<sub>Sattel</sub>(0 | 0)</div>
+    <div class="graue">Zwei Verfahren für die Art:<br>f″(x<sub>E</sub>) ≠ 0 → schnell &emsp;·&emsp; VZW von f′ → klappt <u>immer</u></div>
+  </div></section>
+
+  <section class="box" style="margin-top:14px"><h2>Übersetzungstabelle f ↔ f′</h2><div class="in">
+    <svg class="svg" id="g1" width="250"></svg>
+    <table class="ue">
+      <tr><th class="f">f</th><th class="d">f′</th></tr>
+      <tr><td><span class="gr">steigt</span></td><td>oberhalb der x-Achse</td></tr>
+      <tr><td><span class="pk">fällt</span></td><td>unterhalb der x-Achse</td></tr>
+      <tr><td>Extremstelle</td><td>Nullstelle <b>mit</b> VZW</td></tr>
+      <tr><td>Sattelpunkt</td><td><b>berührt</b> die x-Achse</td></tr>
+      <tr><td>Grad n</td><td>Grad n − 1</td></tr>
+    </table>
+    <p style="font-size:15px;margin-top:6px"><b>f′ skizzieren:</b> ① Nullstellen markieren ② über/unter der x-Achse ③ Grad prüfen, glatt verbinden</p>
+  </div></section>
+</div>
+</div>
+
+<div class="falle"><h2>Achtung, Falle:</h2><ul>
+  <li>„f′ <b>fällt</b>“ heißt <b>nicht</b> „f fällt“ – entscheidend ist, ob f′ <b>über</b> oder <b>unter</b> der x-Achse liegt.</li>
+  <li>f″(x<sub>E</sub>) = 0 → keine Aussage. Dann hilft nur der Vorzeichenwechsel: x³ hat einen Sattelpunkt, x⁴ einen Tiefpunkt.</li>
+  <li>Den Testwert <b>zwischen</b> den Nullstellen von f′ wählen – nie über die nächste Nullstelle hinaus.</li>
+  <li>Zu einem Graphen von f′ passen viele Graphen von f: Man kann f nach oben oder unten verschieben.</li>
+</ul></div>
+
+<p class="fuss">Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</p>
+</div>
+<script>
+{
+function sys(id,x0,x1,y0,y1,u,teile){const W=(x1-x0)*u+40,H=(y1-y0)*u+36,X=x=>20+(x-x0)*u,Y=y=>18+(y1-y)*u;const el=document.getElementById(id);el.setAttribute("viewBox","0 0 "+W+" "+H);
+  let s="";for(let x=x0;x<=x1;x++)s+=`<line x1="${X(x)}" y1="${Y(y1)}" x2="${X(x)}" y2="${Y(y0)}" stroke="#e4e4e4"/>`;for(let y=y0;y<=y1;y++)s+=`<line x1="${X(x0)}" y1="${Y(y)}" x2="${X(x1)}" y2="${Y(y)}" stroke="#e4e4e4"/>`;
+  s+=`<line x1="${X(x0)}" y1="${Y(0)}" x2="${X(x1)+10}" y2="${Y(0)}" stroke="#000" stroke-width="1.4"/><path d="M${X(x1)+14} ${Y(0)} l-8 -4 v8z"/><line x1="${X(0)}" y1="${Y(y0)}" x2="${X(0)}" y2="${Y(y1)-10}" stroke="#000" stroke-width="1.4"/><path d="M${X(0)} ${Y(y1)-14} l-4 8 h8z"/>`;
+  s+=`<clipPath id="c${id}"><rect x="${X(x0)}" y="${Y(y1)}" width="${(x1-x0)*u}" height="${(y1-y0)*u}"/></clipPath>`;
+  const kurve=(f,c)=>{let d="";for(let k=0;k<=240;k++){const x=x0+(x1-x0)*k/240;d+=(d?"L":"M")+X(x).toFixed(1)+" "+Y(Math.max(y0-2,Math.min(y1+2,f(x)))).toFixed(1);}return `<path d="${d}" fill="none" stroke="${c}" stroke-width="3" clip-path="url(#c${id})"/>`;};
+  const st='stroke="#fff" stroke-width="4" paint-order="stroke"';let L="";for(let x=x0;x<=x1;x++)if(x)L+=`<text x="${X(x)}" y="${Y(0)+15}" font-size="11" text-anchor="middle" ${st}>${String(x).replace("-","−")}</text>`;
+  for(let y=y0;y<=y1;y++)if(y&&y%teile===0)L+=`<text x="${X(0)-5}" y="${Y(y)+4}" font-size="11" text-anchor="end" ${st}>${String(y).replace("-","−")}</text>`;
+  return{X,Y,kurve,setz:t=>el.innerHTML=s+t+L};}
+const f=x=>x*x*x-3*x+2,d=x=>3*x*x-3;
+const A=sys("g1",-3,3,-4,6,24,2);
+const band=(a,b,c)=>`<rect x="${A.X(a)}" y="${A.Y(6)}" width="${A.X(b)-A.X(a)}" height="${A.Y(-4)-A.Y(6)}" fill="${c}"/>`;
+A.setz(band(-3,-1,"rgba(46,125,50,.10)")+band(-1,1,"rgba(173,20,87,.10)")+band(1,3,"rgba(46,125,50,.10)")+A.kurve(f,"#1565C0")+A.kurve(d,"#C62828")
+ +`<circle cx="${A.X(-1)}" cy="${A.Y(4)}" r="4.5"/><circle cx="${A.X(1)}" cy="${A.Y(0)}" r="4.5"/><circle cx="${A.X(-1)}" cy="${A.Y(0)}" r="4" fill="#C62828"/>`
+ +`<text x="${A.X(2.35)}" y="${A.Y(4.6)}" font-size="14" font-weight="bold" fill="#1565C0">f</text><text x="${A.X(0.3)}" y="${A.Y(-3.3)}" font-size="14" font-weight="bold" fill="#C62828">f′</text>`);
+}
+</script>
+<script src="../../fortschritt.js"></script>
+</body>
+</html>

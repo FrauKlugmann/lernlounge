@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bilder · Monotonie und Ableitungsgraph</title>
+<style>
+:root{--b:#1565C0;--bd:#0D3C78;--bl:#E3EEFA}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#000;font-family:Arial,"Liberation Sans",Helvetica,sans-serif;font-size:18px;line-height:1.45;padding:14px 16px 28px}
+.wrap{max-width:900px;margin:0 auto}
+.oben{display:flex;justify-content:space-between;align-items:center;gap:.6em;flex-wrap:wrap;font-size:.8em;color:#5a5a5a;margin-bottom:.4em}
+.oben a{color:var(--bd);font-weight:700;text-decoration:none;border:1.5px solid var(--b);border-radius:999px;padding:.25em .8em;background:var(--bl)}
+.kopf{background:var(--bd);color:#fff;text-align:center;padding:.5em .6em .6em;border-radius:10px}
+.kopf small{display:block;letter-spacing:.08em;text-transform:uppercase;font-size:.7em;font-weight:700}
+.kopf h1{margin:.1em 0 0;font-size:1.45em}
+.info{margin:.8em 0;font-size:.95em}
+.bild{border:2px solid var(--bd);border-radius:10px;overflow:hidden;margin-top:1em}
+.bild h2{margin:0;font-size:1em;background:var(--bl);border-bottom:2px solid var(--bd);padding:.35em .8em;display:flex;justify-content:space-between;align-items:center;gap:.6em;flex-wrap:wrap}
+.bild h2 span{font-weight:400}
+.knoepfe{display:flex;gap:.4em}
+.knopf{font:inherit;font-size:.8em;font-weight:700;border:none;border-radius:8px;padding:.35em .9em;cursor:pointer;background:var(--bd);color:#fff}
+.knopf.hell{background:#fff;color:var(--bd);border:2px solid var(--bd)}
+.knopf.ok{background:#2E7D32}
+.flaeche{padding:.6em;display:flex;justify-content:center}
+.flaeche svg{width:100%;max-width:520px;height:auto}
+.fuss{text-align:right;font-size:.75em;color:#444;margin-top:1.2em}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="oben"><a href="../index.html">← Lern-Lounge</a><span>Emil-Petri-Schule Arnstadt</span></div>
+<div class="kopf"><small>Analysis · Differentialrechnung · Woche 4</small><h1>Bilder für deine Aufzeichnungen</h1></div>
+<p class="info">Tippe auf <b>Kopieren</b> und füge das Bild in deine Aufzeichnungen ein. Klappt das Kopieren nicht, nimm <b>Speichern</b>.</p>
+<div id="bilder"></div>
+<p class="fuss">Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</p>
+</div>
+<script>
+(function(){
+"use strict";
+var BLAU="#1565C0",ROT="#C62828";
+var GRUEN="#2E7D32",ORANGE="#E65100";
+var PINK="#AD1457";
+var F=function(x){return x*x*x-3*x+2};
+var BILDER=[
+ {titel:"Bild 1",text:"Monotonieintervalle von f(x) = x³ − 3x + 2: (−∞; −1): sms · (−1; 1): smf · (1; ∞): sms",w:[-2.5,2.5,-3,6],
+  kurven:[{f:F,c:GRUEN,l:"",lx:-2.4,von:-2.5,bis:-1},{f:F,c:PINK,l:"",lx:0,von:-1,bis:1},{f:F,c:GRUEN,l:"f",lx:2.05,von:1,bis:2.5}],
+  pkte:[[-1,4,"H(−1 | 4)",0,-14],[1,0,"T(1 | 0)",0,46]]},
+ {titel:"Bild 2",text:"f(x) = x³ − 3x + 2 und f′(x) = 3x² − 3: f steigt, wo f′ oberhalb der x-Achse liegt",w:[-2.5,2.5,-4,9],ky:2,
+  kurven:[{f:F,c:BLAU,l:"f",lx:2.0},{f:function(x){return 3*x*x-3},c:ROT,l:"f′",lx:-1.9}],
+  pkte:[[-1,4,"H",0,-14],[1,0,"T",22,30],[-1,0,"",0,0]]},
+ {titel:"Bild 3",text:"f(x) = x³ und f′(x) = 3x²: kein Vorzeichenwechsel → Sattelpunkt",w:[-2,2,-4,6],
+  kurven:[{f:function(x){return x*x*x},c:BLAU,l:"f",lx:1.5},{f:function(x){return 3*x*x},c:ROT,l:"f′",lx:-1.35}],
+  pkte:[[0,0,"P<tspan baseline-shift='sub' font-size='11'>Sattel</tspan>(0 | 0)",64,54]]},
+ {titel:"Bild 4",text:"f(x) = x⁴ und f′(x) = 4x³: Vorzeichenwechsel − → + → Tiefpunkt",w:[-2,2,-4,6],
+  kurven:[{f:function(x){return x*x*x*x},c:BLAU,l:"f",lx:1.45},{f:function(x){return 4*x*x*x},c:ROT,l:"f′",lx:0.95}],
+  pkte:[[0,0,"T(0 | 0)",52,52]]},
+ {titel:"Bild 5",text:"f(x) = x⁴ − 4x³: Sattelpunkt bei 0, Tiefpunkt bei 3",w:[-1.5,4.5,-30,25],ky:10,
+  kurven:[{f:function(x){return x*x*x*x-4*x*x*x},c:BLAU,l:"f",lx:4.1}],
+  pkte:[[0,0,"P<tspan baseline-shift='sub' font-size='11'>Sattel</tspan>(0 | 0)",62,-14],[3,-27,"T(3 | −27)",0,26]]}
+];
+function svg(b,n){
+ var x0=b.w[0],x1=b.w[1],y0=b.w[2],y1=b.w[3],u=Math.min(64,Math.round(520/(x1-x0))),L=34,T=26;
+ var Wd=(x1-x0)*u+L+30,ky=b.ky||1,v=u/ky,Hd=(y1-y0)*v+T+30,X=function(x){return L+(x-x0)*u},Y=function(y){return T+(y1-y)*v};
+ var s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+Wd+' '+Hd+'" width="'+Wd+'" height="'+Hd+'" font-family="Arial,Helvetica,sans-serif"><rect width="100%" height="100%" fill="#fff"/>';
+ if(!b.leer)for(var x=Math.ceil(x0*2)/2;x<=x1+1e-9;x+=.5)s+='<line x1="'+X(x)+'" y1="'+Y(y1)+'" x2="'+X(x)+'" y2="'+Y(y0)+'" stroke="'+(x%1?"#eef1f5":"#d5dbe4")+'"/>';
+ if(!b.leer)for(var gy=ky/2,y=Math.ceil(y0/gy)*gy;y<=y1+1e-9;y+=gy)s+='<line x1="'+X(x0)+'" y1="'+Y(y)+'" x2="'+X(x1)+'" y2="'+Y(y)+'" stroke="'+(y%ky?"#eef1f5":"#d5dbe4")+'"/>';
+ s+='<line x1="'+X(x0)+'" y1="'+Y(0)+'" x2="'+(X(x1)+16)+'" y2="'+Y(0)+'" stroke="#000" stroke-width="2"/><path d="M'+(X(x1)+22)+' '+Y(0)+' l-11 -5 v10z"/>';
+ s+='<line x1="'+X(0)+'" y1="'+Y(y0)+'" x2="'+X(0)+'" y2="'+(Y(y1)-14)+'" stroke="#000" stroke-width="2"/><path d="M'+X(0)+' '+(Y(y1)-20)+' l-5 11 h10z"/>';
+ s+='<text x="'+(X(x1)+18)+'" y="'+(Y(0)-10)+'" font-size="17" font-style="italic" text-anchor="end">x</text><text x="'+(X(0)+10)+'" y="'+(Y(y1)-6)+'" font-size="17" font-style="italic">y</text>';
+ s+='<clipPath id="k'+n+'"><rect x="'+X(x0)+'" y="'+Y(y1)+'" width="'+((x1-x0)*u)+'" height="'+((y1-y0)*v)+'"/></clipPath>';
+ b.kurven.forEach(function(k){var d="",a0=k.von!=null?k.von:x0,a1=k.bis!=null?k.bis:x1;for(var i=0;i<=400;i++){var xx=a0+(a1-a0)*i/400,yy=Math.max(y0-2,Math.min(y1+2,k.f(xx)));d+=(i?"L":"M")+X(xx).toFixed(1)+" "+Y(yy).toFixed(1)}
+  s+='<path d="'+d+'" fill="none" stroke="'+k.c+'" stroke-width="3.5" clip-path="url(#k'+n+')"/>'});
+ var h='stroke="#fff" stroke-width="5" paint-order="stroke"';
+ var pk=[];b.kurven.forEach(function(k){for(var i=0;i<=800;i++){var xx=x0+(x1-x0)*i/800;pk.push([X(xx),Y(k.f(xx))])}});
+ function frei(cx,cy,w){return !pk.some(function(q){return q[0]>cx-w/2-4&&q[0]<cx+w/2+4&&q[1]>cy-15&&q[1]<cy+4})}
+ function lab(t,ks){for(var i=0;i<ks.length;i++){var k=ks[i];if(frei(k[0],k[1],t.length*8.5)||i==ks.length-1)return '<text x="'+k[0]+'" y="'+k[1]+'" font-size="15" text-anchor="middle" '+h+'>'+t+'</text>'}}
+ if(!b.leer)for(var x=Math.ceil(x0);x<=x1;x++)if(x){var t=String(x).replace("-","−");s+=lab(t,[[X(x),Y(0)+20],[X(x)-14,Y(0)+20],[X(x)+14,Y(0)+20],[X(x)-14,Y(0)-6],[X(x)+14,Y(0)-6]])}
+ if(!b.leer)for(var y=Math.ceil(y0/ky)*ky;y<=y1;y+=ky)if(y){var t=String(y).replace("-","−"),w=t.length*4.3;s+=lab(t,[[X(0)-8-w,Y(y)+5],[X(0)+8+w,Y(y)+5],[X(0)-8-w,Y(y)-6],[X(0)+8+w,Y(y)-6]])}
+ (b.seg||[]).forEach(function(g){s+='<line x1="'+X(g[0])+'" y1="'+Y(g[1])+'" x2="'+X(g[2])+'" y2="'+Y(g[3])+'" stroke="'+g[4]+'" stroke-width="4" stroke-linecap="round"/>'});
+ (b.pkte||[]).forEach(function(p){s+='<circle cx="'+X(p[0])+'" cy="'+Y(p[1])+'" r="5.5" fill="#000"/>';if(p[2])s+='<text x="'+(X(p[0])+p[3])+'" y="'+(Y(p[1])+p[4])+'" font-size="16" font-weight="bold" text-anchor="middle" '+h+'>'+p[2]+'</text>'});
+ b.kurven.forEach(function(k){var yy=k.f(k.lx);s+='<text x="'+(X(k.lx)+12)+'" y="'+(Y(yy)+6)+'" font-size="21" font-weight="bold" font-style="italic" fill="'+k.c+'" '+h+'>'+k.l+'</text>'});
+ return s+"</svg>";
+}
+function png(s){return new Promise(function(ok,nein){var im=new Image();im.onload=function(){var c=document.createElement("canvas"),z=2;c.width=im.width*z;c.height=im.height*z;var g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);c.toBlob(function(b){b?ok(b):nein()},"image/png")};im.onerror=nein;im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(s)})}
+var ziel=document.getElementById("bilder");
+BILDER.forEach(function(b,i){
+ var s=svg(b,i),d=document.createElement("section");d.className="bild";
+ d.innerHTML='<h2><b>'+b.titel+' <span>· '+b.text+'</span></b><span class="knoepfe"><button class="knopf" type="button">📋 Kopieren</button><button class="knopf hell" type="button">⬇ Speichern</button></span></h2><div class="flaeche">'+s+'</div>';
+ ziel.appendChild(d);
+ var kn=d.querySelectorAll("button");
+ kn[0].addEventListener("click",function(){var btn=this;
+  try{navigator.clipboard.write([new ClipboardItem({"image/png":png(s)})]).then(function(){btn.textContent="✓ Kopiert";btn.classList.add("ok");setTimeout(function(){btn.textContent="📋 Kopieren";btn.classList.remove("ok")},2000)},function(){btn.textContent="Nicht möglich – Speichern nutzen"})}
+  catch(e){btn.textContent="Nicht möglich – Speichern nutzen"}});
+ kn[1].addEventListener("click",function(){png(s).then(function(bl){var a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download="Monotonie Bild "+(i+1)+".png";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)})});
+});
+})();
+</script>
+<script src="../../fortschritt.js"></script>
+</body>
+</html>

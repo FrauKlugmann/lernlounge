@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Knobelproblem · Die Mountainbike-Abfahrt</title>
+<style>
+:root{color-scheme:light;--t:#0A7F8C;--td:#075E68;--tl:#DFF5F6;--gold:#E0A100;--ok:#2E7D32;--rot:#C62828}
+*{box-sizing:border-box}
+html{background:#fff}
+body{margin:0;background:#fff;color:#000;font-family:Arial,"Liberation Sans",Helvetica,sans-serif;font-size:18px;line-height:1.45;padding:14px 16px 28px}
+[hidden]{display:none!important}
+.wrap{max-width:900px;margin:0 auto}
+.oben{display:flex;justify-content:space-between;align-items:center;gap:.6em;flex-wrap:wrap;font-size:.8em;color:#5a5a5a;margin-bottom:.4em}
+.oben a{color:var(--td);font-weight:700;text-decoration:none;border:1.5px solid var(--t);border-radius:999px;padding:.25em .8em;background:var(--tl)}
+.kopf{background:var(--t);color:#fff;text-align:center;padding:.5em .6em .6em;border-radius:10px 10px 0 0}
+.kopf small{display:block;letter-spacing:.08em;text-transform:uppercase;font-size:.7em;font-weight:700;opacity:.95}
+.kopf h1{margin:.1em 0 0;font-size:1.55em}
+.karte{border:2px solid var(--t);border-top:none;padding:.8em .9em 1em}
+.karte+.karte,.block{margin-top:.9em}
+.block{border:2px solid var(--t);border-radius:10px;overflow:hidden}
+.block>h2{margin:0;font-size:1em;background:var(--tl);border-bottom:2px solid var(--t);padding:.35em .8em;display:flex;justify-content:space-between;align-items:center;gap:.6em}
+.block>div{padding:.7em .9em .9em}
+.story{display:grid;grid-template-columns:auto 1fr;gap:.9em;align-items:start}
+.story svg.fuchs{width:92px;height:auto}
+.story p{margin:.25em 0}
+.sprech{font:inherit;font-size:.9em;border:1.5px solid var(--t);background:#fff;color:var(--td);border-radius:999px;padding:.2em .8em;cursor:pointer;font-weight:700}
+.f{font-style:italic}.handys{display:flex;gap:1.2em;flex-wrap:wrap;justify-content:center;margin:.9em 0 .3em}
+.handy{width:230px;border:3px solid #222;border-radius:22px;padding:.7em .8em .9em;background:#fff}
+.handy .uhr{font-weight:700;font-size:1.25em;text-align:center}
+.handy .spiel{text-align:center;font-size:.8em;color:#444;margin:.1em 0 .5em}
+.balken{height:22px;border:2px solid var(--td);border-radius:999px;overflow:hidden;background:#fff}
+.balken i{display:block;height:100%;width:0;background:var(--t);transition:width 1.6s ease}
+.handy .proz{text-align:center;font-weight:700;font-size:1.3em;margin-top:.25em}
+.plus{text-align:center;font-weight:700;color:var(--td);margin:.2em 0 0}
+.frage{font-weight:700;font-size:1.1em;background:#FFF6D6;border-left:6px solid var(--gold);padding:.45em .7em;margin:.8em 0 0}
+.zeile{display:flex;align-items:center;gap:.5em;flex-wrap:wrap;margin:.55em 0}
+.zeile label{flex:1 1 15em}
+.ein{font:inherit;height:1.9em;width:5.2em;text-align:center;border:1.5px solid #000;border-radius:0;background:#fff;color:#000;padding:0 .2em}
+.ein.kurz{width:3em}
+.ein.satz{width:100%;text-align:left;padding:0 .5em}
+.ein:focus{outline:none;background:#FFF3B0}
+.ok{border-color:var(--ok)!important;background:#E5F4E6!important;border-width:2.5px!important}
+.gelb{border-color:#B58900!important;background:#FFF3B0!important;border-width:2.5px!important}
+.rot{border-color:var(--rot)!important;background:#FDE7E7!important;border-width:2.5px!important}
+.wahl button{font:inherit;min-width:4.5em;height:1.9em;border:1.5px solid #000;background:#fff;cursor:pointer;margin-right:.4em}
+.wahl button.an{background:var(--tl);border-color:var(--t);border-width:2.5px;font-weight:700}
+.knopf{font:inherit;font-weight:700;border:none;border-radius:8px;padding:.5em 1.1em;cursor:pointer;background:var(--t);color:#fff}
+.knopf.hell{background:#fff;color:var(--td);border:2px solid var(--t)}
+.knopf.klein{font-size:.8em;padding:.3em .8em}
+.knopf:disabled{opacity:.45;cursor:default}
+.meld{font-weight:700;margin:.5em 0 0;min-height:1.4em}
+.tipp{border:1.5px dashed var(--t);border-radius:8px;padding:.45em .7em;margin:.5em 0;background:#fff}
+.tipp b{color:var(--td)}
+.pokalinfo{font-size:.85em;font-weight:400;color:#333}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .2em;line-height:1.15}
+.frac span:first-child{border-bottom:2px solid currentColor;padding:0 .25em .1em}
+.frac span:last-child{padding-top:.1em}
+.sieg{text-align:center;position:relative;overflow:hidden}
+.sieg svg{width:110px;height:auto}
+.sieg h3{margin:.2em 0;font-size:1.35em}
+.sieg p{margin:.3em 0}
+.konf{position:absolute;top:-12px;width:9px;height:14px;opacity:0}
+@media (prefers-reduced-motion:no-preference){
+  .konf{animation:fall 2.6s ease-in forwards}
+  .sieg svg{animation:hops .7s ease-out 2}
+}
+@keyframes fall{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(330px) rotate(540deg)}}
+@keyframes hops{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.lsg{color:var(--rot)}
+.lsg h3{margin:.7em 0 .2em;font-size:1em;color:#000}
+.lsg p{margin:.3em 0}
+.lsg .abk{color:var(--td);border:1.5px dashed var(--t);border-radius:8px;padding:.4em .7em;margin-top:.7em}
+.unten{display:flex;justify-content:space-between;align-items:center;gap:.6em;flex-wrap:wrap;margin-top:1em}
+.fuss{text-align:right;font-size:.75em;color:#444;margin-top:1.2em}
+.bild{margin:.9em 0 .3em;text-align:center}.bild svg{max-width:100%;height:auto}
+.bild text{font-family:Arial,Helvetica,sans-serif}
+.zettel{display:flex;gap:.8em;flex-wrap:wrap;justify-content:center}
+.zettel>div{border:2px solid #222;border-radius:10px;padding:.5em .8em;min-width:8.5em;background:#fff;text-align:center}
+.zettel b{display:block}.zettel .w{font-size:1.3em;font-weight:700}
+.zettel small{display:block;color:#444}
+.tab{border-collapse:collapse;margin:0 auto}.tab th,.tab td{border:1.5px solid #000;padding:.3em .8em;text-align:center}.tab th{background:#E6E6E6}
+.wahl{display:inline-flex;flex-wrap:wrap;gap:.3em}.wahl button{margin-right:0;padding:0 .7em}
+@media (max-width:560px){.story{grid-template-columns:1fr}.story svg.fuchs{width:70px}}
+@media print{.knopf,.sprech,.oben a,.unten{display:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="oben">
+  <a href="../index.html">← Lern-Lounge</a>
+  <span>Emil-Petri-Schule Arnstadt</span>
+</div>
+
+<div class="kopf">
+  <small>Knobelproblem der Woche · Mathematik 11 <span style="text-transform:none">gA</span> · Differentialrechnung · Monotonie und Ableitungsgraph</small>
+  <h1>Die Mountainbike-Abfahrt</h1>
+</div>
+
+<div class="karte">
+  <div class="story">
+    <svg viewBox="0 0 120 120" width="110" aria-hidden="true"><path d="M5 110 L40 50 L60 75 L85 30 L115 110Z" fill="#CFD8DC"/><circle cx="40" cy="96" r="12" fill="none" stroke="#333" stroke-width="3"/><circle cx="76" cy="96" r="12" fill="none" stroke="#333" stroke-width="3"/><path d="M40 96 L55 78 L76 96 M55 78 L70 78 M50 70 L58 70" stroke="#E8701A" stroke-width="3" fill="none"/></svg>
+    <div>
+      <p id="storytext">🦊 Der Fuchs plant eine 6 km lange Mountainbike-Tour. Sein Ziel: eine möglichst lange Abfahrt. Seine GPS-App zeigt leider nicht das Höhenprofil, sondern nur das <b>Steigungsprofil h′(x)</b> (x in km, h in 100 m). Im Tourenbuch findet er vier Höhenprofile – nur eines gehört zu seiner Tour. Er weiß noch: <b>Der Start liegt auf 500 m Höhe.</b></p>
+      <p style="margin:.4em 0 0;line-height:1.7">
+      <b>A</b> &nbsp;h(x) = 0,1x³ − 1,2x² + 3,6x + 2<br>
+      <b>B</b> &nbsp;h(x) = 0,3x³ − 2,4x² + 3,6x + 5<br>
+      <b>C</b> &nbsp;h(x) = −0,1x³ + 1,2x² − 3,6x + 5<br>
+      <b>D</b> &nbsp;h(x) = 0,1x³ − 1,2x² + 3,6x + 5</p>
+    </div>
+  </div>
+  <div class="bild"><svg viewBox="0 0 640 260" role="img" aria-label="Display der GPS-App: Steigungsprofil der Tour">
+<rect x="4" y="4" width="632" height="252" rx="18" fill="#10262c" stroke="#555" stroke-width="6"/>
+<text x="24" y="28" font-size="14" fill="#7fe0e6" font-weight="bold">TrailMate · Steigungsprofil</text><text x="616" y="28" font-size="13" fill="#7fe0e6" text-anchor="end">Akku 23 %</text>
+<line x1="70.0" y1="40" x2="70.0" y2="215" stroke="#2c4a52"/><line x1="158.33333333333331" y1="40" x2="158.33333333333331" y2="215" stroke="#2c4a52"/><line x1="246.66666666666666" y1="40" x2="246.66666666666666" y2="215" stroke="#2c4a52"/><line x1="335.0" y1="40" x2="335.0" y2="215" stroke="#2c4a52"/><line x1="423.3333333333333" y1="40" x2="423.3333333333333" y2="215" stroke="#2c4a52"/><line x1="511.6666666666667" y1="40" x2="511.6666666666667" y2="215" stroke="#2c4a52"/><line x1="600.0" y1="40" x2="600.0" y2="215" stroke="#2c4a52"/><line x1="70" y1="196.2" x2="600" y2="196.2" stroke="#2c4a52"/><line x1="70" y1="133.8" x2="600" y2="133.8" stroke="#2c4a52"/><line x1="70" y1="102.5" x2="600" y2="102.5" stroke="#2c4a52"/><line x1="70" y1="71.2" x2="600" y2="71.2" stroke="#2c4a52"/><line x1="70" y1="40.0" x2="600" y2="40.0" stroke="#2c4a52"/><line x1="70" y1="165.0" x2="600" y2="165.0" stroke="#fff" stroke-width="1.6"/><line x1="70" y1="40" x2="70" y2="215" stroke="#fff" stroke-width="1.6"/>
+<path d="M70.0 52.5 L72.2 54.4 L74.4 56.2 L76.6 58.1 L78.8 59.9 L81.0 61.7 L83.2 63.5 L85.5 65.3 L87.7 67.1 L89.9 68.9 L92.1 70.7 L94.3 72.4 L96.5 74.2 L98.7 75.9 L100.9 77.6 L103.1 79.3 L105.3 81.0 L107.5 82.7 L109.8 84.4 L112.0 86.0 L114.2 87.7 L116.4 89.3 L118.6 90.9 L120.8 92.5 L123.0 94.1 L125.2 95.7 L127.4 97.3 L129.6 98.9 L131.8 100.4 L134.0 101.9 L136.2 103.5 L138.5 105.0 L140.7 106.5 L142.9 108.0 L145.1 109.5 L147.3 110.9 L149.5 112.4 L151.7 113.9 L153.9 115.3 L156.1 116.7 L158.3 118.1 L160.5 119.5 L162.8 120.9 L165.0 122.3 L167.2 123.7 L169.4 125.0 L171.6 126.4 L173.8 127.7 L176.0 129.0 L178.2 130.3 L180.4 131.6 L182.6 132.9 L184.8 134.2 L187.0 135.4 L189.2 136.7 L191.5 137.9 L193.7 139.1 L195.9 140.3 L198.1 141.5 L200.3 142.7 L202.5 143.9 L204.7 145.1 L206.9 146.2 L209.1 147.4 L211.3 148.5 L213.5 149.6 L215.7 150.7 L218.0 151.8 L220.2 152.9 L222.4 154.0 L224.6 155.0 L226.8 156.1 L229.0 157.1 L231.2 158.2 L233.4 159.2 L235.6 160.2 L237.8 161.2 L240.0 162.1 L242.2 163.1 L244.5 164.1 L246.7 165.0 L248.9 165.9 L251.1 166.9 L253.3 167.8 L255.5 168.7 L257.7 169.5 L259.9 170.4 L262.1 171.3 L264.3 172.1 L266.5 173.0 L268.8 173.8 L271.0 174.6 L273.2 175.4 L275.4 176.2 L277.6 177.0 L279.8 177.7 L282.0 178.5 L284.2 179.2 L286.4 180.0 L288.6 180.7 L290.8 181.4 L293.0 182.1 L295.2 182.8 L297.5 183.5 L299.7 184.1 L301.9 184.8 L304.1 185.4 L306.3 186.0 L308.5 186.7 L310.7 187.3 L312.9 187.9 L315.1 188.4 L317.3 189.0 L319.5 189.6 L321.8 190.1 L324.0 190.6 L326.2 191.2 L328.4 191.7 L330.6 192.2 L332.8 192.7 L335.0 193.1 L337.2 193.6 L339.4 194.0 L341.6 194.5 L343.8 194.9 L346.0 195.3 L348.2 195.7 L350.5 196.1 L352.7 196.5 L354.9 196.9 L357.1 197.2 L359.3 197.6 L361.5 197.9 L363.7 198.2 L365.9 198.5 L368.1 198.8 L370.3 199.1 L372.5 199.4 L374.8 199.7 L377.0 199.9 L379.2 200.2 L381.4 200.4 L383.6 200.6 L385.8 200.8 L388.0 201.0 L390.2 201.2 L392.4 201.4 L394.6 201.5 L396.8 201.7 L399.0 201.8 L401.2 201.9 L403.5 202.0 L405.7 202.1 L407.9 202.2 L410.1 202.3 L412.3 202.4 L414.5 202.4 L416.7 202.4 L418.9 202.5 L421.1 202.5 L423.3 202.5 L425.5 202.5 L427.7 202.5 L430.0 202.4 L432.2 202.4 L434.4 202.4 L436.6 202.3 L438.8 202.2 L441.0 202.1 L443.2 202.0 L445.4 201.9 L447.6 201.8 L449.8 201.7 L452.0 201.5 L454.2 201.4 L456.5 201.2 L458.7 201.0 L460.9 200.8 L463.1 200.6 L465.3 200.4 L467.5 200.2 L469.7 199.9 L471.9 199.7 L474.1 199.4 L476.3 199.1 L478.5 198.8 L480.8 198.5 L483.0 198.2 L485.2 197.9 L487.4 197.6 L489.6 197.2 L491.8 196.9 L494.0 196.5 L496.2 196.1 L498.4 195.7 L500.6 195.3 L502.8 194.9 L505.0 194.5 L507.3 194.0 L509.5 193.6 L511.7 193.1 L513.9 192.7 L516.1 192.2 L518.3 191.7 L520.5 191.2 L522.7 190.6 L524.9 190.1 L527.1 189.6 L529.3 189.0 L531.5 188.4 L533.8 187.9 L536.0 187.3 L538.2 186.7 L540.4 186.0 L542.6 185.4 L544.8 184.8 L547.0 184.1 L549.2 183.5 L551.4 182.8 L553.6 182.1 L555.8 181.4 L558.0 180.7 L560.2 180.0 L562.5 179.2 L564.7 178.5 L566.9 177.7 L569.1 177.0 L571.3 176.2 L573.5 175.4 L575.7 174.6 L577.9 173.8 L580.1 173.0 L582.3 172.1 L584.5 171.3 L586.8 170.4 L589.0 169.5 L591.2 168.7 L593.4 167.8 L595.6 166.9 L597.8 165.9 L600.0 165.0" fill="none" stroke="#ff5a4e" stroke-width="3.5"/><text x="158.33333333333331" y="181.0" font-size="13" fill="#cfe" text-anchor="middle">1</text><text x="246.66666666666666" y="181.0" font-size="13" fill="#cfe" text-anchor="middle">2</text><text x="335.0" y="181.0" font-size="13" fill="#cfe" text-anchor="middle">3</text><text x="423.3333333333333" y="181.0" font-size="13" fill="#cfe" text-anchor="middle">4</text><text x="511.6666666666667" y="181.0" font-size="13" fill="#cfe" text-anchor="middle">5</text><text x="600.0" y="181.0" font-size="13" fill="#cfe" text-anchor="middle">6</text><text x="62" y="200.2" font-size="13" fill="#cfe" text-anchor="end">−1</text><text x="62" y="137.8" font-size="13" fill="#cfe" text-anchor="end">1</text><text x="62" y="106.5" font-size="13" fill="#cfe" text-anchor="end">2</text><text x="62" y="75.2" font-size="13" fill="#cfe" text-anchor="end">3</text><text x="62" y="44.0" font-size="13" fill="#cfe" text-anchor="end">4</text>
+<text x="600" y="157.0" font-size="13" fill="#fff" text-anchor="end">x in km</text><text x="78" y="52" font-size="13" fill="#fff">h′(x) in 100 m pro km</text>
+</svg></div>
+  <p class="frage">Welches Höhenprofil gehört zur Tour? Wo beginnt und endet die Abfahrt, wie lang ist sie, und wie viele Höhenmeter geht es dabei hinunter?</p>
+</div>
+
+<div class="block">
+  <h2><span>Deine Ergebnisse</span><span class="pokalinfo" id="pokalinfo"></span></h2>
+  <div id="haupt">
+    <div class="zeile"><label>Zur Tour gehört das Höhenprofil</label><span class="wahl" id="pr"><button type="button" data-v="A">A</button><button type="button" data-v="B">B</button><button type="button" data-v="C">C</button><button type="button" data-v="D">D</button></span></div>
+    <div class="zeile"><label for="ab">Die Abfahrt beginnt nach</label><span><input class="ein kurz" id="ab" inputmode="decimal" autocomplete="off"> km</span></div>
+    <div class="zeile"><label for="en">Die Abfahrt endet nach</label><span><input class="ein kurz" id="en" inputmode="decimal" autocomplete="off"> km</span></div>
+    <div class="zeile"><label for="la">Länge der Abfahrt (waagerecht gemessen):</label><span><input class="ein kurz" id="la" inputmode="decimal" autocomplete="off"> km</span></div>
+    <div class="zeile"><label for="hp">Höchster Punkt der Tour:</label><span><input class="ein" id="hp" inputmode="decimal" autocomplete="off"> m</span></div>
+    <div class="zeile"><label for="hu">Bei der Abfahrt geht es hinunter um</label><span><input class="ein" id="hu" inputmode="decimal" autocomplete="off"> m</span></div>
+    <div class="zeile"><input class="ein satz" id="satz" placeholder="Antwortsatz" autocomplete="off" aria-label="Antwortsatz"></div>
+    <button class="knopf" id="pruef" type="button">Prüfen</button>
+    <p class="meld" id="meld" aria-live="polite"></p>
+  </div>
+</div>
+
+<div class="block">
+  <h2><span>Tipps vom Fuchs</span><button class="knopf klein" id="tippbtn" type="button">Tipp 1 zeigen (gratis)</button></h2>
+  <div id="tipps">
+    <p id="tipphinweis">Erst selbst knobeln! Der erste Tipp ist gratis. Auch mit ihm gibt es noch den Pokal in Gold.</p>
+    <div class="tipp" hidden><b>Tipp 1 (gratis):</b> Wo das Steigungsprofil <b>über</b> der x-Achse liegt, geht es bergauf, wo es <b>unter</b> der x-Achse liegt, bergab. Lies die Nullstellen ab.</div>
+    <div class="tipp" hidden><b>Tipp 2:</b> Bilde von jedem Höhenprofil die Ableitung h′(x) und vergleiche sie mit dem Graphen, z. B. den Wert bei x = 0 und die Nullstellen.</div>
+    <div class="tipp" hidden><b>Tipp 3:</b> Zwei Höhenprofile haben dieselbe Ableitung. Sie unterscheiden sich nur durch eine Verschiebung nach oben oder unten. Was ist h(0)?</div>
+    <div class="tipp" hidden><b>Tipp 4:</b> Die Abfahrt beginnt am Hochpunkt (VZW von h′: + → −) und endet, wo h′ wieder 0 wird. Berechne h an beiden Stellen.</div>
+    <div class="tipp" hidden><b>Tipp 5:</b> Achte auf die Einheit: h = 8,2 bedeutet 820 m.</div>
+  </div>
+</div>
+
+<div class="block" id="siegblock" hidden>
+  <h2><span>Geschafft!</span></h2>
+  <div class="sieg" id="sieg">
+    <svg viewBox="0 0 120 120" width="110" aria-hidden="true"><path id="pk1" d="M35 20h50v25a25 25 0 0 1-50 0z" fill="#E0A100"/><path id="pk2" d="M35 28H20a14 14 0 0 0 15 20M85 28h15a14 14 0 0 1-15 20" fill="none" stroke="#E0A100" stroke-width="6"/><rect id="pk3" x="48" y="72" width="24" height="26" fill="#E0A100"/><rect x="36" y="98" width="48" height="10" rx="3" fill="#555"/></svg>
+    <h3 id="siegtitel"></h3>
+    <p id="siegtext"></p>
+    <p><b>Fuchs:</b> „Vier Kilometer bergab und 320 Höhenmeter! Die ersten zwei Kilometer bergauf trete ich einfach mit geschlossenen Augen.“</p>
+  </div>
+</div>
+
+<div class="block" id="bonusblock" hidden>
+  <h2><span>Zugabe für Unermüdliche ★★</span></h2>
+  <div>
+    <p>Nach der Abfahrt will der Fuchs einfach weiterfahren – das Profil gilt auch hinter km 6. Nach wie vielen Kilometern (ab Start) ist er wieder genauso hoch wie am höchsten Punkt der Abfahrt?</p>
+    <div class="zeile"><label for="zk">Wieder auf gleicher Höhe nach</label><span><input class="ein kurz" id="zk" inputmode="decimal" autocomplete="off"> km</span></div>
+    <button class="knopf" id="pruef2" type="button">Prüfen</button>
+    <p class="meld" id="meld2" aria-live="polite"></p>
+  </div>
+</div>
+
+<div class="block" id="lsgblock" hidden>
+  <h2><span>Lösung mit Rechenweg</span><button class="knopf klein hell" id="lsgbtn" type="button">Lösung zeigen</button></h2>
+  <div class="lsg" id="lsg" hidden>
+    <h3>1. Am Steigungsprofil ablesen</h3>
+    <p>h′ hat Nullstellen bei x = 2 und x = 6. Auf (0; 2) ist h′ &gt; 0 (bergauf), auf (2; 6) ist h′ &lt; 0 (bergab). h′(0) = 3,6.</p>
+    <h3>2. Ableitungen der Höhenprofile</h3>
+    <p>A und D: h′(x) = 0,3x² − 2,4x + 3,6 = 0,3 · (x² − 8x + 12) → Nullstellen 2 und 6, h′(0) = 3,6 ✓</p>
+    <p>B: h′(x) = 0,9x² − 4,8x + 3,6 → h′(2) = −2,4 ≠ 0 ✗ &nbsp;·&nbsp; C: h′(x) = −0,3x² + 2,4x − 3,6 → h′(0) = −3,6: am Anfang bergab ✗</p>
+    <h3>3. Der Start entscheidet</h3>
+    <p>A: h(0) = 2 → 200 m ✗ &nbsp;·&nbsp; D: h(0) = 5 → 500 m ✓ &nbsp;→&nbsp; Höhenprofil <b>D</b></p>
+    <h3>4. Die Abfahrt</h3>
+    <p>VZW von h′ bei x = 2: + → − → Hochpunkt, h(2) = 0,8 − 4,8 + 7,2 + 5 = 8,2 → 820 m</p>
+    <p>Bei x = 6: − → + → Tiefpunkt, h(6) = 21,6 − 43,2 + 21,6 + 5 = 5 → 500 m</p>
+    <p>Länge: 6 km − 2 km = 4 km &nbsp;·&nbsp; Höhenunterschied: 820 m − 500 m = 320 m</p>
+    <h3>Antwort</h3>
+    <p>Zur Tour gehört Höhenprofil D. Die Abfahrt beginnt nach 2 km am höchsten Punkt in 820 m Höhe und endet nach 6 km. Sie ist 4 km lang, und es geht 320 m hinunter.</p>
+    <div id="lsgbonus" hidden>
+      <h3>Zugabe</h3>
+      <p>h(x) = 8,2 → 0,1x³ − 1,2x² + 3,6x − 3,2 = 0, mit dem CAS: solve(…) liefert x = 2 und x = 8.</p>
+      <p>Probe: h(8) = 51,2 − 76,8 + 28,8 + 5 = 8,2 ✓ &nbsp;→ Nach 8 km ist der Fuchs wieder auf 820 m.</p>
+    </div>
+  </div>
+</div>
+
+<div class="unten">
+  <button class="knopf klein hell" id="neu" type="button">Neu beginnen</button>
+  <span>
+    <input class="ein" id="code" style="width:7em" placeholder="Code" autocomplete="off" aria-label="Lehrer-Code" hidden>
+    <button class="knopf klein hell" id="lehrer" type="button">Lehrer</button>
+  </span>
+</div>
+
+<p class="fuss">Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</p>
+</div>
+
+<script>
+(function(){
+"use strict";
+var KEY="knobel-ga-monotonie-mountainbike";
+var SOLL={"pr":{"t":"w","s":"D"},"ab":{"t":"z","s":2,"tol":0},"en":{"t":"z","s":6,"tol":0},"la":{"t":"z","s":4,"tol":0},"hp":{"t":"z","s":820,"tol":0},"hu":{"t":"z","s":320,"tol":0}}, SOLL2={"zk":{"t":"z","s":8,"tol":0}}, TMAX=5;
+var S={v:{},n:{},g:{},tipps:0,checks:0,fertig:false,pokal:null,bonus:false,frei:false,lsg:false};
+var $=function(id){return document.getElementById(id);};
+try{var a=JSON.parse(localStorage.getItem(KEY)||"null");if(a&&a.v){S=a;S.g=S.g||{};}}catch(e){}
+function merk(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function zahl(t){t=String(t||"").trim().replace(/\s/g,"").replace(/[−–]/g,"-").replace(",",".");if(t===""||isNaN(t))return null;return Number(t);}
+
+/* Balken füllen */
+setTimeout(function(){[].forEach.call(document.querySelectorAll(".balken i"),function(b){b.style.width=b.dataset.w+"%";});},250);
+
+/* Stern wird Malpunkt */
+$("satz").addEventListener("input",function(){if(this.value.indexOf("*")>=0)this.value=this.value.replace(/\*/g,"·");S.v.satz=this.value;merk();});
+
+/* Auswahl */
+[].forEach.call(document.querySelectorAll(".wahl"),function(w){[].forEach.call(w.children,function(b){b.addEventListener("click",function(){
+  if(w.dataset.fest)return;S.v[w.id]=b.dataset.v;zeigWahl();merk();});});});
+function zeigWahl(){[].forEach.call(document.querySelectorAll(".wahl"),function(w){[].forEach.call(w.children,function(b){b.classList.toggle("an",S.v[w.id]===b.dataset.v);});});}
+
+function pokalName(t){return t<=1?"Gold":(t<=3?"Silber":"Bronze");}
+function zeigPokalinfo(){
+  $("pokalinfo").textContent=S.fertig?("Pokal: "+S.pokal):("Möglicher Pokal: "+pokalName(S.tipps));
+}
+
+/* Tipps */
+function zeigTipps(){
+  var t=document.querySelectorAll("#tipps .tipp");
+  for(var i=0;i<t.length;i++)t[i].hidden=i>=S.tipps;
+  $("tipphinweis").hidden=S.tipps>0;
+  var b=$("tippbtn");
+  if(S.tipps>=TMAX){b.disabled=true;b.textContent="Alle Tipps offen";}
+  else{b.disabled=false;b.textContent="Tipp "+(S.tipps+1)+" zeigen"+(S.tipps===0?" (gratis)":"");}
+  zeigPokalinfo();zeigLsgBlock();
+}
+$("tippbtn").addEventListener("click",function(){if(S.tipps<TMAX){S.tipps++;merk();zeigTipps();}});
+
+/* Prüfen */
+function pruefe(soll,meldId){
+  var alle=true,leer=false,gelb=false;
+  Object.keys(soll).forEach(function(id){
+    var el=$(id),ok,so=soll[id];
+    if(so.t==="w"){
+      if(el.dataset.fest)return;
+      if(!S.v[id]){leer=true;alle=false;return;}
+      ok=S.v[id]===so.s;
+      [].forEach.call(el.children,function(b){b.classList.remove("ok","gelb","rot");
+        if(b.dataset.v===S.v[id])b.classList.add(ok?"ok":((S.n[id]||0)===0?"gelb":"rot"));});
+      if(ok){el.dataset.fest="1";}else{if((S.n[id]||0)===0)gelb=true;S.n[id]=(S.n[id]||0)+1;alle=false;}
+      return;
+    }
+    if(el.disabled)return;
+    S.v[id]=el.value;
+    var z=zahl(el.value);
+    el.classList.remove("ok","gelb","rot");
+    if(z===null){leer=true;alle=false;return;}
+    ok=Math.abs(z-so.s)<=(so.tol||0)+1e-9;
+    if(ok){el.classList.add("ok");el.disabled=true;S.g[id]=1;}
+    else{if((S.n[id]||0)===0){el.classList.add("gelb");gelb=true;}else el.classList.add("rot");S.n[id]=(S.n[id]||0)+1;alle=false;}
+  });
+  var m=$(meldId);
+  if(alle){m.textContent="";}
+  else if(leer){m.textContent="Fülle alle Felder aus. Grüne Felder stimmen schon.";}
+  else if(gelb){m.textContent="Prüfe noch einmal.";}
+  else{m.textContent="Noch nicht richtig. Knoble weiter oder hole dir einen Tipp.";}
+  return alle;
+}
+$("pruef").addEventListener("click",function(){
+  S.checks++;
+  if(pruefe(SOLL,"meld")&&!S.fertig){S.fertig=true;S.pokal=pokalName(S.tipps);S.bonus=true;sieg(true);}
+  merk();zeigLsgBlock();
+});
+$("pruef2").addEventListener("click",function(){
+  if(pruefe(SOLL2,"meld2")){$("meld2").textContent="Stark! Auch die Zugabe ist geknackt.";S.bonusfertig=true;$("lsgbonus").hidden=false;}
+  merk();
+});
+
+function sieg(neu){
+  var farbe={Gold:"#E0A100",Silber:"#9AA3AD",Bronze:"#B5702C"}[S.pokal];
+  ["pk1","pk3"].forEach(function(i){$(i).setAttribute("fill",farbe);});$("pk2").setAttribute("stroke",farbe);
+  $("siegtitel").textContent="Knobel-Pokal in "+S.pokal;
+  $("siegtext").textContent=S.tipps===0?"Ganz ohne Tipp gelöst. Das schaffen nur echte Profis!":S.tipps===1?"Nur mit dem Gratis-Tipp gelöst. Stark!":("Gelöst mit "+S.tipps+(S.tipps===1?" Tipp.":" Tipps."));
+  $("siegblock").hidden=false;$("bonusblock").hidden=false;
+  $("tippbtn").disabled=true;zeigPokalinfo();
+  if(neu){
+    var f=["#0A7F8C","#E0A100","#E8701A","#2E7D32","#C62828"],s=$("sieg");
+    for(var i=0;i<40;i++){var k=document.createElement("i");k.className="konf";k.style.left=(Math.random()*100)+"%";k.style.background=f[i%5];k.style.animationDelay=(Math.random()*0.8)+"s";s.appendChild(k);}
+    $("siegblock").scrollIntoView({behavior:"smooth",block:"center"});
+  }
+}
+
+/* Lösung */
+function zeigLsgBlock(){
+  var darf=S.fertig||S.frei||(S.tipps>=TMAX&&S.checks>=3);
+  $("lsgblock").hidden=!darf;
+  $("lsg").hidden=!S.lsg;
+  $("lsgbtn").textContent=S.lsg?"Lösung ausblenden":"Lösung zeigen";
+  $("lsgbonus").hidden=!(S.frei||S.bonusfertig);
+}
+$("lsgbtn").addEventListener("click",function(){S.lsg=!S.lsg;merk();zeigLsgBlock();});
+
+/* Lehrer-Code */
+$("lehrer").addEventListener("click",function(){
+  var c=$("code");
+  if(c.hidden){c.hidden=false;c.focus();return;}
+  if(c.value.trim().toUpperCase()==="EPS2026"){S.frei=true;S.lsg=true;c.value="";c.hidden=true;$("bonusblock").hidden=false;merk();zeigLsgBlock();$("lsgblock").scrollIntoView({behavior:"smooth"});}
+  else{c.classList.add("rot");}
+});
+$("code").addEventListener("input",function(){this.classList.remove("rot");});
+$("code").addEventListener("keydown",function(e){if(e.key==="Enter")$("lehrer").click();});
+
+/* Neu beginnen (zweimal tippen) */
+var neuT=null;
+$("neu").addEventListener("click",function(){
+  if(!neuT){this.textContent="Wirklich? Noch einmal tippen";var b=this;neuT=setTimeout(function(){neuT=null;b.textContent="Neu beginnen";},3000);return;}
+  try{localStorage.removeItem(KEY);}catch(e){}
+  location.reload();
+});
+
+/* Enter springt weiter */
+var felder=Object.keys(SOLL).filter(function(i){return SOLL[i].t!=="w";}).concat(["satz"]);
+felder.forEach(function(id,i){$(id).addEventListener("keydown",function(e){if(e.key==="Enter"){var n=$(felder[i+1]);if(n&&!n.disabled)n.focus();else $("pruef").focus();}});});
+
+/* Stand wiederherstellen */
+[SOLL,SOLL2].forEach(function(so){Object.keys(so).forEach(function(id){
+  var el=$(id);
+  if(so[id].t==="w"){if(S.v[id]===so[id].s&&(S.n[id]!=null||S.fertig)&&(so===SOLL?S.fertig||S.checks>0:S.bonusfertig)){el.dataset.fest="1";[].forEach.call(el.children,function(b){if(b.dataset.v===so[id].s)b.classList.add("ok");});}return;}
+  if(S.v[id]!=null)el.value=S.v[id];
+  if(S.g[id]){el.classList.add("ok");el.disabled=true;}
+});});
+if(S.v.satz!=null)$("satz").value=S.v.satz;
+zeigWahl();
+if(S.fertig){[].forEach.call(document.querySelectorAll("#haupt .wahl"),function(w){w.dataset.fest="1";[].forEach.call(w.children,function(b){if(b.dataset.v===SOLL[w.id].s)b.classList.add("ok");});});sieg(false);}
+if(S.frei)$("bonusblock").hidden=false;
+if(S.bonusfertig)$("meld2").textContent="Stark! Auch die Zugabe ist geknackt.";
+zeigTipps();
+})();
+</script>
+</body>
+</html>
