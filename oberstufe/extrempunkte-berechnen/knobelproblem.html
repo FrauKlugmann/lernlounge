@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Knobelproblem · Die Materialseilbahn</title>
+<style>
+:root{color-scheme:light;--t:#0A7F8C;--td:#075E68;--tl:#DFF5F6;--gold:#E0A100;--ok:#2E7D32;--rot:#C62828}
+*{box-sizing:border-box}
+html{background:#fff}
+body{margin:0;background:#fff;color:#000;font-family:Arial,"Liberation Sans",Helvetica,sans-serif;font-size:18px;line-height:1.45;padding:14px 16px 28px}
+[hidden]{display:none!important}
+.wrap{max-width:900px;margin:0 auto}
+.oben{display:flex;justify-content:space-between;align-items:center;gap:.6em;flex-wrap:wrap;font-size:.8em;color:#5a5a5a;margin-bottom:.4em}
+.oben a{color:var(--td);font-weight:700;text-decoration:none;border:1.5px solid var(--t);border-radius:999px;padding:.25em .8em;background:var(--tl)}
+.kopf{background:var(--t);color:#fff;text-align:center;padding:.5em .6em .6em;border-radius:10px 10px 0 0}
+.kopf small{display:block;letter-spacing:.08em;text-transform:uppercase;font-size:.7em;font-weight:700;opacity:.95}
+.kopf h1{margin:.1em 0 0;font-size:1.55em}
+.karte{border:2px solid var(--t);border-top:none;padding:.8em .9em 1em}
+.karte+.karte,.block{margin-top:.9em}
+.block{border:2px solid var(--t);border-radius:10px;overflow:hidden}
+.block>h2{margin:0;font-size:1em;background:var(--tl);border-bottom:2px solid var(--t);padding:.35em .8em;display:flex;justify-content:space-between;align-items:center;gap:.6em}
+.block>div{padding:.7em .9em .9em}
+.story{display:grid;grid-template-columns:auto 1fr;gap:.9em;align-items:start}
+.story svg.fuchs{width:92px;height:auto}
+.story p{margin:.25em 0}
+.sprech{font:inherit;font-size:.9em;border:1.5px solid var(--t);background:#fff;color:var(--td);border-radius:999px;padding:.2em .8em;cursor:pointer;font-weight:700}
+.f{font-style:italic}.handys{display:flex;gap:1.2em;flex-wrap:wrap;justify-content:center;margin:.9em 0 .3em}
+.handy{width:230px;border:3px solid #222;border-radius:22px;padding:.7em .8em .9em;background:#fff}
+.handy .uhr{font-weight:700;font-size:1.25em;text-align:center}
+.handy .spiel{text-align:center;font-size:.8em;color:#444;margin:.1em 0 .5em}
+.balken{height:22px;border:2px solid var(--td);border-radius:999px;overflow:hidden;background:#fff}
+.balken i{display:block;height:100%;width:0;background:var(--t);transition:width 1.6s ease}
+.handy .proz{text-align:center;font-weight:700;font-size:1.3em;margin-top:.25em}
+.plus{text-align:center;font-weight:700;color:var(--td);margin:.2em 0 0}
+.frage{font-weight:700;font-size:1.1em;background:#FFF6D6;border-left:6px solid var(--gold);padding:.45em .7em;margin:.8em 0 0}
+.zeile{display:flex;align-items:center;gap:.5em;flex-wrap:wrap;margin:.55em 0}
+.zeile label{flex:1 1 15em}
+.ein{font:inherit;height:1.9em;width:5.2em;text-align:center;border:1.5px solid #000;border-radius:0;background:#fff;color:#000;padding:0 .2em}
+.ein.kurz{width:3em}
+.ein.satz{width:100%;text-align:left;padding:0 .5em}
+.ein:focus{outline:none;background:#FFF3B0}
+.ok{border-color:var(--ok)!important;background:#E5F4E6!important;border-width:2.5px!important}
+.gelb{border-color:#B58900!important;background:#FFF3B0!important;border-width:2.5px!important}
+.rot{border-color:var(--rot)!important;background:#FDE7E7!important;border-width:2.5px!important}
+.wahl button{font:inherit;min-width:4.5em;height:1.9em;border:1.5px solid #000;background:#fff;cursor:pointer;margin-right:.4em}
+.wahl button.an{background:var(--tl);border-color:var(--t);border-width:2.5px;font-weight:700}
+.knopf{font:inherit;font-weight:700;border:none;border-radius:8px;padding:.5em 1.1em;cursor:pointer;background:var(--t);color:#fff}
+.knopf.hell{background:#fff;color:var(--td);border:2px solid var(--t)}
+.knopf.klein{font-size:.8em;padding:.3em .8em}
+.knopf:disabled{opacity:.45;cursor:default}
+.meld{font-weight:700;margin:.5em 0 0;min-height:1.4em}
+.tipp{border:1.5px dashed var(--t);border-radius:8px;padding:.45em .7em;margin:.5em 0;background:#fff}
+.tipp b{color:var(--td)}
+.pokalinfo{font-size:.85em;font-weight:400;color:#333}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .2em;line-height:1.15}
+.frac span:first-child{border-bottom:2px solid currentColor;padding:0 .25em .1em}
+.frac span:last-child{padding-top:.1em}
+.sieg{text-align:center;position:relative;overflow:hidden}
+.sieg svg{width:110px;height:auto}
+.sieg h3{margin:.2em 0;font-size:1.35em}
+.sieg p{margin:.3em 0}
+.konf{position:absolute;top:-12px;width:9px;height:14px;opacity:0}
+@media (prefers-reduced-motion:no-preference){
+  .konf{animation:fall 2.6s ease-in forwards}
+  .sieg svg{animation:hops .7s ease-out 2}
+}
+@keyframes fall{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(330px) rotate(540deg)}}
+@keyframes hops{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.lsg{color:var(--rot)}
+.lsg h3{margin:.7em 0 .2em;font-size:1em;color:#000}
+.lsg p{margin:.3em 0}
+.lsg .abk{color:var(--td);border:1.5px dashed var(--t);border-radius:8px;padding:.4em .7em;margin-top:.7em}
+.unten{display:flex;justify-content:space-between;align-items:center;gap:.6em;flex-wrap:wrap;margin-top:1em}
+.fuss{text-align:right;font-size:.75em;color:#444;margin-top:1.2em}
+.bild{margin:.9em 0 .3em;text-align:center}.bild svg{max-width:100%;height:auto}
+.bild text{font-family:Arial,Helvetica,sans-serif}
+.zettel{display:flex;gap:.8em;flex-wrap:wrap;justify-content:center}
+.zettel>div{border:2px solid #222;border-radius:10px;padding:.5em .8em;min-width:8.5em;background:#fff;text-align:center}
+.zettel b{display:block}.zettel .w{font-size:1.3em;font-weight:700}
+.zettel small{display:block;color:#444}
+.tab{border-collapse:collapse;margin:0 auto}.tab th,.tab td{border:1.5px solid #000;padding:.3em .8em;text-align:center}.tab th{background:#E6E6E6}
+.wahl{display:inline-flex;flex-wrap:wrap;gap:.3em}.wahl button{margin-right:0;padding:0 .7em}
+@media (max-width:560px){.story{grid-template-columns:1fr}.story svg.fuchs{width:70px}}
+@media print{.knopf,.sprech,.oben a,.unten{display:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="oben">
+  <a href="../index.html">← Lern-Lounge</a>
+  <span>Emil-Petri-Schule Arnstadt</span>
+</div>
+
+<div class="kopf">
+  <small>Knobelproblem der Woche · Mathematik 11 <span style="text-transform:none">gA</span> · Differentialrechnung · Extrempunkte berechnen</small>
+  <h1>Die Materialseilbahn</h1>
+</div>
+
+<div class="karte">
+  <div class="story">
+    <svg viewBox="0 0 120 120" width="110" aria-hidden="true"><path d="M5 110 L115 40 L115 115 L5 115Z" fill="#CFD8DC"/><path d="M10 95 C40 40 70 70 112 30" fill="none" stroke="#333" stroke-width="3"/><line x1="52" y1="62" x2="52" y2="70" stroke="#333" stroke-width="2"/><rect x="44" y="70" width="16" height="11" rx="2" fill="#E8701A"/></svg>
+    <div>
+      <p id="storytext">Für die Expedition „Gipfelsturm“ wird eine Materialseilbahn gebaut. Sie führt von der Talstation einen gleichmäßig ansteigenden Hang hinauf. Der Hang hat das Profil <b>g(x) = 20x</b>, das Tragseil (mit der Gondel daran) hängt auf der Höhe <b>h(x) = x³ − 12x² + 56x + 10</b>. Dabei ist x die waagerechte Entfernung von der Talstation in 100 m und die Höhe in m über der Talstation (0 ≤ x ≤ 8). Die Bergwacht schreibt vor: Zwischen den Stationen muss die Gondel überall <b>mindestens 15 m</b> über dem Boden schweben.</p>
+    </div>
+  </div>
+  <div class="bild"><svg viewBox="0 0 640 250" role="img" aria-label="Skizze: Materialseilbahn über einem gleichmäßig ansteigenden Hang">
+<defs><linearGradient id="hm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DFF5F6"/><stop offset="1" stop-color="#fff"/></linearGradient></defs>
+<rect x="0" y="0" width="640" height="250" fill="url(#hm)"/>
+<path d="M40 232.0 L600 72.0 L600 240 L40 240Z" fill="#CFD8DC"/><line x1="40" y1="232.0" x2="600" y2="72.0" stroke="#607D8B" stroke-width="3"/>
+<rect x="24" y="218.0" width="32" height="14.0" fill="#795548"/><rect x="584" y="26.0" width="32" height="46.0" fill="#795548"/>
+<path d="M40.0 222.0 L41.8 220.6 L43.5 219.2 L45.2 217.9 L47.0 216.5 L48.8 215.2 L50.5 213.9 L52.2 212.6 L54.0 211.3 L55.8 210.0 L57.5 208.7 L59.2 207.5 L61.0 206.3 L62.8 205.0 L64.5 203.8 L66.2 202.6 L68.0 201.5 L69.8 200.3 L71.5 199.1 L73.2 198.0 L75.0 196.9 L76.8 195.8 L78.5 194.7 L80.2 193.6 L82.0 192.5 L83.8 191.4 L85.5 190.4 L87.2 189.4 L89.0 188.3 L90.8 187.3 L92.5 186.3 L94.2 185.3 L96.0 184.4 L97.8 183.4 L99.5 182.5 L101.2 181.5 L103.0 180.6 L104.8 179.7 L106.5 178.8 L108.2 177.9 L110.0 177.0 L111.8 176.1 L113.5 175.3 L115.2 174.4 L117.0 173.6 L118.8 172.8 L120.5 171.9 L122.2 171.1 L124.0 170.4 L125.8 169.6 L127.5 168.8 L129.2 168.0 L131.0 167.3 L132.8 166.5 L134.5 165.8 L136.2 165.1 L138.0 164.4 L139.8 163.7 L141.5 163.0 L143.2 162.3 L145.0 161.6 L146.8 161.0 L148.5 160.3 L150.2 159.7 L152.0 159.0 L153.8 158.4 L155.5 157.8 L157.2 157.2 L159.0 156.6 L160.8 156.0 L162.5 155.4 L164.2 154.8 L166.0 154.2 L167.8 153.7 L169.5 153.1 L171.2 152.6 L173.0 152.1 L174.8 151.5 L176.5 151.0 L178.2 150.5 L180.0 150.0 L181.8 149.5 L183.5 149.0 L185.2 148.5 L187.0 148.1 L188.8 147.6 L190.5 147.1 L192.2 146.7 L194.0 146.2 L195.8 145.8 L197.5 145.4 L199.2 144.9 L201.0 144.5 L202.8 144.1 L204.5 143.7 L206.2 143.3 L208.0 142.9 L209.8 142.5 L211.5 142.1 L213.2 141.7 L215.0 141.4 L216.8 141.0 L218.5 140.6 L220.2 140.3 L222.0 139.9 L223.8 139.6 L225.5 139.3 L227.2 138.9 L229.0 138.6 L230.8 138.3 L232.5 138.0 L234.2 137.6 L236.0 137.3 L237.8 137.0 L239.5 136.7 L241.2 136.4 L243.0 136.1 L244.8 135.8 L246.5 135.6 L248.2 135.3 L250.0 135.0 L251.8 134.7 L253.5 134.5 L255.2 134.2 L257.0 133.9 L258.8 133.7 L260.5 133.4 L262.2 133.2 L264.0 132.9 L265.8 132.7 L267.5 132.4 L269.2 132.2 L271.0 131.9 L272.8 131.7 L274.5 131.5 L276.2 131.2 L278.0 131.0 L279.8 130.8 L281.5 130.6 L283.2 130.3 L285.0 130.1 L286.8 129.9 L288.5 129.7 L290.2 129.5 L292.0 129.3 L293.8 129.1 L295.5 128.8 L297.2 128.6 L299.0 128.4 L300.8 128.2 L302.5 128.0 L304.2 127.8 L306.0 127.6 L307.8 127.4 L309.5 127.2 L311.2 127.0 L313.0 126.8 L314.8 126.6 L316.5 126.4 L318.2 126.2 L320.0 126.0 L321.8 125.8 L323.5 125.6 L325.2 125.4 L327.0 125.2 L328.8 125.0 L330.5 124.8 L332.2 124.6 L334.0 124.4 L335.8 124.2 L337.5 124.0 L339.2 123.8 L341.0 123.6 L342.8 123.4 L344.5 123.2 L346.2 122.9 L348.0 122.7 L349.8 122.5 L351.5 122.3 L353.2 122.1 L355.0 121.9 L356.8 121.7 L358.5 121.4 L360.2 121.2 L362.0 121.0 L363.8 120.8 L365.5 120.5 L367.2 120.3 L369.0 120.1 L370.8 119.8 L372.5 119.6 L374.2 119.3 L376.0 119.1 L377.8 118.8 L379.5 118.6 L381.2 118.3 L383.0 118.1 L384.8 117.8 L386.5 117.5 L388.2 117.3 L390.0 117.0 L391.8 116.7 L393.5 116.4 L395.2 116.2 L397.0 115.9 L398.8 115.6 L400.5 115.3 L402.2 115.0 L404.0 114.7 L405.8 114.4 L407.5 114.0 L409.2 113.7 L411.0 113.4 L412.8 113.1 L414.5 112.7 L416.2 112.4 L418.0 112.1 L419.8 111.7 L421.5 111.4 L423.2 111.0 L425.0 110.6 L426.8 110.3 L428.5 109.9 L430.2 109.5 L432.0 109.1 L433.8 108.7 L435.5 108.3 L437.2 107.9 L439.0 107.5 L440.8 107.1 L442.5 106.6 L444.2 106.2 L446.0 105.8 L447.8 105.3 L449.5 104.9 L451.2 104.4 L453.0 103.9 L454.8 103.5 L456.5 103.0 L458.2 102.5 L460.0 102.0 L461.8 101.5 L463.5 101.0 L465.2 100.5 L467.0 99.9 L468.8 99.4 L470.5 98.9 L472.2 98.3 L474.0 97.8 L475.8 97.2 L477.5 96.6 L479.2 96.0 L481.0 95.4 L482.8 94.8 L484.5 94.2 L486.2 93.6 L488.0 93.0 L489.8 92.3 L491.5 91.7 L493.2 91.0 L495.0 90.4 L496.8 89.7 L498.5 89.0 L500.2 88.3 L502.0 87.6 L503.8 86.9 L505.5 86.2 L507.2 85.5 L509.0 84.7 L510.8 84.0 L512.5 83.2 L514.2 82.4 L516.0 81.6 L517.8 80.9 L519.5 80.1 L521.2 79.2 L523.0 78.4 L524.8 77.6 L526.5 76.7 L528.2 75.9 L530.0 75.0 L531.8 74.1 L533.5 73.2 L535.2 72.3 L537.0 71.4 L538.8 70.5 L540.5 69.5 L542.2 68.6 L544.0 67.6 L545.8 66.7 L547.5 65.7 L549.2 64.7 L551.0 63.7 L552.8 62.6 L554.5 61.6 L556.2 60.6 L558.0 59.5 L559.8 58.4 L561.5 57.3 L563.2 56.2 L565.0 55.1 L566.8 54.0 L568.5 52.9 L570.2 51.7 L572.0 50.5 L573.8 49.4 L575.5 48.2 L577.2 47.0 L579.0 45.7 L580.8 44.5 L582.5 43.3 L584.2 42.0 L586.0 40.7 L587.8 39.4 L589.5 38.1 L591.2 36.8 L593.0 35.5 L594.8 34.1 L596.5 32.8 L598.2 31.4 L600.0 30.0" fill="none" stroke="#333" stroke-width="2.5"/>
+<g transform="translate(264.0,132.9)"><line x1="0" y1="0" x2="0" y2="10" stroke="#333" stroke-width="2"/><rect x="-11" y="10" width="22" height="14" rx="3" fill="#E8701A"/></g>
+<text x="26" y="248.0" font-size="13" fill="#444">Talstation</text><text x="570" y="18.0" font-size="13" fill="#444">Bergstation</text>
+<text x="24" y="20" font-size="14" fill="#444">Skizze, nicht maßstäblich</text>
+</svg></div>
+  <p class="frage">Wo kommt die Gondel dem Hang am nächsten, und wo ist sie am weitesten vom Boden weg? Darf die Seilbahn so gebaut werden?</p>
+</div>
+
+<div class="block">
+  <h2><span>Deine Ergebnisse</span><span class="pokalinfo" id="pokalinfo"></span></h2>
+  <div id="haupt">
+    <div class="zeile"><label for="nx">Am nächsten am Hang ist die Gondel</label><span><input class="ein kurz" id="nx" inputmode="decimal" autocomplete="off"> m von der Talstation entfernt (waagerecht).</span></div>
+    <div class="zeile"><label for="nd">Dort schwebt sie über dem Boden:</label><span><input class="ein" id="nd" inputmode="decimal" autocomplete="off"> m</span></div>
+    <div class="zeile"><label for="wx">Am weitesten vom Boden weg ist sie</label><span><input class="ein kurz" id="wx" inputmode="decimal" autocomplete="off"> m von der Talstation entfernt.</span></div>
+    <div class="zeile"><label for="wd">Dort schwebt sie über dem Boden:</label><span><input class="ein" id="wd" inputmode="decimal" autocomplete="off"> m</span></div>
+    <div class="zeile"><label>Hat das Tragseil selbst einen Hoch- oder Tiefpunkt?</label><span class="wahl" id="hp"><button type="button" data-v="ja">ja</button><button type="button" data-v="nein">nein</button></span></div>
+    <div class="zeile"><label>Darf die Seilbahn so gebaut werden?</label><span class="wahl" id="zul"><button type="button" data-v="ja">ja</button><button type="button" data-v="nein">nein</button></span></div>
+    <div class="zeile"><input class="ein satz" id="satz" placeholder="Antwortsatz" autocomplete="off" aria-label="Antwortsatz"></div>
+    <button class="knopf" id="pruef" type="button">Prüfen</button>
+    <p class="meld" id="meld" aria-live="polite"></p>
+  </div>
+</div>
+
+<div class="block">
+  <h2><span>Tipps vom Fuchs</span><button class="knopf klein" id="tippbtn" type="button">Tipp 1 zeigen (gratis)</button></h2>
+  <div id="tipps">
+    <p id="tipphinweis">Erst selbst knobeln! Der erste Tipp ist gratis. Auch mit ihm gibt es noch den Pokal in Gold.</p>
+    <div class="tipp" hidden><b>Tipp 1 (gratis):</b> Gesucht ist nicht die Höhe der Gondel, sondern ihr <b>Abstand zum Boden</b> – also wie weit das Seil über dem Hang hängt.</div>
+    <div class="tipp" hidden><b>Tipp 2:</b> Stelle eine eigene Funktion für den Abstand auf: d(x) = h(x) − g(x). Fasse zusammen.</div>
+    <div class="tipp" hidden><b>Tipp 3:</b> Berechne die Extrempunkte von d: notwendige Bedingung d′(x) = 0 (vorher durch 3 teilen, dann p-q-Formel), hinreichende Bedingung mit d″.</div>
+    <div class="tipp" hidden><b>Tipp 4:</b> Achte auf die Einheiten: x = 1 bedeutet 100 m. Und probier ruhig h′(x) = 0 aus – was passiert unter der Wurzel?</div>
+    <div class="tipp" hidden><b>Tipp 5:</b> Die Randstellen x = 0 und x = 8 sind die Stationen, dort gilt die Vorschrift nicht. Vergleiche den kleinsten Abstand dazwischen mit 15 m.</div>
+  </div>
+</div>
+
+<div class="block" id="siegblock" hidden>
+  <h2><span>Geschafft!</span></h2>
+  <div class="sieg" id="sieg">
+    <svg viewBox="0 0 120 120" width="110" aria-hidden="true"><path id="pk1" d="M35 20h50v25a25 25 0 0 1-50 0z" fill="#E0A100"/><path id="pk2" d="M35 28H20a14 14 0 0 0 15 20M85 28h15a14 14 0 0 1-15 20" fill="none" stroke="#E0A100" stroke-width="6"/><rect id="pk3" x="48" y="72" width="24" height="26" fill="#E0A100"/><rect x="36" y="98" width="48" height="10" rx="3" fill="#555"/></svg>
+    <h3 id="siegtitel"></h3>
+    <p id="siegtext"></p>
+    <p><b>Fuchs:</b> „Zehn Meter über dem Schnee? Da kann ich ja vom Seil aus meine Pfotenabdrücke zählen. Ich gehe lieber zu Fuß.“</p>
+  </div>
+</div>
+
+<div class="block" id="bonusblock" hidden>
+  <h2><span>Zugabe für Unermüdliche ★★</span></h2>
+  <div>
+    <p>Die Bauleitung will nicht neu planen und hängt das ganze Tragseil einfach höher. Um wie viele Meter muss sie es mindestens anheben? Und wie hoch über dem Boden schwebt die Gondel dann an der Stelle mit dem größten Abstand?</p>
+    <div class="zeile"><label for="an">Anheben um mindestens:</label><span><input class="ein kurz" id="an" inputmode="decimal" autocomplete="off"> m</span></div>
+    <div class="zeile"><label for="nw">Größter Abstand danach:</label><span><input class="ein kurz" id="nw" inputmode="decimal" autocomplete="off"> m</span></div>
+    <button class="knopf" id="pruef2" type="button">Prüfen</button>
+    <p class="meld" id="meld2" aria-live="polite"></p>
+  </div>
+</div>
+
+<div class="block" id="lsgblock" hidden>
+  <h2><span>Lösung mit Rechenweg</span><button class="knopf klein hell" id="lsgbtn" type="button">Lösung zeigen</button></h2>
+  <div class="lsg" id="lsg" hidden>
+    <h3>1. Abstandsfunktion</h3>
+    <p>d(x) = h(x) − g(x) = x³ − 12x² + 56x + 10 − 20x = x³ − 12x² + 36x + 10</p>
+    <h3>2. Notwendige Bedingung</h3>
+    <p>d′(x) = 3x² − 24x + 36 = 0 &nbsp;| : 3 &nbsp;→&nbsp; x² − 8x + 12 = 0</p>
+    <p>x = 4 ± √(16 − 12) = 4 ± 2 &nbsp;→&nbsp; x₁ = 2, x₂ = 6</p>
+    <h3>3. Hinreichende Bedingung</h3>
+    <p>d″(x) = 6x − 24 &nbsp;→&nbsp; d″(2) = −12 &lt; 0: Hochpunkt (größter Abstand) &nbsp;; d″(6) = 12 &gt; 0: Tiefpunkt (kleinster Abstand)</p>
+    <h3>4. Abstände</h3>
+    <p>d(2) = 8 − 48 + 72 + 10 = 42 &nbsp;; d(6) = 216 − 432 + 216 + 10 = 10</p>
+    <p>x = 2 bedeutet 200 m, x = 6 bedeutet 600 m von der Talstation.</p>
+    <h3>5. Und das Seil selbst?</h3>
+    <p>h′(x) = 3x² − 24x + 56 = 0 &nbsp;→&nbsp; x² − 8x + 56/3 = 0: unter der Wurzel steht 16 − 18,67 &lt; 0. Keine Lösung, das Seil steigt überall – es hat keinen Hoch- oder Tiefpunkt. Wer nur h untersucht, findet nichts!</p>
+    <h3>Antwort</h3>
+    <p>Am nächsten kommt die Gondel dem Hang 600 m von der Talstation entfernt, dort schwebt sie nur 10 m über dem Boden. Am weitesten weg ist sie nach 200 m mit 42 m. Weil 10 m &lt; 15 m sind, darf die Seilbahn so nicht gebaut werden.</p>
+    <div id="lsgbonus" hidden>
+      <h3>Zugabe</h3>
+      <p>Der kleinste Abstand muss von 10 m auf 15 m steigen: das Seil muss um 5 m angehoben werden. Alle Abstände wachsen um 5 m, der Tiefpunkt bleibt an derselben Stelle.</p>
+      <p>Größter Abstand danach: 42 m + 5 m = 47 m.</p>
+    </div>
+  </div>
+</div>
+
+<div class="unten">
+  <button class="knopf klein hell" id="neu" type="button">Neu beginnen</button>
+  <span>
+    <input class="ein" id="code" style="width:7em" placeholder="Code" autocomplete="off" aria-label="Lehrer-Code" hidden>
+    <button class="knopf klein hell" id="lehrer" type="button">Lehrer</button>
+  </span>
+</div>
+
+<p class="fuss">Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</p>
+</div>
+
+<script>
+(function(){
+"use strict";
+var KEY="knobel-ga-extrempunkte-seilbahn";
+var SOLL={"nx":{"t":"z","s":600,"tol":0},"nd":{"t":"z","s":10,"tol":0},"wx":{"t":"z","s":200,"tol":0},"wd":{"t":"z","s":42,"tol":0},"hp":{"t":"w","s":"nein"},"zul":{"t":"w","s":"nein"}}, SOLL2={"an":{"t":"z","s":5,"tol":0},"nw":{"t":"z","s":47,"tol":0}}, TMAX=5;
+var S={v:{},n:{},g:{},tipps:0,checks:0,fertig:false,pokal:null,bonus:false,frei:false,lsg:false};
+var $=function(id){return document.getElementById(id);};
+try{var a=JSON.parse(localStorage.getItem(KEY)||"null");if(a&&a.v){S=a;S.g=S.g||{};}}catch(e){}
+function merk(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function zahl(t){t=String(t||"").trim().replace(/\s/g,"").replace(/[−–]/g,"-").replace(",",".");if(t===""||isNaN(t))return null;return Number(t);}
+
+/* Balken füllen */
+setTimeout(function(){[].forEach.call(document.querySelectorAll(".balken i"),function(b){b.style.width=b.dataset.w+"%";});},250);
+
+/* Stern wird Malpunkt */
+$("satz").addEventListener("input",function(){if(this.value.indexOf("*")>=0)this.value=this.value.replace(/\*/g,"·");S.v.satz=this.value;merk();});
+
+/* Auswahl */
+[].forEach.call(document.querySelectorAll(".wahl"),function(w){[].forEach.call(w.children,function(b){b.addEventListener("click",function(){
+  if(w.dataset.fest)return;S.v[w.id]=b.dataset.v;zeigWahl();merk();});});});
+function zeigWahl(){[].forEach.call(document.querySelectorAll(".wahl"),function(w){[].forEach.call(w.children,function(b){b.classList.toggle("an",S.v[w.id]===b.dataset.v);});});}
+
+function pokalName(t){return t<=1?"Gold":(t<=3?"Silber":"Bronze");}
+function zeigPokalinfo(){
+  $("pokalinfo").textContent=S.fertig?("Pokal: "+S.pokal):("Möglicher Pokal: "+pokalName(S.tipps));
+}
+
+/* Tipps */
+function zeigTipps(){
+  var t=document.querySelectorAll("#tipps .tipp");
+  for(var i=0;i<t.length;i++)t[i].hidden=i>=S.tipps;
+  $("tipphinweis").hidden=S.tipps>0;
+  var b=$("tippbtn");
+  if(S.tipps>=TMAX){b.disabled=true;b.textContent="Alle Tipps offen";}
+  else{b.disabled=false;b.textContent="Tipp "+(S.tipps+1)+" zeigen"+(S.tipps===0?" (gratis)":"");}
+  zeigPokalinfo();zeigLsgBlock();
+}
+$("tippbtn").addEventListener("click",function(){if(S.tipps<TMAX){S.tipps++;merk();zeigTipps();}});
+
+/* Prüfen */
+function pruefe(soll,meldId){
+  var alle=true,leer=false,gelb=false;
+  Object.keys(soll).forEach(function(id){
+    var el=$(id),ok,so=soll[id];
+    if(so.t==="w"){
+      if(el.dataset.fest)return;
+      if(!S.v[id]){leer=true;alle=false;return;}
+      ok=S.v[id]===so.s;
+      [].forEach.call(el.children,function(b){b.classList.remove("ok","gelb","rot");
+        if(b.dataset.v===S.v[id])b.classList.add(ok?"ok":((S.n[id]||0)===0?"gelb":"rot"));});
+      if(ok){el.dataset.fest="1";}else{if((S.n[id]||0)===0)gelb=true;S.n[id]=(S.n[id]||0)+1;alle=false;}
+      return;
+    }
+    if(el.disabled)return;
+    S.v[id]=el.value;
+    var z=zahl(el.value);
+    el.classList.remove("ok","gelb","rot");
+    if(z===null){leer=true;alle=false;return;}
+    ok=Math.abs(z-so.s)<=(so.tol||0)+1e-9;
+    if(ok){el.classList.add("ok");el.disabled=true;S.g[id]=1;}
+    else{if((S.n[id]||0)===0){el.classList.add("gelb");gelb=true;}else el.classList.add("rot");S.n[id]=(S.n[id]||0)+1;alle=false;}
+  });
+  var m=$(meldId);
+  if(alle){m.textContent="";}
+  else if(leer){m.textContent="Fülle alle Felder aus. Grüne Felder stimmen schon.";}
+  else if(gelb){m.textContent="Prüfe noch einmal.";}
+  else{m.textContent="Noch nicht richtig. Knoble weiter oder hole dir einen Tipp.";}
+  return alle;
+}
+$("pruef").addEventListener("click",function(){
+  S.checks++;
+  if(pruefe(SOLL,"meld")&&!S.fertig){S.fertig=true;S.pokal=pokalName(S.tipps);S.bonus=true;sieg(true);}
+  merk();zeigLsgBlock();
+});
+$("pruef2").addEventListener("click",function(){
+  if(pruefe(SOLL2,"meld2")){$("meld2").textContent="Stark! Auch die Zugabe ist geknackt.";S.bonusfertig=true;$("lsgbonus").hidden=false;}
+  merk();
+});
+
+function sieg(neu){
+  var farbe={Gold:"#E0A100",Silber:"#9AA3AD",Bronze:"#B5702C"}[S.pokal];
+  ["pk1","pk3"].forEach(function(i){$(i).setAttribute("fill",farbe);});$("pk2").setAttribute("stroke",farbe);
+  $("siegtitel").textContent="Knobel-Pokal in "+S.pokal;
+  $("siegtext").textContent=S.tipps===0?"Ganz ohne Tipp gelöst. Das schaffen nur echte Profis!":S.tipps===1?"Nur mit dem Gratis-Tipp gelöst. Stark!":("Gelöst mit "+S.tipps+(S.tipps===1?" Tipp.":" Tipps."));
+  $("siegblock").hidden=false;$("bonusblock").hidden=false;
+  $("tippbtn").disabled=true;zeigPokalinfo();
+  if(neu){
+    var f=["#0A7F8C","#E0A100","#E8701A","#2E7D32","#C62828"],s=$("sieg");
+    for(var i=0;i<40;i++){var k=document.createElement("i");k.className="konf";k.style.left=(Math.random()*100)+"%";k.style.background=f[i%5];k.style.animationDelay=(Math.random()*0.8)+"s";s.appendChild(k);}
+    $("siegblock").scrollIntoView({behavior:"smooth",block:"center"});
+  }
+}
+
+/* Lösung */
+function zeigLsgBlock(){
+  var darf=S.fertig||S.frei||(S.tipps>=TMAX&&S.checks>=3);
+  $("lsgblock").hidden=!darf;
+  $("lsg").hidden=!S.lsg;
+  $("lsgbtn").textContent=S.lsg?"Lösung ausblenden":"Lösung zeigen";
+  $("lsgbonus").hidden=!(S.frei||S.bonusfertig);
+}
+$("lsgbtn").addEventListener("click",function(){S.lsg=!S.lsg;merk();zeigLsgBlock();});
+
+/* Lehrer-Code */
+$("lehrer").addEventListener("click",function(){
+  var c=$("code");
+  if(c.hidden){c.hidden=false;c.focus();return;}
+  if(c.value.trim().toUpperCase()==="EPS2026"){S.frei=true;S.lsg=true;c.value="";c.hidden=true;$("bonusblock").hidden=false;merk();zeigLsgBlock();$("lsgblock").scrollIntoView({behavior:"smooth"});}
+  else{c.classList.add("rot");}
+});
+$("code").addEventListener("input",function(){this.classList.remove("rot");});
+$("code").addEventListener("keydown",function(e){if(e.key==="Enter")$("lehrer").click();});
+
+/* Neu beginnen (zweimal tippen) */
+var neuT=null;
+$("neu").addEventListener("click",function(){
+  if(!neuT){this.textContent="Wirklich? Noch einmal tippen";var b=this;neuT=setTimeout(function(){neuT=null;b.textContent="Neu beginnen";},3000);return;}
+  try{localStorage.removeItem(KEY);}catch(e){}
+  location.reload();
+});
+
+/* Enter springt weiter */
+var felder=Object.keys(SOLL).filter(function(i){return SOLL[i].t!=="w";}).concat(["satz"]);
+felder.forEach(function(id,i){$(id).addEventListener("keydown",function(e){if(e.key==="Enter"){var n=$(felder[i+1]);if(n&&!n.disabled)n.focus();else $("pruef").focus();}});});
+
+/* Stand wiederherstellen */
+[SOLL,SOLL2].forEach(function(so){Object.keys(so).forEach(function(id){
+  var el=$(id);
+  if(so[id].t==="w"){if(S.v[id]===so[id].s&&(S.n[id]!=null||S.fertig)&&(so===SOLL?S.fertig||S.checks>0:S.bonusfertig)){el.dataset.fest="1";[].forEach.call(el.children,function(b){if(b.dataset.v===so[id].s)b.classList.add("ok");});}return;}
+  if(S.v[id]!=null)el.value=S.v[id];
+  if(S.g[id]){el.classList.add("ok");el.disabled=true;}
+});});
+if(S.v.satz!=null)$("satz").value=S.v.satz;
+zeigWahl();
+if(S.fertig){[].forEach.call(document.querySelectorAll("#haupt .wahl"),function(w){w.dataset.fest="1";[].forEach.call(w.children,function(b){if(b.dataset.v===SOLL[w.id].s)b.classList.add("ok");});});sieg(false);}
+if(S.frei)$("bonusblock").hidden=false;
+if(S.bonusfertig)$("meld2").textContent="Stark! Auch die Zugabe ist geknackt.";
+zeigTipps();
+})();
+</script>
+</body>
+</html>

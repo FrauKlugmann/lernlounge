@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spickzettel · Extrempunkte berechnen</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#000;font:17px/1.4 Arial,Helvetica,sans-serif;padding:16px}
+.wrap{max-width:1000px;margin:0 auto}
+.kopf{background:#B3261E;color:#fff;text-align:center;padding:10px 12px 12px;border-radius:4px}
+.kopf small{display:block;font-size:13px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;opacity:.92}
+.kopf h1{margin:2px 0 0;font-size:28px}
+.spalten{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+@media(max-width:700px){.spalten{grid-template-columns:1fr}}
+.box{border:2px solid #B3261E;border-radius:4px;break-inside:avoid}
+.box h2{margin:0;background:#FBE3E1;font-size:17px;padding:6px 10px;border-bottom:2px solid #B3261E}
+.in{padding:8px 10px}
+.in p{margin:.3em 0}
+.pille{display:inline-block;border-radius:999px;padding:3px 12px;font-weight:700;border:2px solid currentColor;margin:2px 0}
+.pf{color:#E65100}.pw{color:#6A1B9A}.pp{color:#000}
+.pfeil{font-weight:700;margin:0 .3em}
+.merk.xy .pf,.merk.xy .pw{font-weight:700}
+.spw{display:flex;justify-content:center;align-items:flex-start;gap:4px;flex-wrap:wrap}
+.sp1{display:inline-flex;flex-direction:column;align-items:center}
+.lab{font-size:14px;font-weight:700;line-height:1.15;margin-top:2px;text-align:center}
+.punkt{font-size:19px;padding:4px 16px 4px}
+.kk{display:inline-flex;flex-direction:column;align-items:center;vertical-align:top}
+.kk b{font-size:19px}
+.kk .lab{font-size:12.5px;white-space:nowrap}
+.spw .pfeil{margin-top:6px}
+
+.graue{background:#F2F2F2;border-radius:6px;padding:6px 10px;font-weight:700;text-align:center;margin:.4em 0}
+.merk{border:2px dashed #555;border-radius:6px;padding:5px 10px;margin:.5em 0}
+table{border-collapse:collapse;width:100%;font-size:16px}
+td,th{border:1.5px solid #000;padding:4px 6px;text-align:left;vertical-align:middle}
+th{background:#F2F2F2}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.1;margin:0 .1em;font-size:.95em}
+.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .12em}
+sup.x{font-size:.7em;vertical-align:.8em;display:inline-block;line-height:1}
+sup.x .fr{font-size:.95em}
+.f{color:#1565C0;font-weight:700}.d{color:#C62828;font-weight:700}
+.kette{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:16px}
+.kette span.k{border:1.5px solid #000;border-radius:6px;padding:3px 8px;background:#fff}
+.falle{margin-top:14px;border:2px dashed #B3261E;background:#fff8f7;border-radius:4px;padding:8px 12px}
+.falle h2{margin:0 0 4px;font-size:17px;color:#B3261E}
+.falle ul{margin:0;padding-left:1.2em}
+.svg{display:block;margin:4px auto;max-width:100%}
+.fuss{text-align:right;font-style:italic;color:#666;font-size:13px;margin-top:10px}
+.rot{color:#C62828;font-weight:700}.gr{color:#2E7D32;font-weight:700}.pk{color:#AD1457;font-weight:700}
+.bed{font-size:20px;text-align:center;margin:.3em 0}.bed b{color:#C62828}
+.kern{border:2px solid #00838F;background:#E6F4F5;border-radius:6px;padding:6px 10px;margin:.4em 0;font-size:17px}
+.ast{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;font-size:15px;margin:.4em 0}
+.ast div{border:1.5px solid #000;border-radius:6px;padding:4px}
+.ast .e{font-weight:700;margin-top:3px}
+ol.schema{margin:.2em 0 .4em;padding-left:1.3em}ol.schema li{margin:.15em 0}
+.bsp{font-size:15px;background:#F7F7F7;border-radius:6px;padding:6px 10px;line-height:1.5}
+.cas{font:15px "Courier New",monospace;background:#F2F4F7;border:1px solid #999;border-radius:4px;padding:2px 6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="kopf"><small>Spickzettel · Differentialrechnung</small><h1>Extrempunkte berechnen</h1></div>
+
+<div class="spalten">
+<div>
+  <section class="box"><h2>Wann ist es ein Extrempunkt?</h2><div class="in">
+    <div class="kern">An einer Extremstelle <b>ändert sich das Monotonieverhalten</b>:<br>Hochpunkt: <span class="gr">steigt</span> → <span class="pk">fällt</span> &emsp; Tiefpunkt: <span class="pk">fällt</span> → <span class="gr">steigt</span></div>
+    <p class="bed">Notwendige Bedingung: <b>f′(x) = 0</b></p>
+    <p class="bed">Hinreichende Bedingung: <b>f″(x<sub>E</sub>) ≠ 0</b></p>
+    <div class="ast">
+      <div>f″(x<sub>E</sub>) &lt; 0<div class="e">Hochpunkt</div></div>
+      <div>f″(x<sub>E</sub>) &gt; 0<div class="e">Tiefpunkt</div></div>
+      <div>f″(x<sub>E</sub>) = 0<div class="e rot">keine Aussage</div></div>
+    </div>
+    <div class="merk">Ein Extrempunkt liegt sicher vor, wenn <b>f′(x<sub>E</sub>) = 0 und f″(x<sub>E</sub>) ≠ 0</b>.</div>
+  </div></section>
+
+  <section class="box" style="margin-top:14px"><h2>Warum f″?</h2><div class="in">
+    <svg class="svg" id="g1" width="230"></svg>
+    <p style="font-size:15px;text-align:center"><span class="f">f(x) = x³ − 3x + 2</span> &emsp; <span class="d">f′(x) = 3x² − 3</span> &emsp; <b style="color:#E65100">Tangente an f′</b></p>
+    <div class="graue">f″ ist der Anstieg von f′.</div>
+    <p style="font-size:15px">Bei x = −1 <b>fällt</b> f′ durch 0: f″(−1) = −6 &lt; 0.<br>Vorher f′ &gt; 0 (<span class="gr">f steigt</span>), danach f′ &lt; 0 (<span class="pk">f fällt</span>) → <b>Hochpunkt</b>.</p>
+  </div></section>
+</div>
+
+<div>
+  <section class="box"><h2>Schritt für Schritt</h2><div class="in">
+    <ol class="schema">
+      <li>Ableitungen bilden: f′(x), f″(x)</li>
+      <li>Notwendige Bedingung: <span class="rot">f′(x) = 0</span> → x₁, x₂ …</li>
+      <li>Hinreichende Bedingung: <span class="rot">f″(x<sub>E</sub>) ≠ 0</span> → Art</li>
+      <li>Funktionswerte f(x₁), f(x₂) … berechnen</li>
+      <li>Extrempunkte angeben: H(… | …), T(… | …)</li>
+    </ol>
+    <div class="bsp"><b>Beispiel:</b> f(x) = x³ − 6x<br>
+      1. f′(x) = 3x² − 6 &emsp; f″(x) = 6x<br>
+      2. 3x² − 6 = 0 → x² = 2 → x₁ = −√2 ; x₂ = √2<br>
+      3. f″(−√2) = −6√2 &lt; 0 → Hochpunkt<br>&emsp; f″(√2) = 6√2 &gt; 0 → Tiefpunkt<br>
+      4. f(−√2) = 4√2 ≈ 5,66 &emsp; f(√2) = −4√2 ≈ −5,66<br>
+      5. <b>H(−√2 | 4√2) &emsp; T(√2 | −4√2)</b></div>
+  </div></section>
+
+  <section class="box" style="margin-top:14px"><h2>Mit dem CAS</h2><div class="in">
+    <p>Ableiten: Interaktiv ▸ Analysis ▸ diff &nbsp;<span class="cas">diff(h(x),x)</span></p>
+    <p>Lösen: Interaktiv ▸ Weiterführend ▸ solve &nbsp;<span class="cas">solve(diff(h(x),x)=0,x)</span></p>
+    <p>f″ an der Stelle: <span class="cas">diff(h(x),x,2)|x=4</span></p>
+    <p class="rot">Grafik ▸ Analyse ▸ Grafische Lösung ▸ Maximum/Minimum ist nur Kontrolle – kein Berechnen!</p>
+    <p><b>Sachaufgabe:</b> Antwortsatz mit Einheiten, z. B. „Der höchste Punkt liegt 4 km nach dem Start in 1000 m Höhe.“</p>
+  </div></section>
+</div>
+</div>
+
+<div class="falle"><h2>Achtung, Falle:</h2><ul>
+  <li>f″(x<sub>E</sub>) = 0 heißt <b>nicht</b> „kein Extrempunkt“: f(x) = x³ hat keinen, f(x) = x⁴ hat bei 0 einen Tiefpunkt. Beide Male ist f″(0) = 0. (Wie man das prüft → Woche 4.)</li>
+  <li>Für die Art nimmst du <b>f″</b>, für die y-Koordinate setzt du in <b>f</b> ein – nicht in f′ oder f″.</li>
+  <li>Nur Stellen sind noch keine Punkte: zu jedem x<sub>E</sub> gehört der Funktionswert f(x<sub>E</sub>).</li>
+</ul></div>
+
+<p class="fuss">Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</p>
+</div>
+<script>
+{
+function sys(id,x0,x1,y0,y1,u,teile){const W=(x1-x0)*u+40,H=(y1-y0)*u+36,X=x=>20+(x-x0)*u,Y=y=>18+(y1-y)*u;const el=document.getElementById(id);el.setAttribute("viewBox","0 0 "+W+" "+H);
+  let s="";for(let x=x0;x<=x1;x++)s+=`<line x1="${X(x)}" y1="${Y(y1)}" x2="${X(x)}" y2="${Y(y0)}" stroke="#e4e4e4"/>`;for(let y=y0;y<=y1;y++)s+=`<line x1="${X(x0)}" y1="${Y(y)}" x2="${X(x1)}" y2="${Y(y)}" stroke="#e4e4e4"/>`;
+  s+=`<line x1="${X(x0)}" y1="${Y(0)}" x2="${X(x1)+10}" y2="${Y(0)}" stroke="#000" stroke-width="1.4"/><path d="M${X(x1)+14} ${Y(0)} l-8 -4 v8z"/><line x1="${X(0)}" y1="${Y(y0)}" x2="${X(0)}" y2="${Y(y1)-10}" stroke="#000" stroke-width="1.4"/><path d="M${X(0)} ${Y(y1)-14} l-4 8 h8z"/>`;
+  s+=`<clipPath id="c${id}"><rect x="${X(x0)}" y="${Y(y1)}" width="${(x1-x0)*u}" height="${(y1-y0)*u}"/></clipPath>`;
+  const kurve=(f,c)=>{let d="";for(let k=0;k<=240;k++){const x=x0+(x1-x0)*k/240;d+=(d?"L":"M")+X(x).toFixed(1)+" "+Y(Math.max(y0-2,Math.min(y1+2,f(x)))).toFixed(1);}return `<path d="${d}" fill="none" stroke="${c}" stroke-width="3" clip-path="url(#c${id})"/>`;};
+  const st='stroke="#fff" stroke-width="4" paint-order="stroke"';let L="";for(let x=x0;x<=x1;x++)if(x)L+=`<text x="${X(x)}" y="${Y(0)+15}" font-size="11" text-anchor="middle" ${st}>${String(x).replace("-","−")}</text>`;
+  for(let y=y0;y<=y1;y++)if(y&&y%teile===0)L+=`<text x="${X(0)-5}" y="${Y(y)+4}" font-size="11" text-anchor="end" ${st}>${String(y).replace("-","−")}</text>`;
+  return{X,Y,kurve,setz:t=>el.innerHTML=s+t+L};}
+const f=x=>x*x*x-3*x+2,d=x=>3*x*x-3;
+const A=sys("g1",-3,3,-4,6,24,2);
+A.setz(A.kurve(f,"#1565C0")+A.kurve(d,"#C62828")
+ +`<line x1="${A.X(-1.7)}" y1="${A.Y(-6*-0.7)}" x2="${A.X(-0.3)}" y2="${A.Y(-6*0.7)}" stroke="#E65100" stroke-width="3"/>`
+ +`<line x1="${A.X(-1)}" y1="${A.Y(0)}" x2="${A.X(-1)}" y2="${A.Y(4)}" stroke="#555" stroke-width="1.5" stroke-dasharray="4 3"/><circle cx="${A.X(-1)}" cy="${A.Y(4)}" r="5"/><circle cx="${A.X(-1)}" cy="${A.Y(0)}" r="4" fill="#C62828"/>`
+ +`<text x="${A.X(-1)}" y="${A.Y(4)-10}" font-size="13" font-weight="bold" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">H</text>`
+);
+}
+</script>
+<script src="../../fortschritt.js"></script>
+</body>
+</html>
