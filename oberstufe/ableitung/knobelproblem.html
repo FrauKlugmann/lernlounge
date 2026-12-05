@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Knobelproblem · Der große Fall</title>
+<style>
+:root{color-scheme:light;--t:#0A7F8C;--td:#075E68;--tl:#DFF5F6;--gold:#E0A100;--ok:#2E7D32;--rot:#C62828}
+*{box-sizing:border-box}
+html{background:#fff}
+body{margin:0;background:#fff;color:#000;font-family:Arial,"Liberation Sans",Helvetica,sans-serif;font-size:18px;line-height:1.45;padding:14px 16px 28px}
+[hidden]{display:none!important}
+.wrap{max-width:900px;margin:0 auto}
+.oben{display:flex;justify-content:space-between;align-items:center;gap:.6em;flex-wrap:wrap;font-size:.8em;color:#5a5a5a;margin-bottom:.4em}
+.oben a{color:var(--td);font-weight:700;text-decoration:none;border:1.5px solid var(--t);border-radius:999px;padding:.25em .8em;background:var(--tl)}
+.kopf{background:var(--t);color:#fff;text-align:center;padding:.5em .6em .6em;border-radius:10px 10px 0 0}
+.kopf small{display:block;letter-spacing:.08em;text-transform:uppercase;font-size:.7em;font-weight:700;opacity:.95}
+.kopf h1{margin:.1em 0 0;font-size:1.55em}
+.karte{border:2px solid var(--t);border-top:none;padding:.8em .9em 1em}
+.karte+.karte,.block{margin-top:.9em}
+.block{border:2px solid var(--t);border-radius:10px;overflow:hidden}
+.block>h2{margin:0;font-size:1em;background:var(--tl);border-bottom:2px solid var(--t);padding:.35em .8em;display:flex;justify-content:space-between;align-items:center;gap:.6em}
+.block>div{padding:.7em .9em .9em}
+.story{display:grid;grid-template-columns:auto 1fr;gap:.9em;align-items:start}
+.story svg.fuchs{width:92px;height:auto}
+.story p{margin:.25em 0}
+.sprech{font:inherit;font-size:.9em;border:1.5px solid var(--t);background:#fff;color:var(--td);border-radius:999px;padding:.2em .8em;cursor:pointer;font-weight:700}
+.f{font-style:italic}.handys{display:flex;gap:1.2em;flex-wrap:wrap;justify-content:center;margin:.9em 0 .3em}
+.handy{width:230px;border:3px solid #222;border-radius:22px;padding:.7em .8em .9em;background:#fff}
+.handy .uhr{font-weight:700;font-size:1.25em;text-align:center}
+.handy .spiel{text-align:center;font-size:.8em;color:#444;margin:.1em 0 .5em}
+.balken{height:22px;border:2px solid var(--td);border-radius:999px;overflow:hidden;background:#fff}
+.balken i{display:block;height:100%;width:0;background:var(--t);transition:width 1.6s ease}
+.handy .proz{text-align:center;font-weight:700;font-size:1.3em;margin-top:.25em}
+.plus{text-align:center;font-weight:700;color:var(--td);margin:.2em 0 0}
+.frage{font-weight:700;font-size:1.1em;background:#FFF6D6;border-left:6px solid var(--gold);padding:.45em .7em;margin:.8em 0 0}
+.zeile{display:flex;align-items:center;gap:.5em;flex-wrap:wrap;margin:.55em 0}
+.zeile label{flex:1 1 15em}
+.ein{font:inherit;height:1.9em;width:5.2em;text-align:center;border:1.5px solid #000;border-radius:0;background:#fff;color:#000;padding:0 .2em}
+.ein.kurz{width:3em}
+.ein.satz{width:100%;text-align:left;padding:0 .5em}
+.ein:focus{outline:none;background:#FFF3B0}
+.ok{border-color:var(--ok)!important;background:#E5F4E6!important;border-width:2.5px!important}
+.gelb{border-color:#B58900!important;background:#FFF3B0!important;border-width:2.5px!important}
+.rot{border-color:var(--rot)!important;background:#FDE7E7!important;border-width:2.5px!important}
+.wahl button{font:inherit;min-width:4.5em;height:1.9em;border:1.5px solid #000;background:#fff;cursor:pointer;margin-right:.4em}
+.wahl button.an{background:var(--tl);border-color:var(--t);border-width:2.5px;font-weight:700}
+.knopf{font:inherit;font-weight:700;border:none;border-radius:8px;padding:.5em 1.1em;cursor:pointer;background:var(--t);color:#fff}
+.knopf.hell{background:#fff;color:var(--td);border:2px solid var(--t)}
+.knopf.klein{font-size:.8em;padding:.3em .8em}
+.knopf:disabled{opacity:.45;cursor:default}
+.meld{font-weight:700;margin:.5em 0 0;min-height:1.4em}
+.tipp{border:1.5px dashed var(--t);border-radius:8px;padding:.45em .7em;margin:.5em 0;background:#fff}
+.tipp b{color:var(--td)}
+.pokalinfo{font-size:.85em;font-weight:400;color:#333}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .2em;line-height:1.15}
+.frac span:first-child{border-bottom:2px solid currentColor;padding:0 .25em .1em}
+.frac span:last-child{padding-top:.1em}
+.sieg{text-align:center;position:relative;overflow:hidden}
+.sieg svg{width:110px;height:auto}
+.sieg h3{margin:.2em 0;font-size:1.35em}
+.sieg p{margin:.3em 0}
+.konf{position:absolute;top:-12px;width:9px;height:14px;opacity:0}
+@media (prefers-reduced-motion:no-preference){
+  .konf{animation:fall 2.6s ease-in forwards}
+  .sieg svg{animation:hops .7s ease-out 2}
+}
+@keyframes fall{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(330px) rotate(540deg)}}
+@keyframes hops{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.lsg{color:var(--rot)}
+.lsg h3{margin:.7em 0 .2em;font-size:1em;color:#000}
+.lsg p{margin:.3em 0}
+.lsg .abk{color:var(--td);border:1.5px dashed var(--t);border-radius:8px;padding:.4em .7em;margin-top:.7em}
+.unten{display:flex;justify-content:space-between;align-items:center;gap:.6em;flex-wrap:wrap;margin-top:1em}
+.fuss{text-align:right;font-size:.75em;color:#444;margin-top:1.2em}
+.bild{margin:.9em 0 .3em;text-align:center}.bild svg{max-width:100%;height:auto}
+.bild text{font-family:Arial,Helvetica,sans-serif}
+.zettel{display:flex;gap:.8em;flex-wrap:wrap;justify-content:center}
+.zettel>div{border:2px solid #222;border-radius:10px;padding:.5em .8em;min-width:8.5em;background:#fff;text-align:center}
+.zettel b{display:block}.zettel .w{font-size:1.3em;font-weight:700}
+.zettel small{display:block;color:#444}
+.tab{border-collapse:collapse;margin:0 auto}.tab th,.tab td{border:1.5px solid #000;padding:.3em .8em;text-align:center}.tab th{background:#E6E6E6}
+.wahl{display:inline-flex;flex-wrap:wrap;gap:.3em}.wahl button{margin-right:0;padding:0 .7em}
+@media (max-width:560px){.story{grid-template-columns:1fr}.story svg.fuchs{width:70px}}
+@media print{.knopf,.sprech,.oben a,.unten{display:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="oben">
+  <a href="../index.html">← Lern-Lounge</a>
+  <span>Emil-Petri-Schule Arnstadt</span>
+</div>
+
+<div class="kopf">
+  <small>Knobelproblem der Woche · Mathematik 11 <span style="text-transform:none">gA</span> · Differentialrechnung · Von den Extrempunkten zur Ableitung</small>
+  <h1>Der große Fall</h1>
+</div>
+
+<div class="karte">
+  <div class="story">
+    <svg viewBox="0 0 120 120" width="110" aria-hidden="true"><line x1="10" y1="110" x2="110" y2="110" stroke="#9E9E9E" stroke-width="3"/><path d="M8 100 C30 20 45 20 60 60 S90 105 112 60" fill="none" stroke="#C62828" stroke-width="5"/><line x1="40" y1="38" x2="40" y2="110" stroke="#9E9E9E" stroke-width="2.5"/><line x1="90" y1="96" x2="90" y2="110" stroke="#9E9E9E" stroke-width="2.5"/><path d="M58 40 l4 -12 l4 7 l4 -7 l3 12z" fill="#E8701A"/></svg>
+    <div>
+      <p id="storytext">Ein Freizeitpark baut die neue Achterbahn „Fuchsfall“. Im Bauplan wird ein Abschnitt der Strecke durch <b>f(x) = 0,01x³ − 0,6x² + 9x + 2</b> beschrieben (x: waagerechte Strecke in m, f(x): Höhe der Schiene über dem Boden in m, 0 ≤ x ≤ 40). Der Wagen fährt hinauf zum Gipfel und stürzt dann ins Tal. Bevor die Bahn öffnen darf, prüft der TÜV: Nirgends darf die Schiene steiler als <b>70°</b> nach unten führen.</p>
+      <button class="sprech" id="sprech" type="button">🔊 Vorlesen</button>
+    </div>
+  </div>
+  <div class="bild"><svg viewBox="0 0 640 250" role="img" aria-label="Skizze der Achterbahnstrecke: Aufstieg zum Gipfel, großer Fall ins Tal und Wiederaufstieg">
+<defs><linearGradient id="hm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DFF5F6"/><stop offset="1" stop-color="#fff"/></linearGradient></defs>
+<rect x="0" y="0" width="640" height="250" fill="url(#hm)"/>
+<line x1="20" y1="232" x2="620" y2="232" stroke="#555" stroke-width="3"/>
+<line x1="59.0" y1="148.2" x2="59.0" y2="232" stroke="#9E9E9E" stroke-width="2.5"/><line x1="117.0" y1="65.1" x2="117.0" y2="232" stroke="#9E9E9E" stroke-width="2.5"/><line x1="175.0" y1="41.2" x2="175.0" y2="232" stroke="#9E9E9E" stroke-width="2.5"/><line x1="233.0" y1="59.5" x2="233.0" y2="232" stroke="#9E9E9E" stroke-width="2.5"/><line x1="291.0" y1="103.2" x2="291.0" y2="232" stroke="#9E9E9E" stroke-width="2.5"/><line x1="349.0" y1="155.2" x2="349.0" y2="232" stroke="#9E9E9E" stroke-width="2.5"/><line x1="407.0" y1="198.9" x2="407.0" y2="232" stroke="#9E9E9E" stroke-width="2.5"/><line x1="523.0" y1="193.3" x2="523.0" y2="232" stroke="#9E9E9E" stroke-width="2.5"/><line x1="581.0" y1="110.2" x2="581.0" y2="232" stroke="#9E9E9E" stroke-width="2.5"/>
+<path d="M30.0 217.2 L33.6 207.5 L37.2 198.1 L40.9 189.0 L44.5 180.2 L48.1 171.7 L51.8 163.6 L55.4 155.7 L59.0 148.2 L62.6 141.0 L66.2 134.0 L69.9 127.3 L73.5 121.0 L77.1 114.9 L80.8 109.1 L84.4 103.5 L88.0 98.2 L91.6 93.2 L95.2 88.5 L98.9 83.9 L102.5 79.7 L106.1 75.7 L109.8 71.9 L113.4 68.4 L117.0 65.1 L120.6 62.1 L124.2 59.3 L127.9 56.7 L131.5 54.3 L135.1 52.1 L138.8 50.1 L142.4 48.4 L146.0 46.8 L149.6 45.5 L153.2 44.3 L156.9 43.3 L160.5 42.6 L164.1 42.0 L167.8 41.5 L171.4 41.3 L175.0 41.2 L178.6 41.3 L182.2 41.5 L185.9 41.9 L189.5 42.5 L193.1 43.2 L196.8 44.0 L200.4 45.0 L204.0 46.1 L207.6 47.4 L211.2 48.8 L214.9 50.3 L218.5 51.9 L222.1 53.6 L225.8 55.5 L229.4 57.4 L233.0 59.5 L236.6 61.7 L240.2 63.9 L243.9 66.3 L247.5 68.7 L251.1 71.2 L254.8 73.8 L258.4 76.5 L262.0 79.2 L265.6 82.0 L269.2 84.9 L272.9 87.8 L276.5 90.8 L280.1 93.8 L283.8 96.9 L287.4 100.0 L291.0 103.2 L294.6 106.3 L298.2 109.5 L301.9 112.8 L305.5 116.0 L309.1 119.3 L312.8 122.6 L316.4 125.9 L320.0 129.2 L323.6 132.5 L327.2 135.8 L330.9 139.1 L334.5 142.4 L338.1 145.6 L341.8 148.9 L345.4 152.1 L349.0 155.2 L352.6 158.4 L356.2 161.5 L359.9 164.6 L363.5 167.6 L367.1 170.6 L370.8 173.5 L374.4 176.4 L378.0 179.2 L381.6 181.9 L385.2 184.6 L388.9 187.2 L392.5 189.7 L396.1 192.1 L399.8 194.5 L403.4 196.7 L407.0 198.9 L410.6 201.0 L414.2 202.9 L417.9 204.8 L421.5 206.5 L425.1 208.1 L428.8 209.6 L432.4 211.0 L436.0 212.3 L439.6 213.4 L443.2 214.4 L446.9 215.2 L450.5 215.9 L454.1 216.5 L457.8 216.9 L461.4 217.1 L465.0 217.2 L468.6 217.1 L472.2 216.9 L475.9 216.4 L479.5 215.8 L483.1 215.1 L486.8 214.1 L490.4 212.9 L494.0 211.6 L497.6 210.0 L501.2 208.3 L504.9 206.3 L508.5 204.1 L512.1 201.7 L515.8 199.1 L519.4 196.3 L523.0 193.3 L526.6 190.0 L530.2 186.5 L533.9 182.7 L537.5 178.7 L541.1 174.5 L544.8 169.9 L548.4 165.2 L552.0 160.2 L555.6 154.9 L559.2 149.3 L562.9 143.5 L566.5 137.4 L570.1 131.1 L573.8 124.4 L577.4 117.4 L581.0 110.2 L584.6 102.7 L588.2 94.8 L591.9 86.7 L595.5 78.2 L599.1 69.4 L602.8 60.3 L606.4 50.9 L610.0 41.2" fill="none" stroke="#C62828" stroke-width="6" stroke-linecap="round"/>
+<path d="M30.0 217.2 L33.6 207.5 L37.2 198.1 L40.9 189.0 L44.5 180.2 L48.1 171.7 L51.8 163.6 L55.4 155.7 L59.0 148.2 L62.6 141.0 L66.2 134.0 L69.9 127.3 L73.5 121.0 L77.1 114.9 L80.8 109.1 L84.4 103.5 L88.0 98.2 L91.6 93.2 L95.2 88.5 L98.9 83.9 L102.5 79.7 L106.1 75.7 L109.8 71.9 L113.4 68.4 L117.0 65.1 L120.6 62.1 L124.2 59.3 L127.9 56.7 L131.5 54.3 L135.1 52.1 L138.8 50.1 L142.4 48.4 L146.0 46.8 L149.6 45.5 L153.2 44.3 L156.9 43.3 L160.5 42.6 L164.1 42.0 L167.8 41.5 L171.4 41.3 L175.0 41.2 L178.6 41.3 L182.2 41.5 L185.9 41.9 L189.5 42.5 L193.1 43.2 L196.8 44.0 L200.4 45.0 L204.0 46.1 L207.6 47.4 L211.2 48.8 L214.9 50.3 L218.5 51.9 L222.1 53.6 L225.8 55.5 L229.4 57.4 L233.0 59.5 L236.6 61.7 L240.2 63.9 L243.9 66.3 L247.5 68.7 L251.1 71.2 L254.8 73.8 L258.4 76.5 L262.0 79.2 L265.6 82.0 L269.2 84.9 L272.9 87.8 L276.5 90.8 L280.1 93.8 L283.8 96.9 L287.4 100.0 L291.0 103.2 L294.6 106.3 L298.2 109.5 L301.9 112.8 L305.5 116.0 L309.1 119.3 L312.8 122.6 L316.4 125.9 L320.0 129.2 L323.6 132.5 L327.2 135.8 L330.9 139.1 L334.5 142.4 L338.1 145.6 L341.8 148.9 L345.4 152.1 L349.0 155.2 L352.6 158.4 L356.2 161.5 L359.9 164.6 L363.5 167.6 L367.1 170.6 L370.8 173.5 L374.4 176.4 L378.0 179.2 L381.6 181.9 L385.2 184.6 L388.9 187.2 L392.5 189.7 L396.1 192.1 L399.8 194.5 L403.4 196.7 L407.0 198.9 L410.6 201.0 L414.2 202.9 L417.9 204.8 L421.5 206.5 L425.1 208.1 L428.8 209.6 L432.4 211.0 L436.0 212.3 L439.6 213.4 L443.2 214.4 L446.9 215.2 L450.5 215.9 L454.1 216.5 L457.8 216.9 L461.4 217.1 L465.0 217.2 L468.6 217.1 L472.2 216.9 L475.9 216.4 L479.5 215.8 L483.1 215.1 L486.8 214.1 L490.4 212.9 L494.0 211.6 L497.6 210.0 L501.2 208.3 L504.9 206.3 L508.5 204.1 L512.1 201.7 L515.8 199.1 L519.4 196.3 L523.0 193.3 L526.6 190.0 L530.2 186.5 L533.9 182.7 L537.5 178.7 L541.1 174.5 L544.8 169.9 L548.4 165.2 L552.0 160.2 L555.6 154.9 L559.2 149.3 L562.9 143.5 L566.5 137.4 L570.1 131.1 L573.8 124.4 L577.4 117.4 L581.0 110.2 L584.6 102.7 L588.2 94.8 L591.9 86.7 L595.5 78.2 L599.1 69.4 L602.8 60.3 L606.4 50.9 L610.0 41.2" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="6 6"/>
+<g transform="translate(117.0,65.1) rotate(-41.2)"><rect x="-17" y="-18" width="34" height="14" rx="4" fill="#1565C0"/><circle cx="-9" cy="-3" r="4" fill="#333"/><circle cx="9" cy="-3" r="4" fill="#333"/>
+<path d="M-4 -18 l3 -9 l3 5 l3 -5 l2 9z" fill="#E8701A"/></g>
+<text x="24" y="20" font-size="14" fill="#444">Skizze, nicht maßstäblich</text>
+<text x="330" y="246" font-size="13" fill="#444" text-anchor="middle">Strecke von x = 0 m bis x = 40 m</text>
+</svg></div>
+  <p class="frage">Wie viele Meter stürzt der Wagen beim großen Fall in die Tiefe? Bekommt die Bahn die Zulassung vom TÜV?</p>
+</div>
+
+<div class="block">
+  <h2><span>Deine Ergebnisse</span><span class="pokalinfo" id="pokalinfo"></span></h2>
+  <div id="haupt">
+    <div class="zeile"><label for="gx">Gipfel des Abschnitts: Punkt</label><span>G( <input class="ein kurz" id="gx" inputmode="decimal" autocomplete="off"> | <input class="ein kurz" id="gh" inputmode="decimal" autocomplete="off"> )</span></div>
+    <div class="zeile"><label for="tx">Tiefster Punkt im Tal: Punkt</label><span>T( <input class="ein kurz" id="tx" inputmode="decimal" autocomplete="off"> | <input class="ein kurz" id="th" inputmode="decimal" autocomplete="off"> )</span></div>
+    <div class="zeile"><label for="fall">Fallhöhe beim großen Fall:</label><span><input class="ein" id="fall" inputmode="decimal" autocomplete="off"> m</span></div>
+    <div class="zeile"><label for="sx">Die Strecke ist am steilsten an der Stelle</label><span>x = <input class="ein kurz" id="sx" inputmode="decimal" autocomplete="off"></span></div>
+    <div class="zeile"><label for="sm">Anstieg an dieser Stelle:</label><span>m = <input class="ein kurz" id="sm" inputmode="decimal" autocomplete="off"></span></div>
+    <div class="zeile"><label for="wink">Gefällewinkel dort (auf 1 Stelle gerundet):</label><span><input class="ein" id="wink" inputmode="decimal" autocomplete="off"> °</span></div>
+    <div class="zeile"><label>Bekommt die Bahn die Zulassung?</label><span class="wahl" id="zul"><button type="button" data-v="ja">ja</button><button type="button" data-v="nein">nein</button></span></div>
+    <div class="zeile"><input class="ein satz" id="satz" placeholder="Antwortsatz" autocomplete="off" aria-label="Antwortsatz"></div>
+    <button class="knopf" id="pruef" type="button">Prüfen</button>
+    <p class="meld" id="meld" aria-live="polite"></p>
+  </div>
+</div>
+
+<div class="block">
+  <h2><span>Tipps vom Fuchs</span><button class="knopf klein" id="tippbtn" type="button">Tipp 1 zeigen (gratis)</button></h2>
+  <div id="tipps">
+    <p id="tipphinweis">Erst selbst knobeln! Der erste Tipp ist gratis. Auch mit ihm gibt es noch den Pokal in Gold.</p>
+    <div class="tipp" hidden><b>Tipp 1 (gratis):</b> Ganz oben auf dem Gipfel und ganz unten im Tal fährt der Wagen einen kurzen Moment waagerecht.</div>
+    <div class="tipp" hidden><b>Tipp 2:</b> Bilde f′(x) und löse f′(x) = 0. Teile vorher durch 0,03, dann klappt die p-q-Formel. Die Höhen bekommst du, wenn du die Stellen in f einsetzt (nicht in f′!).</div>
+    <div class="tipp" hidden><b>Tipp 3:</b> Wie steil die Schiene ist, zeigt f′. Gesucht ist also die Stelle, an der f′ den kleinsten Wert hat. Der Graph von f′ ist eine Parabel – wo liegt ihr Scheitel? Oder: Auch f′ hat eine Funktion des Anstiegs …</div>
+    <div class="tipp" hidden><b>Tipp 4:</b> Der Anstieg m sagt dir, wie viele Meter es pro Meter waagerecht hinauf (m &gt; 0) oder hinunter (m &lt; 0) geht. Zeichne das Steigungsdreieck: Für den Winkel α gilt tan α = |m|.</div>
+    <div class="tipp" hidden><b>Tipp 5:</b> Taschenrechner auf DEG stellen und α mit tan⁻¹ berechnen. Vergleiche dann mit den erlaubten 70°.</div>
+  </div>
+</div>
+
+<div class="block" id="siegblock" hidden>
+  <h2><span>Geschafft!</span></h2>
+  <div class="sieg" id="sieg">
+    <svg viewBox="0 0 120 120" width="110" aria-hidden="true"><path id="pk1" d="M35 20h50v25a25 25 0 0 1-50 0z" fill="#E0A100"/><path id="pk2" d="M35 28H20a14 14 0 0 0 15 20M85 28h15a14 14 0 0 1-15 20" fill="none" stroke="#E0A100" stroke-width="6"/><rect id="pk3" x="48" y="72" width="24" height="26" fill="#E0A100"/><rect x="36" y="98" width="48" height="10" rx="3" fill="#555"/></svg>
+    <h3 id="siegtitel"></h3>
+    <p id="siegtext"></p>
+    <p><b>Fuchs:</b> „Ich hatte meinen Platz in der ersten Reihe schon reserviert. Dann warte ich eben auf den Umbau.“</p>
+  </div>
+</div>
+
+<div class="block" id="bonusblock" hidden>
+  <h2><span>Zugabe für Unermüdliche ★★</span></h2>
+  <div>
+    <p>Nach dem Tal klettert die Schiene wieder hinauf. An welcher Stelle erreicht sie wieder genau die Höhe des Gipfels? Und wie groß ist der Anstieg dort?</p>
+    <div class="zeile"><label for="wx">Stelle:</label><span>x = <input class="ein kurz" id="wx" inputmode="decimal" autocomplete="off"></span></div>
+    <div class="zeile"><label for="wm">Anstieg dort:</label><span>m = <input class="ein kurz" id="wm" inputmode="decimal" autocomplete="off"></span></div>
+    <button class="knopf" id="pruef2" type="button">Prüfen</button>
+    <p class="meld" id="meld2" aria-live="polite"></p>
+  </div>
+</div>
+
+<div class="block" id="lsgblock" hidden>
+  <h2><span>Lösung mit Rechenweg</span><button class="knopf klein hell" id="lsgbtn" type="button">Lösung zeigen</button></h2>
+  <div class="lsg" id="lsg" hidden>
+    <h3>1. Gipfel und Tal (waagerechte Stellen)</h3>
+    <p>f′(x) = 0,03x² − 1,2x + 9</p>
+    <p>f′(x) = 0 &nbsp;→&nbsp; 0,03x² − 1,2x + 9 = 0 &nbsp;| : 0,03 &nbsp;→&nbsp; x² − 40x + 300 = 0</p>
+    <p>x = 20 ± √(400 − 300) = 20 ± 10 &nbsp;→&nbsp; x₁ = 10, x₂ = 30</p>
+    <p>f(10) = 10 − 60 + 90 + 2 = 42 &nbsp;→&nbsp; G(10 | 42)</p>
+    <p>f(30) = 270 − 540 + 270 + 2 = 2 &nbsp;→&nbsp; T(30 | 2)</p>
+    <p>Fallhöhe: 42 m − 2 m = 40 m</p>
+    <h3>2. Steilste Stelle</h3>
+    <p>f′ ist eine nach oben geöffnete Parabel. Ihr kleinster Wert liegt am Scheitel, also genau in der Mitte zwischen den Nullstellen 10 und 30: x = 20.</p>
+    <p>Oder: f″(x) = 0,06x − 1,2 = 0 &nbsp;→&nbsp; x = 20</p>
+    <p>f′(20) = 12 − 24 + 9 = −3</p>
+    <h3>3. Gefällewinkel</h3>
+    <p>tan α = 3 &nbsp;→&nbsp; α = tan⁻¹(3) ≈ 71,6°</p>
+    <h3>Antwort</h3>
+    <p>Der Wagen stürzt 40 m in die Tiefe. An der steilsten Stelle (x = 20) fällt die Schiene mit etwa 71,6° ab. Das ist steiler als 70°, die Bahn bekommt so keine Zulassung.</p>
+    <div id="lsgbonus" hidden>
+      <h3>Zugabe</h3>
+      <p>f(x) = 42 &nbsp;→&nbsp; 0,01x³ − 0,6x² + 9x − 40 = 0 &nbsp;| · 100 &nbsp;→&nbsp; x³ − 60x² + 900x − 4000 = 0</p>
+      <p>x = 10 ist eine Lösung (Gipfel), und der Gipfel berührt die Höhe 42 nur. Also gilt x³ − 60x² + 900x − 4000 = (x − 10)² · (x − 40). Mit dem CAS: solve liefert x = 10 und x = 40.</p>
+      <p>Die Schiene erreicht bei x = 40 wieder 42 m Höhe.</p>
+      <p>f′(40) = 48 − 48 + 9 = 9 &nbsp;→&nbsp; Dort steigt sie mit dem Anstieg 9 an (etwa 83,7°).</p>
+    </div>
+  </div>
+</div>
+
+<div class="unten">
+  <button class="knopf klein hell" id="neu" type="button">Neu beginnen</button>
+  <span>
+    <input class="ein" id="code" style="width:7em" placeholder="Code" autocomplete="off" aria-label="Lehrer-Code" hidden>
+    <button class="knopf klein hell" id="lehrer" type="button">Lehrer</button>
+  </span>
+</div>
+
+<p class="fuss">Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</p>
+</div>
+
+<script>
+(function(){
+"use strict";
+var KEY="knobel-ga-ableitung-achterbahn";
+var SOLL={"gx":{"t":"z","s":10,"tol":0},"gh":{"t":"z","s":42,"tol":0},"tx":{"t":"z","s":30,"tol":0},"th":{"t":"z","s":2,"tol":0},"fall":{"t":"z","s":40,"tol":0},"sx":{"t":"z","s":20,"tol":0},"sm":{"t":"z","s":-3,"tol":0},"wink":{"t":"z","s":71.6,"tol":0.051},"zul":{"t":"w","s":"nein"}}, SOLL2={"wx":{"t":"z","s":40,"tol":0},"wm":{"t":"z","s":9,"tol":0}}, TMAX=5;
+var S={v:{},n:{},g:{},tipps:0,checks:0,fertig:false,pokal:null,bonus:false,frei:false,lsg:false};
+var $=function(id){return document.getElementById(id);};
+try{var a=JSON.parse(localStorage.getItem(KEY)||"null");if(a&&a.v){S=a;S.g=S.g||{};}}catch(e){}
+function merk(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function zahl(t){t=String(t||"").trim().replace(/\s/g,"").replace(/[−–]/g,"-").replace(",",".");if(t===""||isNaN(t))return null;return Number(t);}
+
+/* Balken füllen */
+setTimeout(function(){[].forEach.call(document.querySelectorAll(".balken i"),function(b){b.style.width=b.dataset.w+"%";});},250);
+
+/* Vorlesen */
+$("sprech").addEventListener("click",function(){
+  try{
+    var sy=window.speechSynthesis;if(!sy)return;
+    if(sy.speaking){sy.cancel();return;}
+    var u=new SpeechSynthesisUtterance("Ein Freizeitpark baut die neue Achterbahn Fuchsfall. Im Bauplan wird ein Abschnitt der Strecke durch f von x gleich 0 Komma 0 1 x hoch 3, minus 0 Komma 6 x Quadrat, plus 9 x, plus 2 beschrieben. x ist die waagerechte Strecke in Metern, f von x die Höhe der Schiene über dem Boden in Metern, x liegt zwischen 0 und 40. Der Wagen fährt hinauf zum Gipfel und stürzt dann ins Tal. Bevor die Bahn öffnen darf, prüft der TÜV: Nirgends darf die Schiene steiler als 70 Grad nach unten führen. Wie viele Meter stürzt der Wagen beim großen Fall in die Tiefe? Bekommt die Bahn die Zulassung vom TÜV?");
+    u.lang="de-DE";u.rate=0.9;sy.speak(u);
+  }catch(e){}
+});
+
+/* Stern wird Malpunkt */
+$("satz").addEventListener("input",function(){if(this.value.indexOf("*")>=0)this.value=this.value.replace(/\*/g,"·");S.v.satz=this.value;merk();});
+
+/* Auswahl */
+[].forEach.call(document.querySelectorAll(".wahl"),function(w){[].forEach.call(w.children,function(b){b.addEventListener("click",function(){
+  if(w.dataset.fest)return;S.v[w.id]=b.dataset.v;zeigWahl();merk();});});});
+function zeigWahl(){[].forEach.call(document.querySelectorAll(".wahl"),function(w){[].forEach.call(w.children,function(b){b.classList.toggle("an",S.v[w.id]===b.dataset.v);});});}
+
+function pokalName(t){return t<=1?"Gold":(t<=3?"Silber":"Bronze");}
+function zeigPokalinfo(){
+  $("pokalinfo").textContent=S.fertig?("Pokal: "+S.pokal):("Möglicher Pokal: "+pokalName(S.tipps));
+}
+
+/* Tipps */
+function zeigTipps(){
+  var t=document.querySelectorAll("#tipps .tipp");
+  for(var i=0;i<t.length;i++)t[i].hidden=i>=S.tipps;
+  $("tipphinweis").hidden=S.tipps>0;
+  var b=$("tippbtn");
+  if(S.tipps>=TMAX){b.disabled=true;b.textContent="Alle Tipps offen";}
+  else{b.disabled=false;b.textContent="Tipp "+(S.tipps+1)+" zeigen"+(S.tipps===0?" (gratis)":"");}
+  zeigPokalinfo();zeigLsgBlock();
+}
+$("tippbtn").addEventListener("click",function(){if(S.tipps<TMAX){S.tipps++;merk();zeigTipps();}});
+
+/* Prüfen */
+function pruefe(soll,meldId){
+  var alle=true,leer=false,gelb=false;
+  Object.keys(soll).forEach(function(id){
+    var el=$(id),ok,so=soll[id];
+    if(so.t==="w"){
+      if(el.dataset.fest)return;
+      if(!S.v[id]){leer=true;alle=false;return;}
+      ok=S.v[id]===so.s;
+      [].forEach.call(el.children,function(b){b.classList.remove("ok","gelb","rot");
+        if(b.dataset.v===S.v[id])b.classList.add(ok?"ok":((S.n[id]||0)===0?"gelb":"rot"));});
+      if(ok){el.dataset.fest="1";}else{if((S.n[id]||0)===0)gelb=true;S.n[id]=(S.n[id]||0)+1;alle=false;}
+      return;
+    }
+    if(el.disabled)return;
+    S.v[id]=el.value;
+    var z=zahl(el.value);
+    el.classList.remove("ok","gelb","rot");
+    if(z===null){leer=true;alle=false;return;}
+    ok=Math.abs(z-so.s)<=(so.tol||0)+1e-9;
+    if(ok){el.classList.add("ok");el.disabled=true;S.g[id]=1;}
+    else{if((S.n[id]||0)===0){el.classList.add("gelb");gelb=true;}else el.classList.add("rot");S.n[id]=(S.n[id]||0)+1;alle=false;}
+  });
+  var m=$(meldId);
+  if(alle){m.textContent="";}
+  else if(leer){m.textContent="Fülle alle Felder aus. Grüne Felder stimmen schon.";}
+  else if(gelb){m.textContent="Prüfe noch einmal.";}
+  else{m.textContent="Noch nicht richtig. Knoble weiter oder hole dir einen Tipp.";}
+  return alle;
+}
+$("pruef").addEventListener("click",function(){
+  S.checks++;
+  if(pruefe(SOLL,"meld")&&!S.fertig){S.fertig=true;S.pokal=pokalName(S.tipps);S.bonus=true;sieg(true);}
+  merk();zeigLsgBlock();
+});
+$("pruef2").addEventListener("click",function(){
+  if(pruefe(SOLL2,"meld2")){$("meld2").textContent="Stark! Auch die Zugabe ist geknackt.";S.bonusfertig=true;$("lsgbonus").hidden=false;}
+  merk();
+});
+
+function sieg(neu){
+  var farbe={Gold:"#E0A100",Silber:"#9AA3AD",Bronze:"#B5702C"}[S.pokal];
+  ["pk1","pk3"].forEach(function(i){$(i).setAttribute("fill",farbe);});$("pk2").setAttribute("stroke",farbe);
+  $("siegtitel").textContent="Knobel-Pokal in "+S.pokal;
+  $("siegtext").textContent=S.tipps===0?"Ganz ohne Tipp gelöst. Das schaffen nur echte Profis!":S.tipps===1?"Nur mit dem Gratis-Tipp gelöst. Stark!":("Gelöst mit "+S.tipps+(S.tipps===1?" Tipp.":" Tipps."));
+  $("siegblock").hidden=false;$("bonusblock").hidden=false;
+  $("tippbtn").disabled=true;zeigPokalinfo();
+  if(neu){
+    var f=["#0A7F8C","#E0A100","#E8701A","#2E7D32","#C62828"],s=$("sieg");
+    for(var i=0;i<40;i++){var k=document.createElement("i");k.className="konf";k.style.left=(Math.random()*100)+"%";k.style.background=f[i%5];k.style.animationDelay=(Math.random()*0.8)+"s";s.appendChild(k);}
+    $("siegblock").scrollIntoView({behavior:"smooth",block:"center"});
+  }
+}
+
+/* Lösung */
+function zeigLsgBlock(){
+  var darf=S.fertig||S.frei||(S.tipps>=TMAX&&S.checks>=3);
+  $("lsgblock").hidden=!darf;
+  $("lsg").hidden=!S.lsg;
+  $("lsgbtn").textContent=S.lsg?"Lösung ausblenden":"Lösung zeigen";
+  $("lsgbonus").hidden=!(S.frei||S.bonusfertig);
+}
+$("lsgbtn").addEventListener("click",function(){S.lsg=!S.lsg;merk();zeigLsgBlock();});
+
+/* Lehrer-Code */
+$("lehrer").addEventListener("click",function(){
+  var c=$("code");
+  if(c.hidden){c.hidden=false;c.focus();return;}
+  if(c.value.trim().toUpperCase()==="EPS2026"){S.frei=true;S.lsg=true;c.value="";c.hidden=true;$("bonusblock").hidden=false;merk();zeigLsgBlock();$("lsgblock").scrollIntoView({behavior:"smooth"});}
+  else{c.classList.add("rot");}
+});
+$("code").addEventListener("input",function(){this.classList.remove("rot");});
+$("code").addEventListener("keydown",function(e){if(e.key==="Enter")$("lehrer").click();});
+
+/* Neu beginnen (zweimal tippen) */
+var neuT=null;
+$("neu").addEventListener("click",function(){
+  if(!neuT){this.textContent="Wirklich? Noch einmal tippen";var b=this;neuT=setTimeout(function(){neuT=null;b.textContent="Neu beginnen";},3000);return;}
+  try{localStorage.removeItem(KEY);}catch(e){}
+  location.reload();
+});
+
+/* Enter springt weiter */
+var felder=Object.keys(SOLL).filter(function(i){return SOLL[i].t!=="w";}).concat(["satz"]);
+felder.forEach(function(id,i){$(id).addEventListener("keydown",function(e){if(e.key==="Enter"){var n=$(felder[i+1]);if(n&&!n.disabled)n.focus();else $("pruef").focus();}});});
+
+/* Stand wiederherstellen */
+[SOLL,SOLL2].forEach(function(so){Object.keys(so).forEach(function(id){
+  var el=$(id);
+  if(so[id].t==="w"){if(S.v[id]===so[id].s&&(S.n[id]!=null||S.fertig)&&(so===SOLL?S.fertig||S.checks>0:S.bonusfertig)){el.dataset.fest="1";[].forEach.call(el.children,function(b){if(b.dataset.v===so[id].s)b.classList.add("ok");});}return;}
+  if(S.v[id]!=null)el.value=S.v[id];
+  if(S.g[id]){el.classList.add("ok");el.disabled=true;}
+});});
+if(S.v.satz!=null)$("satz").value=S.v.satz;
+zeigWahl();
+if(S.fertig){[].forEach.call(document.querySelectorAll("#haupt .wahl"),function(w){w.dataset.fest="1";[].forEach.call(w.children,function(b){if(b.dataset.v===SOLL[w.id].s)b.classList.add("ok");});});sieg(false);}
+if(S.frei)$("bonusblock").hidden=false;
+if(S.bonusfertig)$("meld2").textContent="Stark! Auch die Zugabe ist geknackt.";
+zeigTipps();
+})();
+</script>
+</body>
+</html>
