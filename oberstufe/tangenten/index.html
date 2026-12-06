@@ -116,10 +116,10 @@ function termInit(K){K.querySelectorAll("input.term").forEach(i=>{i._pruef=()=>t
 
 /* ─── Funktionen Woche 5 ─── */
 const QU=x=>x*x, KU=x=>x**3-3*x, KUd=x=>3*x*x-3;
-const XO='x<sub>0</sub>';
+const XO='x<sub>T</sub>';
 
 /* ─── Entdecker Woche 5 ─── */
-function ent5Html(art){return '<div class="ent" data-art="'+art+'"><div class="ent-bild"></div><div class="ent-st"><label>'+(art==="tangente"?'Stelle x<sub>0</sub>: <input type="range" min="-4" max="4" step="1" value="2">':'Anstieg m: <input type="range" min="-6" max="15" step="1" value="0">')+'</label> <b class="ent-x"></b></div><div class="ent-info"></div></div>';}
+function ent5Html(art){return '<div class="ent" data-art="'+art+'"><div class="ent-bild"></div><div class="ent-st"><label>'+(art==="tangente"?'Stelle x<sub>T</sub>: <input type="range" min="-4" max="4" step="1" value="2">':'Anstieg m: <input type="range" min="-6" max="15" step="1" value="0">')+'</label> <b class="ent-x"></b></div><div class="ent-info"></div></div>';}
 function ent5Init(K){termInit(K);K.querySelectorAll(".ent").forEach(E=>{const art=E.dataset.art,r=E.querySelector("input[type=range]");
   const zeichne=()=>{
     if(art==="tangente"){const x=+r.value/2,y=QU(x),m=2*x,w=[-3,3,-5,6];E.querySelector(".ent-x").textContent=mz(x);
@@ -147,23 +147,23 @@ const BLATT = {
   uebungen: [
     /* ───────────── Übung 1 · Z1 Tangentengleichung ───────────── */
     { reiter: "Z1 Tangentengleichung", titel: "Wie lautet die Gleichung der Tangente?", aufgaben: [
-      { art: "eigen", name: "Entdecken", auftrag: "f(x) = x². Verschiebe die Stelle x<sub>0</sub> und beobachte, wo die Tangente die y-Achse schneidet.", init: ent5Init,
-        html: ent5Html("tangente"), nach: "<p>Bei x<sub>0</sub> = 1 ist m = [2] und die Tangente schneidet die y-Achse bei n = [-1].<br>Bei x<sub>0</sub> = 2 ist m = [4] und n = [-4].<br>Bei x<sub>0</sub> = −1 ist m = [-2] und n = [-1].<br>Vermutung: n = ((x₀²|*−x₀²|2x₀))</p>" },
+      { art: "eigen", name: "Entdecken", auftrag: "f(x) = x². Verschiebe die Stelle x<sub>T</sub> und beobachte, wo die Tangente die y-Achse schneidet.", init: ent5Init,
+        html: ent5Html("tangente"), nach: "<p>Bei x<sub>T</sub> = 1 ist m = [2] und die Tangente schneidet die y-Achse bei n = [-1].<br>Bei x<sub>T</sub> = 2 ist m = [4] und n = [-4].<br>Bei x<sub>T</sub> = −1 ist m = [-2] und n = [-1].<br>Vermutung: n = ((x<sub>T</sub>²|*−x<sub>T</sub>²|2x<sub>T</sub>))</p>" },
       { art: "luecke", name: "Am Graphen ablesen", auftrag: "Die Tangente (orange) berührt den Graphen von f(x) = −x² + 6x − 5 an der Stelle 1.", bild: B_ABL, nummern: true,
         items: ["Berührpunkt P( [1] | [0] )","Anstieg m = [4] &emsp; Schnittpunkt mit der y-Achse: n = [-4]","Tangentengleichung: t(x) = [4]x − [4]"] },
-      { art: "luecke", name: "Schritt für Schritt", auftrag: "f(x) = x³ − 3x an der Stelle x<sub>0</sub> = 2", nummern: false, init: termInit,
+      { art: "luecke", name: "Schritt für Schritt", auftrag: "f(x) = x³ − 3x an der Stelle x<sub>T</sub> = 2", nummern: false, init: termInit,
         items: ["1. Berührpunkt: f(2) = [2] → P(2 | [2])","2. Anstieg: f′(x) = 3x² − 3 → m = f′(2) = [9]","3. n berechnen: [2] = 9 · 2 + n → n = [-16]","4. "+T("t(x)","9x-16")] },
       { art: "luecke", name: "Selbst aufstellen", auftrag: "Stelle die Tangentengleichung auf.", nummern: true, init: termInit,
-        items: ["f(x) = x² an der Stelle x<sub>0</sub> = −1 &emsp; "+T("t(x)","-2x-1"),
-                "f(x) = {1/2}x² + x an der Stelle x<sub>0</sub> = −2 &emsp; "+T("t(x)","-x-2"),
-                "f(x) = −x³ + 2x² an der Stelle x<sub>0</sub> = 2 &emsp; "+T("t(x)","-4x+8"),
-                "f(x) = {1/x} an der Stelle x<sub>0</sub> = 2 &emsp; "+T("t(x)","-0.25x+1"),
-                "f(x) = √x an der Stelle x<sub>0</sub> = 1 &emsp; "+T("t(x)","0.5x+0.5")], nach: TIPP },
+        items: ["f(x) = x² an der Stelle x<sub>T</sub> = −1 &emsp; "+T("t(x)","-2x-1"),
+                "f(x) = {1/2}x² + x an der Stelle x<sub>T</sub> = −2 &emsp; "+T("t(x)","-x-2"),
+                "f(x) = −x³ + 2x² an der Stelle x<sub>T</sub> = 2 &emsp; "+T("t(x)","-4x+8"),
+                "f(x) = {1/x} an der Stelle x<sub>T</sub> = 2 &emsp; "+T("t(x)","-0.25x+1"),
+                "f(x) = √x an der Stelle x<sub>T</sub> = 1 &emsp; "+T("t(x)","0.5x+0.5")], nach: TIPP },
       { art: "luecke", name: "Im Schnittpunkt mit der y-Achse", auftrag: "f(x) = x³ − 2x² + 4x + 3", nummern: true, init: termInit,
         items: ["S<sub>y</sub>(0 | [3]) &emsp; m = f′(0) = [4]","Tangente: "+T("t(x)","4x+3"),"An der Stelle 0 ist n immer gleich ((*f(0)|f′(0)|0))."] },
       { art: "luecke", name: "★", nummern: false, auftrag: "Tangente und Achsen – und die Falle 1", init: termInit,
-        items: ["f(x) = −x² + 4x an der Stelle x<sub>0</sub> = 3: "+T("t(x)","-2x+9")+"<br>Die Tangente schneidet die y-Achse in S<sub>y</sub>(0 | [9]) und die x-Achse in S<sub>x</sub>( [4,5] | 0).",
-                "f(x) = x³ an der Stelle x<sub>0</sub> = 1: t(x) = [3]x − [2]<br>Die Tangente schneidet den Graphen noch einmal an der Stelle x = [-2] im Punkt ( [-2] | [-8] )."] },
+        items: ["f(x) = −x² + 4x an der Stelle x<sub>T</sub> = 3: "+T("t(x)","-2x+9")+"<br>Die Tangente schneidet die y-Achse in S<sub>y</sub>(0 | [9]) und die x-Achse in S<sub>x</sub>( [4,5] | 0).",
+                "f(x) = x³ an der Stelle x<sub>T</sub> = 1: t(x) = [3]x − [2]<br>Die Tangente schneidet den Graphen noch einmal an der Stelle x = [-2] im Punkt ( [-2] | [-8] )."] },
       { art: "luecke", name: "★★", nummern: false, auftrag: "Der Kicker",
         items: ["🦊 Der Fuchs springt mit dem Snowboard über einen Kicker. Das Profil ist k(x) = −0,1x² + x (0 ≤ x ≤ 3; x und k(x) in m). Bei x = 3 hebt er ab und fliegt zuerst in Richtung der Tangente.<br>Absprungpunkt: k(3) = [2,1] m &emsp; Anstieg: k′(3) = [0,4]<br>Tangente: t(x) = 0,4x + [0,9]<br>Ohne Schwerkraft wäre der Fuchs bei x = 13 in t(13) = [6,1] m Höhe. Zum Glück gibt es Schwerkraft – die Landung im Tiefschnee ist weicher.<br>[satz:6,1:m]"] } ] },
 
@@ -197,7 +197,7 @@ const BLATT = {
         items: ["b′(x) = −x + [3]","Bei km 1: b′(1) = [2] → [200] m Höhe auf 1000 m → Steigung [20] %","Die Steigung beträgt 10 % bei km [2].","Bei km 6: b′(6) = [-3] → Es geht mit [30] % Gefälle bergab."] },
       { art: "luecke", name: "Die Skater-Rampe", auftrag: "Eine Rampe hat das Profil r(x) = 0,3x² (0 ≤ x ≤ 1,5; x und r(x) in m).", nummern: true,
         items: ["Ende der Rampe: P(1,5 | [0,675])","Anstieg: r′(1,5) = [0,9]","Absprungwinkel: tan α = 0,9 → α ≈ [42]°"] },
-      { art: "luecke", name: "Das Kurvenlicht", auftrag: "Von oben gesehen verläuft eine Straße entlang s(x) = 0,1x² (x und s(x) in 10 m). Ein Auto steht bei x<sub>0</sub> = 4, seine Scheinwerfer leuchten in Richtung der Tangente. Neben der Straße steht ein Wildwechsel-Schild bei Q(7 | 4).", nummern: true,
+      { art: "luecke", name: "Das Kurvenlicht", auftrag: "Von oben gesehen verläuft eine Straße entlang s(x) = 0,1x² (x und s(x) in 10 m). Ein Auto steht bei x<sub>T</sub> = 4, seine Scheinwerfer leuchten in Richtung der Tangente. Neben der Straße steht ein Wildwechsel-Schild bei Q(7 | 4).", nummern: true,
         items: ["P(4 | [1,6]) &emsp; m = s′(4) = [0,8]","t(x) = 0,8x − [1,6]","Punktprobe: t(7) = [4] → Das Schild wird ((*angestrahlt|nicht angestrahlt))."] },
       { art: "luecke", name: "★", nummern: false, auftrag: "Die Drohne",
         items: ["🦊 Der Fuchs startet seine Drohne. Ihre Flugbahn ist h(x) = −0,02x² + 0,8x (x waagerechte Entfernung in m, h(x) Höhe in m).<br>Steigungswinkel beim Start: h′(0) = [0,8] → α ≈ [39]°<br>Waagerecht fliegt sie, wenn h′(x) = 0 → x = [20] m, in h(20) = [8] m Höhe."] },
