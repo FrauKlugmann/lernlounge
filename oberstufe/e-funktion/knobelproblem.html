@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Knobelproblem · Die zweite Tablette</title>
+<style>
+:root{color-scheme:light;--t:#0A7F8C;--td:#075E68;--tl:#DFF5F6;--gold:#E0A100;--ok:#2E7D32;--rot:#C62828}
+*{box-sizing:border-box}
+html{background:#fff}
+body{margin:0;background:#fff;color:#000;font-family:Arial,"Liberation Sans",Helvetica,sans-serif;font-size:18px;line-height:1.45;padding:14px 16px 28px}
+[hidden]{display:none!important}
+.wrap{max-width:900px;margin:0 auto}
+.oben{display:flex;justify-content:space-between;align-items:center;gap:.6em;flex-wrap:wrap;font-size:.8em;color:#5a5a5a;margin-bottom:.4em}
+.oben a{color:var(--td);font-weight:700;text-decoration:none;border:1.5px solid var(--t);border-radius:999px;padding:.25em .8em;background:var(--tl)}
+.kopf{background:var(--t);color:#fff;text-align:center;padding:.5em .6em .6em;border-radius:10px 10px 0 0}
+.kopf small{display:block;letter-spacing:.08em;text-transform:uppercase;font-size:.7em;font-weight:700;opacity:.95}
+.kopf h1{margin:.1em 0 0;font-size:1.55em}
+.karte{border:2px solid var(--t);border-top:none;padding:.8em .9em 1em}
+.karte+.karte,.block{margin-top:.9em}
+.block{border:2px solid var(--t);border-radius:10px;overflow:hidden}
+.block>h2{margin:0;font-size:1em;background:var(--tl);border-bottom:2px solid var(--t);padding:.35em .8em;display:flex;justify-content:space-between;align-items:center;gap:.6em}
+.block>div{padding:.7em .9em .9em}
+.story{display:grid;grid-template-columns:auto 1fr;gap:.9em;align-items:start}
+.story svg.fuchs{width:92px;height:auto}
+.story p{margin:.25em 0}
+.sprech{font:inherit;font-size:.9em;border:1.5px solid var(--t);background:#fff;color:var(--td);border-radius:999px;padding:.2em .8em;cursor:pointer;font-weight:700}
+.f{font-style:italic}.handys{display:flex;gap:1.2em;flex-wrap:wrap;justify-content:center;margin:.9em 0 .3em}
+.handy{width:230px;border:3px solid #222;border-radius:22px;padding:.7em .8em .9em;background:#fff}
+.handy .uhr{font-weight:700;font-size:1.25em;text-align:center}
+.handy .spiel{text-align:center;font-size:.8em;color:#444;margin:.1em 0 .5em}
+.balken{height:22px;border:2px solid var(--td);border-radius:999px;overflow:hidden;background:#fff}
+.balken i{display:block;height:100%;width:0;background:var(--t);transition:width 1.6s ease}
+.handy .proz{text-align:center;font-weight:700;font-size:1.3em;margin-top:.25em}
+.plus{text-align:center;font-weight:700;color:var(--td);margin:.2em 0 0}
+.frage{font-weight:700;font-size:1.1em;background:#FFF6D6;border-left:6px solid var(--gold);padding:.45em .7em;margin:.8em 0 0}
+.zeile{display:flex;align-items:center;gap:.5em;flex-wrap:wrap;margin:.55em 0}
+.zeile label{flex:1 1 15em}
+.ein{font:inherit;height:1.9em;width:5.2em;text-align:center;border:1.5px solid #000;border-radius:0;background:#fff;color:#000;padding:0 .2em}
+.ein.kurz{width:3em}
+.ein.satz{width:100%;text-align:left;padding:0 .5em}
+.ein:focus{outline:none;background:#FFF3B0}
+.ok{border-color:var(--ok)!important;background:#E5F4E6!important;border-width:2.5px!important}
+.gelb{border-color:#B58900!important;background:#FFF3B0!important;border-width:2.5px!important}
+.rot{border-color:var(--rot)!important;background:#FDE7E7!important;border-width:2.5px!important}
+.wahl button{font:inherit;min-width:4.5em;height:1.9em;border:1.5px solid #000;background:#fff;cursor:pointer;margin-right:.4em}
+.wahl button.an{background:var(--tl);border-color:var(--t);border-width:2.5px;font-weight:700}
+.knopf{font:inherit;font-weight:700;border:none;border-radius:8px;padding:.5em 1.1em;cursor:pointer;background:var(--t);color:#fff}
+.knopf.hell{background:#fff;color:var(--td);border:2px solid var(--t)}
+.knopf.klein{font-size:.8em;padding:.3em .8em}
+.knopf:disabled{opacity:.45;cursor:default}
+.meld{font-weight:700;margin:.5em 0 0;min-height:1.4em}
+.tipp{border:1.5px dashed var(--t);border-radius:8px;padding:.45em .7em;margin:.5em 0;background:#fff}
+.tipp b{color:var(--td)}
+.pokalinfo{font-size:.85em;font-weight:400;color:#333}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .2em;line-height:1.15}
+.frac span:first-child{border-bottom:2px solid currentColor;padding:0 .25em .1em}
+.frac span:last-child{padding-top:.1em}
+.sieg{text-align:center;position:relative;overflow:hidden}
+.sieg svg{width:110px;height:auto}
+.sieg h3{margin:.2em 0;font-size:1.35em}
+.sieg p{margin:.3em 0}
+.konf{position:absolute;top:-12px;width:9px;height:14px;opacity:0}
+@media (prefers-reduced-motion:no-preference){
+  .konf{animation:fall 2.6s ease-in forwards}
+  .sieg svg{animation:hops .7s ease-out 2}
+}
+@keyframes fall{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(330px) rotate(540deg)}}
+@keyframes hops{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.lsg{color:var(--rot)}
+.lsg h3{margin:.7em 0 .2em;font-size:1em;color:#000}
+.lsg p{margin:.3em 0}
+.lsg .abk{color:var(--td);border:1.5px dashed var(--t);border-radius:8px;padding:.4em .7em;margin-top:.7em}
+.unten{display:flex;justify-content:space-between;align-items:center;gap:.6em;flex-wrap:wrap;margin-top:1em}
+.fuss{text-align:right;font-size:.75em;color:#444;margin-top:1.2em}
+.bild{margin:.9em 0 .3em;text-align:center}.bild svg{max-width:100%;height:auto}
+.bild text{font-family:Arial,Helvetica,sans-serif}
+.zettel{display:flex;gap:.8em;flex-wrap:wrap;justify-content:center}
+.zettel>div{border:2px solid #222;border-radius:10px;padding:.5em .8em;min-width:8.5em;background:#fff;text-align:center}
+.zettel b{display:block}.zettel .w{font-size:1.3em;font-weight:700}
+.zettel small{display:block;color:#444}
+.tab{border-collapse:collapse;margin:0 auto}.tab th,.tab td{border:1.5px solid #000;padding:.3em .8em;text-align:center}.tab th{background:#E6E6E6}
+.wahl{display:inline-flex;flex-wrap:wrap;gap:.3em}.wahl button{margin-right:0;padding:0 .7em}
+@media (max-width:560px){.story{grid-template-columns:1fr}.story svg.fuchs{width:70px}}
+@media print{.knopf,.sprech,.oben a,.unten{display:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="oben">
+  <a href="../index.html">← Lern-Lounge</a>
+  <span>Emil-Petri-Schule Arnstadt</span>
+</div>
+
+<div class="kopf">
+  <small>Knobelproblem der Woche · Mathematik 11 <span style="text-transform:none">gA</span> · Differentialrechnung · e-Funktion, Produkt- und Kettenregel</small>
+  <h1>Die zweite Tablette</h1>
+</div>
+
+<div class="karte">
+  <div class="story">
+    <svg viewBox="0 0 120 120" width="110" aria-hidden="true"><rect x="10" y="10" width="100" height="100" rx="14" fill="#E6F4F5"/><g transform="rotate(-35 60 60)"><rect x="22" y="44" width="76" height="32" rx="16" fill="#fff" stroke="#0A7F8C" stroke-width="4"/><path d="M60 44 v32" stroke="#0A7F8C" stroke-width="4"/><path d="M60 46 h22 a14 14 0 0 1 0 28 h-22z" fill="#0A7F8C"/></g></svg>
+    <div>
+      <p id="storytext">🦊 Der Fuchs hat sich beim Skaten das Knie verdreht und nimmt eine Schmerztablette. Laut Beipackzettel gilt für die Konzentration des Wirkstoffs im Blut <b>c(t) = 10t · e<sup>−0,5t</sup></b> (t in Stunden nach der Einnahme, c(t) in mg/l).<br>Die Tablette <b>wirkt erst ab 4 mg/l</b>. Der Fuchs möchte, dass die Wirkung ohne Lücke anhält – die zweite Tablette braucht aber genauso lange wie die erste, bis sie wirkt.</p>
+    </div>
+  </div>
+  <div class="bild"><svg viewBox="0 0 640 230" role="img" aria-label="Verlauf der Wirkstoffkonzentration mit Wirkgrenze 4 mg/l">
+<rect x="0" y="0" width="640" height="230" rx="14" fill="#F7FBFB"/>
+<line x1="40" y1="190" x2="630" y2="190" stroke="#000" stroke-width="1.6"/><line x1="40" y1="200" x2="40" y2="15" stroke="#000" stroke-width="1.6"/>
+<line x1="40" y1="122" x2="620" y2="122" stroke="#C62828" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="618" y="114" font-size="15" fill="#C62828" text-anchor="end" font-weight="bold">Wirkgrenze 4 mg/l</text>
+<path d="M40.0 190.0 L42.4 181.7 L44.8 173.8 L47.2 166.3 L49.6 159.2 L52.0 152.5 L54.4 146.1 L56.8 140.1 L59.2 134.3 L61.6 128.9 L64.0 123.8 L66.4 119.0 L68.8 114.4 L71.2 110.2 L73.6 106.1 L76.0 102.4 L78.4 98.8 L80.8 95.5 L83.2 92.4 L85.6 89.6 L88.0 86.9 L90.4 84.4 L92.8 82.1 L95.2 80.0 L97.6 78.0 L100.0 76.3 L102.4 74.6 L104.8 73.1 L107.2 71.8 L109.6 70.6 L112.0 69.5 L114.4 68.6 L116.8 67.8 L119.2 67.1 L121.6 66.5 L124.0 66.0 L126.4 65.6 L128.8 65.3 L131.2 65.1 L133.6 65.0 L136.0 64.9 L138.4 65.0 L140.8 65.1 L143.2 65.3 L145.6 65.5 L148.0 65.8 L150.4 66.2 L152.8 66.6 L155.2 67.1 L157.6 67.6 L160.0 68.2 L162.4 68.9 L164.8 69.5 L167.2 70.3 L169.6 71.0 L172.0 71.8 L174.4 72.6 L176.8 73.5 L179.2 74.4 L181.6 75.3 L184.0 76.2 L186.4 77.2 L188.8 78.1 L191.2 79.1 L193.6 80.2 L196.0 81.2 L198.4 82.3 L200.8 83.3 L203.2 84.4 L205.6 85.5 L208.0 86.6 L210.4 87.7 L212.8 88.8 L215.2 90.0 L217.6 91.1 L220.0 92.2 L222.4 93.4 L224.8 94.5 L227.2 95.7 L229.6 96.8 L232.0 98.0 L234.4 99.1 L236.8 100.3 L239.2 101.4 L241.6 102.6 L244.0 103.7 L246.4 104.9 L248.8 106.0 L251.2 107.1 L253.6 108.2 L256.0 109.4 L258.4 110.5 L260.8 111.6 L263.2 112.7 L265.6 113.8 L268.0 114.9 L270.4 116.0 L272.8 117.0 L275.2 118.1 L277.6 119.2 L280.0 120.2 L282.4 121.3 L284.8 122.3 L287.2 123.3 L289.6 124.3 L292.0 125.3 L294.4 126.3 L296.8 127.3 L299.2 128.3 L301.6 129.3 L304.0 130.2 L306.4 131.2 L308.8 132.1 L311.2 133.0 L313.6 133.9 L316.0 134.9 L318.4 135.7 L320.8 136.6 L323.2 137.5 L325.6 138.4 L328.0 139.2 L330.4 140.1 L332.8 140.9 L335.2 141.7 L337.6 142.5 L340.0 143.3 L342.4 144.1 L344.8 144.9 L347.2 145.7 L349.6 146.4 L352.0 147.2 L354.4 147.9 L356.8 148.6 L359.2 149.3 L361.6 150.0 L364.0 150.7 L366.4 151.4 L368.8 152.1 L371.2 152.8 L373.6 153.4 L376.0 154.1 L378.4 154.7 L380.8 155.3 L383.2 155.9 L385.6 156.6 L388.0 157.2 L390.4 157.7 L392.8 158.3 L395.2 158.9 L397.6 159.5 L400.0 160.0 L402.4 160.6 L404.8 161.1 L407.2 161.6 L409.6 162.1 L412.0 162.7 L414.4 163.2 L416.8 163.7 L419.2 164.1 L421.6 164.6 L424.0 165.1 L426.4 165.6 L428.8 166.0 L431.2 166.5 L433.6 166.9 L436.0 167.3 L438.4 167.8 L440.8 168.2 L443.2 168.6 L445.6 169.0 L448.0 169.4 L450.4 169.8 L452.8 170.2 L455.2 170.5 L457.6 170.9 L460.0 171.3 L462.4 171.6 L464.8 172.0 L467.2 172.3 L469.6 172.7 L472.0 173.0 L474.4 173.3 L476.8 173.7 L479.2 174.0 L481.6 174.3 L484.0 174.6 L486.4 174.9 L488.8 175.2 L491.2 175.5 L493.6 175.7 L496.0 176.0 L498.4 176.3 L500.8 176.6 L503.2 176.8 L505.6 177.1 L508.0 177.3 L510.4 177.6 L512.8 177.8 L515.2 178.1 L517.6 178.3 L520.0 178.5 L522.4 178.8 L524.8 179.0 L527.2 179.2 L529.6 179.4 L532.0 179.6 L534.4 179.8 L536.8 180.0 L539.2 180.2 L541.6 180.4 L544.0 180.6 L546.4 180.8 L548.8 181.0 L551.2 181.2 L553.6 181.4 L556.0 181.5 L558.4 181.7 L560.8 181.9 L563.2 182.0 L565.6 182.2 L568.0 182.4 L570.4 182.5 L572.8 182.7 L575.2 182.8 L577.6 183.0 L580.0 183.1 L582.4 183.2 L584.8 183.4 L587.2 183.5 L589.6 183.6 L592.0 183.8 L594.4 183.9 L596.8 184.0 L599.2 184.2 L601.6 184.3 L604.0 184.4 L606.4 184.5 L608.8 184.6 L611.2 184.7 L613.6 184.8 L616.0 184.9" fill="none" stroke="#1565C0" stroke-width="4"/>
+<text x="48" y="24" font-size="15" font-weight="bold">c in mg/l</text><text x="626" y="212" font-size="15" font-weight="bold" text-anchor="end">t in h</text>
+<text x="330" y="70" font-size="34" text-anchor="middle">🦊</text>
+</svg></div>
+  <p class="frage">Wann ist die Konzentration am höchsten, und wie hoch ist sie? Von wann bis wann wirkt die Tablette? Wann muss der Fuchs spätestens die zweite Tablette nehmen?</p>
+</div>
+
+<div class="block">
+  <h2><span>Deine Ergebnisse</span><span class="pokalinfo" id="pokalinfo"></span></h2>
+  <div id="haupt">
+    <div class="zeile"><label for="tm">Die Konzentration ist am höchsten nach t = </label><span><input class="ein kurz" id="tm" inputmode="decimal" autocomplete="off"> h</span></div>
+    <div class="zeile"><label for="cm">Höchste Konzentration (zwei Nachkommastellen):</label><span><input class="ein" id="cm" inputmode="decimal" autocomplete="off"> mg/l</span></div>
+    <div class="zeile"><label>Die Tablette wirkt von t ≈ </label><span><input class="ein" id="t1" inputmode="decimal" autocomplete="off" aria-label="Beginn der Wirkung"> h bis t ≈ <input class="ein" id="t2" inputmode="decimal" autocomplete="off" aria-label="Ende der Wirkung"> h</span></div>
+    <div class="zeile"><label for="tz">Die zweite Tablette spätestens nach t ≈ </label><span><input class="ein" id="tz" inputmode="decimal" autocomplete="off"> h</span></div>
+    <div class="zeile"><input class="ein satz" id="satz" placeholder="Antwortsatz" autocomplete="off" aria-label="Antwortsatz"></div>
+    <button class="knopf" id="pruef" type="button">Prüfen</button>
+    <p class="meld" id="meld" aria-live="polite"></p>
+  </div>
+</div>
+
+<div class="block">
+  <h2><span>Tipps vom Fuchs</span><button class="knopf klein" id="tippbtn" type="button">Tipp 1 zeigen (gratis)</button></h2>
+  <div id="tipps">
+    <p id="tipphinweis">Erst selbst knobeln! Der erste Tipp ist gratis. Auch mit ihm gibt es noch den Pokal in Gold.</p>
+    <div class="tipp" hidden><b>Tipp 1 (gratis):</b> Höchste Konzentration = <b>Hochpunkt</b> von c. Für c′(t) brauchst du die <b>Produktregel</b> – und für e<sup>−0,5t</sup> die <b>Kettenregel</b>.</div>
+    <div class="tipp" hidden><b>Tipp 2:</b> c′(t) = (10 − 5t) · e<sup>−0,5t</sup>. Der e-Term wird nie 0 – also bleibt nur 10 − 5t = 0.</div>
+    <div class="tipp" hidden><b>Tipp 3:</b> Die Tablette wirkt, solange c(t) ≥ 4 ist. Löse <b>c(t) = 4</b> mit dem CAS (solve) – es gibt zwei Lösungen.</div>
+    <div class="tipp" hidden><b>Tipp 4:</b> Die zweite Tablette wirkt erst nach derselben Zeit wie die erste – also nach etwa 0,52 h.</div>
+    <div class="tipp" hidden><b>Tipp 5:</b> Die Wirkung der ersten Tablette endet nach etwa 5,09 h. Genau dann muss die zweite anfangen zu wirken: 5,09 − 0,52.</div>
+  </div>
+</div>
+
+<div class="block" id="siegblock" hidden>
+  <h2><span>Geschafft!</span></h2>
+  <div class="sieg" id="sieg">
+    <svg viewBox="0 0 120 120" width="110" aria-hidden="true"><path id="pk1" d="M35 20h50v25a25 25 0 0 1-50 0z" fill="#E0A100"/><path id="pk2" d="M35 28H20a14 14 0 0 0 15 20M85 28h15a14 14 0 0 1-15 20" fill="none" stroke="#E0A100" stroke-width="6"/><rect id="pk3" x="48" y="72" width="24" height="26" fill="#E0A100"/><rect x="36" y="98" width="48" height="10" rx="3" fill="#555"/></svg>
+    <h3 id="siegtitel"></h3>
+    <p id="siegtext"></p>
+    <p><b>Fuchs:</b> „Wecker auf 4 Stunden und 34 Minuten gestellt – und mein Knie merkt nichts mehr von der Lücke!“</p>
+  </div>
+</div>
+
+<div class="block" id="bonusblock" hidden>
+  <h2><span>Zugabe für Unermüdliche ★★</span></h2>
+  <div>
+    <p>Aber Achtung: Wenn der Fuchs die zweite Tablette nach <b>4,57 h</b> nimmt, ist von der ersten noch Wirkstoff im Blut. Die Konzentrationen addieren sich: c(t) + c(t − 4,57). Laut Beipackzettel sollen <b>10 mg/l</b> nicht überschritten werden. Wie hoch ist die Konzentration nach der zweiten Tablette höchstens?</p>
+    <div class="zeile"><label for="zk">Höchste Gesamtkonzentration (CAS, zwei Nachkommastellen):</label><span><input class="ein" id="zk" inputmode="decimal" autocomplete="off"> mg/l</span></div>
+    <div class="zeile"><label>Wird die Grenze von 10 mg/l überschritten?</label><span class="wahl" id="zw"><button type="button" data-v="ja">ja</button><button type="button" data-v="nein">nein</button></span></div>
+    <button class="knopf" id="pruef2" type="button">Prüfen</button>
+    <p class="meld" id="meld2" aria-live="polite"></p>
+  </div>
+</div>
+
+<div class="block" id="lsgblock" hidden>
+  <h2><span>Lösung mit Rechenweg</span><button class="knopf klein hell" id="lsgbtn" type="button">Lösung zeigen</button></h2>
+  <div class="lsg" id="lsg" hidden>
+    <h3>1. Ableitung mit Produkt- und Kettenregel</h3>
+    <p>u = 10t, v = e<sup>−0,5t</sup> → u′ = 10, v′ = −0,5 · e<sup>−0,5t</sup></p>
+    <p>c′(t) = 10 · e<sup>−0,5t</sup> + 10t · (−0,5) · e<sup>−0,5t</sup> = (10 − 5t) · e<sup>−0,5t</sup></p>
+    <h3>2. Höchste Konzentration</h3>
+    <p>(10 − 5t) · e<sup>−0,5t</sup> = 0 → 10 − 5t = 0 → t = 2 &emsp; c″(t) = (2,5t − 10) · e<sup>−0,5t</sup> → c″(2) ≈ −1,84 &lt; 0 → Hochpunkt</p>
+    <p>c(2) = 20 · e<sup>−1</sup> ≈ 7,36 mg/l</p>
+    <h3>3. Wirkung: c(t) = 4 (CAS)</h3>
+    <p>solve(10t · e^(−0,5t) = 4, t) → t₁ ≈ 0,52 ; t₂ ≈ 5,09</p>
+    <h3>4. Zweite Tablette</h3>
+    <p>Sie wirkt erst nach 0,52 h. Damit keine Lücke entsteht: 5,09 − 0,52 = 4,57</p>
+    <h3>Antwort</h3>
+    <p>Nach 2 Stunden ist die Konzentration am höchsten: etwa 7,36 mg/l. Die Tablette wirkt von etwa 0,52 h bis 5,09 h nach der Einnahme. Der Fuchs muss die zweite Tablette spätestens nach etwa 4,57 Stunden (4 h 34 min) nehmen.</p>
+    <div id="lsgbonus" hidden>
+      <h3>Zugabe</h3>
+      <p>g(t) = c(t) + c(t − 4,57) für t ≥ 4,57 im CAS zeichnen → Analyse ▸ Grafische Lösung ▸ Maximum: höchster Wert ≈ 10,01 mg/l nach etwa 6,15 h.</p>
+      <p>Die Grenze von 10 mg/l wird ganz knapp überschritten. Der Fuchs sollte die zweite Tablette also lieber ein paar Minuten später nehmen – kurz nach 4,6 h passt beides.</p>
+    </div>
+  </div>
+</div>
+
+<div class="unten">
+  <button class="knopf klein hell" id="neu" type="button">Neu beginnen</button>
+  <span>
+    <input class="ein" id="code" style="width:7em" placeholder="Code" autocomplete="off" aria-label="Lehrer-Code" hidden>
+    <button class="knopf klein hell" id="lehrer" type="button">Lehrer</button>
+  </span>
+</div>
+
+<p class="fuss">Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</p>
+</div>
+
+<script>
+(function(){
+"use strict";
+var KEY="knobel-ga-efunktion-tablette";
+var SOLL={"tm":{"t":"z","s":2,"tol":0},"cm":{"t":"z","s":7.36,"tol":0.011},"t1":{"t":"z","s":0.52,"tol":0.011},"t2":{"t":"z","s":5.09,"tol":0.011},"tz":{"t":"z","s":4.57,"tol":0.021}}, SOLL2={"zk":{"t":"z","s":10.01,"tol":0.011},"zw":{"t":"w","s":"ja"}}, TMAX=5;
+var S={v:{},n:{},g:{},tipps:0,checks:0,fertig:false,pokal:null,bonus:false,frei:false,lsg:false};
+var $=function(id){return document.getElementById(id);};
+try{var a=JSON.parse(localStorage.getItem(KEY)||"null");if(a&&a.v){S=a;S.g=S.g||{};}}catch(e){}
+function merk(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function zahl(t){t=String(t||"").trim().replace(/\s/g,"").replace(/[−–]/g,"-").replace(",",".");if(t===""||isNaN(t))return null;return Number(t);}
+
+/* Balken füllen */
+setTimeout(function(){[].forEach.call(document.querySelectorAll(".balken i"),function(b){b.style.width=b.dataset.w+"%";});},250);
+
+/* Stern wird Malpunkt */
+$("satz").addEventListener("input",function(){if(this.value.indexOf("*")>=0)this.value=this.value.replace(/\*/g,"·");S.v.satz=this.value;merk();});
+
+/* Auswahl */
+[].forEach.call(document.querySelectorAll(".wahl"),function(w){[].forEach.call(w.children,function(b){b.addEventListener("click",function(){
+  if(w.dataset.fest)return;S.v[w.id]=b.dataset.v;zeigWahl();merk();});});});
+function zeigWahl(){[].forEach.call(document.querySelectorAll(".wahl"),function(w){[].forEach.call(w.children,function(b){b.classList.toggle("an",S.v[w.id]===b.dataset.v);});});}
+
+function pokalName(t){return t<=1?"Gold":(t<=3?"Silber":"Bronze");}
+function zeigPokalinfo(){
+  $("pokalinfo").textContent=S.fertig?("Pokal: "+S.pokal):("Möglicher Pokal: "+pokalName(S.tipps));
+}
+
+/* Tipps */
+function zeigTipps(){
+  var t=document.querySelectorAll("#tipps .tipp");
+  for(var i=0;i<t.length;i++)t[i].hidden=i>=S.tipps;
+  $("tipphinweis").hidden=S.tipps>0;
+  var b=$("tippbtn");
+  if(S.tipps>=TMAX){b.disabled=true;b.textContent="Alle Tipps offen";}
+  else{b.disabled=false;b.textContent="Tipp "+(S.tipps+1)+" zeigen"+(S.tipps===0?" (gratis)":"");}
+  zeigPokalinfo();zeigLsgBlock();
+}
+$("tippbtn").addEventListener("click",function(){if(S.tipps<TMAX){S.tipps++;merk();zeigTipps();}});
+
+/* Prüfen */
+function pruefe(soll,meldId){
+  var alle=true,leer=false,gelb=false;
+  Object.keys(soll).forEach(function(id){
+    var el=$(id),ok,so=soll[id];
+    if(so.t==="w"){
+      if(el.dataset.fest)return;
+      if(!S.v[id]){leer=true;alle=false;return;}
+      ok=S.v[id]===so.s;
+      [].forEach.call(el.children,function(b){b.classList.remove("ok","gelb","rot");
+        if(b.dataset.v===S.v[id])b.classList.add(ok?"ok":((S.n[id]||0)===0?"gelb":"rot"));});
+      if(ok){el.dataset.fest="1";}else{if((S.n[id]||0)===0)gelb=true;S.n[id]=(S.n[id]||0)+1;alle=false;}
+      return;
+    }
+    if(el.disabled)return;
+    S.v[id]=el.value;
+    var z=zahl(el.value);
+    el.classList.remove("ok","gelb","rot");
+    if(z===null){leer=true;alle=false;return;}
+    ok=Math.abs(z-so.s)<=(so.tol||0)+1e-9;
+    if(ok){el.classList.add("ok");el.disabled=true;S.g[id]=1;}
+    else{if((S.n[id]||0)===0){el.classList.add("gelb");gelb=true;}else el.classList.add("rot");S.n[id]=(S.n[id]||0)+1;alle=false;}
+  });
+  var m=$(meldId);
+  if(alle){m.textContent="";}
+  else if(leer){m.textContent="Fülle alle Felder aus. Grüne Felder stimmen schon.";}
+  else if(gelb){m.textContent="Prüfe noch einmal.";}
+  else{m.textContent="Noch nicht richtig. Knoble weiter oder hole dir einen Tipp.";}
+  return alle;
+}
+$("pruef").addEventListener("click",function(){
+  S.checks++;
+  if(pruefe(SOLL,"meld")&&!S.fertig){S.fertig=true;S.pokal=pokalName(S.tipps);S.bonus=true;sieg(true);}
+  merk();zeigLsgBlock();
+});
+$("pruef2").addEventListener("click",function(){
+  if(pruefe(SOLL2,"meld2")){$("meld2").textContent="Stark! Auch die Zugabe ist geknackt.";S.bonusfertig=true;$("lsgbonus").hidden=false;}
+  merk();
+});
+
+function sieg(neu){
+  var farbe={Gold:"#E0A100",Silber:"#9AA3AD",Bronze:"#B5702C"}[S.pokal];
+  ["pk1","pk3"].forEach(function(i){$(i).setAttribute("fill",farbe);});$("pk2").setAttribute("stroke",farbe);
+  $("siegtitel").textContent="Knobel-Pokal in "+S.pokal;
+  $("siegtext").textContent=S.tipps===0?"Ganz ohne Tipp gelöst. Das schaffen nur echte Profis!":S.tipps===1?"Nur mit dem Gratis-Tipp gelöst. Stark!":("Gelöst mit "+S.tipps+(S.tipps===1?" Tipp.":" Tipps."));
+  $("siegblock").hidden=false;$("bonusblock").hidden=false;
+  $("tippbtn").disabled=true;zeigPokalinfo();
+  if(neu){
+    var f=["#0A7F8C","#E0A100","#E8701A","#2E7D32","#C62828"],s=$("sieg");
+    for(var i=0;i<40;i++){var k=document.createElement("i");k.className="konf";k.style.left=(Math.random()*100)+"%";k.style.background=f[i%5];k.style.animationDelay=(Math.random()*0.8)+"s";s.appendChild(k);}
+    $("siegblock").scrollIntoView({behavior:"smooth",block:"center"});
+  }
+}
+
+/* Lösung */
+function zeigLsgBlock(){
+  var darf=S.fertig||S.frei||(S.tipps>=TMAX&&S.checks>=3);
+  $("lsgblock").hidden=!darf;
+  $("lsg").hidden=!S.lsg;
+  $("lsgbtn").textContent=S.lsg?"Lösung ausblenden":"Lösung zeigen";
+  $("lsgbonus").hidden=!(S.frei||S.bonusfertig);
+}
+$("lsgbtn").addEventListener("click",function(){S.lsg=!S.lsg;merk();zeigLsgBlock();});
+
+/* Lehrer-Code */
+$("lehrer").addEventListener("click",function(){
+  var c=$("code");
+  if(c.hidden){c.hidden=false;c.focus();return;}
+  if(c.value.trim().toUpperCase()==="EPS2026"){S.frei=true;S.lsg=true;c.value="";c.hidden=true;$("bonusblock").hidden=false;merk();zeigLsgBlock();$("lsgblock").scrollIntoView({behavior:"smooth"});}
+  else{c.classList.add("rot");}
+});
+$("code").addEventListener("input",function(){this.classList.remove("rot");});
+$("code").addEventListener("keydown",function(e){if(e.key==="Enter")$("lehrer").click();});
+
+/* Neu beginnen (zweimal tippen) */
+var neuT=null;
+$("neu").addEventListener("click",function(){
+  if(!neuT){this.textContent="Wirklich? Noch einmal tippen";var b=this;neuT=setTimeout(function(){neuT=null;b.textContent="Neu beginnen";},3000);return;}
+  try{localStorage.removeItem(KEY);}catch(e){}
+  location.reload();
+});
+
+/* Enter springt weiter */
+var felder=Object.keys(SOLL).filter(function(i){return SOLL[i].t!=="w";}).concat(["satz"]);
+felder.forEach(function(id,i){$(id).addEventListener("keydown",function(e){if(e.key==="Enter"){var n=$(felder[i+1]);if(n&&!n.disabled)n.focus();else $("pruef").focus();}});});
+
+/* Stand wiederherstellen */
+[SOLL,SOLL2].forEach(function(so){Object.keys(so).forEach(function(id){
+  var el=$(id);
+  if(so[id].t==="w"){if(S.v[id]===so[id].s&&(S.n[id]!=null||S.fertig)&&(so===SOLL?S.fertig||S.checks>0:S.bonusfertig)){el.dataset.fest="1";[].forEach.call(el.children,function(b){if(b.dataset.v===so[id].s)b.classList.add("ok");});}return;}
+  if(S.v[id]!=null)el.value=S.v[id];
+  if(S.g[id]){el.classList.add("ok");el.disabled=true;}
+});});
+if(S.v.satz!=null)$("satz").value=S.v.satz;
+zeigWahl();
+if(S.fertig){[].forEach.call(document.querySelectorAll("#haupt .wahl"),function(w){w.dataset.fest="1";[].forEach.call(w.children,function(b){if(b.dataset.v===SOLL[w.id].s)b.classList.add("ok");});});sieg(false);}
+if(S.frei)$("bonusblock").hidden=false;
+if(S.bonusfertig)$("meld2").textContent="Stark! Auch die Zugabe ist geknackt.";
+zeigTipps();
+})();
+</script>
+</body>
+</html>
