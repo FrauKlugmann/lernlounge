@@ -16,25 +16,25 @@ html,body{margin:0;min-height:100%;background:#0b0820;color:#fff;font-family:"Po
 .titel h1{margin:0;font:700 clamp(30px,4.4vw,54px)/1.05 "Pop";color:#fff;text-shadow:0 0 6px #fff,0 0 18px #ffb347,0 0 42px #ff7a1a}
 .titel p{margin:6px 0 0;font:500 clamp(14px,1.5vw,18px) "Pop";color:#ffe2bd;letter-spacing:.03em}
 .hinweis{text-align:center;color:#c9c3ea;font:500 14px "Pop";margin:14px 0 0}
-/* ---- Zeitstrahl quer ---- */
+/* ---- Zeitstrahl ---- */
 .strahl{position:relative;flex:1;min-height:600px;margin:10px 0 0}
-.linie{position:absolute;left:2%;right:2%;top:50%;height:6px;margin-top:-3px;border-radius:3px;background:linear-gradient(90deg,#5ee4ff,#ff7be5 50%,#ffb347);box-shadow:0 0 14px rgba(94,228,255,.7),0 0 26px rgba(255,123,229,.5)}
+.linie{position:absolute;height:6px;margin-top:-3px;border-radius:3px;background:linear-gradient(90deg,#5ee4ff,#ff7be5 55%,#ffb347);box-shadow:0 0 14px rgba(94,228,255,.7),0 0 26px rgba(255,123,229,.5)}
 .linie::after{content:"";position:absolute;right:-16px;top:50%;margin-top:-12px;border:12px solid transparent;border-left:18px solid #ffb347;filter:drop-shadow(0 0 6px #ffb347)}
-.heute{position:absolute;right:0;top:calc(50% + 18px);font:700 13px "Pop";color:#ffd9a8}
-.vorher{position:absolute;left:1%;top:calc(50% + 18px);font:700 13px "Pop";color:#bfefff}
-.pin{position:absolute;top:50%;width:0;height:0}
-.punkt{position:absolute;left:-11px;top:-11px;width:22px;height:22px;border-radius:50%;background:#0b0820;border:4px solid #fff;box-shadow:0 0 0 3px var(--c),0 0 18px var(--c)}
-.jahr{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;font:700 22px "Pop";color:#fff;text-shadow:0 0 10px var(--c),0 0 22px var(--c);text-align:center;line-height:1.1}
+.strahl.hoch .linie{width:6px;height:auto;margin:0 0 0 -3px;background:linear-gradient(180deg,#5ee4ff,#ff7be5 55%,#ffb347)}
+.strahl.hoch .linie::after{right:auto;left:50%;top:auto;bottom:-24px;margin:0 0 0 -12px;border:12px solid transparent;border-top:18px solid #ffb347}
+.marke{position:absolute;width:2px;height:16px;margin:-8px 0 0 -1px;background:rgba(255,255,255,.55)}
+.marke span{position:absolute;left:50%;top:20px;transform:translateX(-50%);font:500 11px "Pop";color:rgba(230,225,255,.6);white-space:nowrap}
+.rand{position:absolute;font:700 13px "Pop";white-space:nowrap}
+.stiele{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.punkt{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:#0b0820;border:4px solid #fff;box-shadow:0 0 0 3px var(--c),0 0 18px var(--c);z-index:3}
+.jahr{position:absolute;transform:translateX(-50%);white-space:nowrap;font:700 22px "Pop";color:#fff;text-shadow:0 0 10px var(--c),0 0 22px var(--c);text-align:center;line-height:1.1;z-index:3}
 .jahr small{display:block;font:500 13px "Pop";color:#e8e3ff;text-shadow:none}
-.pin.oben .jahr{top:22px}.pin.unten .jahr{bottom:22px}
-.stiel{position:absolute;left:-1.5px;width:3px;height:46px;background:var(--c);box-shadow:0 0 8px var(--c)}
-.pin.oben .stiel{bottom:11px}.pin.unten .stiel{top:11px}
-.karte{position:absolute;left:-105px;width:210px;border-radius:14px;background:linear-gradient(160deg,rgba(40,22,90,.96),rgba(12,9,40,.97));border:2px solid var(--c);box-shadow:0 0 14px color-mix(in srgb,var(--c) 70%,transparent);cursor:pointer;transition:transform .2s,box-shadow .2s;z-index:2;text-align:left;color:#fff;padding:0;font:inherit;display:block}
-.pin.oben .karte{bottom:57px}.pin.unten .karte{top:57px}
-.karte img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px 12px 0 0}
-.karte .txt{display:block;padding:7px 11px 9px}
-.kl{display:inline-block;font:700 11px "Pop";color:#1b1030;background:var(--c);border-radius:999px;padding:2px 9px;margin-bottom:4px}
-.karte b{display:block;font:700 14px/1.2 "Pop"}
+.strahl.hoch .jahr{transform:none;text-align:left}
+.strahl.hoch .jahr small{display:inline;margin-left:8px}
+.karte{position:absolute;width:210px;border-radius:14px;background:linear-gradient(160deg,rgba(40,22,90,.96),rgba(12,9,40,.97));border:2px solid var(--c);box-shadow:0 0 14px color-mix(in srgb,var(--c) 70%,transparent);cursor:pointer;transition:transform .2s,box-shadow .2s;z-index:2;text-align:left;color:#fff;padding:0;font:inherit;display:block;overflow:hidden}
+.karte img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.karte .txt{display:block;padding:8px 11px 10px}
+.karte b{display:block;font:700 14px/1.25 "Pop";overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
 .karte:hover,.karte.aktiv{transform:translateY(-3px);box-shadow:0 0 26px var(--c)}
 .karte:focus-visible{outline:3px solid #ffd166;outline-offset:3px}
 /* ---- große Karte ---- */
@@ -44,27 +44,13 @@ html,body{margin:0;min-height:100%;background:#0b0820;color:#fff;font-family:"Po
 .gross[hidden]{display:none}
 .gross img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
 .gross .txt{padding:14px 20px 18px}
-.gross .kl{font-size:13px}
-.gross h2{margin:2px 0 2px;font:700 clamp(20px,2.4vw,26px)/1.2 "Pop"}
+.gross h2{margin:0 0 2px;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto;font:700 clamp(20px,2.4vw,26px)/1.2 "Pop"}
 .gross .wo{font:500 14px "Pop";color:#ffe2bd}
 .gross p{margin:10px 0 14px;font:500 clamp(14px,1.4vw,16px)/1.45 "Pop";color:#ece8ff}
 .gross .unten2{opacity:0;transition:opacity .3s .15s}.gross.voll .unten2{opacity:1}
 .los{display:inline-block;font:700 16px "Pop";color:#1b1030;background:var(--c);border:0;border-radius:999px;padding:10px 20px;cursor:pointer;box-shadow:0 0 16px var(--c)}
 .los:focus-visible{outline:3px solid #fff;outline-offset:3px}
-/* ---- Zeitstrahl hochkant (schmale Bildschirme) ---- */
-@media (max-width:820px){
- .kopf{grid-template-columns:1fr;justify-items:center}.back{justify-self:center}
- .strahl{min-height:0;padding:20px 0 30px 0}
- .linie{left:30px;right:auto;top:0;bottom:30px;width:6px;height:auto;margin:0;background:linear-gradient(180deg,#5ee4ff,#ff7be5 50%,#ffb347)}
- .linie::after{right:auto;left:50%;top:auto;bottom:-24px;margin:0 0 0 -12px;border:12px solid transparent;border-top:18px solid #ffb347}
- .heute{right:auto;left:52px;top:auto;bottom:0}.vorher{display:none}
- .pin{position:relative;top:auto;left:auto!important;width:auto;height:auto;margin:0 0 26px 0;padding-left:70px;min-height:60px}
- .punkt{left:22px;top:6px}
- .jahr{position:static;display:block;transform:none;text-align:left;margin-bottom:8px}
- .jahr small{display:inline;margin-left:8px}
- .stiel{display:none}
- .karte{position:relative;left:auto;top:auto!important;bottom:auto!important;width:min(100%,380px)}
-}
+@media (max-width:820px){.kopf{grid-template-columns:1fr;justify-items:center}.back{justify-self:center}.strahl{min-height:0}}
 .fuss{text-align:right;font:500 12px "Pop";color:#a9b6dd;margin-top:10px}
 /* ---- Fenster für die Geschichte ---- */
 .fenster{position:fixed;inset:0;z-index:60;background:rgba(6,3,20,.92);display:flex;flex-direction:column;padding:10px}
@@ -81,7 +67,7 @@ html,body{margin:0;min-height:100%;background:#0b0820;color:#fff;font-family:"Po
   <div></div>
  </div>
  <p class="hinweis" id="hinweis">Fahr mit der Maus über eine Geschichte oder tippe sie an.</p>
- <div class="strahl" id="strahl"><div class="linie"></div><span class="vorher">früher</span><span class="heute">heute</span></div>
+ <div class="strahl" id="strahl"></div>
  <div class="fuss">Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</div>
 </div>
 <div class="dunkel" id="dunkel"></div><div class="gross" id="gross" hidden></div>
@@ -123,15 +109,57 @@ const G=[
 ];
 G.sort((a,b)=>a.jahr-b.jahr);
 const strahl=document.getElementById('strahl');
-const n=G.length;
-G.forEach((g,i)=>{
- const pin=document.createElement('div');pin.className='pin '+(i%2?'unten':'oben');pin.style.setProperty('--c',g.farbe);
- pin.style.left=(6+88*(i+0.5)/n)+'%';
- pin.innerHTML=`<span class="punkt"></span><span class="stiel"></span><span class="jahr">${g.jahrText||g.jahr}<small>${g.ort}</small></span>
-  <button class="karte" type="button" aria-label="${g.titel} – vergrößern"><img src="${g.bild}" alt=""><span class="txt"><span class="kl">${g.klasse}</span><b>${g.titel}</b></span></button>`;
- strahl.appendChild(pin);
+const NS='http://www.w3.org/2000/svg';
+const HEUTE=new Date().getFullYear();
+strahl.innerHTML='<div class="linie"></div><svg class="stiele"></svg>';
+const linie=strahl.querySelector('.linie'),svg=strahl.querySelector('.stiele');
+const vorher=document.createElement('span');vorher.className='rand';vorher.textContent='früher';vorher.style.color='#bfefff';strahl.appendChild(vorher);
+const heute=document.createElement('span');heute.className='rand';heute.textContent='heute';heute.style.color='#ffd9a8';strahl.appendChild(heute);
+const Y0=Math.floor((G[0].jahr-60)/100)*100, Y1=HEUTE;
+const marken=[];for(let y=Math.ceil(Y0/100)*100+100;y<=Y1-20;y+=100){const m=document.createElement('div');m.className='marke';m.innerHTML='<span>'+y+'</span>';strahl.appendChild(m);marken.push([y,m]);}
+const teile=G.map((g,i)=>{
+ const p=document.createElement('span');p.className='punkt';p.style.setProperty('--c',g.farbe);
+ const j=document.createElement('span');j.className='jahr';j.style.setProperty('--c',g.farbe);j.innerHTML=`${g.jahrText||g.jahr}<small>${g.ort}</small>`;
+ const k=document.createElement('button');k.className='karte';k.type='button';k.style.setProperty('--c',g.farbe);k.setAttribute('aria-label',g.titel+' – vergrößern');k.lang='de';
+ k.innerHTML=`<img src="${g.bild}" alt=""><span class="txt"><b>${g.titel}</b></span>`;
+ const l=document.createElementNS(NS,'line');l.setAttribute('stroke',g.farbe);l.setAttribute('stroke-width','3');l.style.filter='drop-shadow(0 0 4px '+g.farbe+')';svg.appendChild(l);
+ strahl.append(p,j,k);return {g,p,j,k,l};
 });
-const karten=[...strahl.querySelectorAll('.karte')];
+function setz(e,o){for(const a in o)e.style[a]=o[a]+'px';}
+function anordnen(){
+ const W=strahl.clientWidth,hoch=W<780;strahl.classList.toggle('hoch',hoch);
+ marken.forEach(([y,m])=>m.style.display=hoch?'none':'');
+ if(hoch){
+  const x=24,cw=Math.min(380,W-x-46);let y=14;
+  teile.forEach(t=>{t.k.style.width=cw+'px';setz(t.p,{left:x,top:y+12});setz(t.j,{left:x+28,top:y});setz(t.k,{left:x+28,top:y+34});
+   t.l.setAttribute('x1',0);t.l.setAttribute('y1',0);t.l.setAttribute('x2',0);t.l.setAttribute('y2',0);
+   y+=34+t.k.offsetHeight+28;});
+  setz(linie,{left:x,top:0,height:y,width:6});linie.style.width='6px';
+  vorher.style.display='none';setz(heute,{left:x+28,top:y+4});strahl.style.height=(y+30)+'px';return;
+ }
+ strahl.style.height='';vorher.style.display='';
+ const H=strahl.clientHeight,ly=H/2,pad=56,cw=210,gap=14;
+ linie.style.height='';setz(linie,{left:pad-20,top:ly,width:W-2*pad+20});
+ setz(vorher,{left:0,top:ly+14});setz(heute,{left:W-48,top:ly+14});
+ const X=y=>pad+(y-Y0)/(Y1-Y0)*(W-2*pad);
+ marken.forEach(([y,m])=>setz(m,{left:X(y),top:ly}));
+ // Karten abwechselnd oben/unten, ohne Überlappung
+ const seiten=[[],[]];
+ teile.forEach((t,i)=>{t.x=X(t.g.jahr);t.oben=i%2===0;t.k.style.width=cw+'px';seiten[t.oben?0:1].push(t);});
+ seiten.forEach(liste=>{
+  liste.forEach((t,i)=>{t.left=Math.max(0,Math.min(W-cw,t.x-cw/2));if(i&&t.left<liste[i-1].left+cw+gap)t.left=liste[i-1].left+cw+gap;});
+  for(let i=liste.length-1;i>=0;i--){const max=i===liste.length-1?W-cw:liste[i+1].left-cw-gap;if(liste[i].left>max)liste[i].left=max;}
+ });
+ teile.forEach(t=>{
+  const kh=t.k.offsetHeight,abst=100,jh=t.j.offsetHeight;
+  const top=t.oben?ly-abst-kh:ly+abst;
+  setz(t.k,{left:t.left,top});setz(t.p,{left:t.x,top:ly});
+  setz(t.j,{left:t.x,top:t.oben?ly-18-jh:ly+18});
+  t.l.setAttribute('x1',t.x);t.l.setAttribute('y1',t.oben?ly-22-jh:ly+22+jh);t.l.setAttribute('x2',t.left+cw/2);t.l.setAttribute('y2',t.oben?top+kh:top);
+ });
+}
+const karten=teile.map(t=>t.k);
+
 const gross=document.getElementById('gross'),dunkel=document.getElementById('dunkel');
 const fenster=document.getElementById('fenster'),rahmen=document.getElementById('rahmen');
 const maus=matchMedia('(hover:hover) and (pointer:fine)').matches;
@@ -141,7 +169,7 @@ function zeige(i){
  clearTimeout(zuTimer);if(akt===i)return;
  const g=G[i],k=karten[i];karten.forEach(x=>x.classList.toggle('aktiv',x===k));akt=i;
  gross.style.setProperty('--c',g.farbe);gross.classList.remove('voll');
- gross.innerHTML=`<img src="${g.bild}" alt=""><div class="txt"><span class="kl">${g.klasse}</span><h2>${g.titel}</h2><div class="wo">${g.jahrText||g.jahr} · ${g.ort}</div>
+ gross.innerHTML=`<img src="${g.bild}" alt=""><div class="txt"><h2>${g.titel}</h2><div class="wo">${g.jahrText||g.jahr} · ${g.ort}</div>
   <div class="unten2"><p>${g.text}</p><button class="los" type="button">▶ Geschichte ansehen</button></div></div>`;
  gross.querySelector('.los').onclick=e=>{e.stopPropagation();oeffne(g.datei);};
  gross.style.transition='none';gross.hidden=false;rechteck(gross,k.getBoundingClientRect());gross.offsetWidth;gross.style.transition='';
@@ -166,8 +194,9 @@ karten.forEach((k,i)=>{
 if(maus){gross.addEventListener('mouseenter',()=>clearTimeout(zuTimer));gross.addEventListener('mouseleave',spaeterZu);}
 dunkel.addEventListener('click',zu);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!fenster.hidden)schliesse();else zu();}});
-addEventListener('resize',zu);addEventListener('scroll',()=>{if(!maus)return;zu();},{passive:true});
+addEventListener('resize',()=>{zu();anordnen();});addEventListener('scroll',()=>{if(!maus)return;zu();},{passive:true});
 if(!maus)document.getElementById('hinweis').textContent='Tippe eine Geschichte an, dann auf „Geschichte ansehen“.';
+anordnen();addEventListener('load',anordnen);
 // Hintergrund: mathematische Zeichen
 const Z=['π','e','∑','√','∞','%','÷','×','=','≙','∠','△','□','x²','∫','½','¾','0','1','7','42','sin','≈','±','∆','φ','∡','○','f(x)','ⁿ'];
 const F=['#5ee4ff','#ff7be5','#ffb347','#b48cff'];
