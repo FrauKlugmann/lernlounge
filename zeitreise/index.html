@@ -17,7 +17,7 @@ html,body{margin:0;min-height:100%;background:#0b0820;color:#fff;font-family:"Po
 .titel p{margin:6px 0 0;font:500 clamp(14px,1.5vw,18px) "Pop";color:#ffe2bd;letter-spacing:.03em}
 .hinweis{text-align:center;color:#c9c3ea;font:500 14px "Pop";margin:14px 0 0}
 /* ---- Zeitstrahl ---- */
-.strahl{position:relative;flex:1;min-height:600px;margin:10px 0 0}
+.strahl{position:relative}
 .linie{position:absolute;height:6px;margin-top:-3px;border-radius:3px;background:linear-gradient(90deg,#5ee4ff,#ff7be5 55%,#ffb347);box-shadow:0 0 14px rgba(94,228,255,.7),0 0 26px rgba(255,123,229,.5)}
 .linie::after{content:"";position:absolute;right:-16px;top:50%;margin-top:-12px;border:12px solid transparent;border-left:18px solid #ffb347;filter:drop-shadow(0 0 6px #ffb347)}
 .strahl.hoch .linie{width:6px;height:auto;margin:0 0 0 -3px;background:linear-gradient(180deg,#5ee4ff,#ff7be5 55%,#ffb347)}
@@ -37,6 +37,22 @@ html,body{margin:0;min-height:100%;background:#0b0820;color:#fff;font-family:"Po
 .karte b{display:block;font:700 14px/1.25 "Pop";overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
 .karte:hover,.karte.aktiv{transform:translateY(-3px);box-shadow:0 0 26px var(--c)}
 .karte:focus-visible{outline:3px solid #ffd166;outline-offset:3px}
+/* ---- Scrollbarer Strahl ---- */
+.strahlrahmen{position:relative;display:flex;height:calc(100vh - 175px);height:calc(100dvh - 175px);min-height:560px;margin:6px 0 0}
+.strahlrahmen.hoch{min-height:0;height:auto}
+.strahlrahmen .strahl{flex:1;margin:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.35) transparent;-webkit-overflow-scrolling:touch}
+.strahlrahmen.hoch .strahl{overflow:visible}
+.bahn{position:relative;height:100%;min-height:560px}
+.strahl.hoch .bahn{min-height:0}
+.pfeil{position:absolute;top:50%;margin-top:-6px;z-index:8;width:48px;height:48px;border-radius:50%;border:2px solid #5ee4ff;background:rgba(10,8,40,.85);color:#fff;font:700 30px/1 "Pop";cursor:pointer;box-shadow:0 0 14px rgba(94,228,255,.6);display:grid;place-items:center;padding:0 0 4px}
+.pfeil.links{left:-6px}.pfeil.rechts{right:-6px}
+.pfeil[hidden]{display:none}
+.pfeil:hover{background:rgba(30,30,90,.95)}
+.epoche{position:absolute;height:24px;border-radius:12px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--c) 22%,transparent) 12%,color-mix(in srgb,var(--c) 22%,transparent) 88%,transparent);text-align:center}
+.epoche span{font:700 12px/24px "Pop";letter-spacing:.18em;text-transform:uppercase;color:var(--c);text-shadow:0 0 8px var(--c)}
+.bruch{position:absolute;transform:translate(-50%,-50%);text-align:center;z-index:3}
+.bruch b{display:block;width:46px;height:46px;margin:0 auto;border-radius:50%;background:#0b0820;border:2px dashed rgba(255,255,255,.6);font:700 26px/42px "Pop";color:#fff}
+.bruch span{position:absolute;left:50%;top:54px;transform:translateX(-50%);white-space:nowrap;font:500 12px "Pop";color:rgba(230,225,255,.75)}
 /* ---- große Karte ---- */
 .dunkel{position:fixed;inset:0;z-index:40;background:rgba(6,3,20,.55);opacity:0;pointer-events:none;transition:opacity .35s}
 .dunkel.an{opacity:1;pointer-events:auto}
@@ -152,54 +168,90 @@ G.sort((a,b)=>a.jahr-b.jahr);
 const strahl=document.getElementById('strahl');
 const NS='http://www.w3.org/2000/svg';
 const HEUTE=new Date().getFullYear();
-strahl.innerHTML='<div class="linie"></div><svg class="stiele"></svg>';
-const linie=strahl.querySelector('.linie'),svg=strahl.querySelector('.stiele');
-const vorher=document.createElement('span');vorher.className='rand';vorher.textContent='früher';vorher.style.color='#bfefff';strahl.appendChild(vorher);
-const heute=document.createElement('span');heute.className='rand';heute.textContent='heute';heute.style.color='#ffd9a8';strahl.appendChild(heute);
-const SCHRITT=(HEUTE-G[0].jahr)>1200?500:100;
-const Y0=Math.floor((G[0].jahr-60)/SCHRITT)*SCHRITT, Y1=HEUTE;
-const marken=[];for(let y=Y0+SCHRITT;y<=Y1-20;y+=SCHRITT){const m=document.createElement('div');m.className='marke';m.innerHTML='<span>'+(y<0?(-y)+' v. Chr.':y===0?'Christi Geburt':y)+'</span>';strahl.appendChild(m);marken.push([y,m]);}
+// Rahmen mit Pfeil-Knöpfen, darin der scrollbare Strahl mit seiner Bahn
+const srahmen=document.createElement('div');srahmen.className='strahlrahmen';strahl.parentNode.insertBefore(srahmen,strahl);srahmen.appendChild(strahl);
+const pl=document.createElement('button');pl.className='pfeil links';pl.type='button';pl.setAttribute('aria-label','Zeitstrahl nach links');pl.textContent='‹';
+const pr=document.createElement('button');pr.className='pfeil rechts';pr.type='button';pr.setAttribute('aria-label','Zeitstrahl nach rechts');pr.textContent='›';
+srahmen.append(pl,pr);
+strahl.innerHTML='<div class="bahn"><div class="linie"></div><svg class="stiele"></svg></div>';
+const bahn=strahl.querySelector('.bahn'),linie=bahn.querySelector('.linie'),svg=bahn.querySelector('.stiele');
+const vorher=document.createElement('span');vorher.className='rand';vorher.textContent='früher';vorher.style.color='#bfefff';bahn.appendChild(vorher);
+const heute=document.createElement('span');heute.className='rand';heute.textContent='heute';heute.style.color='#ffd9a8';bahn.appendChild(heute);
+const EPOCHEN=[[-4000,500,'Antike','#5ee4ff'],[500,1500,'Mittelalter','#b48cff'],[1500,1900,'Neuzeit','#ff7be5'],[1900,99999,'Moderne','#ffb347']];
+const ep=EPOCHEN.map(e=>{const d=document.createElement('div');d.className='epoche';d.style.setProperty('--c',e[3]);d.innerHTML='<span>'+e[2]+'</span>';bahn.appendChild(d);return d;});
+const jahrName=y=>y<0?(-y)+' v. Chr.':y===0?'Christi Geburt':String(y);
+let dyn=[];// Marken und Brüche, werden bei jedem Anordnen neu gesetzt
 const teile=G.map((g,i)=>{
  const p=document.createElement('span');p.className='punkt';p.style.setProperty('--c',g.farbe);
  const j=document.createElement('span');j.className='jahr';j.style.setProperty('--c',g.farbe);j.innerHTML=`${g.jahrText||g.jahr}<small>${g.ort}</small>`;
  const k=document.createElement('button');k.className='karte';k.type='button';k.style.setProperty('--c',g.farbe);k.setAttribute('aria-label',g.titel+' – vergrößern');k.lang='de';
  k.innerHTML=`<img src="${g.bild}" alt=""><span class="txt"><b>${g.titel}</b></span>`;
  const l=document.createElementNS(NS,'line');l.setAttribute('stroke',g.farbe);l.setAttribute('stroke-width','3');l.style.filter='drop-shadow(0 0 4px '+g.farbe+')';svg.appendChild(l);
- strahl.append(p,j,k);return {g,p,j,k,l};
+ bahn.append(p,j,k);return {g,p,j,k,l};
 });
 function setz(e,o){for(const a in o)e.style[a]=o[a]+'px';}
+let hoch=false;
 function anordnen(){
- const W=strahl.clientWidth,hoch=W<780;strahl.classList.toggle('hoch',hoch);
- marken.forEach(([y,m])=>m.style.display=hoch?'none':'');
+ dyn.forEach(e=>e.remove());dyn=[];
+ const W=strahl.clientWidth;hoch=W<780;strahl.classList.toggle('hoch',hoch);srahmen.classList.toggle('hoch',hoch);
+ ep.forEach(d=>d.style.display=hoch?'none':'');
  if(hoch){
+  bahn.style.width='';
   const x=24,cw=Math.min(380,W-x-46);let y=14;
   teile.forEach(t=>{t.k.style.width=cw+'px';setz(t.p,{left:x,top:y+12});setz(t.j,{left:x+28,top:y});setz(t.k,{left:x+28,top:y+34});
    t.l.setAttribute('x1',0);t.l.setAttribute('y1',0);t.l.setAttribute('x2',0);t.l.setAttribute('y2',0);
    y+=34+t.k.offsetHeight+28;});
-  setz(linie,{left:x,top:0,height:y,width:6});linie.style.width='6px';
-  vorher.style.display='none';setz(heute,{left:x+28,top:y+4});strahl.style.height=(y+30)+'px';return;
+  setz(linie,{left:x,top:0,height:y,width:6});
+  vorher.style.display='none';setz(heute,{left:x+28,top:y+4});bahn.style.height=(y+30)+'px';strahl.style.height=(y+30)+'px';pfeile();return;
  }
- strahl.style.height='';vorher.style.display='';
- const H=strahl.clientHeight,ly=H/2,pad=56,cw=210,gap=14;
- linie.style.height='';setz(linie,{left:pad-20,top:ly,width:W-2*pad+20});
- setz(vorher,{left:0,top:ly+14});setz(heute,{left:W-48,top:ly+14});
- const X=y=>pad+(y-Y0)/(Y1-Y0)*(W-2*pad);
- marken.forEach(([y,m])=>setz(m,{left:X(y),top:ly}));
- // Karten abwechselnd oben/unten, ohne Überlappung
- const seiten=[[],[]];
- teile.forEach((t,i)=>{t.x=X(t.g.jahr);t.oben=i%2===0;t.k.style.width=cw+'px';seiten[t.oben?0:1].push(t);});
- seiten.forEach(liste=>{
-  liste.forEach((t,i)=>{t.left=Math.max(0,Math.min(W-cw,t.x-cw/2));if(i&&t.left<liste[i-1].left+cw+gap)t.left=liste[i-1].left+cw+gap;});
-  for(let i=liste.length-1;i>=0;i--){const max=i===liste.length-1?W-cw:liste[i+1].left-cw-gap;if(liste[i].left>max)liste[i].left=max;}
+ strahl.style.height='';bahn.style.height='';vorher.style.display='';
+ const H=strahl.clientHeight,ly=Math.round(H/2)-6,pad=110,cw=210,PX=2.5,MIN=125,LUECKE=500,BRUCH=190;
+ // Ankerpunkte (Jahr, x): maßstabsgetreu, aber mit Mindestabstand und gestauchten Lücken
+ const A=[],brueche=[];
+ let y0=Math.floor((G[0].jahr-50)/100)*100;A.push([y0,pad]);
+ const xs=[];
+ G.forEach((g,i)=>{
+  let [ly0,lx0]=A[A.length-1];
+  if(i>0&&g.jahr-G[i-1].jahr>LUECKE){
+   const ya=G[i-1].jahr+80,xa=lx0+(ya-ly0)*PX;A.push([ya,xa]);
+   const yb=g.jahr-80,xb=xa+BRUCH;A.push([yb,xb]);brueche.push([ya,yb,xa,xb]);[ly0,lx0]=[yb,xb];
+  }
+  let x=lx0+(g.jahr-ly0)*PX;if(i>0)x=Math.max(x,xs[i-1]+MIN);
+  xs.push(x);A.push([g.jahr,x]);
  });
+ {let [ly0,lx0]=A[A.length-1];const last=G[G.length-1].jahr;
+  if(HEUTE-last>LUECKE){const ya=last+80,xa=lx0+(ya-ly0)*PX;A.push([ya,xa]);const yb=HEUTE-80,xb=xa+BRUCH;A.push([yb,xb]);brueche.push([ya,yb,xa,xb]);[ly0,lx0]=[yb,xb];}
+  A.push([HEUTE,Math.max(lx0+(HEUTE-ly0)*PX,xs[xs.length-1]+MIN)]);}
+ let breite=A[A.length-1][1]+pad;
+ if(breite<W){const f=(W-2*pad)/(breite-2*pad);A.forEach(a=>a[1]=pad+(a[1]-pad)*f);brueche.forEach(b=>{b[2]=pad+(b[2]-pad)*f;b[3]=pad+(b[3]-pad)*f;});breite=W;}
+ const X=y=>{if(y<=A[0][0])return A[0][1]-(A[0][0]-y)*PX;for(let k=1;k<A.length;k++){if(y<=A[k][0]){const[a0,b0]=A[k-1],[a1,b1]=A[k];return a1===a0?b1:b0+(y-a0)/(a1-a0)*(b1-b0);}}return A[A.length-1][1];};
+ bahn.style.width=breite+'px';
+ setz(linie,{left:pad-60,top:ly,width:X(HEUTE)-pad+60});linie.style.height='';
+ setz(vorher,{left:pad-100,top:ly+14});setz(heute,{left:X(HEUTE)+22,top:ly+14});
+ // Jahrhundert-Marken, nicht in den gestauchten Lücken
+ const imBruch=y=>brueche.some(b=>y>b[0]-30&&y<b[1]+30);
+ for(let y=Math.ceil(A[0][0]/100)*100;y<=HEUTE-15;y+=100){if(imBruch(y))continue;
+  const m=document.createElement('div');m.className='marke';m.innerHTML='<span>'+jahrName(y)+'</span>';bahn.appendChild(m);setz(m,{left:X(y),top:ly});dyn.push(m);}
+ brueche.forEach(b=>{const d=document.createElement('div');d.className='bruch';d.innerHTML='<b>≈</b><span>'+(Math.round((b[1]-b[0]+160)/100)*100)+' Jahre später …</span>';bahn.appendChild(d);setz(d,{left:(b[2]+b[3])/2,top:ly});dyn.push(d);});
+ // Epochen-Bänder oben
+ EPOCHEN.forEach((e,k)=>{const a=Math.max(e[0],A[0][0]),z=Math.min(e[1],HEUTE);const d=ep[k];
+  if(a>=z){d.style.display='none';return;}d.style.display='';const xa=Math.max(pad-60,X(a)),xz=Math.min(X(z),X(HEUTE));setz(d,{left:xa,top:0,width:Math.max(0,xz-xa)});});
+ // Karten abwechselnd oben/unten, senkrecht über ihrem Jahr
+ teile.forEach((t,i)=>{t.x=xs[i];t.oben=i%2===0;t.k.style.width=cw+'px';});
  teile.forEach(t=>{
-  const kh=t.k.offsetHeight,abst=t.oben?100:116,jh=t.j.offsetHeight;
+  const kh=t.k.offsetHeight,abst=t.oben?88:100,jh=t.j.offsetHeight,left=t.x-cw/2;
   const top=t.oben?ly-abst-kh:ly+abst;
-  setz(t.k,{left:t.left,top});setz(t.p,{left:t.x,top:ly});
+  setz(t.k,{left,top});setz(t.p,{left:t.x,top:ly});
   setz(t.j,{left:t.x,top:t.oben?ly-18-jh:ly+34});
-  t.l.setAttribute('x1',t.x);t.l.setAttribute('y1',t.oben?ly-22-jh:ly+38+jh);t.l.setAttribute('x2',t.left+cw/2);t.l.setAttribute('y2',t.oben?top+kh:top);
+  t.l.setAttribute('x1',t.x);t.l.setAttribute('y1',t.oben?ly-22-jh:ly+38+jh);t.l.setAttribute('x2',t.x);t.l.setAttribute('y2',t.oben?top+kh:top);
  });
+ pfeile();
 }
+function pfeile(){const max=strahl.scrollWidth-strahl.clientWidth;pl.hidden=hoch||strahl.scrollLeft<=4;pr.hidden=hoch||strahl.scrollLeft>=max-4;}
+strahl.addEventListener('scroll',pfeile,{passive:true});
+pl.onclick=()=>strahl.scrollBy({left:-strahl.clientWidth*0.7,behavior:'smooth'});
+pr.onclick=()=>strahl.scrollBy({left:strahl.clientWidth*0.7,behavior:'smooth'});
+strahl.addEventListener('wheel',e=>{if(hoch)return;if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&strahl.scrollWidth>strahl.clientWidth){strahl.scrollLeft+=e.deltaY;e.preventDefault();}},{passive:false});
 const karten=teile.map(t=>t.k);
 
 const gross=document.getElementById('gross'),dunkel=document.getElementById('dunkel');
@@ -236,7 +288,7 @@ karten.forEach((k,i)=>{
 if(maus){gross.addEventListener('mouseenter',()=>clearTimeout(zuTimer));gross.addEventListener('mouseleave',spaeterZu);}
 dunkel.addEventListener('click',zu);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!fenster.hidden)schliesse();else zu();}});
-addEventListener('resize',()=>{zu();anordnen();});addEventListener('scroll',()=>{if(!maus)return;zu();},{passive:true});
+addEventListener('resize',()=>{zu();anordnen();});strahl.addEventListener('scroll',()=>{if(maus)zu();},{passive:true});addEventListener('scroll',()=>{if(!maus)return;zu();},{passive:true});
 if(!maus)document.getElementById('hinweis').textContent='Tippe eine Geschichte an, dann auf „Geschichte ansehen“.';
 anordnen();addEventListener('load',anordnen);
 // Hintergrund: mathematische Zeichen
