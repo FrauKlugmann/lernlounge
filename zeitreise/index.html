@@ -82,7 +82,7 @@ html,body{margin:0;min-height:100%;background:#0b0820;color:#fff;font-family:"Po
   <div class="titel"><h1>Mathe-Zeitreise</h1><p>Spannende Geschichten aus der Mathematik</p></div>
   <div></div>
  </div>
- <p class="hinweis" id="hinweis">Fahr mit der Maus über eine Geschichte oder tippe sie an.</p>
+ <p class="hinweis" id="hinweis">Fahr mit der Maus über eine Geschichte. Mit dem Mausrad oder den Pfeilen reist du durch die Zeit.</p>
  <div class="strahl" id="strahl"></div>
  <div class="fuss">Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</div>
 </div>
@@ -289,7 +289,7 @@ if(maus){gross.addEventListener('mouseenter',()=>clearTimeout(zuTimer));gross.ad
 dunkel.addEventListener('click',zu);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!fenster.hidden)schliesse();else zu();}});
 addEventListener('resize',()=>{zu();anordnen();});strahl.addEventListener('scroll',()=>{if(maus)zu();},{passive:true});addEventListener('scroll',()=>{if(!maus)return;zu();},{passive:true});
-if(!maus)document.getElementById('hinweis').textContent='Tippe eine Geschichte an, dann auf „Geschichte ansehen“.';
+if(!maus)document.getElementById('hinweis').textContent=(innerWidth<780?'Tippe eine Geschichte an, dann auf „Geschichte ansehen“.':'Wische nach links und rechts durch die Zeit und tippe eine Geschichte an.');
 anordnen();addEventListener('load',anordnen);
 // Hintergrund: mathematische Zeichen
 const Z=['π','e','∑','√','∞','%','÷','×','=','≙','∠','△','□','x²','∫','½','¾','0','1','7','42','sin','≈','±','∆','φ','∡','○','f(x)','ⁿ'];
