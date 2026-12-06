@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spickzettel · Tangenten</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#000;font:17px/1.4 Arial,Helvetica,sans-serif;padding:16px}
+.wrap{max-width:1000px;margin:0 auto}
+.kopf{background:#B3261E;color:#fff;text-align:center;padding:10px 12px 12px;border-radius:4px}
+.kopf small{display:block;font-size:13px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;opacity:.92}
+.kopf h1{margin:2px 0 0;font-size:28px}
+.spalten{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+@media(max-width:700px){.spalten{grid-template-columns:1fr}}
+.box{border:2px solid #B3261E;border-radius:4px;break-inside:avoid}
+.box h2{margin:0;background:#FBE3E1;font-size:17px;padding:6px 10px;border-bottom:2px solid #B3261E}
+.in{padding:8px 10px}
+.in p{margin:.3em 0}
+.pille{display:inline-block;border-radius:999px;padding:3px 12px;font-weight:700;border:2px solid currentColor;margin:2px 0}
+.pf{color:#E65100}.pw{color:#6A1B9A}.pp{color:#000}
+.pfeil{font-weight:700;margin:0 .3em}
+.merk.xy .pf,.merk.xy .pw{font-weight:700}
+.spw{display:flex;justify-content:center;align-items:flex-start;gap:4px;flex-wrap:wrap}
+.sp1{display:inline-flex;flex-direction:column;align-items:center}
+.lab{font-size:14px;font-weight:700;line-height:1.15;margin-top:2px;text-align:center}
+.punkt{font-size:19px;padding:4px 16px 4px}
+.kk{display:inline-flex;flex-direction:column;align-items:center;vertical-align:top}
+.kk b{font-size:19px}
+.kk .lab{font-size:12.5px;white-space:nowrap}
+.spw .pfeil{margin-top:6px}
+
+.graue{background:#F2F2F2;border-radius:6px;padding:6px 10px;font-weight:700;text-align:center;margin:.4em 0}
+.merk{border:2px dashed #555;border-radius:6px;padding:5px 10px;margin:.5em 0}
+table{border-collapse:collapse;width:100%;font-size:16px}
+td,th{border:1.5px solid #000;padding:4px 6px;text-align:left;vertical-align:middle}
+th{background:#F2F2F2}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.1;margin:0 .1em;font-size:.95em}
+.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .12em}
+sup.x{font-size:.7em;vertical-align:.8em;display:inline-block;line-height:1}
+sup.x .fr{font-size:.95em}
+.f{color:#1565C0;font-weight:700}.d{color:#C62828;font-weight:700}
+.kette{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:16px}
+.kette span.k{border:1.5px solid #000;border-radius:6px;padding:3px 8px;background:#fff}
+.falle{margin-top:14px;border:2px dashed #B3261E;background:#fff8f7;border-radius:4px;padding:8px 12px}
+.falle h2{margin:0 0 4px;font-size:17px;color:#B3261E}
+.falle ul{margin:0;padding-left:1.2em}
+.svg{display:block;margin:4px auto;max-width:100%}
+.fuss{text-align:right;font-style:italic;color:#666;font-size:13px;margin-top:10px}
+.rot{color:#C62828;font-weight:700}.gr{color:#2E7D32;font-weight:700}.pk{color:#AD1457;font-weight:700}
+.bed{font-size:20px;text-align:center;margin:.3em 0}.bed b{color:#C62828}
+.kern{border:2px solid #00838F;background:#E6F4F5;border-radius:6px;padding:6px 10px;margin:.4em 0;font-size:17px}
+.ast{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;font-size:15px;margin:.4em 0}
+.ast div{border:1.5px solid #000;border-radius:6px;padding:4px}
+.ast .e{font-weight:700;margin-top:3px}
+ol.schema{margin:.2em 0 .4em;padding-left:1.3em}ol.schema li{margin:.15em 0}
+.bsp{font-size:15px;background:#F7F7F7;border-radius:6px;padding:6px 10px;line-height:1.5}
+.cas{font:15px "Courier New",monospace;background:#F2F4F7;border:1px solid #999;border-radius:4px;padding:2px 6px}
+.vzt{width:auto;margin:.4em 0;font-size:15px}.vzt td,.vzt th{text-align:center;padding:3px 8px}.vzt th{text-align:left}
+.ue td{font-size:15px}.ue td:first-child{white-space:nowrap}
+.ast .e{border:none;padding:0}
+.t{color:#E65100;font-weight:700}.v{color:#6A1B9A;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="kopf"><small>Spickzettel · Differentialrechnung</small><h1>Tangenten</h1></div>
+
+<div class="spalten">
+<div>
+  <section class="box"><h2>Tangente im Punkt P</h2><div class="in">
+    <div class="kern">Der Anstieg des Graphen in P ist der <b>Anstieg der Tangente</b> in P:</div>
+    <div class="bed"><b>m = f′(x₀)</b></div>
+    <svg class="svg" id="g1" width="230"></svg>
+    <div class="graue"><span class="f">f(x) = x³ − 3x + 2</span> &emsp; <span class="t">t(x) = 9x − 14</span><br>Gerade: y = <span class="t">m</span> · x + n &emsp; Berührpunkt <span class="v">P(x₀ | f(x₀))</span></div>
+  </div></section>
+
+  <section class="box" style="margin-top:14px"><h2>Tangentengleichung in 4 Schritten</h2><div class="in">
+    <ol class="schema">
+      <li><u>Berührpunkt berechnen</u>: f(x₀) → P(x₀ | f(x₀))</li>
+      <li><u>Anstieg berechnen</u>: <span class="rot">m = f′(x₀)</span></li>
+      <li><u>n berechnen</u>: P und m in <span class="rot">y = m · x + n</span> einsetzen</li>
+      <li><u>Tangentengleichung angeben</u>: t(x) = m · x + n</li>
+    </ol>
+    <div class="bsp"><b>Beispiel:</b> f(x) = x² − 4x + 5 an der Stelle x₀ = 3<br>
+      1. f(3) = 9 − 12 + 5 = 2 → P(3 | 2)<br>
+      2. f′(x) = 2x − 4 → m = f′(3) = 2<br>
+      3. 2 = 2 · 3 + n &nbsp;| − 6 → n = −4<br>
+      4. <b>t(x) = 2x − 4</b></div>
+    <p style="font-size:15px;margin-top:6px">Kontrolle mit dem CAS: <span class="cas">tanLine(f(x), x, 3)</span> – <span class="rot">nur Kontrolle, kein Rechenweg!</span></p>
+  </div></section>
+</div>
+
+<div>
+  <section class="box"><h2>Punkte mit vorgegebenem Anstieg</h2><div class="in">
+    <ol class="schema">
+      <li><u>Ableitung bilden</u>: f′(x)</li>
+      <li><u>Gleichung lösen</u>: <span class="rot">f′(x) = m</span> → x₁, x₂ …</li>
+      <li><u>Funktionswerte berechnen</u>: f(x₁), f(x₂) …</li>
+      <li><u>Punkte angeben</u>: P₁(… | …), P₂(… | …)</li>
+    </ol>
+    <div class="bsp"><b>Beispiel:</b> f(x) = x³ − 3x + 2, Anstieg 9<br>
+      3x² − 3 = 9 &nbsp;| + 3 → 3x² = 12 &nbsp;| : 3 → x² = 4 &nbsp;| √ → x₁ = −2 ; x₂ = 2<br>
+      <b>P₁(−2 | 0) &nbsp; P₂(2 | 4)</b></div>
+    <div class="ast">
+      <div>m = 0<div class="e">waagerechte Tangente → Extremstellen</div></div>
+      <div>parallel zu g<div class="e">f′(x) = Anstieg von g</div></div>
+      <div>keine Lösung<div class="e">kein solcher Punkt</div></div>
+    </div>
+  </div></section>
+
+  <section class="box" style="margin-top:14px"><h2>Im Sachzusammenhang</h2><div class="in">
+    <table class="ue">
+      <tr><th>Steigung in %</th><td>m = 0,3 → <b>30 %</b> (30 m Höhe auf 100 m)<br><span style="font-size:14px">Einheiten von x und y beachten! z. B. x in km, y in 100 m: m = 3 → 300 m auf 1000 m → 30 %</span></td></tr>
+      <tr><th>Steigungswinkel</th><td><b>tan α = m</b> → α = tan⁻¹(m)<br>m = 1 → α = 45°</td></tr>
+      <tr><th>Punktprobe</th><td>Liegt Q(6 | 2) auf t? → t(6) ausrechnen und mit 2 vergleichen</td></tr>
+    </table>
+  </div></section>
+</div>
+</div>
+
+<div class="falle"><h2>Achtung, Falle:</h2><ul>
+  <li>Die Tangente <b>berührt</b> den Graphen in P – sie kann ihn aber an einer <b>anderen Stelle schneiden</b>.</li>
+  <li>Nicht jeder Anstieg kommt vor: Hat <b>f′(x) = m keine Lösung</b>, gibt es keinen solchen Punkt.</li>
+  <li>Stelle x₀ und Funktionswert f(x₀) nicht verwechseln: In m = f′(x₀) setzt man die <b>Stelle</b> ein.</li>
+  <li>Bei negativen Zahlen Klammern setzen: f′(−2) = 3 · (−2)² − 3 = 9</li>
+</ul></div>
+
+<p class="fuss">Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</p>
+</div>
+<script>
+{
+function sys(id,x0,x1,y0,y1,u,teile){const W=(x1-x0)*u+40,H=(y1-y0)*u+36,X=x=>20+(x-x0)*u,Y=y=>18+(y1-y)*u;const el=document.getElementById(id);el.setAttribute("viewBox","0 0 "+W+" "+H);
+  let s="";for(let x=x0;x<=x1;x++)s+=`<line x1="${X(x)}" y1="${Y(y1)}" x2="${X(x)}" y2="${Y(y0)}" stroke="#e4e4e4"/>`;for(let y=y0;y<=y1;y++)s+=`<line x1="${X(x0)}" y1="${Y(y)}" x2="${X(x1)}" y2="${Y(y)}" stroke="#e4e4e4"/>`;
+  s+=`<line x1="${X(x0)}" y1="${Y(0)}" x2="${X(x1)+10}" y2="${Y(0)}" stroke="#000" stroke-width="1.4"/><path d="M${X(x1)+14} ${Y(0)} l-8 -4 v8z"/><line x1="${X(0)}" y1="${Y(y0)}" x2="${X(0)}" y2="${Y(y1)-10}" stroke="#000" stroke-width="1.4"/><path d="M${X(0)} ${Y(y1)-14} l-4 8 h8z"/>`;
+  s+=`<clipPath id="c${id}"><rect x="${X(x0)}" y="${Y(y1)}" width="${(x1-x0)*u}" height="${(y1-y0)*u}"/></clipPath>`;
+  const kurve=(f,c,w=3)=>{let d="";for(let k=0;k<=240;k++){const x=x0+(x1-x0)*k/240;d+=(d?"L":"M")+X(x).toFixed(1)+" "+Y(Math.max(y0-2,Math.min(y1+2,f(x)))).toFixed(1);}return `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" clip-path="url(#c${id})"/>`;};
+  const st='stroke="#fff" stroke-width="4" paint-order="stroke"';let L="";for(let x=x0;x<=x1;x++)if(x)L+=`<text x="${X(x)}" y="${Y(0)+15}" font-size="11" text-anchor="middle" ${st}>${String(x).replace("-","−")}</text>`;
+  for(let y=y0;y<=y1;y++)if(y&&y%teile===0)L+=`<text x="${X(0)-5}" y="${Y(y)+4}" font-size="11" text-anchor="end" ${st}>${String(y).replace("-","−")}</text>`;
+  return{X,Y,kurve,setz:t=>el.innerHTML=s+t+L};}
+const f=x=>x*x*x-3*x+2;
+const A=sys("g1",-3,3,-4,7,22,2);
+A.setz(A.kurve(f,"#1565C0")+A.kurve(x=>9*x-14,"#E65100",2.5)
+ +`<circle cx="${A.X(2)}" cy="${A.Y(4)}" r="5" fill="#6A1B9A"/><text x="${A.X(2)-9}" y="${A.Y(4)+20}" font-size="13" font-weight="bold" fill="#6A1B9A" text-anchor="end" stroke="#fff" stroke-width="4" paint-order="stroke">P(2 | 4)</text>`
+ +`<text x="${A.X(-2.75)}" y="${A.Y(5.9)}" font-size="16" font-weight="bold" fill="#1565C0">f</text><text x="${A.X(0.9)}" y="${A.Y(-3.2)}" font-size="16" font-weight="bold" fill="#E65100">t</text>`);
+}
+</script>
+<script src="../../fortschritt.js"></script>
+</body>
+</html>

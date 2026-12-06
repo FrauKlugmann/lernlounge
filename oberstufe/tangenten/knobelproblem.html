@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Knobelproblem · Das Kurvenlicht</title>
+<style>
+:root{color-scheme:light;--t:#0A7F8C;--td:#075E68;--tl:#DFF5F6;--gold:#E0A100;--ok:#2E7D32;--rot:#C62828}
+*{box-sizing:border-box}
+html{background:#fff}
+body{margin:0;background:#fff;color:#000;font-family:Arial,"Liberation Sans",Helvetica,sans-serif;font-size:18px;line-height:1.45;padding:14px 16px 28px}
+[hidden]{display:none!important}
+.wrap{max-width:900px;margin:0 auto}
+.oben{display:flex;justify-content:space-between;align-items:center;gap:.6em;flex-wrap:wrap;font-size:.8em;color:#5a5a5a;margin-bottom:.4em}
+.oben a{color:var(--td);font-weight:700;text-decoration:none;border:1.5px solid var(--t);border-radius:999px;padding:.25em .8em;background:var(--tl)}
+.kopf{background:var(--t);color:#fff;text-align:center;padding:.5em .6em .6em;border-radius:10px 10px 0 0}
+.kopf small{display:block;letter-spacing:.08em;text-transform:uppercase;font-size:.7em;font-weight:700;opacity:.95}
+.kopf h1{margin:.1em 0 0;font-size:1.55em}
+.karte{border:2px solid var(--t);border-top:none;padding:.8em .9em 1em}
+.karte+.karte,.block{margin-top:.9em}
+.block{border:2px solid var(--t);border-radius:10px;overflow:hidden}
+.block>h2{margin:0;font-size:1em;background:var(--tl);border-bottom:2px solid var(--t);padding:.35em .8em;display:flex;justify-content:space-between;align-items:center;gap:.6em}
+.block>div{padding:.7em .9em .9em}
+.story{display:grid;grid-template-columns:auto 1fr;gap:.9em;align-items:start}
+.story svg.fuchs{width:92px;height:auto}
+.story p{margin:.25em 0}
+.sprech{font:inherit;font-size:.9em;border:1.5px solid var(--t);background:#fff;color:var(--td);border-radius:999px;padding:.2em .8em;cursor:pointer;font-weight:700}
+.f{font-style:italic}.handys{display:flex;gap:1.2em;flex-wrap:wrap;justify-content:center;margin:.9em 0 .3em}
+.handy{width:230px;border:3px solid #222;border-radius:22px;padding:.7em .8em .9em;background:#fff}
+.handy .uhr{font-weight:700;font-size:1.25em;text-align:center}
+.handy .spiel{text-align:center;font-size:.8em;color:#444;margin:.1em 0 .5em}
+.balken{height:22px;border:2px solid var(--td);border-radius:999px;overflow:hidden;background:#fff}
+.balken i{display:block;height:100%;width:0;background:var(--t);transition:width 1.6s ease}
+.handy .proz{text-align:center;font-weight:700;font-size:1.3em;margin-top:.25em}
+.plus{text-align:center;font-weight:700;color:var(--td);margin:.2em 0 0}
+.frage{font-weight:700;font-size:1.1em;background:#FFF6D6;border-left:6px solid var(--gold);padding:.45em .7em;margin:.8em 0 0}
+.zeile{display:flex;align-items:center;gap:.5em;flex-wrap:wrap;margin:.55em 0}
+.zeile label{flex:1 1 15em}
+.ein{font:inherit;height:1.9em;width:5.2em;text-align:center;border:1.5px solid #000;border-radius:0;background:#fff;color:#000;padding:0 .2em}
+.ein.kurz{width:3em}
+.ein.satz{width:100%;text-align:left;padding:0 .5em}
+.ein:focus{outline:none;background:#FFF3B0}
+.ok{border-color:var(--ok)!important;background:#E5F4E6!important;border-width:2.5px!important}
+.gelb{border-color:#B58900!important;background:#FFF3B0!important;border-width:2.5px!important}
+.rot{border-color:var(--rot)!important;background:#FDE7E7!important;border-width:2.5px!important}
+.wahl button{font:inherit;min-width:4.5em;height:1.9em;border:1.5px solid #000;background:#fff;cursor:pointer;margin-right:.4em}
+.wahl button.an{background:var(--tl);border-color:var(--t);border-width:2.5px;font-weight:700}
+.knopf{font:inherit;font-weight:700;border:none;border-radius:8px;padding:.5em 1.1em;cursor:pointer;background:var(--t);color:#fff}
+.knopf.hell{background:#fff;color:var(--td);border:2px solid var(--t)}
+.knopf.klein{font-size:.8em;padding:.3em .8em}
+.knopf:disabled{opacity:.45;cursor:default}
+.meld{font-weight:700;margin:.5em 0 0;min-height:1.4em}
+.tipp{border:1.5px dashed var(--t);border-radius:8px;padding:.45em .7em;margin:.5em 0;background:#fff}
+.tipp b{color:var(--td)}
+.pokalinfo{font-size:.85em;font-weight:400;color:#333}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .2em;line-height:1.15}
+.frac span:first-child{border-bottom:2px solid currentColor;padding:0 .25em .1em}
+.frac span:last-child{padding-top:.1em}
+.sieg{text-align:center;position:relative;overflow:hidden}
+.sieg svg{width:110px;height:auto}
+.sieg h3{margin:.2em 0;font-size:1.35em}
+.sieg p{margin:.3em 0}
+.konf{position:absolute;top:-12px;width:9px;height:14px;opacity:0}
+@media (prefers-reduced-motion:no-preference){
+  .konf{animation:fall 2.6s ease-in forwards}
+  .sieg svg{animation:hops .7s ease-out 2}
+}
+@keyframes fall{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(330px) rotate(540deg)}}
+@keyframes hops{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.lsg{color:var(--rot)}
+.lsg h3{margin:.7em 0 .2em;font-size:1em;color:#000}
+.lsg p{margin:.3em 0}
+.lsg .abk{color:var(--td);border:1.5px dashed var(--t);border-radius:8px;padding:.4em .7em;margin-top:.7em}
+.unten{display:flex;justify-content:space-between;align-items:center;gap:.6em;flex-wrap:wrap;margin-top:1em}
+.fuss{text-align:right;font-size:.75em;color:#444;margin-top:1.2em}
+.bild{margin:.9em 0 .3em;text-align:center}.bild svg{max-width:100%;height:auto}
+.bild text{font-family:Arial,Helvetica,sans-serif}
+.zettel{display:flex;gap:.8em;flex-wrap:wrap;justify-content:center}
+.zettel>div{border:2px solid #222;border-radius:10px;padding:.5em .8em;min-width:8.5em;background:#fff;text-align:center}
+.zettel b{display:block}.zettel .w{font-size:1.3em;font-weight:700}
+.zettel small{display:block;color:#444}
+.tab{border-collapse:collapse;margin:0 auto}.tab th,.tab td{border:1.5px solid #000;padding:.3em .8em;text-align:center}.tab th{background:#E6E6E6}
+.wahl{display:inline-flex;flex-wrap:wrap;gap:.3em}.wahl button{margin-right:0;padding:0 .7em}
+@media (max-width:560px){.story{grid-template-columns:1fr}.story svg.fuchs{width:70px}}
+@media print{.knopf,.sprech,.oben a,.unten{display:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="oben">
+  <a href="../index.html">← Lern-Lounge</a>
+  <span>Emil-Petri-Schule Arnstadt</span>
+</div>
+
+<div class="kopf">
+  <small>Knobelproblem der Woche · Mathematik 11 <span style="text-transform:none">gA</span> · Differentialrechnung · Tangenten</small>
+  <h1>Das Kurvenlicht</h1>
+</div>
+
+<div class="karte">
+  <div class="story">
+    <svg viewBox="0 0 120 120" width="110" aria-hidden="true"><rect x="10" y="10" width="100" height="100" rx="14" fill="#0f1a2b"/><path d="M20 100 Q60 95 100 30" fill="none" stroke="#9aa5b1" stroke-width="10"/><path d="M38 92 L95 70 L95 95Z" fill="#fff59d" opacity=".5"/><rect x="26" y="88" width="16" height="9" rx="2" fill="#E8701A"/></svg>
+    <div>
+      <p id="storytext">🦊 Der Fuchs fährt nachts mit dem Auto die kurvige Bergstraße hinauf. Von oben gesehen verläuft die Straße entlang <b>s(x) = 0,05x²</b> (x und s(x) in 10 m). Die Scheinwerfer leuchten immer genau in Richtung der <b>Tangente</b>. Neben der Straße liegt seine Hütte im Punkt <b>Q(10 | 3,2)</b>. Der Fuchs fährt von x = 0 aus nach rechts und will wissen, wann seine Scheinwerfer die Hütte zum ersten Mal erfassen – dann kann er schon mal die Lichthupe für seine Freunde drücken.</p>
+    </div>
+  </div>
+  <div class="bild"><svg viewBox="0 0 640 280" role="img" aria-label="Blick von oben auf die Bergstraße bei Nacht">
+<rect x="0" y="0" width="640" height="280" rx="14" fill="#0f1a2b"/>
+<g fill="#fff" opacity=".7"><circle cx="520" cy="30" r="1.5"/><circle cx="580" cy="60" r="1"/><circle cx="470" cy="70" r="1.2"/><circle cx="600" cy="20" r="1"/></g>
+<path d="M40.0 250.0 L44.6 250.0 L49.2 249.9 L53.8 249.8 L58.4 249.7 L63.0 249.6 L67.6 249.4 L72.2 249.1 L76.8 248.8 L81.4 248.5 L86.0 248.2 L90.6 247.8 L95.2 247.4 L99.8 247.0 L104.4 246.5 L109.0 245.9 L113.6 245.4 L118.2 244.8 L122.8 244.2 L127.4 243.5 L132.0 242.8 L136.6 242.1 L141.2 241.3 L145.8 240.5 L150.4 239.6 L155.0 238.8 L159.6 237.8 L164.2 236.9 L168.8 235.9 L173.4 234.9 L178.0 233.8 L182.6 232.7 L187.2 231.6 L191.8 230.4 L196.4 229.2 L201.0 227.9 L205.6 226.7 L210.2 225.4 L214.8 224.0 L219.4 222.6 L224.0 221.2 L228.6 219.7 L233.2 218.2 L237.8 216.7 L242.4 215.2 L247.0 213.6 L251.6 211.9 L256.2 210.2 L260.8 208.5 L265.4 206.8 L270.0 205.0 L274.6 203.2 L279.2 201.3 L283.8 199.4 L288.4 197.5 L293.0 195.6 L297.6 193.6 L302.2 191.5 L306.8 189.4 L311.4 187.3 L316.0 185.2 L320.6 183.0 L325.2 180.8 L329.8 178.6 L334.4 176.3 L339.0 173.9 L343.6 171.6 L348.2 169.2 L352.8 166.8 L357.4 164.3 L362.0 161.8 L366.6 159.3 L371.2 156.7 L375.8 154.1 L380.4 151.4 L385.0 148.8 L389.6 146.0 L394.2 143.3 L398.8 140.5 L403.4 137.7 L408.0 134.8 L412.6 131.9 L417.2 129.0 L421.8 126.0 L426.4 123.0 L431.0 119.9 L435.6 116.9 L440.2 113.8 L444.8 110.6 L449.4 107.4 L454.0 104.2 L458.6 100.9 L463.2 97.6 L467.8 94.3 L472.4 91.0 L477.0 87.5 L481.6 84.1 L486.2 80.6 L490.8 77.1 L495.4 73.6 L500.0 70.0 L504.6 66.4 L509.2 62.7 L513.8 59.0 L518.4 55.3 L523.0 51.5 L527.6 47.8 L532.2 43.9 L536.8 40.0 L541.4 36.1 L546.0 32.2 L550.6 28.2 L555.2 24.2 L559.8 20.2 L564.4 16.1 L569.0 11.9 L573.6 7.8 L578.2 3.6 L582.8 -0.6 L587.4 -4.9 L592.0 -9.2 L596.6 -13.5 L601.2 -17.9 L605.8 -22.3 L610.4 -26.8 L615.0 -31.2 L619.6 -35.8 L624.2 -40.3 L628.8 -44.9 L633.4 -49.5 L638.0 -54.2" fill="none" stroke="#4a5568" stroke-width="22" stroke-linecap="round"/>
+<path d="M40.0 250.0 L44.6 250.0 L49.2 249.9 L53.8 249.8 L58.4 249.7 L63.0 249.6 L67.6 249.4 L72.2 249.1 L76.8 248.8 L81.4 248.5 L86.0 248.2 L90.6 247.8 L95.2 247.4 L99.8 247.0 L104.4 246.5 L109.0 245.9 L113.6 245.4 L118.2 244.8 L122.8 244.2 L127.4 243.5 L132.0 242.8 L136.6 242.1 L141.2 241.3 L145.8 240.5 L150.4 239.6 L155.0 238.8 L159.6 237.8 L164.2 236.9 L168.8 235.9 L173.4 234.9 L178.0 233.8 L182.6 232.7 L187.2 231.6 L191.8 230.4 L196.4 229.2 L201.0 227.9 L205.6 226.7 L210.2 225.4 L214.8 224.0 L219.4 222.6 L224.0 221.2 L228.6 219.7 L233.2 218.2 L237.8 216.7 L242.4 215.2 L247.0 213.6 L251.6 211.9 L256.2 210.2 L260.8 208.5 L265.4 206.8 L270.0 205.0 L274.6 203.2 L279.2 201.3 L283.8 199.4 L288.4 197.5 L293.0 195.6 L297.6 193.6 L302.2 191.5 L306.8 189.4 L311.4 187.3 L316.0 185.2 L320.6 183.0 L325.2 180.8 L329.8 178.6 L334.4 176.3 L339.0 173.9 L343.6 171.6 L348.2 169.2 L352.8 166.8 L357.4 164.3 L362.0 161.8 L366.6 159.3 L371.2 156.7 L375.8 154.1 L380.4 151.4 L385.0 148.8 L389.6 146.0 L394.2 143.3 L398.8 140.5 L403.4 137.7 L408.0 134.8 L412.6 131.9 L417.2 129.0 L421.8 126.0 L426.4 123.0 L431.0 119.9 L435.6 116.9 L440.2 113.8 L444.8 110.6 L449.4 107.4 L454.0 104.2 L458.6 100.9 L463.2 97.6 L467.8 94.3 L472.4 91.0 L477.0 87.5 L481.6 84.1 L486.2 80.6 L490.8 77.1 L495.4 73.6 L500.0 70.0 L504.6 66.4 L509.2 62.7 L513.8 59.0 L518.4 55.3 L523.0 51.5 L527.6 47.8 L532.2 43.9 L536.8 40.0 L541.4 36.1 L546.0 32.2 L550.6 28.2 L555.2 24.2 L559.8 20.2 L564.4 16.1 L569.0 11.9 L573.6 7.8 L578.2 3.6 L582.8 -0.6 L587.4 -4.9 L592.0 -9.2 L596.6 -13.5 L601.2 -17.9 L605.8 -22.3 L610.4 -26.8 L615.0 -31.2 L619.6 -35.8 L624.2 -40.3 L628.8 -44.9 L633.4 -49.5 L638.0 -54.2" fill="none" stroke="#e2e8f0" stroke-width="2" stroke-dasharray="10 10"/>
+<g transform="translate(500.0,134.8)"><rect x="-14" y="-12" width="28" height="24" fill="#5d4037" stroke="#d7ccc8" stroke-width="2"/><path d="M-14 -12 L14 12 M14 -12 L-14 12" stroke="#d7ccc8" stroke-width="1.5"/><rect x="-4" y="-3" width="8" height="6" fill="#ffca28"/></g>
+<text x="522.0" y="139.8" fill="#ffe082" font-size="15" font-weight="bold">Hütte Q(10 | 3,2)</text>
+<g transform="translate(109.0,245.9) rotate(-6)"><rect x="-16" y="-8" width="32" height="16" rx="3" fill="#E8701A"/><rect x="3" y="-6" width="7" height="12" fill="#ffe0b2"/><circle cx="16" cy="-5" r="2.5" fill="#fff59d"/><circle cx="16" cy="5" r="2.5" fill="#fff59d"/></g>
+<path d="M127.0 245.9 L454.0 205.9 L454.0 255.9Z" fill="#fff59d" opacity=".18"/>
+<text x="20" y="268" fill="#90a4ae" font-size="13">Blick von oben · x und y in 10 m · Straße s(x) = 0,05x²</text>
+</svg></div>
+  <p class="frage">An welchem Punkt der Straße erfassen die Scheinwerfer die Hütte zum ersten Mal? Wie lautet die Gleichung der Tangente dort, und wie weit ist das Auto dann noch von der Hütte entfernt?</p>
+</div>
+
+<div class="block">
+  <h2><span>Deine Ergebnisse</span><span class="pokalinfo" id="pokalinfo"></span></h2>
+  <div id="haupt">
+    <div class="zeile"><label>Punkt auf der Straße: P(</label><span><input class="ein kurz" id="px" inputmode="decimal" autocomplete="off" aria-label="x-Koordinate"> | <input class="ein kurz" id="py" inputmode="decimal" autocomplete="off" aria-label="y-Koordinate"> )</span></div>
+    <div class="zeile"><label>Tangente dort: t(x) =</label><span><input class="ein kurz" id="tm" inputmode="decimal" autocomplete="off" aria-label="Anstieg m"> · x + <input class="ein kurz" id="tn" inputmode="decimal" autocomplete="off" aria-label="n"></span></div>
+    <div class="zeile"><label for="en">Entfernung vom Auto zur Hütte (auf ganze Meter gerundet):</label><span><input class="ein kurz" id="en" inputmode="decimal" autocomplete="off"> m</span></div>
+    <div class="zeile"><input class="ein satz" id="satz" placeholder="Antwortsatz" autocomplete="off" aria-label="Antwortsatz"></div>
+    <button class="knopf" id="pruef" type="button">Prüfen</button>
+    <p class="meld" id="meld" aria-live="polite"></p>
+  </div>
+</div>
+
+<div class="block">
+  <h2><span>Tipps vom Fuchs</span><button class="knopf klein" id="tippbtn" type="button">Tipp 1 zeigen (gratis)</button></h2>
+  <div id="tipps">
+    <p id="tipphinweis">Erst selbst knobeln! Der erste Tipp ist gratis. Auch mit ihm gibt es noch den Pokal in Gold.</p>
+    <div class="tipp" hidden><b>Tipp 1 (gratis):</b> Gesucht ist die Stelle x<sub>0</sub> auf der Straße, deren <b>Tangente durch Q</b> geht. Diese Stelle kennst du noch nicht – rechne mit x<sub>0</sub> als Variable.</div>
+    <div class="tipp" hidden><b>Tipp 2:</b> Allgemein: Berührpunkt P(x<sub>0</sub> | 0,05x<sub>0</sub>²) und Anstieg m = s′(x<sub>0</sub>) = 0,1x<sub>0</sub>.</div>
+    <div class="tipp" hidden><b>Tipp 3:</b> n durch Einsetzen von P: n = −0,05x<sub>0</sub>². Die Tangente ist also t(x) = 0,1x<sub>0</sub> · x − 0,05x<sub>0</sub>². Jetzt Q einsetzen: 3,2 = 0,1x<sub>0</sub> · 10 − 0,05x<sub>0</sub>².</div>
+    <div class="tipp" hidden><b>Tipp 4:</b> Die Gleichung hat zwei Lösungen (p-q-Formel oder CAS). Der Fuchs fährt von x = 0 nach rechts – welche Lösung kommt zuerst?</div>
+    <div class="tipp" hidden><b>Tipp 5:</b> Entfernung mit dem Satz des Pythagoras zwischen P und Q. Achtung: 1 Einheit = 10 m.</div>
+  </div>
+</div>
+
+<div class="block" id="siegblock" hidden>
+  <h2><span>Geschafft!</span></h2>
+  <div class="sieg" id="sieg">
+    <svg viewBox="0 0 120 120" width="110" aria-hidden="true"><path id="pk1" d="M35 20h50v25a25 25 0 0 1-50 0z" fill="#E0A100"/><path id="pk2" d="M35 28H20a14 14 0 0 0 15 20M85 28h15a14 14 0 0 1-15 20" fill="none" stroke="#E0A100" stroke-width="6"/><rect id="pk3" x="48" y="72" width="24" height="26" fill="#E0A100"/><rect x="36" y="98" width="48" height="10" rx="3" fill="#555"/></svg>
+    <h3 id="siegtitel"></h3>
+    <p id="siegtext"></p>
+    <p><b>Fuchs:</b> „Bei x = 4 Lichthupe – und meine Freunde in der Hütte wissen: Der Fuchs kommt, der Kakao kann warm gemacht werden!“</p>
+  </div>
+</div>
+
+<div class="block" id="bonusblock" hidden>
+  <h2><span>Zugabe für Unermüdliche ★★</span></h2>
+  <div>
+    <p>Die Gleichung hatte noch eine zweite Lösung. An dieser Stelle liegt die Hütte zwar auf der Tangente, aber <b>hinter</b> dem Auto. Dort leuchten die roten Rücklichter die Hütte an. An welcher Stelle x<sub>0</sub> ist das?</p>
+    <div class="zeile"><label for="zk">Rücklichter treffen die Hütte bei x<sub>0</sub> =</label><span><input class="ein kurz" id="zk" inputmode="decimal" autocomplete="off"></span></div>
+    <button class="knopf" id="pruef2" type="button">Prüfen</button>
+    <p class="meld" id="meld2" aria-live="polite"></p>
+  </div>
+</div>
+
+<div class="block" id="lsgblock" hidden>
+  <h2><span>Lösung mit Rechenweg</span><button class="knopf klein hell" id="lsgbtn" type="button">Lösung zeigen</button></h2>
+  <div class="lsg" id="lsg" hidden>
+    <h3>1. Tangente allgemein</h3>
+    <p>Berührpunkt P(x<sub>0</sub> | 0,05x<sub>0</sub>²) · Anstieg m = s′(x<sub>0</sub>) = 0,1x<sub>0</sub></p>
+    <p>0,05x<sub>0</sub>² = 0,1x<sub>0</sub> · x<sub>0</sub> + n &nbsp;→&nbsp; n = −0,05x<sub>0</sub>² &nbsp;→&nbsp; t(x) = 0,1x<sub>0</sub> · x − 0,05x<sub>0</sub>²</p>
+    <h3>2. Q(10 | 3,2) einsetzen</h3>
+    <p>3,2 = 0,1x<sub>0</sub> · 10 − 0,05x<sub>0</sub>² &nbsp;| · 20 &nbsp;→&nbsp; 64 = 20x<sub>0</sub> − x<sub>0</sub>² &nbsp;→&nbsp; x<sub>0</sub>² − 20x<sub>0</sub> + 64 = 0</p>
+    <p>p-q-Formel: x<sub>0</sub> = 10 ± √(100 − 64) = 10 ± 6 &nbsp;→&nbsp; x<sub>1</sub> = 4 ; x<sub>2</sub> = 16. Zuerst kommt x<sub>0</sub> = 4.</p>
+    <h3>3. Punkt und Tangente</h3>
+    <p>s(4) = 0,05 · 16 = 0,8 → P(4 | 0,8) · m = 0,4 · n = −0,8 → t(x) = 0,4x − 0,8 &nbsp;·&nbsp; Probe: t(10) = 4 − 0,8 = 3,2 ✓</p>
+    <h3>4. Entfernung</h3>
+    <p>d = √((10 − 4)² + (3,2 − 0,8)²) = √(36 + 5,76) = √41,76 ≈ 6,46 → 6,46 · 10 m ≈ 65 m</p>
+    <h3>Antwort</h3>
+    <p>Die Scheinwerfer erfassen die Hütte zum ersten Mal im Punkt P(4 | 0,8), also 40 m weiter in x-Richtung. Die Tangente ist t(x) = 0,4x − 0,8. Das Auto ist dann noch etwa 65 m von der Hütte entfernt.</p>
+    <div id="lsgbonus" hidden>
+      <h3>Zugabe</h3>
+      <p>Die zweite Lösung x<sub>0</sub> = 16: P(16 | 12,8), t(x) = 1,6x − 12,8, t(10) = 3,2 ✓. Die Hütte liegt bei x = 10, also hinter dem Auto → die Rücklichter treffen sie bei x<sub>0</sub> = 16.</p>
+    </div>
+  </div>
+</div>
+
+<div class="unten">
+  <button class="knopf klein hell" id="neu" type="button">Neu beginnen</button>
+  <span>
+    <input class="ein" id="code" style="width:7em" placeholder="Code" autocomplete="off" aria-label="Lehrer-Code" hidden>
+    <button class="knopf klein hell" id="lehrer" type="button">Lehrer</button>
+  </span>
+</div>
+
+<p class="fuss">Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</p>
+</div>
+
+<script>
+(function(){
+"use strict";
+var KEY="knobel-ga-tangenten-kurvenlicht";
+var SOLL={"px":{"t":"z","s":4,"tol":0},"py":{"t":"z","s":0.8,"tol":0},"tm":{"t":"z","s":0.4,"tol":0},"tn":{"t":"z","s":-0.8,"tol":0},"en":{"t":"z","s":65,"tol":0}}, SOLL2={"zk":{"t":"z","s":16,"tol":0}}, TMAX=5;
+var S={v:{},n:{},g:{},tipps:0,checks:0,fertig:false,pokal:null,bonus:false,frei:false,lsg:false};
+var $=function(id){return document.getElementById(id);};
+try{var a=JSON.parse(localStorage.getItem(KEY)||"null");if(a&&a.v){S=a;S.g=S.g||{};}}catch(e){}
+function merk(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function zahl(t){t=String(t||"").trim().replace(/\s/g,"").replace(/[−–]/g,"-").replace(",",".");if(t===""||isNaN(t))return null;return Number(t);}
+
+/* Balken füllen */
+setTimeout(function(){[].forEach.call(document.querySelectorAll(".balken i"),function(b){b.style.width=b.dataset.w+"%";});},250);
+
+/* Stern wird Malpunkt */
+$("satz").addEventListener("input",function(){if(this.value.indexOf("*")>=0)this.value=this.value.replace(/\*/g,"·");S.v.satz=this.value;merk();});
+
+/* Auswahl */
+[].forEach.call(document.querySelectorAll(".wahl"),function(w){[].forEach.call(w.children,function(b){b.addEventListener("click",function(){
+  if(w.dataset.fest)return;S.v[w.id]=b.dataset.v;zeigWahl();merk();});});});
+function zeigWahl(){[].forEach.call(document.querySelectorAll(".wahl"),function(w){[].forEach.call(w.children,function(b){b.classList.toggle("an",S.v[w.id]===b.dataset.v);});});}
+
+function pokalName(t){return t<=1?"Gold":(t<=3?"Silber":"Bronze");}
+function zeigPokalinfo(){
+  $("pokalinfo").textContent=S.fertig?("Pokal: "+S.pokal):("Möglicher Pokal: "+pokalName(S.tipps));
+}
+
+/* Tipps */
+function zeigTipps(){
+  var t=document.querySelectorAll("#tipps .tipp");
+  for(var i=0;i<t.length;i++)t[i].hidden=i>=S.tipps;
+  $("tipphinweis").hidden=S.tipps>0;
+  var b=$("tippbtn");
+  if(S.tipps>=TMAX){b.disabled=true;b.textContent="Alle Tipps offen";}
+  else{b.disabled=false;b.textContent="Tipp "+(S.tipps+1)+" zeigen"+(S.tipps===0?" (gratis)":"");}
+  zeigPokalinfo();zeigLsgBlock();
+}
+$("tippbtn").addEventListener("click",function(){if(S.tipps<TMAX){S.tipps++;merk();zeigTipps();}});
+
+/* Prüfen */
+function pruefe(soll,meldId){
+  var alle=true,leer=false,gelb=false;
+  Object.keys(soll).forEach(function(id){
+    var el=$(id),ok,so=soll[id];
+    if(so.t==="w"){
+      if(el.dataset.fest)return;
+      if(!S.v[id]){leer=true;alle=false;return;}
+      ok=S.v[id]===so.s;
+      [].forEach.call(el.children,function(b){b.classList.remove("ok","gelb","rot");
+        if(b.dataset.v===S.v[id])b.classList.add(ok?"ok":((S.n[id]||0)===0?"gelb":"rot"));});
+      if(ok){el.dataset.fest="1";}else{if((S.n[id]||0)===0)gelb=true;S.n[id]=(S.n[id]||0)+1;alle=false;}
+      return;
+    }
+    if(el.disabled)return;
+    S.v[id]=el.value;
+    var z=zahl(el.value);
+    el.classList.remove("ok","gelb","rot");
+    if(z===null){leer=true;alle=false;return;}
+    ok=Math.abs(z-so.s)<=(so.tol||0)+1e-9;
+    if(ok){el.classList.add("ok");el.disabled=true;S.g[id]=1;}
+    else{if((S.n[id]||0)===0){el.classList.add("gelb");gelb=true;}else el.classList.add("rot");S.n[id]=(S.n[id]||0)+1;alle=false;}
+  });
+  var m=$(meldId);
+  if(alle){m.textContent="";}
+  else if(leer){m.textContent="Fülle alle Felder aus. Grüne Felder stimmen schon.";}
+  else if(gelb){m.textContent="Prüfe noch einmal.";}
+  else{m.textContent="Noch nicht richtig. Knoble weiter oder hole dir einen Tipp.";}
+  return alle;
+}
+$("pruef").addEventListener("click",function(){
+  S.checks++;
+  if(pruefe(SOLL,"meld")&&!S.fertig){S.fertig=true;S.pokal=pokalName(S.tipps);S.bonus=true;sieg(true);}
+  merk();zeigLsgBlock();
+});
+$("pruef2").addEventListener("click",function(){
+  if(pruefe(SOLL2,"meld2")){$("meld2").textContent="Stark! Auch die Zugabe ist geknackt.";S.bonusfertig=true;$("lsgbonus").hidden=false;}
+  merk();
+});
+
+function sieg(neu){
+  var farbe={Gold:"#E0A100",Silber:"#9AA3AD",Bronze:"#B5702C"}[S.pokal];
+  ["pk1","pk3"].forEach(function(i){$(i).setAttribute("fill",farbe);});$("pk2").setAttribute("stroke",farbe);
+  $("siegtitel").textContent="Knobel-Pokal in "+S.pokal;
+  $("siegtext").textContent=S.tipps===0?"Ganz ohne Tipp gelöst. Das schaffen nur echte Profis!":S.tipps===1?"Nur mit dem Gratis-Tipp gelöst. Stark!":("Gelöst mit "+S.tipps+(S.tipps===1?" Tipp.":" Tipps."));
+  $("siegblock").hidden=false;$("bonusblock").hidden=false;
+  $("tippbtn").disabled=true;zeigPokalinfo();
+  if(neu){
+    var f=["#0A7F8C","#E0A100","#E8701A","#2E7D32","#C62828"],s=$("sieg");
+    for(var i=0;i<40;i++){var k=document.createElement("i");k.className="konf";k.style.left=(Math.random()*100)+"%";k.style.background=f[i%5];k.style.animationDelay=(Math.random()*0.8)+"s";s.appendChild(k);}
+    $("siegblock").scrollIntoView({behavior:"smooth",block:"center"});
+  }
+}
+
+/* Lösung */
+function zeigLsgBlock(){
+  var darf=S.fertig||S.frei||(S.tipps>=TMAX&&S.checks>=3);
+  $("lsgblock").hidden=!darf;
+  $("lsg").hidden=!S.lsg;
+  $("lsgbtn").textContent=S.lsg?"Lösung ausblenden":"Lösung zeigen";
+  $("lsgbonus").hidden=!(S.frei||S.bonusfertig);
+}
+$("lsgbtn").addEventListener("click",function(){S.lsg=!S.lsg;merk();zeigLsgBlock();});
+
+/* Lehrer-Code */
+$("lehrer").addEventListener("click",function(){
+  var c=$("code");
+  if(c.hidden){c.hidden=false;c.focus();return;}
+  if(c.value.trim().toUpperCase()==="EPS2026"){S.frei=true;S.lsg=true;c.value="";c.hidden=true;$("bonusblock").hidden=false;merk();zeigLsgBlock();$("lsgblock").scrollIntoView({behavior:"smooth"});}
+  else{c.classList.add("rot");}
+});
+$("code").addEventListener("input",function(){this.classList.remove("rot");});
+$("code").addEventListener("keydown",function(e){if(e.key==="Enter")$("lehrer").click();});
+
+/* Neu beginnen (zweimal tippen) */
+var neuT=null;
+$("neu").addEventListener("click",function(){
+  if(!neuT){this.textContent="Wirklich? Noch einmal tippen";var b=this;neuT=setTimeout(function(){neuT=null;b.textContent="Neu beginnen";},3000);return;}
+  try{localStorage.removeItem(KEY);}catch(e){}
+  location.reload();
+});
+
+/* Enter springt weiter */
+var felder=Object.keys(SOLL).filter(function(i){return SOLL[i].t!=="w";}).concat(["satz"]);
+felder.forEach(function(id,i){$(id).addEventListener("keydown",function(e){if(e.key==="Enter"){var n=$(felder[i+1]);if(n&&!n.disabled)n.focus();else $("pruef").focus();}});});
+
+/* Stand wiederherstellen */
+[SOLL,SOLL2].forEach(function(so){Object.keys(so).forEach(function(id){
+  var el=$(id);
+  if(so[id].t==="w"){if(S.v[id]===so[id].s&&(S.n[id]!=null||S.fertig)&&(so===SOLL?S.fertig||S.checks>0:S.bonusfertig)){el.dataset.fest="1";[].forEach.call(el.children,function(b){if(b.dataset.v===so[id].s)b.classList.add("ok");});}return;}
+  if(S.v[id]!=null)el.value=S.v[id];
+  if(S.g[id]){el.classList.add("ok");el.disabled=true;}
+});});
+if(S.v.satz!=null)$("satz").value=S.v.satz;
+zeigWahl();
+if(S.fertig){[].forEach.call(document.querySelectorAll("#haupt .wahl"),function(w){w.dataset.fest="1";[].forEach.call(w.children,function(b){if(b.dataset.v===SOLL[w.id].s)b.classList.add("ok");});});sieg(false);}
+if(S.frei)$("bonusblock").hidden=false;
+if(S.bonusfertig)$("meld2").textContent="Stark! Auch die Zugabe ist geknackt.";
+zeigTipps();
+})();
+</script>
+</body>
+</html>
