@@ -302,9 +302,9 @@ function recht(){const A=U.A,S=46,G=6,v2=A.v2,feld=v2==="y"?"xy":"x²";
   const nb=Math.max(1,Math.min(G,Math.round((q.x-40)/S))),nh=Math.max(1,Math.min(G,Math.round((q.y-10)/S)));if(nb!==A.b||nh!==A.h){A.b=nb;A.h=nh;A.teil=0;recht()}};
  hen.addEventListener("pointerdown",e=>{e.preventDefault();const mv=ev=>setz(ev),up=()=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up)};addEventListener("pointermove",mv);addEventListener("pointerup",up)});
  $("#pr").onclick=()=>{
-  if(A.teil===0){const ok=A.modus==="leg"?(A.b===A.n&&A.h===A.m):zahl===A.f;
+  if(A.teil===0){const ok=A.modus==="leg"?((A.b===A.n&&A.h===A.m)||(v2==="x"&&A.b===A.m&&A.h===A.n)):zahl===A.f;
    if(ok){A.teil=1;recht();fb(A.modus==="leg"?"🦊 Richtig gelegt! Wie heißt das Produkt kurz?":"🦊 Passt! Schreibe dein Rechteck als Produkt auf.","tip");setTimeout(()=>{const r=$("#r1");r&&r.focus()},50)}
-   else fb(A.modus==="leg"?`Noch nicht. Die Breite soll ${A.n}x sein, die Höhe ${A.m}${v2}.`:`Dein Rechteck hat ${zahl}x². Es sollen ${A.f}x² sein.`,"no");return}
+   else fb(A.modus==="leg"?(v2==="x"?`Noch nicht. Eine Seite soll ${A.n}x lang sein, die andere ${A.m}x.`:`Noch nicht. Die Breite soll ${A.n}x sein, die Höhe ${A.m}y.`):`Dein Rechteck hat ${zahl}x². Es sollen ${A.f}x² sein.`,"no");return}
   const val=$("#r1").value;
   if(A.modus==="leg"){const soll=`${A.n*A.m}*x*${v2}`;if(tPruef(val,soll,"einfach")){fb(`${lob()} ${A.n}x · ${A.m}${v2} = <b>${A.n*A.m}${v2==="y"?"xy":"x²"}</b>`,"ok");gut("recht")}else fb(tPruef(val,soll,"gleich")?"Stimmt – aber schreibe es kürzer, ohne Malpunkt.":`Zahlen mal Zahlen, Variablen dahinter. ${v2==="x"?"x · x = x²":""}`,"no")}
   else{const t=tNorm(val);const ok=tPruef(val,`${A.f}*x^2`,"gleich")&&/\*/.test(t)&&(t.match(/x/g)||[]).length===2;
