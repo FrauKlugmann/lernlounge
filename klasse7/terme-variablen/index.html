@@ -292,7 +292,8 @@ body{margin:0;background:#fff;color:#000;font-family:Arial,"Liberation Sans",Hel
 .shop-kopf{background:#F2F2F2;padding:.3em .7em;font-weight:700;border-bottom:1px solid #ccc}
 .shop-innen{padding:.5em .7em}.shop .preis{color:#C62828;font-weight:700;font-size:1.2em}.shop-det{margin:.5em 0 0;line-height:1.5}
 /* Zuordnen */
-.zuo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.5em 2.5em;max-width:34em}
+.zuo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.5em 4em;max-width:36em}
+.zuo{position:relative}.zuo svg.zlin{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 .zuo .sp{display:flex;flex-direction:column;gap:.5em}
 .zuo button,.sort button{font:inherit;min-height:2.2em;border:1.5px solid #000;background:#fff;color:#000;border-radius:0;cursor:pointer;padding:.2em .6em;position:relative}
 .zuo button.wahl1{background:#FFE873}
@@ -557,7 +558,7 @@ function binde(B){
     const farbe=()=>{const L=[...Z.querySelectorAll('[data-s="l"]')];let k=0;
       Z.querySelectorAll("button").forEach(b=>{delete b.dataset.p;delete b.dataset.nr;b.classList.remove("ok","falsch");});
       L.forEach(l=>{if(l.dataset.mit!=null&&l.dataset.mit!==""){const r=Z.querySelector('[data-s="r"][data-i="'+l.dataset.mit+'"]');
-        l.dataset.p=r.dataset.p=k%8;l.dataset.nr=r.dataset.nr=++k;}});};
+        l.dataset.p=r.dataset.p=k%8;l.dataset.nr=r.dataset.nr=++k;}});window.zLinien&&zLinien(Z);};
     Z.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{
       const seite=b.dataset.s;
       // schon verbunden → lösen
@@ -612,6 +613,7 @@ function pruefe(k){
   k.querySelectorAll(".zuo").forEach(Z=>Z.querySelectorAll('[data-s="l"]').forEach(l=>{n++;const ok=l.dataset.mit===l.dataset.i;
     const rr=l.dataset.mit?Z.querySelector('[data-s="r"][data-i="'+l.dataset.mit+'"]'):null;
     l.classList.toggle("ok",ok);l.classList.toggle("falsch",!ok);if(rr){rr.classList.toggle("ok",ok);rr.classList.toggle("falsch",!ok);}if(ok)r++;}));
+  window.zLinien&&k.querySelectorAll(".zuo").forEach(zLinien);
   k.querySelectorAll(".sort").forEach(S=>{const R=S._reihe;S.querySelectorAll("button").forEach(b=>{n++;const p=R.indexOf(b);setz(b,p>=0&&+b.dataset.i===p);});});
   /* Verhältnisgleichung: jede richtig aufgestellte Gleichung zählt (Seiten tauschen, Brüche umdrehen, über Kreuz) */
   k.querySelectorAll(".vgl-gl[data-gl]").forEach(E=>{n++;const [G,B,W,P]=JSON.parse(E.dataset.sol);
@@ -1029,6 +1031,18 @@ function zurueck(B,s){
   arr(B,".sort").forEach(function(S,k){(s.s[k]||[]).forEach(function(i){var b=S.querySelector('button[data-i="'+i+'"]');if(b)b.click();});});
   arr(B,"[data-aufgabe]").forEach(function(k,j){if(s.p[j]){var p=k.querySelector(".pruefen");if(p)p.click();}});
 }
+window.zLinien=function(Z){const F=["#1565C0","#C2410C","#2E7D32","#6A1B9A","#B8860B","#00838F","#555","#AD1457"];
+  let s=Z.querySelector("svg.zlin");if(!s){s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.setAttribute("class","zlin");s.setAttribute("aria-hidden","true");Z.appendChild(s);}
+  const zb=Z.getBoundingClientRect();let h="";
+  Z.querySelectorAll('[data-s="l"]').forEach(l=>{if(!l.dataset.mit)return;const r=Z.querySelector('[data-s="r"][data-i="'+l.dataset.mit+'"]');if(!r)return;
+    const a=l.getBoundingClientRect(),b=r.getBoundingClientRect();
+    const x1=a.right-zb.left,y1=a.top+a.height/2-zb.top,x2=b.left-zb.left,y2=b.top+b.height/2-zb.top;
+    const ok=l.classList.contains("ok"),fa=l.classList.contains("falsch");
+    const c=ok?"#2E7D32":fa?"#C62828":F[(+l.dataset.p||0)%8];
+    h+='<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+c+'" stroke-width="3" stroke-linecap="round"'+(fa?' stroke-dasharray="7 6"':'')+'/><circle cx="'+x1+'" cy="'+y1+'" r="4" fill="'+c+'"/><circle cx="'+x2+'" cy="'+y2+'" r="4" fill="'+c+'"/>';});
+  s.innerHTML=h;};
+addEventListener("resize",()=>document.querySelectorAll(".zuo").forEach(zLinien));
+document.addEventListener("click",()=>setTimeout(()=>document.querySelectorAll(".zuo").forEach(Z=>{if(Z.offsetParent)zLinien(Z)}),40));
 /* Beim Öffnen wiederherstellen */
 var d=lies();
 if(d&&d.b){
