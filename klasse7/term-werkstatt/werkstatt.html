@@ -73,6 +73,11 @@ footer{text-align:right;font-size:.85rem;color:#444;padding:10px 16px}
 .bin .sum input{font:inherit;font-size:1.1rem;font-weight:bold;width:6.5em;padding:6px;border:2px solid #999;border-radius:8px;text-align:center}
 .wack{animation:wack .45s}@keyframes wack{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 .puff{animation:puff .6s forwards}@keyframes puff{to{transform:scale(1.6);opacity:0}}
+.mterm{font-size:2rem;font-weight:bold;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0}
+.xslot{display:inline-flex;align-items:center;justify-content:center;min-width:64px;height:64px;padding:0 8px;border:3px dashed var(--x);border-radius:12px;color:var(--x);background:#eef4fc}
+.xslot.voll{border-style:solid;background:var(--x);color:#fff}
+.xslot.ueber{outline:4px solid #E9B72B}
+.mterm input{font:inherit;font-size:1.6rem;padding:4px 6px;border:2px solid #999;border-radius:10px;text-align:center}
 .masch{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center}
 .trichter{flex-direction:column;gap:4px;width:170px;height:130px;border:4px solid var(--td);border-radius:12px 12px 60px 60px;background:linear-gradient(#e3f6f4,#c7ece8);display:flex;align-items:center;justify-content:center;font-weight:bold;color:var(--td);text-align:center;font-size:.95rem;padding:6px}
 .trichter.ueber{outline:4px solid #E9B72B}
@@ -174,7 +179,7 @@ function tPruef(ein,soll,modus){const a=tNorm(ein),b=tNorm(soll);if(!a)return fa
 /* ---------- Üben: vier Stationen zum Anfassen ---------- */
 const VIEL={2:"Doppelte",3:"Dreifache",4:"Vierfache",5:"Fünffache",6:"Sechsfache"};
 const STUFE=[["★","für alle"],["★★","für LH 1 und LH 2"],["★★★","für LH 1"]];
-const STATIONEN=[["bau","🧱 Term bauen"],["masch","⚙️ Termmaschine"],["auf","🧹 Aufräumen"],["recht","📐 Rechteck-Baustelle"]];
+const STATIONEN=[["bau","🧱 Term bauen"],["masch","🎯 Einsetzen"],["auf","🧹 Aufräumen"],["recht","📐 Rechteck-Baustelle"]];
 window.__ws={get U(){return U}};
 let U={st:0,sta:"bau",geloest:{bau:0,masch:0,auf:0,recht:0},A:null};
 const fb=(h,k)=>{$("#fb").innerHTML=`<div class="fb ${k||"tip"}">${h}</div>`};
@@ -219,30 +224,36 @@ function bau(){const A=U.A,i=A.ist;
  $("#nx").onclick=()=>{U.A=neuBau(U.st);bau()}}
 function kach1(v,neg,tisch){const cls=v==="x"?"kx":v==="y"?"ky":"k1",lab=v==="z"?"1":v;return `<span class="k ${cls} ${neg?"neg":""} ${tisch?"kt":""}" data-v="${v}" data-neg="${neg?1:0}"><small>${neg?"−":""}${lab}</small></span>`}
 
-/* ===== 2 Termmaschine ===== */
+/* ===== 2 Einsetzen: Zahlkarte auf das x ziehen ===== */
 function neuMasch(st){const a=rand(2,5),b=rand(1,9);
- if(st<2){const xs=st?[-1,-2,-3,-4,-5,2,3]:[1,2,3,4,5,6];const x=pick(xs);const neg=st===1&&Math.random()<.5;
-  return {a,b:neg?-b:b,x,karten:[...new Set([x,...xs.filter(v=>v!==x).sort(()=>Math.random()-.5).slice(0,4)])].sort((p,q)=>p-q),modus:"wert",rein:null}}
- const x=rand(-4,6),ziel=a*x+b;return {a,b,x,ziel,karten:[-4,-3,-2,-1,0,1,2,3,4,5,6],modus:"such",rein:null,versuche:[]}}
-function masch(){const A=U.A,T=`${A.a} · x ${A.b<0?"−":"+"} ${Math.abs(A.b)}`;
- const auf=A.modus==="wert"?`Füttere die Maschine mit <b class="cx">x = ${de(A.x)}</b> und berechne den Termwert.`:`Welche Zahl musst du einwerfen, damit <b class="cw">${de(A.ziel)}</b> herauskommt? Probiere aus!`;
- let unten="";
- if(A.modus==="wert"&&A.rein!=null){unten=`<div class="mzeile">Einsetzen: ${A.a} · ${A.x<0?"("+de(A.x)+")":de(A.x)} ${A.b<0?"−":"+"} ${Math.abs(A.b)}</div>
-  <div class="mzeile">Punktrechnung: ${A.a} · ${A.x<0?"("+de(A.x)+")":de(A.x)} = <input id="m1" inputmode="text"></div>
-  <div class="mzeile">Termwert: <input id="m2" inputmode="text"></div><button class="knopf voll" id="pr">Prüfen</button>`}
- if(A.modus==="such")unten=A.versuche.map(v=>`<div class="mzeile" style="font-size:1.15rem">x = ${de(v)} → ${A.a} · ${v<0?"("+de(v)+")":de(v)} ${A.b<0?"−":"+"} ${Math.abs(A.b)} = <span class="${A.a*v+A.b===A.ziel?"cw":""}">${de(A.a*v+A.b)}</span> ${A.a*v+A.b===A.ziel?"✅":A.a*v+A.b<A.ziel?"(zu klein)":"(zu groß)"}</div>`).join("");
+ const T=(arr)=>arr;let tok,x,modus="wert",ziel=null,karten;
+ if(st===0){x=rand(1,6);tok=[a,"·","x","+",b];karten=[1,2,3,4,5,6]}
+ else if(st===1){x=pick([-1,-2,-3,-4,-5]);const neg=Math.random()<.5;tok=[a,"·","x",neg?"−":"+",b];karten=[-5,-4,-3,-2,-1,2,3]}
+ else if(Math.random()<.5){x=pick([-3,-2,2,3,4]);tok=["x","·","x","+",b];karten=[-3,-2,-1,1,2,3,4]}
+ else{x=rand(-3,6);tok=[a,"·","x","+",b];ziel=a*x+b;modus="such";karten=[-3,-2,-1,0,1,2,3,4,5,6]}
+ return {tok,x,modus,ziel,karten,slots:tok.map(t=>t==="x"?null:undefined),versuche:[]}}
+function wertVon(A){let s="";A.tok.forEach((t,i)=>{if(t==="x")s+="("+A.slots[i]+")";else if(t==="·")s+="*";else if(t==="−")s+="-";else s+=t});return Function("return "+s)()}
+function masch(){const A=U.A,voll=A.tok.every((t,i)=>t!=="x"||A.slots[i]!=null);
+ const auf=A.modus==="wert"?`Berechne den Termwert für <b class="cx">x = ${de(A.x)}</b>. Ziehe die passende Zahlkarte auf jedes x.`:`Für welche Zahl hat der Term den Wert <b class="cw">${de(A.ziel)}</b>? Ziehe eine Zahl auf das x, rechne und probiere weiter, bis es passt.`;
+ const term=A.tok.map((t,i)=>{if(t!=="x")return `<span class="${typeof t==="number"?"cz":""}">${t}</span>`;const v=A.slots[i];
+  return v==null?`<span class="xslot" data-ziel="x${i}">x</span>`:`<span class="xslot voll" data-ziel="x${i}">${v<0?"("+de(v)+")":de(v)}</span>`}).join(" ");
  $("#ub").innerHTML=`<p class="aufg">${auf}</p>
-  <div class="masch"><div class="trichter" data-ziel="masch">⬇ hier einwerfen<br><span style="font-size:1.2rem">${T}</span></div>
-  <div><div class="karten">${A.karten.map(k=>`<span class="nk" data-k="${k}">${de(k)}</span>`).join("")}</div><p class="lh">Ziehe eine Zahlkarte in den Trichter (oder Karte antippen, dann Trichter antippen).</p></div></div>
-  <div id="mu">${unten}</div><button class="knopf" id="nx">Neue Aufgabe</button><div id="fb"></div>`;
- document.querySelectorAll(".nk").forEach(el=>ziehbar(el,z=>{if(z!=="masch")return;const k=+el.dataset.k;
-  if(A.modus==="wert"){if(k!==A.x){fb(`Das ist nicht x = ${de(A.x)}. Nimm die richtige Karte!`,"no");return}A.rein=k;masch();fb("⚙️ Die Maschine rattert … Jetzt rechne du!","tip");setTimeout(()=>{const m=$("#m1");m&&m.focus()},50)}
-  else{if(!A.versuche.includes(k))A.versuche.push(k);masch();if(A.a*k+A.b===A.ziel){fb(`${lob()} Mit x = ${de(k)} kommt ${de(A.ziel)} heraus.`,"ok");gut("masch")}}}));
+  <div class="mterm">${term}${voll?` = <input id="m2" inputmode="decimal" style="width:4.5em">`:""}</div>
+  <div class="karten" style="margin:12px 0">${A.karten.map(k=>`<span class="nk" data-k="${k}">${de(k)}</span>`).join("")}</div>
+  <p class="lh">Ziehe eine Karte auf ein x (oder Karte antippen, dann x antippen). Eine neue Karte ersetzt die alte.</p>
+  ${voll?`<button class="knopf voll" id="pr">Prüfen</button> `:""}<button class="knopf" id="nx">Neue Aufgabe</button>
+  ${A.versuche.length?`<div style="margin-top:8px">${A.versuche.map(v=>`<span class="bad">x = ${de(v.x)} → ${de(v.w)} ${v.w===A.ziel?"✅":v.w<A.ziel?"zu klein":"zu groß"}</span>`).join(" ")}</div>`:""}<div id="fb"></div>`;
+ document.querySelectorAll(".nk").forEach(el=>ziehbar(el,z=>{if(!z||z[0]!=="x")return;const k=+el.dataset.k,i=+z.slice(1);
+  if(A.modus==="wert"&&k!==A.x){el.classList.add("wack");setTimeout(()=>el.classList.remove("wack"),500);fb(`Das ist nicht x = ${de(A.x)}. Nimm die richtige Karte!`,"no");return}
+  A.slots[i]=k;if(A.modus==="such")A.tok.forEach((t,j)=>{if(t==="x")A.slots[j]=k});masch();setTimeout(()=>{const m=$("#m2");m&&m.focus()},50)}));
  antippZiele();
- if($("#pr"))$("#pr").onclick=()=>{const z=s=>parseFloat(String(s).replace(/[−–]/g,"-").replace(",","."));const p=A.a*A.x,w=p+A.b;
-  const o1=Math.abs(z($("#m1").value)-p)<1e-9,o2=Math.abs(z($("#m2").value)-w)<1e-9;
-  if(o1&&o2){fb(`${lob()} Der Termwert ist <b class="cw">${de(w)}</b>.`,"ok");gut("masch")}
-  else fb(!o1?`Prüfe die Punktrechnung: ${A.a} mal ${A.x<0?"("+de(A.x)+")":de(A.x)}.${A.x<0?" Minus mal Plus gibt Minus.":""}`:`Die Punktrechnung stimmt. Jetzt noch ${A.b<0?"minus":"plus"} ${Math.abs(A.b)} rechnen.`,"no")};
+ if($("#pr"))$("#pr").onclick=()=>{const ein=parseFloat(String($("#m2").value).replace(/[−–]/g,"-").replace(",","."));const w=wertVon(A);
+  if(isNaN(ein)){fb("Trage erst dein Ergebnis ein.","tip");return}
+  if(Math.abs(ein-w)>1e-9){const neg=A.slots.some(v=>v!=null&&v<0);fb(`Rechne noch einmal: Punkt vor Strich!${neg?" Minus mal Plus gibt Minus, Minus mal Minus gibt Plus.":""}`,"no");return}
+  if(A.modus==="wert"){fb(`${lob()} Für x = ${de(A.x)} ist der Termwert <b class="cw">${de(w)}</b>.`,"ok");gut("masch");return}
+  const xv=A.slots.find(v=>v!=null);if(!A.versuche.some(v=>v.x===xv))A.versuche.push({x:xv,w});
+  if(w===A.ziel){masch();fb(`${lob()} Mit x = ${de(xv)} kommt genau ${de(A.ziel)} heraus.`,"ok");gut("masch")}
+  else{masch();fb(`Richtig gerechnet! Aber das ist ${w<A.ziel?"zu klein":"zu groß"}. Probiere eine ${w<A.ziel?"größere":"kleinere"} Zahl.`,"tip")}};
  $("#nx").onclick=()=>{U.A=neuMasch(U.st);masch()}}
 
 /* ===== 3 Aufräumen (Zusammenfassen) ===== */
@@ -254,7 +265,7 @@ function neuAuf(st){const L=[];const add=(n,v)=>L.push({n,v,in:null});
 function auf(){const A=U.A,offen=A.L.filter(g=>!g.in);
  const roh=A.L.map((g,i)=>i===0?glS(g.n,g.v==="z"?"":g.v):gl(g.n,g.v==="z"?"":g.v)).join(" ");
  const bin=(v,titel)=>{const G=A.L.filter(g=>g.in===v);return `<div class="bin ${v}" data-ziel="${v}"><h4>${titel}</h4><div class="inh">${G.map(g=>`<span class="gk ${v}">${gl(g.n,v==="z"?"":v)}</span>`).join("")}</div>
-  ${offen.length===0&&G.length?`<div class="sum">zusammen: <input data-sum="${v}" placeholder="${v==="z"?"Zahl":"…"+v}"></div>`:""}</div>`};
+  ${offen.length===0&&G.length?`<div class="sum">zusammen: <input class="term" data-sum="${v}" placeholder="${v==="z"?"Zahl":"…"+v}"></div>`:""}</div>`};
  $("#ub").innerHTML=`<p class="aufg">Räume den Term auf: <b>${roh}</b></p>
   <p class="lh">Ziehe jedes Glied in die passende Kiste. Das Rechenzeichen davor gehört zum Glied!</p>
   <div class="feld">${offen.length?A.L.map((g,i)=>g.in?"":`<span class="gk ${g.v}" data-i="${i}">${gl(g.n,g.v==="z"?"":g.v)}</span>`).join(""):'<span class="lh">Alles aufgeräumt! Fasse jetzt in jeder Kiste zusammen.</span>'}</div>
@@ -283,8 +294,8 @@ function recht(){const A=U.A,S=46,G=6,v2=A.v2,feld=v2==="y"?"xy":"x²";
   <text x="20" y="${10+A.h*S/2+6}" text-anchor="middle" font-size="18" font-weight="bold" fill="${v2==="y"?"#6A1B9A":"#1565C0"}">${A.h}${v2}</text>
   <circle class="henkel" cx="${hx}" cy="${hy}" r="13" fill="#FFD54A" stroke="#B8860B" stroke-width="3"/></svg>`;
  const zahl=A.b*A.h;
- let frage="";if(A.teil===1)frage=A.modus==="leg"?`<div class="mzeile">${A.n}x · ${A.m}${v2} = <input id="r1" style="width:6em"></div>`:`<div class="mzeile">Dein Rechteck: <input id="r1" style="width:8em" placeholder="…x · …x"> = ${A.f}x²</div>`;
- $("#ub").innerHTML=`<p class="aufg">${auf}</p>${svg}<div class="term">${A.b}x · ${A.h}${v2} = ${zahl}${feld==="x²"?"x²":"xy"} <span class="lh">(${zahl} Kästchen)</span></div>${frage}
+ let frage="";if(A.teil===1)frage=A.modus==="leg"?`<div class="mzeile">${A.n}x · ${A.m}${v2} = <input class="term" id="r1" style="width:6em"></div>`:`<div class="mzeile">Dein Rechteck: <input class="term" id="r1" style="width:8em" placeholder="…x · …x"> = ${A.f}x²</div>`;
+ $("#ub").innerHTML=`<p class="aufg">${auf}</p>${svg}${frage}
   <button class="knopf voll" id="pr">${A.teil?"Prüfen":"Fertig gelegt"}</button> <button class="knopf" id="nx">Neue Aufgabe</button><div id="fb"></div>`;
  const hen=$(".henkel");
  const setz=(ev)=>{const svgEl=$(".raster");if(!svgEl)return;const p=svgEl.createSVGPoint();p.x=ev.clientX;p.y=ev.clientY;const q=p.matrixTransform(svgEl.getScreenCTM().inverse());
@@ -315,5 +326,23 @@ function zeige(){reiter==="ent"?entdecken():ueben()}
 zeige();
 })();
 </script>
+<style id="tasten-style">
+.tleiste{position:absolute;z-index:9999;display:flex;gap:4px;flex-wrap:wrap;background:#fff;border:2px solid #0E9C94;border-radius:10px;padding:4px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.tleiste button{font:700 18px Arial,sans-serif;min-width:44px;height:40px;border:1.5px solid #0A6F69;border-radius:8px;background:#E3F6F4;color:#000;cursor:pointer;padding:0 8px}
+.tleiste button:active{background:#0E9C94;color:#fff}
+@media print{.tleiste{display:none!important}}
+</style>
+<script id="tasten-script">(()=>{/* Tastenleiste für Terme: x², ², ·, − usw. (iPad hat keine Hochzahl-Taste) */
+const SEL="#ub input.term",KEYS=["x","y","x²","²","·","−","(",")"];let L=null,akt=null;
+function zeig(inp){akt=inp;if(!L){L=document.createElement("div");L.className="tleiste";L.setAttribute("aria-label","Sonderzeichen");
+  L.innerHTML=KEYS.map(k=>`<button type="button" tabindex="-1" data-k="${k}">${k}</button>`).join("");
+  L.addEventListener("pointerdown",e=>{const b=e.target.closest("button");if(!b)return;e.preventDefault();if(!akt||akt.readOnly||akt.disabled)return;
+   const k=b.dataset.k,s=akt.selectionStart??akt.value.length,en=akt.selectionEnd??s;akt.value=akt.value.slice(0,s)+k+akt.value.slice(en);
+   try{akt.setSelectionRange(s+k.length,s+k.length)}catch(_){}akt.dispatchEvent(new Event("input",{bubbles:true}));akt.focus()});document.body.appendChild(L)}
+ const r=inp.getBoundingClientRect();L.style.display="flex";L.style.left=Math.max(4,r.left+scrollX)+"px";L.style.top=(r.bottom+scrollY+6)+"px"}
+document.addEventListener("focusin",e=>{const t=e.target;if(t.matches&&t.matches(SEL))zeig(t)});
+document.addEventListener("focusout",e=>{setTimeout(()=>{if(L&&!(document.activeElement&&document.activeElement.matches&&document.activeElement.matches(SEL)))L.style.display="none"},120)});
+addEventListener("scroll",()=>{if(L&&L.style.display!=="none"&&akt)zeig(akt)},{passive:true});
+})();</script>
 </body>
 </html>
