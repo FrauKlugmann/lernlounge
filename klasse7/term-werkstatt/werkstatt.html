@@ -51,6 +51,38 @@ svg text{font-family:Arial}
 .lh{font-size:.85rem;color:#555}
 footer{text-align:right;font-size:.85rem;color:#444;padding:10px 16px}
 @media print{header,.wochen,.reiter{display:none}}
+.stat{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.stat button{font:inherit;font-weight:bold;padding:9px 14px;border-radius:12px;border:2px solid var(--t);background:#fff;color:var(--td);cursor:pointer}
+.stat button.on{background:var(--td);color:#fff}
+.stat button .ok{margin-left:4px}
+.feld{position:relative;min-height:120px;border:2px dashed #9cc;border-radius:12px;padding:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#fafefe;touch-action:none}
+.feld.ziel{border-color:var(--t);background:var(--tl)}
+.pal{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;padding:10px;border:2px solid #ddd;border-radius:12px;background:#fff;margin:8px 0}
+.pal .lab{font-size:.85rem;color:#555;width:100%}
+.zk{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.zk.zieh{cursor:grabbing;opacity:.9;box-shadow:0 8px 20px rgba(0,0,0,.25);pointer-events:none}
+.gk{display:inline-flex;align-items:center;justify-content:center;min-width:78px;height:56px;padding:0 12px;border-radius:12px;border:3px solid;font-size:1.45rem;font-weight:bold;background:#fff}
+.gk.x{border-color:var(--x);color:var(--x)}.gk.y{border-color:var(--y);color:var(--y)}.gk.z{border-color:var(--z);color:var(--z)}
+.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:12px}
+.bin{min-height:150px;border:3px dashed;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.bin h4{margin:0;font-size:1rem}
+.bin .inh{display:flex;flex-wrap:wrap;gap:6px;min-height:60px}
+.bin.x{border-color:var(--x);background:#eef4fc}.bin.y{border-color:var(--y);background:#f6eefa}.bin.z{border-color:var(--z);background:#fdf1ea}
+.bin.ueber{outline:4px solid #E9B72B}
+.bin .sum{display:flex;align-items:center;gap:6px;font-weight:bold}
+.bin .sum input{font:inherit;font-size:1.1rem;font-weight:bold;width:6.5em;padding:6px;border:2px solid #999;border-radius:8px;text-align:center}
+.wack{animation:wack .45s}@keyframes wack{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.puff{animation:puff .6s forwards}@keyframes puff{to{transform:scale(1.6);opacity:0}}
+.masch{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center}
+.trichter{flex-direction:column;gap:4px;width:170px;height:130px;border:4px solid var(--td);border-radius:12px 12px 60px 60px;background:linear-gradient(#e3f6f4,#c7ece8);display:flex;align-items:center;justify-content:center;font-weight:bold;color:var(--td);text-align:center;font-size:.95rem;padding:6px}
+.trichter.ueber{outline:4px solid #E9B72B}
+.karten{display:flex;gap:10px;flex-wrap:wrap}
+.nk{display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:12px;background:var(--x);color:#fff;font-size:1.4rem;font-weight:bold}
+.mzeile{font-size:1.5rem;font-weight:bold;margin:6px 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mzeile input{font:inherit;width:4.5em;padding:4px 6px;border:2px solid #999;border-radius:8px;text-align:center}
+.raster{touch-action:none;user-select:none}
+.henkel{cursor:nwse-resize}
+.bad{display:inline-block;background:#FFF8E6;border:1.5px solid #E9B72B;border-radius:999px;padding:2px 10px;font-weight:bold;margin-left:6px}
 </style>
 </head>
 <body>
@@ -139,53 +171,146 @@ function tPruef(ein,soll,modus){const a=tNorm(ein),b=tNorm(soll);if(!a)return fa
  if(modus==="gleich")return true;if(tGlieder(a).length>tGlieder(b).length)return false;
  if(modus==="einfach")return tGlieder(a.replace(/^-/,"")).every(g=>{const o=g.replace(/\^2/g,"");if((o.match(/\d+(\.\d+)?/g)||[]).length>1)return false;return ["x","y","a","b"].every(z=>o.split(z).length-1<=1)});
  return true}
-/* ---------- Üben ---------- */
+/* ---------- Üben: vier Stationen zum Anfassen ---------- */
+const VIEL={2:"Doppelte",3:"Dreifache",4:"Vierfache",5:"Fünffache",6:"Sechsfache"};
 const STUFE=[["★","für alle"],["★★","für LH 1 und LH 2"],["★★★","für LH 1"]];
-let U={st:0,richtig:0,serie:0,akt:null};
-const SVAL=n=>n<0?"("+de(n)+")":de(n);
-function aufgabe(st){const T=[];
- // Typ 1: Kacheln -> Term
- T.push(()=>{const a=rand(1,4+st),b=st?rand(-4,5)||3:rand(1,5),c=st===2?rand(1,3):0;
-  return {q:`Welcher Term liegt hier? Schreibe ihn so kurz wie möglich.`,fig:`<div class="tisch">${kacheln(a,b,null,c)}</div>`,soll:`${a}*x+${c}*y+${b}`,zeig:termHTML(a,b,c),m:"zf",art:"term"}});
- // Typ 2: Termwert
- T.push(()=>{const a=rand(2,6),b=rand(1,9),x=st===0?rand(1,6):st===1?rand(-5,-1):pick([-2.5,-1.5,0.5,1.5]);const neg=st>0&&Math.random()<.5;
-  return {q:`Berechne den Termwert von <b>${a} · x ${neg?"−":"+"} ${b}</b> für <b>x = ${de(x)}</b>.`,soll:a*x+(neg?-b:b),zeig:`${a} · ${SVAL(x)} ${neg?"−":"+"} ${b} = ${de(a*x+(neg?-b:b))}`,art:"zahl"}});
- // Typ 3: Zusammenfassen
- T.push(()=>{const a1=rand(2,7),a2=rand(1,5),b1=rand(1,8),b2=rand(1,6),c1=st===2?rand(2,5):0,c2=st===2?rand(1,4):0;
-  const s1=st>0?-1:1;const txt=`${a1} · x + ${b1}${c1?` + ${c1} · y`:""} ${s1<0?"−":"+"} ${a2} · x + ${b2}${c2?` − ${c2} · y`:""}`;
-  const A=a1+s1*a2,B=b1+b2,C=c1-c2;return {q:`Fasse zusammen: <b>${txt}</b>`,soll:`${A}*x+${C}*y+${B}`,zeig:termHTML(A,B,C),m:"zf",art:"term"}});
- // Typ 4: Produkte (ab ★★)
- if(st>0)T.push(()=>{const m=rand(2,5)*(st===2&&Math.random()<.5?-1:1),n=rand(2,6),v=st===2?"x":pick(["x","a"]),w=st===2?"x":pick(["y","b"]);
-  const s=`${m<0?"("+de(m)+v+")":m+v} · ${n}${w}`;return {q:`Vereinfache: <b>${s}</b>`,soll:`${m*n}*${v}*${w}`,zeig:`${de(m*n)}${v===w?v+"²":v+w}`,m:"einfach",art:"term"}});
- // Typ 5: Text -> Term (Alltag)
- T.push(()=>{const g=rand(2,6),p=pick([1.5,2,2.5,3]);const ctx=st===0?[`Ein Fuchs-Sticker kostet x €. Du kaufst ${g} Sticker und zahlst ${p===1.5?"1,50":de(p)} € Versand. Term für den Preis?`,`${g}*x+${p}`,`${g} · x + ${de(p)}`]
-  :st===1?[`Das Kino kostet ${g} € Eintritt pro Person. Popcorn kostet x € pro Person. Ihr seid 4 Freunde. Term für den Gesamtpreis?`,`4*(${g}+x)`,`4 · (${g} + x)`]
-  :[`Ein Handytarif kostet ${g} € Grundgebühr und ${de(p/10)} € pro Minute. Lena telefoniert x Minuten, Tom doppelt so lange. Term für beide Rechnungen zusammen?`,`${2*g}+${3*p/10}*x`,`${2*g} + ${de(3*p/10)} · x`];
-  return {q:ctx[0],soll:ctx[1],zeig:ctx[2],m:"gleich",art:"term"}});
- return pick(T)()}
-function ueben(){
- if(!U.akt)U.akt=aufgabe(U.st);const t=U.akt;
+const STATIONEN=[["bau","🧱 Term bauen"],["masch","⚙️ Termmaschine"],["auf","🧹 Aufräumen"],["recht","📐 Rechteck-Baustelle"]];
+window.__ws={get U(){return U}};
+let U={st:0,sta:"bau",geloest:{bau:0,masch:0,auf:0,recht:0},A:null};
+const fb=(h,k)=>{$("#fb").innerHTML=`<div class="fb ${k||"tip"}">${h}</div>`};
+const lob=()=>pick(["🦊 Stark!","🦊 Volltreffer!","🦊 Genau so!","🦊 Spitze, Detektiv!"]);
+const gl=(n,v)=>{const m=Math.abs(n);return (n<0?"− ":"+ ")+(v?(m===1?"":m)+v:m)};
+const glS=(n,v)=>{const m=Math.abs(n);return (n<0?"−":"")+(v?(m===1?"":m)+v:m)};
+/* Ziehen mit Finger oder Maus; Antippen geht auch: erst Teil, dann Ziel antippen */
+let gewaehlt=null;
+function ziehbar(el,drop){el.classList.add("zk");
+ el.addEventListener("pointerdown",e=>{e.preventDefault();const r=el.getBoundingClientRect(),ox=e.clientX-r.left,oy=e.clientY-r.top,sx=e.clientX,sy=e.clientY;let bew=false;
+  try{el.setPointerCapture(e.pointerId)}catch(_){}
+  const mv=ev=>{if(!bew&&Math.hypot(ev.clientX-sx,ev.clientY-sy)<6)return;bew=true;el.classList.add("zieh");Object.assign(el.style,{position:"fixed",left:(ev.clientX-ox)+"px",top:(ev.clientY-oy)+"px",zIndex:99,margin:0});
+   document.querySelectorAll("[data-ziel]").forEach(z=>z.classList.toggle("ueber",ziel(ev.clientX,ev.clientY)===z))};
+  const up=ev=>{el.removeEventListener("pointermove",mv);el.removeEventListener("pointerup",up);el.removeEventListener("pointercancel",up);
+   document.querySelectorAll(".ueber").forEach(z=>z.classList.remove("ueber"));
+   if(!bew){document.querySelectorAll(".zk").forEach(k=>k.style.outline="");if(gewaehlt===el){gewaehlt=null;return}gewaehlt=el;el.style.outline="4px solid #E9B72B";return}
+   el.classList.remove("zieh");const z=ziel(ev.clientX,ev.clientY);Object.assign(el.style,{position:"",left:"",top:"",zIndex:"",margin:""});drop(z?z.dataset.ziel:null,el)};
+  el.addEventListener("pointermove",mv);el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up)});
+ el._drop=drop}
+function ziel(x,y){return [...document.querySelectorAll("[data-ziel]")].find(z=>{const r=z.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom})||null}
+function antippZiele(){document.querySelectorAll("[data-ziel]").forEach(z=>z.addEventListener("click",e=>{if(!gewaehlt||e.target.closest(".zk"))return;const g=gewaehlt;gewaehlt=null;g.style.outline="";g._drop(z.dataset.ziel,g)}))}
+
+/* ===== 1 Term bauen ===== */
+function neuBau(st){const a=rand(2,5),b=rand(1,6);
+ const T=[()=>[`das ${VIEL[a]} einer Zahl, vermehrt um ${b}`,a,b,0],()=>[`eine Zahl, vermindert um ${b}`,1,-b,0],()=>[`die Summe aus dem ${VIEL[a]}n einer Zahl und ${b}`,a,b,0]];
+ const T2=[()=>[`das ${VIEL[a]} einer Zahl, vermindert um ${b}`,a,-b,0],()=>[`die Differenz aus ${b} und dem ${VIEL[a]}n einer Zahl`,-a,b,0],()=>[`Der Fuchs hat ${b} € und kauft ${a} Sticker zu je x €. Wie viel Geld hat er noch?`,-a,b,0]];
+ const c=rand(2,4);const T3=[()=>[`Der Fuchs kauft ${a} Hefte zu je x € und ${c} Stifte zu je y €. Er gibt ${b} € Pfand zurück. Was zahlt er?`,a,-b,c],()=>[`das ${VIEL[a]} einer Zahl x, vermindert um das ${VIEL[c]} einer Zahl y, vermehrt um ${b}`,a,b,-c]];
+ const [t,ax,bx,cy]=pick([T,T2,T3][st])();return {t,soll:{x:ax,y:cy,z:bx},ist:{x:0,y:0,z:0},y:st===2}}
+function bau(){const A=U.A,i=A.ist;
+ const pal=[["x",1],["x",-1],...(A.y?[["y",1],["y",-1]]:[]),["z",1],["z",-1]];
+ let tisch="";for(const v of["x","y","z"]){const n=i[v];for(let k=0;k<Math.abs(n);k++)tisch+=kach1(v,n<0,true)}
+ $("#ub").innerHTML=`<p class="aufg">Baue den Term mit Kacheln: <b>„${A.t}“</b></p>
+  <div class="pal" data-ziel="pal"><span class="lab">Kacheln holen: auf den Tisch ziehen (oder antippen, dann den Tisch antippen). Zurück in die Kiste ziehen zum Wegräumen.</span>${pal.map(([v,s])=>`<span data-v="${v}" data-s="${s}" class="neu">${kach1(v,s<0)}</span>`).join("")}</div>
+  <div class="feld" data-ziel="tisch">${tisch||'<span class="lh">Dein Tisch ist noch leer.</span>'}</div>
+  <div class="term">Dein Term: ${termHTML(i.x,i.z,i.y)}</div>
+  <button class="knopf voll" id="pr">Prüfen</button> <button class="knopf" id="nx">Neue Aufgabe</button><div id="fb"></div>`;
+ document.querySelectorAll(".pal .neu").forEach(el=>ziehbar(el,(z)=>{if(z==="tisch"){A.ist[el.dataset.v]+= +el.dataset.s;bau()}}));
+ document.querySelectorAll(".feld .kt").forEach(el=>ziehbar(el,(z)=>{if(z!=="tisch"){A.ist[el.dataset.v]-= el.dataset.neg==="1"?-1:1;bau()}}));
+ antippZiele();
+ $("#pr").onclick=()=>{const s=A.soll;if(i.x===s.x&&i.y===s.y&&i.z===s.z){fb(`${lob()} Der Term heißt ${termHTML(s.x,s.z,s.y)}.`,"ok");gut("bau")}
+  else fb(i.x!==s.x?`Prüfe die <b class="cx">x-Kacheln</b>. ${i.x>s.x?"Es sind zu viele.":"Es sind zu wenige."}`:i.y!==s.y?`Prüfe die <b class="cy">y-Kacheln</b>.`:`Prüfe die <b class="cz">Einer</b>. ${i.z>s.z?"Es sind zu viele.":"Es sind zu wenige."}`,"no")};
+ $("#nx").onclick=()=>{U.A=neuBau(U.st);bau()}}
+function kach1(v,neg,tisch){const cls=v==="x"?"kx":v==="y"?"ky":"k1",lab=v==="z"?"1":v;return `<span class="k ${cls} ${neg?"neg":""} ${tisch?"kt":""}" data-v="${v}" data-neg="${neg?1:0}"><small>${neg?"−":""}${lab}</small></span>`}
+
+/* ===== 2 Termmaschine ===== */
+function neuMasch(st){const a=rand(2,5),b=rand(1,9);
+ if(st<2){const xs=st?[-1,-2,-3,-4,-5,2,3]:[1,2,3,4,5,6];const x=pick(xs);const neg=st===1&&Math.random()<.5;
+  return {a,b:neg?-b:b,x,karten:[...new Set([x,...xs.filter(v=>v!==x).sort(()=>Math.random()-.5).slice(0,4)])].sort((p,q)=>p-q),modus:"wert",rein:null}}
+ const x=rand(-4,6),ziel=a*x+b;return {a,b,x,ziel,karten:[-4,-3,-2,-1,0,1,2,3,4,5,6],modus:"such",rein:null,versuche:[]}}
+function masch(){const A=U.A,T=`${A.a} · x ${A.b<0?"−":"+"} ${Math.abs(A.b)}`;
+ const auf=A.modus==="wert"?`Füttere die Maschine mit <b class="cx">x = ${de(A.x)}</b> und berechne den Termwert.`:`Welche Zahl musst du einwerfen, damit <b class="cw">${de(A.ziel)}</b> herauskommt? Probiere aus!`;
+ let unten="";
+ if(A.modus==="wert"&&A.rein!=null){unten=`<div class="mzeile">Einsetzen: ${A.a} · ${A.x<0?"("+de(A.x)+")":de(A.x)} ${A.b<0?"−":"+"} ${Math.abs(A.b)}</div>
+  <div class="mzeile">Punktrechnung: ${A.a} · ${A.x<0?"("+de(A.x)+")":de(A.x)} = <input id="m1" inputmode="text"></div>
+  <div class="mzeile">Termwert: <input id="m2" inputmode="text"></div><button class="knopf voll" id="pr">Prüfen</button>`}
+ if(A.modus==="such")unten=A.versuche.map(v=>`<div class="mzeile" style="font-size:1.15rem">x = ${de(v)} → ${A.a} · ${v<0?"("+de(v)+")":de(v)} ${A.b<0?"−":"+"} ${Math.abs(A.b)} = <span class="${A.a*v+A.b===A.ziel?"cw":""}">${de(A.a*v+A.b)}</span> ${A.a*v+A.b===A.ziel?"✅":A.a*v+A.b<A.ziel?"(zu klein)":"(zu groß)"}</div>`).join("");
+ $("#ub").innerHTML=`<p class="aufg">${auf}</p>
+  <div class="masch"><div class="trichter" data-ziel="masch">⬇ hier einwerfen<br><span style="font-size:1.2rem">${T}</span></div>
+  <div><div class="karten">${A.karten.map(k=>`<span class="nk" data-k="${k}">${de(k)}</span>`).join("")}</div><p class="lh">Ziehe eine Zahlkarte in den Trichter (oder Karte antippen, dann Trichter antippen).</p></div></div>
+  <div id="mu">${unten}</div><button class="knopf" id="nx">Neue Aufgabe</button><div id="fb"></div>`;
+ document.querySelectorAll(".nk").forEach(el=>ziehbar(el,z=>{if(z!=="masch")return;const k=+el.dataset.k;
+  if(A.modus==="wert"){if(k!==A.x){fb(`Das ist nicht x = ${de(A.x)}. Nimm die richtige Karte!`,"no");return}A.rein=k;masch();fb("⚙️ Die Maschine rattert … Jetzt rechne du!","tip");setTimeout(()=>{const m=$("#m1");m&&m.focus()},50)}
+  else{if(!A.versuche.includes(k))A.versuche.push(k);masch();if(A.a*k+A.b===A.ziel){fb(`${lob()} Mit x = ${de(k)} kommt ${de(A.ziel)} heraus.`,"ok");gut("masch")}}}));
+ antippZiele();
+ if($("#pr"))$("#pr").onclick=()=>{const z=s=>parseFloat(String(s).replace(/[−–]/g,"-").replace(",","."));const p=A.a*A.x,w=p+A.b;
+  const o1=Math.abs(z($("#m1").value)-p)<1e-9,o2=Math.abs(z($("#m2").value)-w)<1e-9;
+  if(o1&&o2){fb(`${lob()} Der Termwert ist <b class="cw">${de(w)}</b>.`,"ok");gut("masch")}
+  else fb(!o1?`Prüfe die Punktrechnung: ${A.a} mal ${A.x<0?"("+de(A.x)+")":de(A.x)}.${A.x<0?" Minus mal Plus gibt Minus.":""}`:`Die Punktrechnung stimmt. Jetzt noch ${A.b<0?"minus":"plus"} ${Math.abs(A.b)} rechnen.`,"no")};
+ $("#nx").onclick=()=>{U.A=neuMasch(U.st);masch()}}
+
+/* ===== 3 Aufräumen (Zusammenfassen) ===== */
+function neuAuf(st){const L=[];const add=(n,v)=>L.push({n,v,in:null});
+ const nx=st===0?2:3,nz=st===0?2:3;for(let i=0;i<nx;i++)add(rand(1,6)*(st>0&&i===1?-1:1),"x");for(let i=0;i<nz;i++)add(rand(1,9)*(st>0&&i===nz-1?-1:1),"z");
+ if(st===2){add(rand(2,6),"y");add(-rand(1,4),"y")}
+ L.sort(()=>Math.random()-.5);if(L[0].n<0){const j=L.findIndex(g=>g.n>0);[L[0],L[j]]=[L[j],L[0]]}
+ return {L,y:st===2,fertig:false}}
+function auf(){const A=U.A,offen=A.L.filter(g=>!g.in);
+ const roh=A.L.map((g,i)=>i===0?glS(g.n,g.v==="z"?"":g.v):gl(g.n,g.v==="z"?"":g.v)).join(" ");
+ const bin=(v,titel)=>{const G=A.L.filter(g=>g.in===v);return `<div class="bin ${v}" data-ziel="${v}"><h4>${titel}</h4><div class="inh">${G.map(g=>`<span class="gk ${v}">${gl(g.n,v==="z"?"":v)}</span>`).join("")}</div>
+  ${offen.length===0&&G.length?`<div class="sum">zusammen: <input data-sum="${v}" placeholder="${v==="z"?"Zahl":"…"+v}"></div>`:""}</div>`};
+ $("#ub").innerHTML=`<p class="aufg">Räume den Term auf: <b>${roh}</b></p>
+  <p class="lh">Ziehe jedes Glied in die passende Kiste. Das Rechenzeichen davor gehört zum Glied!</p>
+  <div class="feld">${offen.length?A.L.map((g,i)=>g.in?"":`<span class="gk ${g.v}" data-i="${i}">${gl(g.n,g.v==="z"?"":g.v)}</span>`).join(""):'<span class="lh">Alles aufgeräumt! Fasse jetzt in jeder Kiste zusammen.</span>'}</div>
+  <div class="bins">${bin("x","x-Glieder")}${A.y?bin("y","y-Glieder"):""}${bin("z","Zahlen")}</div>
+  ${offen.length===0?`<button class="knopf voll" id="pr">Prüfen</button>`:""} <button class="knopf" id="nx">Neue Aufgabe</button><div id="fb"></div>`;
+ document.querySelectorAll(".feld .gk").forEach(el=>ziehbar(el,z=>{const g=A.L[+el.dataset.i];if(!z||!"xyz".includes(z))return;
+  if(z!==g.v){el.classList.add("wack");setTimeout(()=>el.classList.remove("wack"),500);fb(z==="z"?"Das Glied hat eine Variable – es gehört nicht zu den Zahlen.":g.v==="z"?"Das ist eine reine Zahl. Sie gehört in die Zahlen-Kiste.":"Schau genau: x und y sind verschieden!","no");return}
+  g.in=z;auf();if(A.L.every(q=>q.in))fb("🦊 Super sortiert! Jetzt in jeder Kiste zusammenfassen.","tip")}));
+ antippZiele();
+ if($("#pr"))$("#pr").onclick=()=>{let alle=true,msg="";const sum={x:0,y:0,z:0};A.L.forEach(g=>sum[g.v]+=g.n);
+  document.querySelectorAll("[data-sum]").forEach(inp=>{const v=inp.dataset.sum,soll=v==="z"?String(sum.z):`${sum[v]}*${v}`;const ok=inp.value.trim()!==""&&tPruef(inp.value,soll,"einfach")||(sum[v]===0&&inp.value.trim()==="0");
+   inp.style.borderColor=ok?"var(--w)":"#C62828";if(!ok){alle=false;msg=msg||(v==="z"?"Rechne die Zahlen zusammen. Achte auf die Minuszeichen.":`Zähle die ${v}-Glieder zusammen. Achte auf die Minuszeichen.`)}});
+  if(alle){fb(`${lob()} Aufgeräumt: <b>${roh}</b> = <b>${termHTML(sum.x,sum.z,sum.y)}</b>`,"ok");gut("auf")}else fb(msg,"no")};
+ $("#nx").onclick=()=>{U.A=neuAuf(U.st);auf()}}
+
+/* ===== 4 Rechteck-Baustelle (Produkte) ===== */
+function neuRecht(st){if(st===0){const m=rand(1,4),n=rand(2,5);return {modus:"leg",m,n,b:1,h:1,v2:"x",teil:0}}
+ if(st===1){const f=pick([6,8,10,12,15,16,18,20]);return {modus:"flaeche",f,b:1,h:1,v2:"x",teil:0}}
+ const m=rand(2,4),n=rand(2,5);return {modus:"leg",m,n,b:1,h:1,v2:"y",teil:0}}
+function recht(){const A=U.A,S=46,G=6,v2=A.v2,feld=v2==="y"?"xy":"x²";
+ const auf=A.modus==="leg"?`Lege das Rechteck <b>${A.n}x · ${A.m}${v2}</b>. Ziehe dazu den gelben Griff.`:`Baue ein Rechteck mit dem Flächeninhalt <b>${A.f}x²</b>. Ziehe dazu den gelben Griff.`;
+ let r="";for(let i=0;i<G;i++)for(let j=0;j<G;j++){const an=j<A.b&&i<A.h;r+=`<rect x="${40+j*S}" y="${10+i*S}" width="${S-3}" height="${S-3}" rx="3" fill="${an?(v2==="y"?"#E9D7F2":"#BBDEFB"):"#f5f5f5"}" stroke="${an?(v2==="y"?"#6A1B9A":"#1565C0"):"#ddd"}"/>`+(an?`<text x="${40+j*S+S/2-1.5}" y="${10+i*S+S/2+5}" font-size="14" text-anchor="middle" fill="#333">${feld}</text>`:"")}
+ const hx=40+A.b*S-3,hy=10+A.h*S-3;
+ const svg=`<svg class="raster" viewBox="0 0 ${40+G*S+10} ${10+G*S+40}" width="${40+G*S+10}" style="max-width:100%">${r}
+  <text x="${40+A.b*S/2}" y="${10+G*S+28}" text-anchor="middle" font-size="18" font-weight="bold" fill="#1565C0">${A.b}x</text>
+  <text x="20" y="${10+A.h*S/2+6}" text-anchor="middle" font-size="18" font-weight="bold" fill="${v2==="y"?"#6A1B9A":"#1565C0"}">${A.h}${v2}</text>
+  <circle class="henkel" cx="${hx}" cy="${hy}" r="13" fill="#FFD54A" stroke="#B8860B" stroke-width="3"/></svg>`;
+ const zahl=A.b*A.h;
+ let frage="";if(A.teil===1)frage=A.modus==="leg"?`<div class="mzeile">${A.n}x · ${A.m}${v2} = <input id="r1" style="width:6em"></div>`:`<div class="mzeile">Dein Rechteck: <input id="r1" style="width:8em" placeholder="…x · …x"> = ${A.f}x²</div>`;
+ $("#ub").innerHTML=`<p class="aufg">${auf}</p>${svg}<div class="term">${A.b}x · ${A.h}${v2} = ${zahl}${feld==="x²"?"x²":"xy"} <span class="lh">(${zahl} Kästchen)</span></div>${frage}
+  <button class="knopf voll" id="pr">${A.teil?"Prüfen":"Fertig gelegt"}</button> <button class="knopf" id="nx">Neue Aufgabe</button><div id="fb"></div>`;
+ const hen=$(".henkel");
+ const setz=(ev)=>{const svgEl=$(".raster");if(!svgEl)return;const p=svgEl.createSVGPoint();p.x=ev.clientX;p.y=ev.clientY;const q=p.matrixTransform(svgEl.getScreenCTM().inverse());
+  const nb=Math.max(1,Math.min(G,Math.round((q.x-40)/S))),nh=Math.max(1,Math.min(G,Math.round((q.y-10)/S)));if(nb!==A.b||nh!==A.h){A.b=nb;A.h=nh;A.teil=0;recht()}};
+ hen.addEventListener("pointerdown",e=>{e.preventDefault();const mv=ev=>setz(ev),up=()=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up)};addEventListener("pointermove",mv);addEventListener("pointerup",up)});
+ $("#pr").onclick=()=>{
+  if(A.teil===0){const ok=A.modus==="leg"?(A.b===A.n&&A.h===A.m):zahl===A.f;
+   if(ok){A.teil=1;recht();fb(A.modus==="leg"?"🦊 Richtig gelegt! Wie heißt das Produkt kurz?":"🦊 Passt! Schreibe dein Rechteck als Produkt auf.","tip");setTimeout(()=>{const r=$("#r1");r&&r.focus()},50)}
+   else fb(A.modus==="leg"?`Noch nicht. Die Breite soll ${A.n}x sein, die Höhe ${A.m}${v2}.`:`Dein Rechteck hat ${zahl}x². Es sollen ${A.f}x² sein.`,"no");return}
+  const val=$("#r1").value;
+  if(A.modus==="leg"){const soll=`${A.n*A.m}*x*${v2}`;if(tPruef(val,soll,"einfach")){fb(`${lob()} ${A.n}x · ${A.m}${v2} = <b>${A.n*A.m}${v2==="y"?"xy":"x²"}</b>`,"ok");gut("recht")}else fb(tPruef(val,soll,"gleich")?"Stimmt – aber schreibe es kürzer, ohne Malpunkt.":`Zahlen mal Zahlen, Variablen dahinter. ${v2==="x"?"x · x = x²":""}`,"no")}
+  else{const t=tNorm(val);const ok=tPruef(val,`${A.f}*x^2`,"gleich")&&/\*/.test(t)&&(t.match(/x/g)||[]).length===2;
+   if(ok){fb(`${lob()} ${val.replace(/\*/g,"·")} = ${A.f}x². Es gibt übrigens mehrere richtige Rechtecke!`,"ok");gut("recht")}else fb("Schreibe Breite mal Höhe, zum Beispiel 2x · 3x.","no")}};
+ $("#nx").onclick=()=>{U.A=neuRecht(U.st);recht()}}
+
+/* ===== Rahmen ===== */
+const NEU={bau:neuBau,masch:neuMasch,auf:neuAuf,recht:neuRecht},ZEIG={bau,masch,auf,recht};
+function gut(s){U.geloest[s]++;const b=document.querySelector(`.stat [data-sta="${s}"] .ok`);if(b)b.textContent="✔".repeat(Math.min(U.geloest[s],5))}
+function ueben(){if(!U.A)U.A=NEU[U.sta](U.st);
  $("#main").innerHTML=`<div class="box"><h2>Üben: Terme mit Variablen</h2><div class="inner">
+  <div class="stat">${STATIONEN.map(([k,n])=>`<button data-sta="${k}" class="${k===U.sta?"on":""}">${n}<span class="ok">${"✔".repeat(Math.min(U.geloest[k],5))}</span></button>`).join("")}</div>
   <div class="sterne">${STUFE.map((s,i)=>`<button class="${i===U.st?"on":""}" data-s="${i}">${s[0]}</button>`).join("")} <span class="lh">${STUFE[U.st][0]} ${STUFE[U.st][1]}</span></div>
-  <p class="stand">Richtig gelöst: ${U.richtig} &nbsp;&nbsp;&nbsp; Serie: ${"🔥".repeat(Math.min(U.serie,10))||"–"}</p>
-  <p class="aufg">${t.q}</p>${t.fig||""}
-  <div><input class="ein" id="ein" autocomplete="off" placeholder="${t.art==="zahl"?"Zahl":"Term"}"> <button class="knopf voll" id="pr">Prüfen</button> <button class="knopf" id="lo">Lösung</button> <button class="knopf" id="nx">Neue Aufgabe</button></div>
-  ${t.art==="term"?'<p class="lh">Für den Malpunkt kannst du * tippen.</p>':""}
-  <div id="fb"></div></div></div>`;
- document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{U.st=+b.dataset.s;U.akt=null;ueben()});
- const ein=$("#ein");ein.focus();
- ein.oninput=()=>{if(ein.value.includes("*"))ein.value=ein.value.replace(/\*/g,"·")};
- let versuche=0;
- const pr=()=>{const v=ein.value.trim();if(!v)return;let ok;
-  if(t.art==="zahl"){const n=parseFloat(v.replace(/[−–]/g,"-").replace(",","."));ok=Math.abs(n-t.soll)<1e-6}
-  else ok=tPruef(v,t.soll,t.m);
-  if(ok){U.richtig++;U.serie++;$("#fb").innerHTML=`<div class="fb ok">🦊 ${pick(["Richtig!","Stark!","Genau so!","Volltreffer!"])} &nbsp; ${t.zeig}</div>`;$("#nx").focus()}
-  else{versuche++;U.serie=0;const fast=t.art==="term"&&t.m!=="gleich"&&tPruef(v,t.soll,"gleich");
-   $("#fb").innerHTML=`<div class="fb no">${fast?"Der Term stimmt, ist aber noch nicht so kurz wie möglich.":"Das stimmt noch nicht."}</div>`+(versuche>=2?`<div class="fb tip">Tipp: Tippe auf „Lösung“ und schau dir den Weg an.</div>`:"")}};
- $("#pr").onclick=pr;ein.onkeydown=e=>{if(e.key==="Enter")pr()};
- $("#lo").onclick=()=>{U.serie=0;$("#fb").innerHTML=`<div class="fb tip">Lösung: ${t.zeig}</div>`};
- $("#nx").onclick=()=>{U.akt=aufgabe(U.st);ueben()};
-}
+  <div id="ub" style="margin-top:12px"></div></div></div>`;
+ document.querySelectorAll("[data-sta]").forEach(b=>b.onclick=()=>{U.sta=b.dataset.sta;U.A=null;ueben()});
+ document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{U.st=+b.dataset.s;U.A=null;ueben()});
+ ZEIG[U.sta]()}
 function zeige(){reiter==="ent"?entdecken():ueben()}
 zeige();
 })();
