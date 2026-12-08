@@ -1,0 +1,1052 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Übungen · Terme mit Variablen</title><meta name="claude:search" content="Interaktive Mathe-Übungen zu Termen mit Variablen in vier Reitern: Terme aufstellen, Termwerte berechnen, gleichartige Glieder zusammenfassen und Produkte vereinfachen. Aufgaben mit einem bis drei Sternen, Prüfen-Knopf, Algebra-Kacheln und Schieberegler.">
+<script>
+/* ╔══════════════════════════════════════════════════════════════════╗
+   ║  AUFGABENBLOCK – NUR AB HIER ÄNDERN                              ║
+   ║  Alles unterhalb von „ENDE AUFGABENBLOCK“ ist der feste Motor.   ║
+   ╚══════════════════════════════════════════════════════════════════╝
+   Kurzschrift in Texten:
+     [30]          Eingabefeld, Lösung 30 (Komma/Punkt egal)
+     [0,5|,5]      mehrere richtige Antworten mit |
+     {3/10}        Bruch;  {[30]/100}  Bruch mit Feld im Zähler
+     [=7/100]      Bruch frei eingeben (jeder gleichwertige Bruch zählt)
+     ((A|*B|C))    Auswahlknöpfe, * = richtig
+     [G:40] [W:10] [P:25 %]   Zahl zum Markieren (nur Art "markieren")
+     **fett**   <blau>…</blau>  <orange>…</orange>  <gruen>…</gruen>
+   Aufgabenarten: luecke, erweitern, hunderterfeld, faerben, tabelle,
+     vergleichen, auswahl, markieren, streifen, verhaeltnis, zuordnen,
+     richtigfalsch, sortieren, streifenbau, kreisbau   (jede kann zusätzlich bild:"<svg…>" haben)
+*/
+/* ─── Diagramm-Helfer (Teil des Motors, auch für feste Bilder in Aufgaben nutzbar) ─── */
+const DFARBEN=["#F4B6B0","#B7DFB9","#FFE08A","#CDBBE8","#A9DDE6"];
+const dEsc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const dZ=x=>String(Math.round(x*10)/10).replace(".",",");
+/* streifenSvg(namen, cm, {live, bis, texte}) – bis = Länge der Skala (Standard 10), texte = eigene Beschriftung je Teil */
+function streifenSvg(namen,cm,opt){
+  opt=opt||{};const x0=10,y0=22,h=40,pc=50,bis=opt.bis||10;const B=565+(bis-10)*pc;
+  let s='<svg viewBox="0 0 '+B+' 100" role="img" aria-label="Streifendiagramm" style="width:'+B+'px;max-width:100%;height:auto;font-family:Arial,sans-serif">';
+  let x=0;
+  cm.forEach((c,i)=>{c=Math.max(0,c);const w=Math.max(0,Math.min(c,bis-x))*pc;
+    if(w>0){s+='<rect x="'+(x0+x*pc)+'" y="'+y0+'" width="'+w+'" height="'+h+'" fill="'+DFARBEN[i%5]+'" stroke="#000" stroke-width="1.5"/>';
+      const n=(opt.texte?opt.texte[i]:namen[i])||"";if(n&&w>=n.length*7+8)s+='<text x="'+(x0+x*pc+w/2)+'" y="'+(y0+h/2+5)+'" text-anchor="middle" font-size="13">'+dEsc(n)+'</text>';}
+    x=Math.min(bis,x+c);});
+  s+='<rect x="'+x0+'" y="'+y0+'" width="'+10*pc+'" height="'+h+'" fill="none" stroke="#000" stroke-width="2"/>';
+  for(let k=0;k<=bis;k++)s+='<line x1="'+(x0+k*pc)+'" y1="'+(y0+h)+'" x2="'+(x0+k*pc)+'" y2="'+(y0+h+8)+'" stroke="#000" stroke-width="1.5"/><text x="'+(x0+k*pc)+'" y="'+(y0+h+23)+'" text-anchor="middle" font-size="13">'+k+'</text>';
+  s+='<text x="'+(x0+bis*pc+20)+'" y="'+(y0+h+23)+'" font-size="13">cm</text>';
+  const sum=cm.reduce((a,b)=>a+Math.max(0,b),0);
+  if(opt.live&&sum>10.0001)s+='<text x="10" y="12" font-size="13" fill="#C62828" font-weight="700">Zu lang! Der Streifen ist nur 10 cm lang.</text>';
+  return s+'</svg>';
+}
+/* kreisSvg(namen, grad, {winkel:false, texte}) – texte = eigene Beschriftung je Teil */
+function kreisSvg(namen,grad,opt){
+  opt=opt||{};const cx=225,cy=125,r=100;const P=a=>[cx+r*Math.sin(a*Math.PI/180),cy-r*Math.cos(a*Math.PI/180)];
+  let s='<svg viewBox="0 0 450 250" role="img" aria-label="Kreisdiagramm" style="width:450px;max-width:100%;height:auto;font-family:Arial,sans-serif">';
+  s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="#fff" stroke="#000" stroke-width="2"/>';
+  let a=0;const lab=[];
+  grad.forEach((g,i)=>{g=Math.max(0,g);const b=Math.min(360,a+g);
+    if(b-a>0.0001){
+      if(b-a>=359.999)s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+DFARBEN[i%5]+'" stroke="#000" stroke-width="1.5"/>';
+      else{const p1=P(a),p2=P(b);s+='<path d="M'+cx+' '+cy+' L'+p1[0].toFixed(2)+' '+p1[1].toFixed(2)+' A'+r+' '+r+' 0 '+((b-a)>180?1:0)+' 1 '+p2[0].toFixed(2)+' '+p2[1].toFixed(2)+' Z" fill="'+DFARBEN[i%5]+'" stroke="#000" stroke-width="1.5"/>';}
+      lab.push([i,(a+b)/2,b-a]);}
+    a=b;});
+  lab.forEach(([i,m,w])=>{const sn=Math.sin(m*Math.PI/180),cs=Math.cos(m*Math.PI/180);const px=cx+(r+10)*sn,py=cy-(r+10)*cs;
+    const an=sn>0.15?"start":sn<-0.15?"end":"middle";const dy=cs>0.9?-3:cs<-0.9?14:4;
+    const t=opt.texte?opt.texte[i]:(namen[i]||"")+(opt.winkel===false?"":" · "+dZ(grad[i])+"°");
+    s+='<text x="'+px.toFixed(1)+'" y="'+(py+dy).toFixed(1)+'" text-anchor="'+an+'" font-size="13">'+dEsc(t)+'</text>';});
+  return s+'</svg>';
+}
+
+/* ─── Helfer „Terme mit Variablen“ (Lernhäuser, Woche 1) ─── */
+const TB="#1565C0",TO="#C2410C",TG="#2E7D32",TY="#6A1B9A";
+function vl(t){return ' <button type="button" class="vlk" data-t="'+t.replace(/"/g,"&quot;")+'" aria-label="Vorlesen">🔊</button>';}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".vlk");if(!b)return;try{speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(b.dataset.t);u.lang="de-DE";u.rate=.92;speechSynthesis.speak(u);}catch(x){}});
+/* Termfeld: prüft auf Gleichwertigkeit (Einsetzen von Testzahlen).
+   modus: "gleich" = jeder gleichwertige Term · "zf" = zusätzlich höchstens so viele Glieder wie die Lösung · "einfach" = zf + je Glied nur eine Zahl und jede Variable nur einmal */
+function tf(soll,w,modus){return '<input class="tf epr" data-soll="'+soll+'" data-m="'+(modus||"gleich")+'" style="width:'+(w||7)+'em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Term">';}
+function tNorm(s){s=String(s).trim().replace(/\s+/g,"").replace(/[·×*]/g,"*").replace(/[−–]/g,"-").replace(/:/g,"/").replace(/,/g,".").replace(/²/g,"^2").replace(/X/g,"x").replace(/Y/g,"y");
+  s=s.replace(/(\d)([a-z(])/g,"$1*$2").replace(/([a-z)])(\d)/g,"$1*$2").replace(/([a-z)])([a-z(])/g,"$1*$2").replace(/([a-z)])([a-z(])/g,"$1*$2");return s;}
+function tWert(s,v){if(!/^[0-9xyab.+\-*/^()]+$/.test(s))return NaN;const js=s.replace(/\^/g,"**").replace(/([xyab])/g,"V.$1");try{return Function("V","return ("+js+");")(v);}catch(e){return NaN;}}
+function tGlieder(s){let d=0,n=1;const r=[];let cur="";for(let i=0;i<s.length;i++){const c=s[i];if(c==="(")d++;if(c===")")d--;
+  if(d===0&&(c==="+"||c==="-")&&i>0&&!/[*/^(]/.test(s[i-1])){r.push(cur);cur="";n++;}else cur+=c;}r.push(cur);return r.filter(g=>g!==""&&g!=="+"&&g!=="-");}
+function tPruef(ein,soll,modus){const a=tNorm(ein),b=tNorm(soll);if(!a)return false;
+  const P=[{x:1.7,y:-2.3,a:3.1,b:.6},{x:-.9,y:1.4,a:-1.2,b:2.7},{x:2.6,y:.35,a:.8,b:-1.9}];
+  for(const v of P){const p=tWert(a,v),q=tWert(b,v);if(!isFinite(p)||Math.abs(p-q)>1e-6)return false;}
+  if(modus==="gleich")return true;
+  if(tGlieder(a).length>tGlieder(b).length)return false;
+  if(modus==="einfach")return tGlieder(a.replace(/^-/,"")).every(g=>{const o=g.replace(/\^2/g,"");if((o.match(/\d+(\.\d+)?/g)||[]).length>1)return false;
+    return ["x","y","a","b"].every(z=>(o.split(z).length-1)<=1);});
+  return true;}
+function tBinden(){document.querySelectorAll("input.tf").forEach(i=>{if(i._b)return;i._b=1;i._pruef=()=>tPruef(i.value,i.dataset.soll,i.dataset.m);});}
+window.addEventListener("load",()=>{tBinden();setTimeout(tBinden,300);setTimeout(tBinden,1200);});
+document.addEventListener("click",()=>setTimeout(tBinden,0),true);
+document.addEventListener("input",e=>{const i=e.target;if(i&&i.matches&&i.matches("input")&&i.value.includes("*")){const p=i.selectionStart;i.value=i.value.replace(/\*/g,"·");try{i.setSelectionRange(p,p);}catch(x){}}});
+/* Algebra-Kacheln als Bild: nx blaue x-Stäbe, ny lila y-Stäbe, nz orange Einer */
+function kach(nx,nz,ny){ny=ny||0;let s="",x=4;const W=4+(nx+ny)*24+(nz?nz*22+12:0)+((nx&&ny)?10:0)+4;
+  for(let i=0;i<nx;i++){s+='<rect x="'+x+'" y="4" width="20" height="44" rx="3" fill="'+TB+'" stroke="#0D3C78" stroke-width="1.2"/><text x="'+(x+10)+'" y="31" fill="#fff" font-size="14" font-weight="bold" text-anchor="middle">x</text>';x+=24;}
+  if(nx&&ny)x+=10;
+  for(let i=0;i<ny;i++){s+='<rect x="'+x+'" y="4" width="20" height="44" rx="3" fill="'+TY+'" stroke="#4A148C" stroke-width="1.2"/><text x="'+(x+10)+'" y="31" fill="#fff" font-size="14" font-weight="bold" text-anchor="middle">y</text>';x+=24;}
+  if(nz)x+=12;
+  for(let i=0;i<nz;i++){s+='<rect x="'+x+'" y="28" width="20" height="20" rx="3" fill="'+TO+'" stroke="#7A2706" stroke-width="1.2"/><text x="'+(x+10)+'" y="42" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">1</text>';x+=22;}
+  return '<svg viewBox="0 0 '+W+' 52" width="'+W+'" height="52" style="max-width:100%;vertical-align:middle" role="img" aria-label="Kacheln">'+s+'</svg>';}
+function rechteck(oben,rechts){return '<svg viewBox="0 0 230 120" width="210" role="img" aria-label="Rechteck"><rect x="15" y="24" width="150" height="78" fill="#F2F8FF" stroke="#000" stroke-width="2"/><path d="M15 88 A14 14 0 0 1 29 102" fill="none" stroke="#000" stroke-width="1.3"/><circle cx="20" cy="97" r="1.8" fill="#000"/><text x="90" y="16" font-size="16" font-weight="bold" text-anchor="middle">'+oben+'</text><text x="172" y="68" font-size="16" font-weight="bold">'+rechts+'</text></svg>';}
+/* Entdecker: Schieberegler für x */
+const ENT_REG='<div class="treg"><p class="tz">Term: <b><span style="color:'+TB+'">2 · x</span> + <span style="color:'+TO+'">3</span></b></p>'+
+ '<label class="tsl">x = <b class="tx">1</b><input type="range" min="-4" max="8" step="1" value="1" class="tr"></label>'+
+ '<div class="tk"></div><p class="tw">Einsetzen: <span class="te"></span></p></div>';
+function initREG(K){const r=K.querySelector(".tr"),k=K.querySelector(".tk"),e=K.querySelector(".te"),xx=K.querySelector(".tx");
+  const up=()=>{const x=+r.value;xx.textContent=String(x).replace("-","−");const w=Math.abs(x)*16;let s="";
+    for(let i=0;i<2;i++)s+='<span class="tst" style="width:'+Math.max(w,4)+'px;background:'+(x<0?"#90A4AE":TB)+'"></span>';
+    s+='<span class="tpl">+</span>'+'<span class="tei"></span>'.repeat(3);k.innerHTML=s;
+    const xs=x<0?"("+String(x).replace("-","−")+")":String(x);e.innerHTML="2 · "+xs+" + 3 = <b style='color:"+TG+"'>"+String(2*x+3).replace("-","−")+"</b>";};
+  r.addEventListener("input",up);up();}
+
+const BLATT = {
+  thema: "Terme mit Variablen",
+  erstellt: "Dezember 2026",
+  uebungen: [
+    { reiter: "Z1 Terme aufstellen", titel: "Terme aus Texten und Figuren aufstellen", aufgaben: [
+      { art: "zuordnen", name: "★ Deutsch → Mathematisch", auftrag: "Ordne jedem Text den passenden Term zu.",
+        paare: [["das Doppelte einer Zahl","2 · x"],["eine Zahl vermehrt um 2","x + 2"],["die Hälfte einer Zahl","x : 2"],["eine Zahl vermindert um 2","x − 2"],["das Quadrat einer Zahl","x · x"]] },
+      { art: "luecke", name: "★ Terme aufschreiben", auftrag: "Schreibe als Term. Nimm x für die Zahl.",
+        items: [ "Das Dreifache einer Zahl: "+tf("3x",6), "Eine Zahl vermehrt um 9: "+tf("x+9",6), "Das Vierfache einer Zahl, vermindert um 1: "+tf("4x-1",7), "Die Hälfte einer Zahl, vermehrt um 5: "+tf("x/2+5",7) ] },
+      { art: "luecke", name: "★ Im Alltag", auftrag: "Stelle einen Term auf.",
+        items: [ "Ein Heft kostet 2 €. Preis in € für x Hefte: "+tf("2x",6), "Lea hat 15 € Taschengeld und kauft sich etwas für x €. Rest in €: "+tf("15-x",6), "Ein Quadrat hat die Seitenlänge a. Umfang: u = "+tf("4a",6) ] },
+      { art: "luecke", name: "★★ Mit Klammern", auftrag: "Achtung: Wird eine Summe oder Differenz multipliziert, brauchst du eine Klammer.",
+        items: [ "Das Doppelte der Summe aus einer Zahl und 7: "+tf("2*(x+7)",8), "Das Fünffache der Differenz aus einer Zahl und 3: "+tf("5*(x-3)",8), "Die Summe aus dem Dreifachen einer Zahl und 4: "+tf("3x+4",8) ] },
+      { art: "luecke", name: "★★ Klassenfahrt und Figuren", bild: rechteck("x","x + 3"), auftrag: "Stelle die Terme auf.",
+        items: [ "Rechteck links: u = "+tf("2*(x+x+3)",9), "Klassenfahrt: Der Bus kostet 300 €, dazu kommen pro Person x € für die Jugendherberge. 24 Schüler fahren mit. Gesamtkosten in €: "+tf("300+24x",8)+vl("Klassenfahrt: Der Bus kostet 300 Euro, dazu kommen pro Person x Euro für die Jugendherberge. 24 Schüler fahren mit. Stelle einen Term für die Gesamtkosten auf.") ] },
+      { art: "luecke", name: "★★★ Was gehört zusammen?", auftrag: "Welcher Text passt zum Term? Wähle aus.",
+        items: [ "3 · (x + 2): ((*das Dreifache der Summe aus einer Zahl und 2|die Summe aus dem Dreifachen einer Zahl und 2))", "2 · x − 5: ((das Doppelte der Differenz aus einer Zahl und 5|*das Doppelte einer Zahl, vermindert um 5))", "x : 4 + 1: ((*ein Viertel einer Zahl, vermehrt um 1|eine Zahl geteilt durch die Summe aus 4 und 1))" ] },
+      { art: "luecke", name: "★★★ Die Streichholz-Spur", bildoben: true, bild: '<svg viewBox="0 0 470 70" width="470" style="max-width:100%"><g stroke="#E0B060" stroke-width="5" stroke-linecap="round" fill="none"><path d="M10 15h40v40h-40z M90 15h40v40h-40z M130 15h40v40h-40 M210 15h40v40h-40z M250 15h40v40h-40 M290 15h40v40h-40"/></g><g font-size="13" text-anchor="middle" font-family="Arial"><text x="30" y="68">Figur 1</text><text x="130" y="68">Figur 2</text><text x="270" y="68">Figur 3</text><text x="400" y="42" font-size="22">…</text></g></svg>',
+        auftrag: "Detektiv Fuchs legt Streichholz-Figuren: Figur 1 braucht 4 Hölzer, Figur 2 braucht 7 Hölzer, Figur 3 braucht 10 Hölzer."+vl("Detektiv Fuchs legt Streichholz-Figuren: Figur 1 braucht 4 Hölzer, Figur 2 braucht 7 Hölzer, Figur 3 braucht 10 Hölzer."),
+        items: [ "Figur 4 braucht [13] Hölzer.", "Mit jedem neuen Quadrat kommen [3] Hölzer dazu.", "Term für Figur x: "+tf("3x+1",7), "Figur 20 braucht [61] Hölzer.", "Der Fuchs hat 100 Hölzer. Die größte Figur, die er legen kann, ist Figur [33]." ] }
+    ]},
+    { reiter: "Z2 Termwerte", titel: "Termwerte berechnen", aufgaben: [
+      { art: "eigen", name: "★ Entdecker: Der x-Regler", auftrag: "Bewege den Regler. Die blauen Stäbe sind so lang wie x. Beobachte den Termwert.", html: ENT_REG, init: initREG,
+        nach: "<p><b>a)</b> Für x = 4 ist der Termwert [11].</p><p><b>b)</b> Für x = 0 ist der Termwert [3].</p><p><b>c)</b> Wird x um 1 größer, wird der Termwert um [2] größer.</p><p><b>d)</b> Für x = −2 ist der Termwert [−1|-1].</p>" },
+      { art: "luecke", name: "★ Einsetzen", auftrag: "Berechne den Termwert.",
+        items: [ "3 · x + 4 für x = 5: [19]", "10 − 2 · x für x = 3: [4]", "x · x + 1 für x = 6: [37]", "4 · (x + 2) für x = 1: [12]" ] },
+      { art: "tabelle", name: "★ Wertetabelle", auftrag: "Fülle die Wertetabelle aus.", nummern: false,
+        kopf: ["x","0","1","2","5","10"], zeilen: [["5 · x − 3","[−3|-3]","[2]","[7]","[22]","[47]"]] },
+      { art: "luecke", name: "★ E-Scooter", auftrag: "Ein E-Scooter kostet 1 € zum Entsperren und 0,20 € pro Minute. Für x Minuten zahlst du 1 + 0,2 · x Euro."+vl("Ein E-Scooter kostet 1 Euro zum Entsperren und 20 Cent pro Minute. Für x Minuten zahlst du 1 plus 0,2 mal x Euro."),
+        items: [ "10 Minuten kosten [3] €.", "18 Minuten zum Freibad kosten [4,6] €.", "45 Minuten kosten [10] €." ] },
+      { art: "luecke", name: "★★ Negative Zahlen und Dezimalzahlen", auftrag: "Setze ein. Denk an die Klammer bei negativen Zahlen.",
+        items: [ "2 · x + 7 für x = −3: [1]", "5 − 3 · x für x = −2: [11]", "4 · x − 1 für x = 2,5: [9]", "x · x − 3 für x = −4: [13]" ] },
+      { art: "tabelle", name: "★★ Temperatur am Berg", auftrag: "Pro 100 m Höhe wird es 0,6 °C kälter. Im Tal sind es 12 °C. In x Hundert Metern Höhe gilt: 12 − 0,6 · x (in °C)."+vl("Pro 100 Meter Höhe wird es 0,6 Grad kälter. Im Tal sind es 12 Grad. In x Hundert Metern Höhe gilt: 12 minus 0,6 mal x Grad."), nummern: false,
+        kopf: ["x","5","10","20","30"], zeilen: [["Temperatur in °C","[9]","[6]","[0]","[−6|-6]"]] },
+      { art: "luecke", name: "★★★ Zwei Variablen und Brüche", auftrag: "Berechne den Termwert.",
+        items: [ "3 · x − 2 · y für x = 4 und y = −1: [14]", "x · y + 5 für x = −2 und y = 3: [−1|-1]", "6 · x + 1 für x = {2/3}: [5]", "Für welche Zahl x ist 4 · x − 6 gleich 30? x = [9]" ] },
+      { art: "luecke", name: "★★★ Follower-Wachstum", auftrag: "Mias Kanal hat 250 Follower. Jede Woche kommen 35 dazu. Nach x Wochen hat sie 250 + 35 · x Follower. Ben hat 600 Follower und verliert jede Woche 15."+vl("Mias Kanal hat 250 Follower. Jede Woche kommen 35 dazu. Nach x Wochen hat sie 250 plus 35 mal x Follower. Ben hat 600 Follower und verliert jede Woche 15."),
+        items: [ "Mia nach 8 Wochen: [530] Follower", "Term für Ben nach x Wochen: "+tf("600-15x",8), "Ben nach 8 Wochen: [480] Follower", "Nach [7] Wochen haben beide gleich viele Follower." ] }
+    ]},
+    { reiter: "Z3 Zusammenfassen", titel: "Gleichartige Glieder zusammenfassen", aufgaben: [
+      { art: "luecke", name: "★ Kacheln lesen", auftrag: "Schreibe den Term zu den Kacheln so kurz wie möglich.",
+        items: [ kach(3,2)+" + "+kach(1,4)+" = "+tf("4x+6",6,"zf"), kach(2,5)+" + "+kach(4,0)+" = "+tf("6x+5",6,"zf") ] },
+      { art: "luecke", name: "★ Zusammenfassen", auftrag: "Fasse zusammen.",
+        items: [ "4 · x + 3 · x = "+tf("7x",5,"zf"), "9 · x − 2 · x = "+tf("7x",5,"zf"), "5 · x + 2 + 3 · x = "+tf("8x+2",6,"zf"), "x + 6 + 4 · x + 1 = "+tf("5x+7",6,"zf") ] },
+      { art: "luecke", name: "★ Einkaufszettel", auftrag: "Der Fuchs kauft für das Klassenfrühstück ein: 3 Packungen Brötchen zu je x € und 2 Säfte zu je y €. Dann holt er noch 2 Packungen Brötchen und 1 Saft."+vl("Der Fuchs kauft für das Klassenfrühstück ein: 3 Packungen Brötchen zu je x Euro und 2 Säfte zu je y Euro. Dann holt er noch 2 Packungen Brötchen und 1 Saft."),
+        items: [ "Term so kurz wie möglich: "+tf("5x+3y",7,"zf") ] },
+      { art: "luecke", name: "★★ Mit Minus und zwei Variablen", auftrag: "Fasse zusammen. Das Rechenzeichen wandert mit!",
+        items: [ "7 · x − 4 + 2 · x − 3 = "+tf("9x-7",7,"zf"), "3 · x + 5 · y − x + 2 · y = "+tf("2x+7y",7,"zf"), "8 − 2 · y + 4 · x + 5 · y − 3 = "+tf("4x+3y+5",8,"zf"), "6 · a − 9 · a + 4 = "+tf("-3a+4",7,"zf") ] },
+      { art: "luecke", name: "★★ Umfang von Figuren", bild: rechteck("2x + 1","x"), auftrag: "Stelle einen Term für den Umfang auf und fasse zusammen.",
+        items: [ "Rechteck: u = "+tf("6x+2",7,"zf"), "Ein Dreieck hat die Seiten x, x + 4 und 2 · x. u = "+tf("4x+4",7,"zf") ] },
+      { art: "richtigfalsch", name: "★★★ Fehler finden", auftrag: "Der Fuchs hat zusammengefasst. Richtig oder falsch?",
+        items: [ ["3 · x + 2 = 5 · x", false], ["4 · x − x = 3 · x", true], ["2 · x + 3 · y = 5 · x · y", false], ["−2 · x + 5 · x = 3 · x", true], ["x + x + x = x³", false] ] },
+      { art: "luecke", name: "★★★ Dezimalzahlen", auftrag: "Fasse zusammen.",
+        items: [ "−2,5 · x + 4 − 1,5 · x − 7 = "+tf("-4x-3",7,"zf"), "0,5 · x + 1,2 · y − 1,5 · x − y = "+tf("-x+0.2y",8,"zf") ] },
+      { art: "luecke", name: "★★★ Turnier-Punktestand", auftrag: "Beim Gaming-Turnier gibt es für einen Sieg s Punkte, für ein Unentschieden u Punkte. Team Fuchs: 4 Siege, 3 Unentschieden. Team Dachs: 2 Siege, 5 Unentschieden."+vl("Beim Gaming-Turnier gibt es für einen Sieg s Punkte, für ein Unentschieden u Punkte. Team Fuchs hat 4 Siege und 3 Unentschieden. Team Dachs hat 2 Siege und 5 Unentschieden."),
+        items: [ "Beide Teams zusammen (nimm a für s und b für u): "+tf("6a+8b",7,"zf"), "Team Fuchs hat mehr Punkte als Team Dachs, wenn ein Sieg ((*mehr|weniger)) Punkte bringt als ein Unentschieden." ] }
+    ]},
+    { reiter: "Z4 Produkte", titel: "Produkte vereinfachen", aufgaben: [
+      { art: "luecke", name: "★ Zahl mal Variable", auftrag: "Vereinfache. Schreibe ohne Malpunkt zwischen Zahl und Variable.",
+        items: [ "4 · 5x = "+tf("20x",4,"einfach"), "3x · 6 = "+tf("18x",4,"einfach"), "2 · 3 · x = "+tf("6x",4,"einfach"), "10 · 0,5x = "+tf("5x",4,"einfach") ] },
+      { art: "zuordnen", name: "★ Was gehört zusammen?", auftrag: "Ordne zu.",
+        paare: [["5 · 3x","15x"],["x · x","x²"],["3 · x · 2","6x"],["x · y","xy"]] },
+      { art: "luecke", name: "★ Rechtecke", bild: rechteck("4x","3"), auftrag: "Flächeninhalt A = Länge · Breite.",
+        items: [ "Rechteck links: A = "+tf("12x",5,"einfach"), "Ein Rechteck ist 7 cm lang und a breit: A = "+tf("7a",5,"einfach")+" cm" ] },
+      { art: "luecke", name: "★★ Variable mal Variable", auftrag: "Vereinfache.",
+        items: [ "2a · 5b = "+tf("10ab",5,"einfach"), "3x · 4x = "+tf("12x^2",5,"einfach"), "x · 6y = "+tf("6xy",5,"einfach"), "4x · x = "+tf("4x^2",5,"einfach") ] },
+      { art: "luecke", name: "★★ Fliesen im Zimmer", bild: rechteck("3x","2x"), auftrag: "Ein Zimmer ist 3x lang und 2x breit.",
+        items: [ "Flächeninhalt: A = "+tf("6x^2",5,"einfach"), "Für x = 2 m ist A = [24] m²." ] },
+      { art: "luecke", name: "★★★ Mit Minus", auftrag: "Vereinfache. Achte auf die Vorzeichen.",
+        items: [ "(−3x) · 5 = "+tf("-15x",5,"einfach"), "(−2a) · (−4b) = "+tf("8ab",5,"einfach"), "(−2x) · 6x + 5x² = "+tf("-7x^2",5,"einfach"), "3a · (−4b) + 10ab = "+tf("-2ab",5,"einfach") ] },
+      { art: "luecke", name: "★★★ Das Handy-Display", auftrag: "Ein Handy-Display ist doppelt so hoch wie breit. Die Breite ist x. Eine Hülle ist auf jeder Seite 1 cm größer – also hat sie die Breite x + 2 und die Höhe 2x + 2."+vl("Ein Handy-Display ist doppelt so hoch wie breit. Die Breite ist x. Eine Hülle ist auf jeder Seite 1 Zentimeter größer, also hat sie die Breite x plus 2 und die Höhe 2 x plus 2."),
+        items: [ "Höhe des Displays: "+tf("2x",4,"einfach"), "Flächeninhalt des Displays: A = "+tf("2x^2",5,"einfach"), "Für x = 7 cm ist der Flächeninhalt des Displays [98] cm².", "Umfang der Hülle (zusammengefasst): u = "+tf("6x+8",6,"zf") ] }
+    ]}
+  ]
+};
+document.head.insertAdjacentHTML("beforeend",`<style>
+input.tf{font-family:inherit}
+.treg{border:1.5px solid #ccc;border-radius:10px;padding:10px;background:#fafafa}
+.treg .tz{margin:2px 0 8px;font-size:1.1em}
+.tsl{display:flex;align-items:center;gap:10px;font-size:1.1em}.tsl input{flex:1;max-width:360px}
+.tk{display:flex;align-items:flex-end;gap:5px;min-height:60px;margin:10px 0;flex-wrap:wrap}
+.tst{display:inline-block;height:46px;border-radius:4px;border:1px solid #0D3C78;transition:width .2s}
+.tei{display:inline-block;width:20px;height:20px;border-radius:3px;background:${TO};border:1px solid #7A2706}
+.tpl{font-weight:bold;font-size:1.3em;align-self:center}
+.tw{font-size:1.15em;margin:4px 0}
+</style>`);
+
+
+/* ═════════════════════════ ENDE AUFGABENBLOCK ═════════════════════════ */
+</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+/* ─── Motor: Aussehen (Arbeitsblattvorlage) ─── */
+:root{color-scheme:light}*{box-sizing:border-box}html{background:#fff}
+body{margin:0;background:#fff;color:#000;font-family:Arial,"Liberation Sans",Helvetica,sans-serif;font-size:18px;line-height:1.4;
+  padding-block:16px 28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+[hidden]{display:none!important}
+.wrap{max-width:980px;margin:0 auto}
+.oben{color:#6F6F6F;font-size:.8em;margin:0 0 .3em}
+.titel{background:#00805F;color:#fff;font-weight:700;text-align:center;padding:.35em .5em;margin:0;font-size:1.4em}
+.fortschritt{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5em;margin:0 0 .4em;font-size:.9em}
+.kasten{border:2px solid #00805F;margin-top:.9em}
+.kasten>h2{margin:0;font-size:1em;background:#D3F2E5;border-bottom:2px solid #00805F;padding:.3em .7em}
+.kasten.fertig>h2::after{content:"  ✓";color:#00805F}
+.innen{padding:.5em .8em .7em}
+.innen p{margin:.35em 0}
+.auftrag{font-weight:700}
+.gross{font-size:1.1em}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .15em;line-height:1.15}
+.frac .fz{border-bottom:2px solid currentColor;padding:0 .15em .1em}.frac .fn{padding-top:.1em}
+.ein{font:inherit;height:1.7em;text-align:center;border:1.5px solid #000;border-radius:0;background:#fff;color:inherit;padding:0;vertical-align:middle}
+.ein.echo{background:#fff;color:#000}
+.ein:focus{outline:none;background:#FFF3B0}
+.ein.antw{width:100%;max-width:44em;text-align:left;padding:0 .5em;box-sizing:border-box}
+.antw-z{margin:.4em 0 1em}
+.ok{border-color:#2e7d32!important;background:#E5F4E6!important;border-width:2.5px!important}
+.falsch{border-color:#C62828!important;background:#FDE7E7!important;border-width:2.5px!important}
+.raster1,.raster2,.raster3,.raster4{display:grid;gap:.7em 1.4em}
+.raster1{grid-template-columns:1fr}
+.raster2{grid-template-columns:repeat(2,minmax(0,1fr))}.raster3{grid-template-columns:repeat(3,minmax(0,1fr))}.raster4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.erw{display:flex;align-items:center;gap:.2em;font-size:1.05em}
+.erwm{display:flex;flex-direction:column;align-items:center;margin:0 .2em}.erwm .lab{font-size:.8em;white-space:nowrap}
+.fig{display:flex;flex-direction:column;align-items:center;gap:.4em}.fig>b{align-self:flex-start}
+.zeile{white-space:nowrap}
+.g100{display:grid;grid-template-columns:repeat(10,1fr);width:9em;aspect-ratio:1;max-width:100%;border:1.5px solid #000}
+.g100 i{border:.5px solid #666;display:block}.g100 i.an{background:#7fb89a}
+.malen{width:13em;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.malbox{display:flex;flex-wrap:wrap;gap:1em;align-items:center}
+.scroll{overflow-x:auto}
+.tab{border-collapse:collapse;font-size:inherit}
+.tab th,.tab td{border:1.5px solid #000;padding:.3em .8em;text-align:center;min-width:6.5em}
+.tab th{background:#F2F2F2}.tab td.nr{min-width:0;border:0;font-weight:700}.tab th.nr{background:none;border:0;min-width:0}
+.vgl{display:flex;align-items:center;gap:.5em;font-size:1.1em}
+.wahl,.auswahl{display:inline-flex;flex-wrap:wrap;gap:.3em;vertical-align:middle}
+.wahl button,.auswahl button{font:inherit;min-width:2.2em;height:1.9em;border:1.5px solid #000;background:#fff;color:#000;border-radius:0;cursor:pointer;padding:0 .4em}
+.auswahl button{font-size:.9em}
+.wahl button:has(.frac),.auswahl button:has(.frac){height:auto;min-height:1.9em;padding:.2em .5em;vertical-align:middle;line-height:1.2}
+.auswahl button .frac{font-size:.85em}
+.wahl button.an,.auswahl button.an{background:#FFE873}
+.wahl.ok button.an,.auswahl.ok button.an{background:#E5F4E6;border-color:#2e7d32;border-width:2.5px}
+.wahl.falsch button.an,.auswahl.falsch button.an{background:#FDE7E7;border-color:#C62828;border-width:2.5px}
+.sit{line-height:1.9}
+.mk{font-weight:700;padding:.05em .3em;border:1.5px dashed #999;cursor:pointer;user-select:none;-webkit-user-select:none}
+.mk[data-r="G"]{color:#1565C0;border:2px solid #1565C0;background:#E3EEFB}
+.mk[data-r="W"]{color:#C2410C;border:2px solid #C2410C;background:#FBEADF}
+.mk[data-r="P"]{color:#2e7d32;border:2px solid #2e7d32;background:#E5F4E6}
+.mk.falsch{outline:3px solid #C62828;outline-offset:1px}
+.Gt{color:#1565C0}.Wt{color:#C2410C}.Pt{color:#2e7d32}
+.gw{display:flex;flex-wrap:wrap;gap:.6em 1.6em}
+.wegz{display:flex;flex-wrap:wrap;align-items:center;gap:.5em;margin:.4em 0}.wegz>b{min-width:3em}
+.km{white-space:nowrap}
+.bildbox{display:flex;flex-wrap:wrap;gap:1em 1.6em;align-items:flex-start}.bildbox>.bild{flex:0 0 auto;max-width:100%}.bildbox>.rest{flex:1 1 16em;min-width:0}
+.bild svg{max-width:100%;height:auto;display:block}
+/* Prozentstreifen */
+.streifen{margin:.5em 0 1em;max-width:30em}
+.str-oben,.str-mitte{position:relative;min-height:2.2em}
+.str-oben>span,.str-mitte>span{position:absolute;left:0;bottom:.15em;white-space:nowrap}
+.str-mitte>span{top:.2em;bottom:auto}
+.str-bar{display:flex;height:1.7em;border:2px solid #1565C0;background:#9FC2EC}
+.str-w{background:#F2A672;border-right:2px solid #C2410C}
+.str-klammer{display:block;width:100%;height:14px}
+.str-g{text-align:center}
+/* Verhältnisgleichung */
+.vgl-gl{display:flex;flex-wrap:wrap;align-items:center;gap:.4em 1em;font-size:1.1em;margin:.3em 0}
+.vgl-gl .pfeil{color:#6F6F6F}
+.vgl-gl .frac .fz{border-bottom-color:#000}
+.Gt .ein{color:#1565C0}.Wt .ein{color:#C2410C}.Pt .ein{color:#2e7d32}
+.dgm{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:.3em 1.5em;margin-bottom:.6em}.dgm p{margin:.3em 0}
+.sw{display:inline-block;width:1em;height:1em;border:1.5px solid #000;vertical-align:-.15em}
+.live svg{max-width:100%;height:auto;display:block;margin:.5em 0}.summe{margin:.2em 0}
+.klein{font-size:.85em;color:#444}
+.gw>span:has(.antw-z){flex-basis:100%}.gw .antw-z .ein.antw{max-width:40em}
+.ent{display:flex;flex-wrap:wrap;gap:1em 1.6em;align-items:flex-start;margin:.4em 0 .6em}
+.regler{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:.6em 2em;align-items:center}
+.regler label{display:flex;align-items:center;gap:.6em;font-size:1.05em}
+.regler input[type=range]{width:14em;max-width:60vw;height:2em;accent-color:#00805F}
+.entbild svg{max-width:100%;height:auto;display:block}
+.entwerte{flex:1 1 12em}.entwerte p{margin:.3em 0;font-size:1.1em}
+.lr{color:#d9472b;font-weight:700}.lf{color:#14b8a6}
+.treppe{display:flex;flex-wrap:wrap;gap:1em 1.6em;align-items:flex-start;margin:.4em 0 .6em}
+.tr-bild svg{max-width:100%;height:auto;display:block}
+.tr-steuer{flex:1 1 16em}.tr-zahl{font:inherit;width:7em;height:1.8em;border:1.5px solid #000;text-align:center}
+.tr-knoepfe{display:flex;flex-wrap:wrap;gap:.5em;margin:.6em 0}.tr-knoepfe button:disabled{opacity:.4;cursor:default}
+.tr-anzeige{font-size:1.25em;min-height:1.4em;margin:.3em 0}
+.shop{border:1.5px solid #999;border-radius:8px;max-width:17em;font-size:.9em;overflow:hidden}
+.shop-kopf{background:#F2F2F2;padding:.3em .7em;font-weight:700;border-bottom:1px solid #ccc}
+.shop-innen{padding:.5em .7em}.shop .preis{color:#C62828;font-weight:700;font-size:1.2em}.shop-det{margin:.5em 0 0;line-height:1.5}
+/* Zuordnen */
+.zuo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.5em 2.5em;max-width:34em}
+.zuo .sp{display:flex;flex-direction:column;gap:.5em}
+.zuo button,.sort button{font:inherit;min-height:2.2em;border:1.5px solid #000;background:#fff;color:#000;border-radius:0;cursor:pointer;padding:.2em .6em;position:relative}
+.zuo button.wahl1{background:#FFE873}
+.zuo button[data-p]::before{content:attr(data-nr);position:absolute;left:-.1em;top:-.65em;font-size:.65em;font-weight:700;background:#000;color:#fff;border-radius:1em;min-width:1.5em;line-height:1.5em;text-align:center}
+.zuo button[data-p="0"]{background:#DDEBFA}.zuo button[data-p="1"]{background:#FCE3D3}.zuo button[data-p="2"]{background:#E0F2E1}
+.zuo button[data-p="3"]{background:#F1E4F7}.zuo button[data-p="4"]{background:#FFF1C4}.zuo button[data-p="5"]{background:#DDF3F3}
+.zuo button[data-p="6"]{background:#EDEDED}.zuo button[data-p="7"]{background:#F9DDE6}
+/* Sortieren */
+.sort{display:flex;flex-wrap:wrap;gap:.5em}
+.sort button[data-nr]::before{content:attr(data-nr);position:absolute;left:-.1em;top:-.65em;font-size:.65em;font-weight:700;background:#00805F;color:#fff;border-radius:1em;min-width:1.5em;line-height:1.5em;text-align:center}
+.sort button[data-nr]{background:#D3F2E5}
+.sortreihe{color:#444;min-height:1.4em}
+.pruefleiste{display:flex;flex-wrap:wrap;align-items:center;gap:.8em;margin-top:.7em}
+button.pruefen,button.knopf{font:inherit;font-size:.9em;background:#fff;color:#000;border:1.5px solid #00805F;padding:.3em 1em;cursor:pointer;border-radius:0;font-weight:700}
+button.pruefen:hover,button.knopf:hover{background:#D3F2E5}
+button.knopf.warnung{background:#00805F;color:#fff}
+button:focus-visible{outline:3px solid #00805F;outline-offset:2px}
+.ergebnis{font-weight:700}.ergebnis.gut{color:#2e7d32}.ergebnis.noch{color:#C62828}
+.fuss{text-align:right;font-style:italic;color:#6F6F6F;font-size:.7em;margin:1.2em 0 0}
+nav.reiter{display:flex;flex-wrap:wrap;gap:.4em;margin:0 0 .7em}
+nav.reiter button{font:inherit;font-size:.85em;border:2px solid #00805F;background:#fff;color:#000;padding:.35em .8em;cursor:pointer;border-radius:0}
+nav.reiter button b{margin-right:.35em}
+nav.reiter button[aria-selected="true"]{background:#00805F;color:#fff}
+@media (max-width:820px){.raster4{grid-template-columns:repeat(2,minmax(0,1fr))}.raster3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.raster2,.raster3{grid-template-columns:1fr}.zuo{gap:.5em 1.2em}}
+
+/* Geometrie (Woche 2) */
+.fsgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.7em}
+.fs{position:relative;background:#fff;border:2px solid #bbb;border-radius:10px;padding:.4em .3em .5em;cursor:pointer;font:inherit;display:flex;flex-direction:column;align-items:center}
+.fs svg{max-width:100%;height:auto}.fsnr{position:absolute;left:.45em;top:.3em;font-weight:700;color:#555}
+.fsz{font-weight:700;margin-top:.2em}.fs.fsja{border-color:#00805F;background:#E6F7F4}.fs.fsnein{border-color:#777;background:#F2F2F2}
+.hgbox{margin:.4em 0 1em}.hg{display:inline-block;border:2px solid transparent;border-radius:8px;padding:4px;max-width:100%}.hg svg{max-width:100%;height:auto;display:block}
+.hg.ok{background:#fff!important}.hg.falsch{background:#fff!important}.hginfo{margin:.3em 0 0}
+.strgrid{display:flex;flex-wrap:wrap;gap:1em 1.6em}.strbox svg{max-width:100%;height:auto;display:block}
+.tapgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.tapbox{border:1px dashed #bbb;border-radius:8px;padding:6px}.tapw{display:flex;justify-content:center;border-radius:8px;padding:4px}.tapw.ok{background:#E8F5E9}.tapw.falsch{background:#FFEBEE}.tl{cursor:pointer}.tl.an .vis{stroke:#E65100!important;stroke-width:6px;stroke-dasharray:none}.tr{cursor:pointer}.tr.an{fill:#FFCC80!important;stroke:#E65100}
+</style>
+<style>.entw{display:flex;flex-wrap:wrap;gap:18px;align-items:center}.entw input[type=range]{width:260px}.entname{font-size:22px;font-weight:bold;color:#00805F}
+.klein{font-size:15px;color:#333;font-weight:normal}.regler{display:flex;flex-direction:column;gap:6px}.regler label{display:flex;gap:8px;align-items:center;font-weight:bold}
+.kn{font:inherit;font-size:15px;font-weight:bold;border:2px solid #00805F;background:#fff;color:#00805F;border-radius:8px;padding:6px 12px;cursor:pointer}
+.vlk{font-size:16px;border:1.5px solid #00805F;background:#fff;border-radius:8px;cursor:pointer;padding:1px 8px;margin-left:4px}
+svg.mess,svg.dsvg,svg.wsvg{max-width:none}.sit svg{display:block;margin:4px 0}</style><style>
+/* Lern-Lounge: Zurück-Knopf und Spickzettel-Fenster */
+.ll-leiste{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 4px}
+.ll-zurueck,.ll-spick{font:700 16px/1.2 Arial,Helvetica,sans-serif;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:8px 16px;border-radius:999px;cursor:pointer;text-decoration:none;box-sizing:border-box}
+.ll-zurueck{background:#fff;color:#1b1f20;border:2px solid #5a4a8a}
+.ll-zurueck:hover{background:#f1edfb}
+.ll-zurueck.ll-warn{background:#B3261E;color:#fff;border-color:#B3261E}
+.ll-spick{background:#B3261E;color:#fff;border:2px solid #B3261E;box-shadow:0 2px 8px rgba(179,38,30,.35)}
+.ll-spick:hover{background:#951f19}
+.ll-spick svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ll-zurueck:focus-visible,.ll-spick:focus-visible,.ll-zu:focus-visible{outline:3px solid #1b1f20;outline-offset:2px}
+.ll-fenster{position:fixed;inset:0;z-index:1000;background:rgba(20,20,30,.6);display:flex;align-items:center;justify-content:center;padding:16px}
+.ll-fenster[hidden]{display:none}
+.ll-box{width:min(1080px,100%);height:min(92vh,100%);background:#fff;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.ll-zu{align-self:flex-end;margin:8px 10px;font:700 15px Arial,Helvetica,sans-serif;color:#fff;background:#B3261E;border:0;border-radius:999px;padding:8px 16px;cursor:pointer;min-height:40px}
+.ll-box iframe{flex:1;width:100%;border:0;border-top:1px solid #ddd}
+</style>
+<style>/* Zufallsexperimente */
+.zm{display:flex;flex-direction:column;gap:10px}.zmk{display:flex;flex-wrap:wrap;gap:8px}
+.zmb{display:flex;gap:24px;align-items:center;flex-wrap:wrap}.zmerg{text-align:center;min-width:12em}
+.zmgr{font-size:40px;font-weight:bold;color:#1565C0;min-height:1.2em}.zmgr.hops{animation:zmh .45s ease-out}
+@keyframes zmh{0%{transform:scale(.4);opacity:.2}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+.zmtx{font-size:15px;color:#333}.zmlist{font-size:16px;line-height:1.6}.zmlist span{color:#1565C0;font-weight:bold}
+.zkarten{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.zk{font:inherit;font-size:16px;text-align:left;border:2px solid #00805F;background:#fff;border-radius:10px;padding:10px 12px;cursor:pointer;display:flex;flex-direction:column;gap:6px;min-height:84px}
+.zk .zkz{font-weight:bold;color:#777}.zk[data-z]:not([data-z=""]) .zkz{color:#1565C0}
+.zk.ok{border-color:#2E7D32;background:#E8F5E9}.zk.falsch{border-color:#C62828;background:#FFEBEE}
+.omw{display:inline-flex;gap:3px;vertical-align:middle;margin:0 .3em;padding:2px;border-radius:6px;user-select:none;-webkit-user-select:none}
+.oz{display:inline-block;width:1.9em;height:1.9em;line-height:1.75em;text-align:center;border:1.5px solid #1565C0;border-radius:5px;font-weight:bold;color:#1565C0;background:#fff;cursor:pointer}
+.oz.an{background:#C2410C;border-color:#C2410C;color:#fff}
+.omw.g.hat .oz:not(.an){background:#9e9e9e;border-color:#555;color:#fff}
+.omw.ok{box-shadow:0 0 0 3px #2E7D32}.omw.falsch{box-shadow:0 0 0 3px #C62828}
+.omz{line-height:2.4}input.mg{font:inherit;height:1.6em;vertical-align:baseline;border:0;border-bottom:2px solid #000;text-align:center;background:#fff}
+input.mg.ok{background:#E8F5E9;border-color:#2E7D32}input.mg.falsch{background:#FFEBEE;border-color:#C62828}
+@media print{.zmk{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="ll-leiste"><a class="ll-zurueck" id="ll-zurueck" href="../">← Lern-Lounge</a><button type="button" class="ll-spick" id="ll-spick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3 h9 l4 4 v14 h-13z M14 3 v5 h5 M9 12 h7 M9 16 h5"/></svg>Spickzettel</button></div>
+<p class="oben" id="oben"></p>
+<nav class="reiter" role="tablist" aria-label="Übungen" id="reiter"></nav>
+<div class="fortschritt"><span id="stand"></span><button type="button" class="knopf" id="neu">Neu beginnen</button></div>
+<div id="blaetter"></div>
+<p class="fuss" id="fuss"></p>
+</div>
+<script>
+/* ─── Motor: Technik (nicht ändern) ─── */
+(function(){
+"use strict";
+const ABC="abcdefghijklmnopqrstuvwxyz";
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+const deZahl=x=>{const r=Math.round(x*1e9)/1e9;return String(r).replace(".",",");};
+const wert=s=>{s=String(s).trim().replace(/\s/g,"");if(s.includes("/")){const[a,b]=s.split("/");return num(a)/num(b);}return num(s);};
+const num=s=>{const t=String(s).replace(/\s+/g,"").replace(",",".");return t!==""&&!isNaN(t)?parseFloat(t):NaN;};
+const norm=s=>String(s).replace(/\s+/g,"").replace(/\./g,",").replace(/%$/,"").toLowerCase();
+const mischen=a=>{const b=a.slice();if(b.length<2)return b;let n=0;do{for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}n++;}while(n<20&&b.every((x,i)=>x===a[i]));return b;};
+
+/* Kurzschrift → HTML */
+function feld(antw,label){
+  let fid="";antw=antw.replace(/#(\w+)\s*$/,(m,s)=>{fid=s;return "";});
+  const alle=antw.split("|").map(x=>x.trim());
+  const lang=Math.max(...alle.map(x=>x.length));
+  const zahl=alle.every(x=>/^[\d\s,.%+\-]*$/.test(x));
+  const w=zahl||lang<=2?Math.max(2.6,lang*.55+1.5).toFixed(1):Math.max(5,Math.min(9,lang*.5+1.5)).toFixed(1);
+  return '<input class="ein" data-a="'+esc(alle.join("|"))+'"'+(fid?' data-id="'+fid+'"':'')+' style="width:'+w+'em"'+(zahl?' inputmode="decimal"':'')+' autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="'+(label||"Antwort")+'">';
+}
+function inl(t){
+  t=String(t);const lager=[];const pack=h=>"\u0001"+(lager.push(h)-1)+"\u0002";
+  t=t.replace(/\(\((.*?)\)\)/g,(m,inh)=>{
+    const opt=inh.split("|").map(x=>x.trim());let soll="";
+    const kn=opt.map(o=>{let z=o;if(z.startsWith("*")){z=z.slice(1).trim();soll=z;}return z;});
+    const kl="auswahl";
+    return pack('<span class="'+kl+'" data-soll="'+esc(soll)+'">'+kn.map(z=>'<button type="button" data-z="'+esc(z)+'">'+inl(z)+'</button>').join("")+'</span>');
+  });
+  t=t.replace(/\[satz:([^:\]]+):([^\]]*)\]/g,(m,w,e)=>pack('<span class="antw-z" style="display:block;width:100%"><b>Antwortsatz:</b> <input type="text" class="ein antw" autocomplete="off" aria-label="Antwortsatz" data-w="'+esc(w)+'" data-e="'+esc(e)+'"></span>'));
+  t=t.replace(/\[([GWP]):([^\]]*)\]/g,(m,r,z)=>pack('<span class="mk" data-r="" data-soll="'+r+'">'+z+'</span>'));
+  t=t.replace(/\[=([^\]]*)\]/g,(m,v)=>pack('<span class="frac fin" data-v="'+wert(v)+'"><span class="fz"><input class="ein" style="width:2.8em" inputmode="numeric" autocomplete="off" aria-label="Zähler"></span><span class="fn"><input class="ein" style="width:2.8em" inputmode="numeric" autocomplete="off" aria-label="Nenner"></span></span>'));
+  t=t.replace(/\[@(\w+)\]/g,(m,id)=>pack('<input class="ein echo" readonly tabindex="-1" data-echo="'+id+'" style="width:4.8em" aria-label="Dein Wert von vorhin">'));
+  t=t.replace(/\[([^\[\]]*)\]/g,(m,a)=>pack(feld(a)));
+  t=t.replace(/\{([^{}]*)\}/g,(m,inh)=>{const i=inh.indexOf("/");if(i<0)return m;
+    return '<span class="frac"><span class="fz">'+inh.slice(0,i).trim()+'</span><span class="fn">'+inh.slice(i+1).trim()+'</span></span>';});
+  t=t.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");
+  t=t.replace(/<blau>/g,'<span class="Gt">').replace(/<orange>/g,'<span class="Wt">').replace(/<gruen>/g,'<span class="Pt">').replace(/<\/(blau|orange|gruen)>/g,"</span>");
+  for(let k=0;k<3;k++)t=t.replace(/\u0001(\d+)\u0002/g,(m,i)=>lager[+i]);
+  return t;
+}
+const nr=(i,a)=>a.nummern===false?"":"<b>"+ABC[i]+")</b> ";
+const raster=(a,std)=>"raster"+(a.spalten||std||1);
+
+/* Aufgabenarten */
+const ARTEN={
+  eigen(a){return a.html||"";},
+  luecke(a){
+    if(a.items.some(x=>typeof x==="object"))
+      return a.items.map((it,i)=>{if(typeof it==="string")return '<p>'+nr(i,a)+inl(it)+'</p>';
+        let h=it.s?'<p class="sit">'+nr(i,a)+inl(it.s)+'</p>':"";
+        const z=it.z==null?[]:it.z;
+        if(Array.isArray(z))h+='<p class="gw">'+z.map(x=>'<span>'+inl(x)+'</span>').join("")+'</p>';else h+='<p>'+inl(z)+'</p>';
+        return h;}).join("");
+    const sp=a.spalten||1;
+    return '<div class="'+raster(a)+(a.gross?" gross":"")+'">'+a.items.map((x,i)=>'<div'+(sp>1?' class="km"':'')+'>'+nr(i,a)+inl(x)+'</div>').join("")+'</div>';
+  },
+  erweitern(a){
+    const ziel=a.ziel||100;
+    return '<div class="'+raster(a,4)+'">'+a.items.map((b,i)=>{const[z,n]=String(b).split("/").map(Number);const f=ziel/n;
+      return '<div class="erw">'+nr(i,a)+inl("{"+z+"/"+n+"}")+'<span class="erwm"><span class="lab">· '+feld(deZahl(f),"Faktor")+'</span><span>=</span></span>'+inl("{["+deZahl(z*f)+"]/"+ziel+"}")+'</div>';}).join("")+'</div>';
+  },
+  hunderterfeld(a){
+    return '<div class="'+raster(a,3)+'">'+a.items.map((it,i)=>{const n=typeof it==="object"?it.an:it;
+      const z=typeof it==="object"&&it.z?it.z:"{["+n+"]/100} = ["+deZahl(n/100)+"] = ["+n+"] %";
+      let g='<div class="g100">';for(let k=0;k<100;k++)g+='<i'+(k<n?' class="an"':'')+'></i>';g+='</div>';
+      return '<div class="fig">'+(a.nummern===false?"":"<b>"+ABC[i]+")</b>")+g+'<div class="zeile">'+inl(z)+'</div></div>';}).join("")+'</div>';
+  },
+  faerben(a){
+    let g='<div class="g100 malen" data-soll="'+a.soll+'">';for(let k=0;k<100;k++)g+='<i></i>';
+    return '<div class="malbox">'+g+'</div><p class="zaehler">Gefärbt: <b>0</b> Kästchen</p></div>';
+  },
+  tabelle(a){
+    const n=a.nummern!==false;
+    let h='<div class="scroll"><table class="tab"><tr>'+(n?'<th class="nr"></th>':'')+a.kopf.map(k=>'<th>'+inl(k)+'</th>').join("")+'</tr>';
+    a.zeilen.forEach((z,i)=>{h+='<tr>'+(n?'<td class="nr">'+ABC[i]+')</td>':'')+z.map(c=>'<td>'+inl(c)+'</td>').join("")+'</tr>';});
+    return h+'</table></div>';
+  },
+  vergleichen(a){
+    return '<div class="'+raster(a,2)+'">'+a.items.map(([l,s,r])=>'<div class="vgl"><span>'+inl(l)+'</span><span class="wahl" data-soll="'+esc(s)+'"><button type="button" data-z="<">&lt;</button><button type="button" data-z="=">=</button><button type="button" data-z=">">&gt;</button></span><span>'+inl(r)+'</span></div>').join("")+'</div>';
+  },
+  auswahl(a){
+    return a.items.map(([t,r,opt])=>{const o=opt||a.optionen;
+      return '<div class="wegz">'+inl(t)+inl("(("+o.map(x=>(x===r?"*":"")+x).join("|")+"))")+'</div>';}).join("");
+  },
+  markieren(a){
+    return a.items.map((t,i)=>'<p class="sit">'+nr(i,a)+inl(t)+'</p>').join("");
+  },
+  streifen(a){
+    return a.items.map((it,i)=>{const p=Math.max(0,Math.min(100,it.anteil));
+      return (it.s?'<p class="sit">'+nr(i,a)+inl(it.s)+'</p>':(a.items.length>1&&a.nummern!==false?'<p>'+nr(i,a)+'</p>':''))+
+      '<div class="streifen"><div class="str-oben"><span class="Wt">W = '+inl(it.W)+'</span></div>'+
+      '<div class="str-bar"><div class="str-w" style="width:'+p+'%"></div></div>'+
+      '<div class="str-mitte"><span class="Pt">p % = '+inl(it.p)+'</span></div>'+
+      '<svg class="str-klammer" viewBox="0 0 100 14" preserveAspectRatio="none" aria-hidden="true"><path d="M1 1 Q1 7 8 7 L44 7 Q50 7 50 13 Q50 7 56 7 L92 7 Q99 7 99 1" fill="none" stroke="#1565C0" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>'+
+      '<div class="str-g Gt">G = '+inl(it.G)+' ≙ 100 %</div></div>';}).join("");
+  },
+  verhaeltnis(a){
+    return a.items.map((it,i)=>{
+      const x=it.x||"W";const ans=it.ansatz!==false;
+      const teil=k=>{const v=deZahl(it[k]);if(k===x)return ans?"[x]":"x";return ans?"["+v+"]":v;};
+      const fr=(o,u)=>'<span class="frac"><span class="fz">'+o+'</span><span class="fn">'+u+'</span></span>';
+      const bs=deZahl(it.bas||100);
+      const gi=k=>'<input class="ein gl" data-pos="'+k+'" style="width:3.6em" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Feld der Verhältnisgleichung">';
+      const tok=k=>k===x?"x":deZahl(it[k]);
+      const sol=JSON.stringify([tok("G"),bs,tok("W"),tok("p")]);
+      const glei=ans?fr(gi(0),gi(1)+" %")+" = "+fr(gi(2),gi(3)+" %"):fr(inl(teil("G")),bs+" %")+" = "+fr(inl(teil("W")),inl(teil("p"))+" %");
+      const ein=it.einheit?" "+it.einheit:"";
+      const id=it.id?"#"+it.id:"";
+      const erg='x = '+inl("["+deZahl(it[x])+(ein?"|"+deZahl(it[x])+ein:"")+id+"]")+(x==="p"?"":ein);
+      return (it.s?'<p class="sit">'+nr(i,a)+inl(it.s)+'</p>':'<p>'+nr(i,a)+'</p>')+
+        '<div class="vgl-gl"'+(ans?' data-gl="1" data-sol="'+esc(sol)+'"':'')+'><span>'+glei+'</span></div>'+
+        '<p>'+erg+'</p>'+(it.antwort?'<p class="antw-z"><b>Antwortsatz:</b> <input type="text" class="ein antw" autocomplete="off" aria-label="Antwortsatz" data-w="'+deZahl(it[x])+'" data-e="'+(it.einheit||"")+'"></p>':'');}).join("")+(a.nach?"":"");
+  },
+  streifenbau(a){
+    const rows=a.daten.map((d,i)=>'<tr data-n="'+esc(d[0])+'"><td style="text-align:left"><i class="sw" style="background:'+DFARBEN[i%5]+'"></i> '+esc(d[0])+'</td><td>'+deZahl(d[1])+' %</td><td>'+feld(deZahl(d[1]/10),"Länge")+' cm</td></tr>').join("");
+    return '<div class="scroll"><table class="tab"><tr><th>Bereich</th><th>p %</th><th>Länge</th></tr>'+rows+'</table></div><div class="live" data-typ="streifen"></div>';
+  },
+  kreisbau(a){
+    const rows=a.daten.map((d,i)=>'<tr data-n="'+esc(d[0])+'"><td style="text-align:left"><i class="sw" style="background:'+DFARBEN[i%5]+'"></i> '+esc(d[0])+'</td><td>'+deZahl(d[1])+' %</td><td>'+feld(String(Math.round(d[1]*3.6)),"Winkel")+'°</td></tr>').join("");
+    return '<div class="scroll"><table class="tab"><tr><th>Bereich</th><th>p %</th><th>Winkel</th></tr>'+rows+'</table></div><div class="live" data-typ="kreis"></div>';
+  },
+  zuordnen(a){
+    const re=mischen(a.paare.map((p,i)=>i));
+    return '<div class="zuo">'+a.paare.map((p,i)=>'<button type="button" data-s="l" data-i="'+i+'">'+inl(p[0])+'</button>'+
+      '<button type="button" data-s="r" data-i="'+re[i]+'">'+inl(a.paare[re[i]][1])+'</button>').join("")+'</div>';
+  },
+  richtigfalsch(a){
+    return a.items.map(([t,r],i)=>'<div class="wegz"><span>'+nr(i,a)+inl(t)+'</span>'+inl(r?"((*richtig|falsch))":"((richtig|*falsch))")+'</div>').join("");
+  },
+  sortieren(a){
+    const m=mischen(a.items.map((x,i)=>i));
+    return '<div class="sort" data-n="'+a.items.length+'">'+m.map(i=>'<button type="button" data-i="'+i+'">'+inl(a.items[i])+'</button>').join("")+'</div><p class="sortreihe"></p>';
+  }
+};
+const AUFTRAG={streifenbau:"Rechne die Länge aus und trage sie ein. Dein Streifen wächst unter der Tabelle.",
+  kreisbau:"Rechne den Winkel aus (ganze Grad) und trage ihn ein. Dein Kreis wächst unter der Tabelle.",
+  vergleichen:"Tippe auf &lt;, = oder &gt;.",
+  markieren:'Tippe jede fett gedruckte Zahl an: 1× <b class="Gt">blau = G</b>, 2× <b class="Wt">orange = W</b>, 3× <b class="Pt">grün = p %</b>.',
+  zuordnen:"Was gehört zusammen? Tippe links und dann rechts an.",
+  richtigfalsch:"Richtig oder falsch? Tippe an.",
+  sortieren:"Tippe die Zahlen der Größe nach an. Beginne mit der kleinsten.",
+  verhaeltnis:"Stelle die Verhältnisgleichung auf. Schreibe x für die gesuchte Größe. Trage dann das Ergebnis ein.",
+  faerben:"Tippe Kästchen an oder wische darüber."};
+
+function baueAufgabe(a,n){
+  let inh=ARTEN[a.art]?ARTEN[a.art](a):'<p style="color:#C62828">Unbekannte Aufgabenart: '+esc(a.art)+'</p>';
+  if(a.bild)inh=a.bildoben?'<div class="bild">'+a.bild+'</div>'+inh:'<div class="bildbox"><div class="bild">'+a.bild+'</div><div class="rest">'+inh+'</div></div>';
+  const auf=a.auftrag!=null?inl(a.auftrag):(AUFTRAG[a.art]||"");
+  const ohne=a.art==="eigen"&&!a.nach;
+  return '<section class="kasten"'+(ohne?'':' data-aufgabe')+'><h2>Aufgabe '+n+(a.name?' · '+esc(a.name):'')+(a.stern?' ★':'')+'</h2><div class="innen">'+
+    (auf?'<p class="auftrag">'+auf+'</p>':'')+inh+(a.nach?inl(a.nach):'')+
+    (ohne?'':'<div class="pruefleiste"><button type="button" class="pruefen">Prüfen</button><span class="ergebnis" aria-live="polite"></span></div>')+'</div></section>';
+}
+function baueBlatt(u,i){
+  const s=document.createElement("section");s.className="blatt";s.id="uebung"+(i+1);s.hidden=true;
+  s.innerHTML='<div class="titel">'+esc(u.titel)+'</div>'+u.aufgaben.map((a,k)=>baueAufgabe(a,k+1)).join("");
+  binde(s);const K=s.querySelectorAll("section.kasten");u.aufgaben.forEach((a,k)=>{if(typeof a.init==="function")a.init(K[k]);});return s;
+}
+
+/* Bedienung */
+function binde(B){
+  B.querySelectorAll(".wahl,.auswahl").forEach(g=>g.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{
+    g.querySelectorAll("button").forEach(x=>x.classList.toggle("an",x===b));g.classList.remove("ok","falsch");})));
+  B.querySelectorAll(".mk").forEach(m=>m.addEventListener("click",()=>{const o=["","G","W","P"];m.dataset.r=o[(o.indexOf(m.dataset.r)+1)%4];m.classList.remove("falsch");}));
+  B.querySelectorAll(".g100.malen").forEach(g=>{
+    let modus=null;const z=g.closest(".innen").querySelector(".zaehler b");
+    const upd=()=>{if(z)z.textContent=g.querySelectorAll("i.an").length;g.classList.remove("ok","falsch");};
+    const zelle=e=>{const el=document.elementFromPoint(e.clientX,e.clientY);return el&&el.parentNode===g?el:null;};
+    g.addEventListener("pointerdown",e=>{const c=zelle(e);if(!c)return;modus=!c.classList.contains("an");c.classList.toggle("an",modus);g.setPointerCapture(e.pointerId);e.preventDefault();upd();});
+    g.addEventListener("pointermove",e=>{if(modus===null)return;const c=zelle(e);if(c&&c.classList.contains("an")!==modus){c.classList.toggle("an",modus);upd();}});
+    ["pointerup","pointercancel"].forEach(n=>g.addEventListener(n,()=>modus=null));
+  });
+  B.querySelectorAll(".zuo").forEach(Z=>{
+    let gew=null;
+    const farbe=()=>{const L=[...Z.querySelectorAll('[data-s="l"]')];let k=0;
+      Z.querySelectorAll("button").forEach(b=>{delete b.dataset.p;delete b.dataset.nr;b.classList.remove("ok","falsch");});
+      L.forEach(l=>{if(l.dataset.mit!=null&&l.dataset.mit!==""){const r=Z.querySelector('[data-s="r"][data-i="'+l.dataset.mit+'"]');
+        l.dataset.p=r.dataset.p=k%8;l.dataset.nr=r.dataset.nr=++k;}});};
+    Z.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{
+      const seite=b.dataset.s;
+      // schon verbunden → lösen
+      if(seite==="l"&&b.dataset.mit){b.dataset.mit="";gew=null;Z.querySelectorAll(".wahl1").forEach(x=>x.classList.remove("wahl1"));farbe();return;}
+      if(seite==="r"){const l=Z.querySelector('[data-s="l"][data-mit="'+b.dataset.i+'"]');if(l&&!(gew&&gew.dataset.s==="l")){l.dataset.mit="";farbe();return;}}
+      if(!gew||gew.dataset.s===seite){Z.querySelectorAll(".wahl1").forEach(x=>x.classList.remove("wahl1"));gew=b;b.classList.add("wahl1");return;}
+      const l=seite==="l"?b:gew,r=seite==="r"?b:gew;
+      Z.querySelectorAll('[data-s="l"]').forEach(x=>{if(x.dataset.mit===r.dataset.i)x.dataset.mit="";});
+      l.dataset.mit=r.dataset.i;gew.classList.remove("wahl1");gew=null;farbe();
+    }));
+  });
+  B.querySelectorAll(".sort").forEach(S=>{
+    const reihe=[];const txt=S.nextElementSibling;
+    const zeig=()=>{S.querySelectorAll("button").forEach(b=>{const p=reihe.indexOf(b);b.classList.remove("ok","falsch");if(p<0)delete b.dataset.nr;else b.dataset.nr=p+1;});
+      txt.innerHTML=reihe.length?"Deine Reihenfolge: "+reihe.map(b=>b.innerHTML).join(" &lt; "):"";};
+    S._reihe=reihe;
+    S.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{const p=reihe.indexOf(b);if(p<0)reihe.push(b);else reihe.splice(p,1);zeig();}));
+  });
+  B.querySelectorAll(".live").forEach(L=>{const T=L.closest(".innen");
+    const upd=()=>{const R=[...T.querySelectorAll("tr[data-n]")];const namen=R.map(r=>r.dataset.n);
+      const v=R.map(r=>{const x=num(r.querySelector("input").value);return isNaN(x)||x<0?0:x;});
+      if(L.dataset.typ==="streifen")L.innerHTML=streifenSvg(namen,v,{live:true});
+      else{const s=v.reduce((p,q)=>p+q,0);L.innerHTML=kreisSvg(namen,v)+'<p class="summe">Summe der Winkel: <b>'+dZ(s)+'</b>° '+(Math.abs(s-360)<1e-9?"✓":"(soll 360° sein)")+'</p>';}};
+    T.addEventListener("input",upd);upd();});
+  B.querySelectorAll("[data-aufgabe]").forEach(k=>k.querySelector(".pruefen").addEventListener("click",()=>pruefe(k)));
+}
+document.addEventListener("input",e=>{if(e.target.tagName==="INPUT")e.target.classList.remove("ok","falsch");});
+document.addEventListener("input",e=>{const id=e.target.dataset&&e.target.dataset.id;if(!id)return;const B=e.target.closest(".blatt");if(B)B.querySelectorAll('.echo[data-echo="'+id+'"]').forEach(el=>el.value=e.target.value);});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.classList&&e.target.classList.contains("ein")){e.preventDefault();const k=e.target.closest("[data-aufgabe]");if(k)pruefe(k);}});
+
+function EREG(e){if(!e)return null;const B="(^|[^a-zäöüß])",Z="(?![a-zäöüß²2])",W={mm:"millimeter",cm:"zentimeter",dm:"dezimeter",m:"meter",km:"kilometer"};
+  if(e==="€")return /€|euro/i;
+  if(e==="ha")return new RegExp(B+"ha"+Z+"|hektar","i");
+  if(e==="a")return new RegExp(B+"a"+Z+"|"+B+"ar"+Z,"i");
+  if(/²$/.test(e)){const g=e.slice(0,-1);return new RegExp(B+g+"(²|2|\\^2)|quadrat"+W[g],"i");}
+  if(W[e])return new RegExp(B+e+Z+"|"+B+W[e],"i");
+  return new RegExp(e.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"i");}
+const tausend=v=>String(v).trim().replace(/^(\d{1,3})((?:\.\d{3})+)(,\d+)?$/,(m,a,b,c)=>a+b.replace(/\./g,"")+(c||""));
+function pruefe(k){
+  let r=0,n=0;const setz=(el,ok)=>{el.classList.toggle("ok",ok);el.classList.toggle("falsch",!ok);if(ok)r++;};
+  k.querySelectorAll("input[data-a]").forEach(i=>{n++;const ok=i.dataset.a.split("|").some(a=>{const x=num(tausend(i.value)),y=num(a);
+    return (!isNaN(x)&&!isNaN(y)&&Math.abs(x-y)<1e-9)||(i.value.trim()!==""&&norm(i.value)===norm(a));});setz(i,ok);});
+  k.querySelectorAll("input.antw").forEach(i=>{n++;const t=i.value.trim(),w=parseFloat(i.dataset.w.replace(",","."));
+    const zs=(t.replace(/(\d)[\s\u202F.](?=\d{3}\b)/g,"$1").match(/\d+(?:[.,]\d+)?/g)||[]).map(z=>parseFloat(z.replace(",",".")));
+    const E=EREG(i.dataset.e);
+    const ok=t.split(/\s+/).length>=3&&zs.some(z=>Math.abs(z-w)<1e-9)&&(!i.dataset.e||(E?E.test(t):t.toLowerCase().includes(i.dataset.e.toLowerCase())));setz(i,ok);});
+  k.querySelectorAll(".fin").forEach(f=>{n++;const[a,b]=f.querySelectorAll("input");const x=num(a.value),y=num(b.value);
+    const ok=!isNaN(x)&&!isNaN(y)&&y!==0&&Math.abs(x/y-parseFloat(f.dataset.v))<1e-9;[a,b].forEach(i=>{i.classList.toggle("ok",ok);i.classList.toggle("falsch",!ok);});if(ok)r++;});
+  k.querySelectorAll(".wahl,.auswahl").forEach(g=>{n++;const an=g.querySelector("button.an");setz(g,!!an&&an.dataset.z===g.dataset.soll);});
+  k.querySelectorAll(".mk").forEach(m=>{n++;const ok=m.dataset.r===m.dataset.soll;m.classList.toggle("falsch",!ok);if(ok)r++;});
+  k.querySelectorAll(".g100.malen").forEach(g=>{n++;setz(g,g.querySelectorAll("i.an").length===+g.dataset.soll);});
+  k.querySelectorAll(".zuo").forEach(Z=>Z.querySelectorAll('[data-s="l"]').forEach(l=>{n++;const ok=l.dataset.mit===l.dataset.i;
+    const rr=l.dataset.mit?Z.querySelector('[data-s="r"][data-i="'+l.dataset.mit+'"]'):null;
+    l.classList.toggle("ok",ok);l.classList.toggle("falsch",!ok);if(rr){rr.classList.toggle("ok",ok);rr.classList.toggle("falsch",!ok);}if(ok)r++;}));
+  k.querySelectorAll(".sort").forEach(S=>{const R=S._reihe;S.querySelectorAll("button").forEach(b=>{n++;const p=R.indexOf(b);setz(b,p>=0&&+b.dataset.i===p);});});
+  /* Verhältnisgleichung: jede richtig aufgestellte Gleichung zählt (Seiten tauschen, Brüche umdrehen, über Kreuz) */
+  k.querySelectorAll(".vgl-gl[data-gl]").forEach(E=>{n++;const [G,B,W,P]=JSON.parse(E.dataset.sol);
+    const AR=[[G,B,W,P],[W,P,G,B],[B,G,P,W],[P,W,B,G],[G,W,B,P],[B,P,G,W],[W,G,P,B],[P,B,W,G]];
+    const f=[...E.querySelectorAll("input.gl")].map(i=>i.value.trim().replace(/%/g,"").replace(/\s+/g,"").toLowerCase());
+    const gl=(a,b)=>{if(a==="x"||b==="x")return a===b;const u=num(a),v=num(b);return !isNaN(u)&&!isNaN(v)&&Math.abs(u-v)<1e-9;};
+    const ok=AR.some(r=>r.every((v,i)=>gl(f[i],String(v).toLowerCase())));
+    E.querySelectorAll("input.gl").forEach(i=>{i.classList.toggle("ok",ok);i.classList.toggle("falsch",!ok);});if(ok)r++;});
+  k.querySelectorAll(".epr").forEach(el=>{n++;setz(el,!!(el._pruef&&el._pruef()));});
+  const e=k.querySelector(".ergebnis");
+  if(r===n){e.textContent="Super, alles richtig! ("+r+" von "+n+")";e.className="ergebnis gut";k.classList.add("fertig");}
+  else{e.textContent=r+" von "+n+" richtig. Verbessere die rot markierten Stellen.";e.className="ergebnis noch";k.classList.remove("fertig");}
+  stand();
+}
+function stand(){const B=document.querySelector(".blatt:not([hidden])");if(!B)return;const alle=B.querySelectorAll("[data-aufgabe]").length,f=B.querySelectorAll("[data-aufgabe].fertig").length;
+  document.getElementById("stand").textContent=f+" von "+alle+" Aufgaben geschafft"+(f===alle?" – klasse!":"");}
+
+/* Aufbau der Seite */
+document.title="Übungen "+BLATT.thema.replace(/\s*–\s*/," ");
+document.getElementById("oben").textContent="Interaktive Arbeitsblätter · "+BLATT.thema;
+document.getElementById("fuss").textContent="Erstellt von Marion Klugmann ("+BLATT.erstellt+") mit freundlicher Unterstützung von Claude.";
+const nav=document.getElementById("reiter"),box=document.getElementById("blaetter");
+BLATT.uebungen.forEach((u,i)=>{
+  const t=document.createElement("button");t.type="button";t.setAttribute("role","tab");t.dataset.b="uebung"+(i+1);
+  t.innerHTML="<b>Übung "+(i+1)+"</b>"+esc(u.reiter||"");nav.appendChild(t);box.appendChild(baueBlatt(u,i));
+});
+const tabs=[...nav.querySelectorAll("button")];
+let aktiv="uebung1";
+function zeige(id){if(!document.getElementById(id))id="uebung1";aktiv=id;tabs.forEach(t=>t.setAttribute("aria-selected",t.dataset.b===id));
+  document.querySelectorAll(".blatt").forEach(b=>b.hidden=b.id!==id);stand();}
+tabs.forEach(t=>t.addEventListener("click",()=>{if(location.hash!=="#"+t.dataset.b)location.hash=t.dataset.b;else zeige(t.dataset.b);window.scrollTo({top:0});}));
+window.addEventListener("hashchange",()=>zeige(location.hash.slice(1)));
+const btn=document.getElementById("neu");let tm=null;
+btn.addEventListener("click",()=>{
+  if(!btn.classList.contains("warnung")){btn.classList.add("warnung");btn.textContent="Wirklich?";tm=setTimeout(()=>{btn.classList.remove("warnung");btn.textContent="Neu beginnen";},3000);return;}
+  clearTimeout(tm);btn.classList.remove("warnung");btn.textContent="Neu beginnen";
+  const alt=document.getElementById(aktiv),i=+aktiv.slice(6)-1,neu=baueBlatt(BLATT.uebungen[i],i);neu.hidden=false;alt.replaceWith(neu);
+  stand();window.scrollTo({top:0,behavior:"smooth"});
+});
+zeige(location.hash.slice(1));
+})();
+</script>
+<script>/* ===== Geodreieck (frei beweglich, drehbar, rastet an Linien ein, 0 auf dem Scheitel) ===== */
+(()=>{
+const MM=3.4,CM=34,L=8.5*CM,R=0.66*L,NS='http://www.w3.org/2000/svg';
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];if(!document.querySelector('svg.mess'))return;
+const add=(a,b)=>({x:a.x+b.x,y:a.y+b.y}),sub=(a,b)=>({x:a.x-b.x,y:a.y-b.y}),mul=(a,k)=>({x:a.x*k,y:a.y*k}),
+  dot=(a,b)=>a.x*b.x+a.y*b.y,cross=(a,b)=>a.x*b.y-a.y*b.x,len=a=>Math.hypot(a.x,a.y),unit=a=>{const l=len(a)||1;return{x:a.x/l,y:a.y/l}},
+  rad=d=>d*Math.PI/180,deg=r=>r*180/Math.PI,d180=(a,b)=>{let d=((a-b)%180+180)%180;return Math.min(d,180-d)},
+  near180=(a,t)=>{let x=t;while(x-a>90)x-=180;while(a-x>90)x+=180;return x};
+const ov=document.createElementNS(NS,'svg');ov.id='geoov';document.body.appendChild(ov);
+const LG=document.createElementNS(NS,'g'),GG=document.createElementNS(NS,'g');ov.append(LG,GG);
+const st=document.createElement('style');st.textContent=`#geoov{position:absolute;left:0;top:0;pointer-events:none;z-index:9;overflow:visible}
+#geoov .grip{pointer-events:auto;cursor:move;touch-action:none}#geoov .knopf{pointer-events:auto;cursor:grab;touch-action:none}
+.geohint{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:20;background:#fff;border:2px solid #0a6e6e;border-radius:10px;padding:8px 14px;font:bold 17px Arial,sans-serif;display:none;gap:10px;align-items:center;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.geohint.on{display:flex}.geohint button{font:inherit;font-size:16px;border:2px solid #C2410C;color:#C2410C;background:#fff;border-radius:8px;padding:4px 10px;cursor:pointer}
+.geofix{position:fixed;right:14px;bottom:14px;z-index:21;font:bold 17px Arial,sans-serif;border:2px solid #0a6e6e;background:#fff;color:#0a6e6e;border-radius:12px;padding:10px 14px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.2)}.geofix.an{background:#0a6e6e;color:#fff}@media print{#geoov,.geohint{display:none!important}}`;
+document.head.appendChild(st);
+const hint=document.createElement('div');hint.className='geohint';hint.innerHTML='<span id="geotxt"></span><button type="button" id="geoh">✏️ h einzeichnen</button><button type="button" id="geohx">h löschen</button>';document.body.appendChild(hint);
+const btn=document.createElement('button');btn.type='button';btn.textContent='📐 Geodreieck';btn.id='geobtn';btn.className='geofix';document.body.appendChild(btn);
+let on=false,g={x:300,y:300,a:0,rx:300,ry:300,ra:0,snap:null,V:null,F:null},drag=null;const linien={};
+const pid=()=>{const b=$('.blatt:not([hidden])');return b?b.id:'x'};
+function pageXY(svg,x,y){const m=svg.getScreenCTM();return{x:m.a*x+m.c*y+m.e+scrollX,y:m.b*x+m.d*y+m.f+scrollY}}
+function segs(){const S=[],V=[];
+  for(const svg of $$('.blatt:not([hidden]) svg.mess')){
+    if(!svg.getScreenCTM())continue;
+    for(const l of svg.querySelectorAll('line')){const p=pageXY(svg,+l.getAttribute('x1'),+l.getAttribute('y1')),q=pageXY(svg,+l.getAttribute('x2'),+l.getAttribute('y2'));if(len(sub(q,p))>20){S.push({p,q,d:unit(sub(q,p))});V.push(p,q)}}
+    for(const pg of svg.querySelectorAll('polygon')){const P=pg.getAttribute('points').trim().split(/\s+/).map(s=>s.split(',').map(Number)).map(([x,y])=>pageXY(svg,x,y));
+      P.forEach((p,i)=>{const q=P[(i+1)%P.length];S.push({p,q,d:unit(sub(q,p))});V.push(p)})}}
+  for(const h of linien[pid()]||[]){S.push({p:h.p,q:h.q,d:unit(sub(h.q,h.p))});V.push(h.p,h.q)}
+  return{S,V}}
+function magnet(){
+  g.x=g.rx;g.y=g.ry;g.a=g.ra;g.snap=null;g.V=null;const C={x:g.rx,y:g.ry};let best=null;const {S,V}=segs();
+  for(const s of S){const ang=deg(Math.atan2(s.d.y,s.d.x)),dl=Math.abs(cross(sub(C,s.p),s.d));if(dl>16)continue;
+    if(d180(g.ra,ang)<6&&(!best||dl<best.dl))best={dl,k:'kante',s,ta:near180(g.ra,ang)};
+    if(d180(g.ra+90,ang)<6&&(!best||dl<best.dl))best={dl,k:'mitte',s,ta:near180(g.ra,ang-90)};}
+  if(!best)return;let c=add(best.s.p,mul(best.s.d,dot(sub(C,best.s.p),best.s.d)));const s=best.s;
+  if(best.k==='kante'){for(const v of V){if(Math.abs(cross(sub(v,s.p),s.d))>3)continue;const off=dot(sub(v,c),s.d);if(Math.abs(off)<16){c=add(c,mul(s.d,off));best.k='null';break}}}
+  else{for(const v of V){if(Math.abs(cross(sub(v,s.p),s.d))<3)continue;const off=dot(sub(v,c),s.d);if(Math.abs(off)<16){c=add(c,mul(s.d,off));best.k='hoehe';g.V=v;g.F=c;break}}}
+  g.x=c.x;g.y=c.y;g.a=best.ta;g.snap=best.k;}
+function el(t,a,p,txt){if(t==='text'&&p!==LG&&a.x!=null)a.transform=`rotate(${-g.a} ${a.x} ${a.y-4})`;const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;p.appendChild(e);return e}
+function groesse(){ov.setAttribute('width',document.documentElement.scrollWidth);ov.setAttribute('height',document.documentElement.scrollHeight)}
+function zeichne(){
+  groesse();LG.innerHTML='';GG.innerHTML='';
+  for(const h of linien[pid()]||[])el('line',{x1:h.p.x,y1:h.p.y,x2:h.q.x,y2:h.q.y,stroke:'#C2410C','stroke-width':3,'stroke-dasharray':'9 6'},LG);
+  btn.classList.toggle('an',on);
+  if(!on){hint.classList.remove('on');return}
+  const G=el('g',{transform:`translate(${g.x} ${g.y}) rotate(${g.a})`},GG);
+  el('polygon',{class:'grip',points:`${-L},0 ${L},0 0,${L}`,fill:'rgba(190,232,240,0.55)',stroke:'#0a6e6e','stroke-width':2},G);
+  const kante=g.snap==='kante'||g.snap==='null',mitte=g.snap==='mitte'||g.snap==='hoehe';
+  for(let k=-80;k<=80;k++){const x=k*MM,l=k%10===0?16:k%5===0?11:6;el('line',{x1:x,y1:0,x2:x,y2:l,stroke:'#0b3b3b','stroke-width':k%10===0?1.4:.8},G);
+    if(k%10===0)el('text',{x,y:31,'text-anchor':'middle','font-size':14,fill:'#0b3b3b','font-family':'Arial'},G,String(Math.abs(k/10)));}
+  el('text',{x:4.5*CM,y:48,'text-anchor':'middle','font-size':12,fill:'#0b3b3b','font-family':'Arial'},G,'cm');
+  el('path',{d:`M${R} 0 A${R} ${R} 0 0 1 ${-R} 0`,fill:'none',stroke:'rgba(10,110,110,.6)'},G);
+  for(let t=5;t<180;t+=5){const c=Math.cos(rad(t)),s=Math.sin(rad(t)),l=t%10===0?13:7;el('line',{x1:R*c,y1:R*s,x2:(R-l)*c,y2:(R-l)*s,stroke:'#0b3b3b','stroke-width':1},G);
+    if(t%10===0&&t!==90){el('text',{x:(R-24)*c,y:(R-24)*s+4,'text-anchor':'middle','font-size':10,fill:'#0b3b3b','font-family':'Arial'},G,String(180-t));
+      el('text',{x:(R-40)*c,y:(R-40)*s+4,'text-anchor':'middle','font-size':9,fill:'#7a1d00','font-family':'Arial'},G,String(t));}}
+  el('text',{x:0,y:R-26,'text-anchor':'middle','font-size':11,fill:'#0b3b3b','font-family':'Arial'},G,'90');
+  el('line',{x1:0,y1:0,x2:0,y2:L-70,stroke:mitte?'#2e7d32':'#0b3b3b','stroke-width':mitte?4:1.5},G);
+  if(kante)el('line',{x1:-L,y1:0,x2:L,y2:0,stroke:'#2e7d32','stroke-width':4},G);
+  el('circle',{cx:0,cy:0,r:4,fill:'#C62828'},G);
+  el('circle',{class:'knopf',cx:0,cy:L-42,r:20,fill:'#0f9e9e',stroke:'#fff','stroke-width':3},G);
+  el('text',{x:0,y:L-34,'text-anchor':'middle','font-size':22,fill:'#fff','pointer-events':'none'},G,'↻');
+  const t={null:'0 liegt auf dem Scheitel – jetzt ablesen!',kante:'Die Kante liegt an. Schiebe die 0 auf die Ecke.',mitte:'Mittellinie auf der Grundseite – schiebe, bis die Kante die Ecke berührt.',hoehe:'Rechter Winkel! Jetzt kannst du h einzeichnen.'}[g.snap];
+  hint.classList.toggle('on',!!t||(linien[pid()]||[]).length>0);$('#geotxt').textContent=t||'Ziehe das Geodreieck an eine Linie.';
+  $('#geoh').style.display=g.snap==='hoehe'?'':'none';$('#geohx').style.display=(linien[pid()]||[]).length?'':'none';}
+function pt(e){return{x:e.pageX,y:e.pageY}}
+ov.addEventListener('pointerdown',e=>{const k=e.target.classList;if(!k.contains('grip')&&!k.contains('knopf'))return;e.preventDefault();ov.setPointerCapture(e.pointerId);
+  const p=pt(e);drag=k.contains('knopf')?{t:'rot',s:deg(Math.atan2(p.y-g.y,p.x-g.x)),a0:g.a}:{t:'mov',o:sub({x:g.x,y:g.y},p)};g.rx=g.x;g.ry=g.y;g.ra=g.a;});
+ov.addEventListener('pointermove',e=>{if(!drag)return;const p=pt(e);
+  if(drag.t==='mov'){g.rx=p.x+drag.o.x;g.ry=p.y+drag.o.y}else{g.ra=drag.a0+deg(Math.atan2(p.y-g.y,p.x-g.x))-drag.s;g.rx=g.x;g.ry=g.y}
+  magnet();zeichne();});
+ov.addEventListener('pointerup',()=>{drag=null});
+btn.addEventListener('click',()=>{on=!on;if(on){const r=$('.blatt:not([hidden]) svg.mess')||$('.blatt:not([hidden])');const b=r.getBoundingClientRect();g.rx=g.x=b.left+scrollX+b.width/2;g.ry=g.y=b.top+scrollY+40;g.ra=g.a=0;g.snap=null}zeichne();});
+$('#geoh').addEventListener('click',()=>{if(g.snap!=='hoehe')return;(linien[pid()]=linien[pid()]||[]).push({p:{...g.V},q:{...g.F}});zeichne();});
+$('#geohx').addEventListener('click',()=>{linien[pid()]=[];zeichne();});
+addEventListener('hashchange',()=>setTimeout(()=>{on=false;zeichne()},0));
+addEventListener('resize',()=>{for(const k in linien)linien[k]=[];zeichne()});
+
+zeichne();
+})();
+</script><div class="ll-fenster" id="ll-fenster" hidden><div class="ll-box" role="dialog" aria-modal="true" aria-label="Spickzettel"><button type="button" class="ll-zu" id="ll-zu" aria-label="Spickzettel schließen">✕ Schließen</button><iframe id="ll-frame" title="Spickzettel"></iframe></div></div>
+<script>
+(function(){
+  var o=document.getElementById('ll-fenster'),f=document.getElementById('ll-frame'),b=document.getElementById('ll-spick');
+  function zu(){o.hidden=true;document.body.style.overflow='';b.focus();}
+  b.addEventListener('click',function(){if(!f.getAttribute('src'))f.src='spickzettel.html';o.hidden=false;document.body.style.overflow='hidden';document.getElementById('ll-zu').focus();});
+  document.getElementById('ll-zu').addEventListener('click',zu);
+  o.addEventListener('click',function(e){if(e.target===o)zu();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!o.hidden)zu();});
+})();
+</script>
+<!-- ═══ Für OneNote drucken (Lern-Lounge) ═══ -->
+<style>
+.od-knoepfe{display:inline-flex;flex-wrap:wrap;gap:.5em}
+button.knopf.od-druck{display:inline-flex;align-items:center;gap:.4em}
+button.knopf.od-druck svg{width:1.15em;height:1.15em;flex:0 0 auto}
+button.knopf.od-kopie{display:inline-flex;align-items:center;gap:.4em}
+button.knopf.od-kopie svg{width:1.15em;height:1.15em;flex:0 0 auto}
+button.knopf.od-ok{background:#00805F;color:#fff}
+.od-bildbox{max-width:60em}
+.od-bildbox img{display:block;max-width:100%;max-height:62vh;margin:.5em auto;border:1px solid #ccc}
+.od-pop{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:14px}
+.od-pop[hidden]{display:none!important}
+.od-box{background:#fff;max-width:30em;width:100%;border:2px solid #00805F;box-shadow:0 0 30px rgba(0,0,0,.35)}
+.od-box h2{margin:0;font-size:1.05em;background:#00805F;color:#fff;padding:.45em .8em}
+.od-box .od-innen{padding:.6em .9em .9em}
+.od-box ol{margin:.3em 0 .6em;padding-left:1.4em}.od-box li{margin:.25em 0}
+.od-box .od-pc{color:#6F6F6F;font-size:.85em;margin:.4em 0 .8em}
+.od-box .od-leiste{display:flex;flex-wrap:wrap;gap:.6em;justify-content:flex-end}
+.od-box button.od-los{background:#00805F;color:#fff}
+.od-box button.od-los:hover{background:#006B4F}
+.od-kopf,.od-spiegel{display:none}
+@page{size:A4;margin:12mm}
+@media print{
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{padding:0!important;font-size:15px}
+  .wrap{max-width:none}
+  .oben,nav.reiter,.fortschritt,.od-pop,button.pruefen,.ll-pop{display:none!important}
+  .od-kopf{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.3em 1em;font-size:.8em;color:#444;border-bottom:1.5px solid #00805F;padding-bottom:.25em;margin-bottom:.5em}
+  .od-kopf b{color:#000}
+  .kasten{break-inside:avoid;page-break-inside:avoid}
+  .kasten>h2{break-after:avoid;page-break-after:avoid}
+  .scroll{overflow:visible}
+  .ein:focus{background:#fff}
+  .ein.antw.od-hat{display:none!important}
+  .od-spiegel{display:block;width:100%;max-width:44em;min-height:1.7em;border:1.5px solid #000;padding:.15em .5em;white-space:pre-wrap;overflow-wrap:anywhere}
+  .od-spiegel.ok{border-color:#2e7d32;background:#E5F4E6;border-width:2.5px}
+  .od-spiegel.falsch{border-color:#C62828;background:#FDE7E7;border-width:2.5px}
+  .pruefleiste{margin-top:.3em}
+  .fuss{margin-top:.8em}
+}
+</style>
+<div class="od-pop" id="odpop" hidden><div class="od-box" role="dialog" aria-modal="true" aria-labelledby="odtitel">
+<h2 id="odtitel">Übung in OneNote ablegen</h2>
+<div class="od-innen">
+<ol>
+<li>Tippe auf <b>„Jetzt drucken“</b>.</li>
+<li>Im Druckfenster oben auf das <b>Teilen-Symbol</b> <span aria-hidden="true">⬆︎</span> tippen.</li>
+<li><b>OneNote</b> wählen, deinen Abschnitt aussuchen und <b>senden</b>.</li>
+</ol>
+<p class="od-pc">Am Computer: als Drucker „OneNote“ oder „Als PDF speichern“ wählen.</p>
+<div class="od-leiste"><button type="button" class="knopf" id="odzu">Abbrechen</button><button type="button" class="knopf od-los" id="odlos">Jetzt drucken</button></div>
+</div></div></div>
+<script>(function(){
+var neu=document.getElementById("neu");if(!neu)return;
+var grp=document.createElement("span");grp.className="od-knoepfe";
+neu.parentNode.insertBefore(grp,neu);
+var dk=document.createElement("button");dk.type="button";dk.className="knopf od-druck";dk.setAttribute("aria-haspopup","dialog");
+dk.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M6 14h12v7H6z"/></svg>Für OneNote drucken';
+grp.appendChild(dk);grp.appendChild(neu);
+var pop=document.getElementById("odpop");
+function vorbereiten(){
+  var B=document.querySelector(".blatt:not([hidden])");if(!B)return;
+  document.querySelectorAll(".od-kopf,.od-spiegel").forEach(function(x){x.remove();});
+  document.querySelectorAll(".od-hat").forEach(function(x){x.classList.remove("od-hat");});
+  var st=document.getElementById("stand"),k=document.createElement("div");k.className="od-kopf";
+  var d=new Date().toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric"});
+  var kl=/klasse7/.test(location.pathname)?"7":"10";
+  k.innerHTML="<span>EMIL-PETRI-SCHULE ARNSTADT · Mathematik Klasse "+kl+"</span><span>"+(st?st.textContent:"")+"</span><span>Datum: <b>"+d+"</b></span>";
+  B.insertBefore(k,B.firstChild);
+  B.querySelectorAll("input.ein.antw").forEach(function(i){
+    var s=document.createElement("div");s.className="od-spiegel";s.textContent=i.value||" ";
+    if(i.classList.contains("ok"))s.classList.add("ok");if(i.classList.contains("falsch"))s.classList.add("falsch");
+    i.classList.add("od-hat");i.insertAdjacentElement("afterend",s);
+  });
+}
+function zu(){pop.hidden=true;document.body.style.overflow="";dk.focus();}
+dk.addEventListener("click",function(){pop.hidden=false;document.body.style.overflow="hidden";document.getElementById("odlos").focus();});
+document.getElementById("odzu").addEventListener("click",zu);
+pop.addEventListener("click",function(e){if(e.target===pop)zu();});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!pop.hidden)zu();});
+document.getElementById("odlos").addEventListener("click",function(){
+  pop.hidden=true;document.body.style.overflow="";
+  if(document.activeElement)document.activeElement.blur();
+  vorbereiten();setTimeout(function(){window.print();},50);
+});
+window.addEventListener("beforeprint",vorbereiten);
+})();</script>
+<script>
+(function(){
+/* ═══ Kopieren: offenes Blatt als Bild in die Zwischenablage (für OneNote) ═══ */
+var grp=document.querySelector(".od-knoepfe");if(!grp)return;
+var kb=document.createElement("button");kb.type="button";kb.className="knopf od-kopie";
+var KTXT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="1.6"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>Kopieren';
+kb.innerHTML=KTXT;grp.insertBefore(kb,grp.firstChild);
+
+var SKIP=".ll-zurueck,.ll-spick,button.pruefen,.od-kopf,.od-spiegel";
+function farbe(c){return c&&c!=="transparent"&&!/rgba\([^)]*,\s*0\)$/.test(c);}
+function schrift(s){return s.fontStyle+" "+s.fontWeight+" "+s.fontSize+" "+s.fontFamily;}
+function px(v){return parseFloat(v)||0;}
+
+/* SVG mit allen berechneten Stilen als eigenständiges Bild */
+var SVGPROPS=["fill","stroke","stroke-width","stroke-dasharray","stroke-linecap","stroke-linejoin","opacity","fill-opacity","stroke-opacity","font-size","font-weight","font-family","font-style","text-anchor","dominant-baseline","visibility","display"];
+function svgBild(svg,r){
+  var k=svg.cloneNode(true),a=[svg].concat([].slice.call(svg.querySelectorAll("*"))),b=[k].concat([].slice.call(k.querySelectorAll("*")));
+  a.forEach(function(el,i){var s=getComputedStyle(el),t="";SVGPROPS.forEach(function(p){var v=s.getPropertyValue(p);if(v)t+=p+":"+v+";";});
+    b[i].setAttribute("style",t+(b[i].getAttribute("style")||""));});
+  k.setAttribute("xmlns","http://www.w3.org/2000/svg");k.setAttribute("width",r.width);k.setAttribute("height",r.height);
+  var url="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(new XMLSerializer().serializeToString(k));
+  return new Promise(function(ok){var im=new Image();im.onload=function(){ok(im);};im.onerror=function(){ok(null);};im.src=url;});
+}
+
+function malen(B){
+  var R=B.getBoundingClientRect(),PAD=16,KOPF=30,W=Math.ceil(R.width)+2*PAD,
+      fuss=document.getElementById("fuss"),FH=fuss?28:0,H=Math.ceil(R.height)+2*PAD+KOPF+FH;
+  var sk=Math.min(2,Math.sqrt(15e6/(W*H)));
+  var c=document.createElement("canvas");c.width=Math.round(W*sk);c.height=Math.round(H*sk);
+  var g=c.getContext("2d");g.scale(sk,sk);g.fillStyle="#fff";g.fillRect(0,0,W,H);
+  var ox=PAD-R.left,oy=PAD+KOPF-R.top,jobs=[],nachher=[];
+  /* Kopfzeile */
+  var kl=/klasse7/.test(location.pathname)?"7":"10",d=new Date().toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric"});
+  g.font="13px Arial, sans-serif";g.fillStyle="#555";g.textBaseline="middle";g.textAlign="left";
+  g.fillText("EMIL-PETRI-SCHULE ARNSTADT · Mathematik Klasse "+kl,PAD,PAD+10);
+  g.textAlign="right";var st=document.getElementById("stand");
+  g.fillText((st?st.textContent+"   ·   ":"")+"Datum: "+d,W-PAD,PAD+10);g.textAlign="left";
+
+  function rahmen(r,s){
+    var bt=px(s.borderTopWidth),br=px(s.borderRightWidth),bb=px(s.borderBottomWidth),bl=px(s.borderLeftWidth),x=r.left+ox,y=r.top+oy;
+    var dash=s.borderTopStyle==="dashed";
+    function seite(w,col,stil,x1,y1,ww,hh){if(w>0&&stil!=="none"&&stil!=="hidden"&&farbe(col)){g.fillStyle=col;
+      if(dash){g.save();g.beginPath();g.rect(x1,y1,ww,hh);g.clip();for(var i=0;i<Math.max(ww,hh);i+=6){g.fillRect(ww>hh?x1+i:x1,ww>hh?y1:y1+i,ww>hh?3:ww,ww>hh?hh:3);}g.restore();}
+      else g.fillRect(x1,y1,ww,hh);}}
+    seite(bt,s.borderTopColor,s.borderTopStyle,x,y,r.width,bt);
+    seite(bb,s.borderBottomColor,s.borderBottomStyle,x,y+r.height-bb,r.width,bb);
+    seite(bl,s.borderLeftColor,s.borderLeftStyle,x,y,bl,r.height);
+    seite(br,s.borderRightColor,s.borderRightStyle,x+r.width-br,y,br,r.height);
+    if(s.outlineStyle!=="none"&&px(s.outlineWidth)>0&&farbe(s.outlineColor)){var o=px(s.outlineWidth),off=px(s.outlineOffset);
+      g.strokeStyle=s.outlineColor;g.lineWidth=o;g.strokeRect(x-off-o/2,y-off-o/2,r.width+2*off+o,r.height+2*off+o);}
+  }
+  function rund(x,y,w,h,rr){g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,rr);else g.rect(x,y,w,h);}
+  function pseudo(el,r,wo,letzt){
+    var s=getComputedStyle(el,wo),ct=s.content;if(!ct||ct==="none"||ct==="normal")return;
+    var txt=ct.replace(/^["']|["']$/g,"");
+    if(/^attr\(/.test(ct)){var m=ct.match(/attr\(([^)]+)\)/);txt=m?el.getAttribute(m[1])||"":"";}
+    if(!txt.trim())return;
+    g.font=schrift(s);
+    if(s.position==="absolute"){
+      var fs=px(s.fontSize),lh=px(s.lineHeight)||fs*1.5,w=Math.max(px(s.minWidth),g.measureText(txt).width+4),
+          x=r.left+ox+px(s.left),y=r.top+oy+px(s.top);
+      if(farbe(s.backgroundColor)){g.fillStyle=s.backgroundColor;rund(x,y,w,lh,lh/2);g.fill();}
+      g.fillStyle=s.color;g.textAlign="center";g.textBaseline="middle";g.fillText(txt,x+w/2,y+lh/2);g.textAlign="left";
+    }else{
+      var p=letzt||{x:r.left+r.width/2,y:r.top+r.height/2};
+      g.fillStyle=s.color;g.textBaseline="middle";g.fillText(txt,(wo==="::after"?p.x:r.left)+ox,p.y+oy);
+    }
+  }
+  function eingabe(el,r,s){
+    if(el.type==="range"){var mi=px(el.min),ma=px(el.max)||100,v=(px(el.value)-mi)/(ma-mi||1),y=r.top+oy+r.height/2,x=r.left+ox;
+      g.fillStyle="#cfd8d6";g.fillRect(x+6,y-3,r.width-12,6);g.fillStyle="#00805F";g.fillRect(x+6,y-3,(r.width-12)*v,6);
+      g.beginPath();g.arc(x+6+(r.width-12)*v,y,8,0,7);g.fill();return;}
+    if(el.type==="checkbox"||el.type==="radio"){if(el.checked){g.fillStyle="#00805F";g.font="bold 14px Arial";g.textBaseline="middle";g.fillText("✓",r.left+ox+2,r.top+oy+r.height/2);}return;}
+    var t=el.value;if(!t)return;
+    var pl=px(s.paddingLeft)+px(s.borderLeftWidth)+2,pr=px(s.paddingRight)+px(s.borderRightWidth)+2,brt=r.width-pl-pr,fs=px(s.fontSize);
+    g.font=schrift(s);var w=g.measureText(t).width;
+    if(w>brt){fs=Math.max(fs*0.6,fs*brt/w);g.font=s.fontStyle+" "+s.fontWeight+" "+fs+"px "+s.fontFamily;w=g.measureText(t).width;}
+    g.save();g.beginPath();g.rect(r.left+ox+1,r.top+oy,r.width-2,r.height);g.clip();
+    g.fillStyle=s.color;g.textBaseline="middle";
+    var x=s.textAlign==="center"?r.left+ox+r.width/2-Math.min(w,brt)/2:r.left+ox+pl;
+    g.fillText(t,x,r.top+oy+r.height/2+1);g.restore();
+  }
+  function text(n){
+    var el=n.parentElement,s=getComputedStyle(el),t=n.nodeValue,re=/\S+/g,m,rg=document.createRange(),letzt=null;
+    g.font=schrift(s);g.fillStyle=s.color;g.textBaseline="middle";g.textAlign="left";
+    var up=s.textTransform==="uppercase";
+    while((m=re.exec(t))){rg.setStart(n,m.index);rg.setEnd(n,m.index+m[0].length);
+      var rs=rg.getClientRects();if(!rs.length)continue;
+      var w=up?m[0].toUpperCase():m[0];
+      if(rs.length===1){var q=rs[0];g.fillText(w,q.left+ox,q.top+q.height/2+oy);letzt={x:q.right,y:q.top+q.height/2};}
+      else{ /* Wort über Zeilenumbruch (z. B. Bindestrich) – Zeichen einzeln */
+        for(var i=0;i<m[0].length;i++){rg.setStart(n,m.index+i);rg.setEnd(n,m.index+i+1);var z=rg.getClientRects()[0];
+          if(z){g.fillText(w[i],z.left+ox,z.top+z.height/2+oy);letzt={x:z.right,y:z.top+z.height/2};}}}
+    }
+    return letzt;
+  }
+  function knoten(el){
+    if(el.nodeType===3){return el.nodeValue.trim()?text(el):null;}
+    if(el.nodeType!==1)return null;
+    if(el.matches&&el.matches(SKIP))return null;
+    var s=getComputedStyle(el);if(s.display==="none"||s.visibility==="hidden")return null;
+    var r=el.getBoundingClientRect();
+    if(el.namespaceURI==="http://www.w3.org/2000/svg"){
+      if(el.tagName.toLowerCase()==="svg"&&r.width>0){var x=r.left+ox,y=r.top+oy,ww=r.width,hh=r.height;
+        jobs.push(svgBild(el,r).then(function(im){if(im)nachher.push(function(){g.drawImage(im,x,y,ww,hh);});}));
+        nachher.push(null);}
+      return null;}
+    if(farbe(s.backgroundColor)){g.fillStyle=s.backgroundColor;var rad=px(s.borderTopLeftRadius);
+      if(rad>0){rund(r.left+ox,r.top+oy,r.width,r.height,Math.min(rad,r.height/2));g.fill();}else g.fillRect(r.left+ox,r.top+oy,r.width,r.height);}
+    rahmen(r,s);
+    if(el.tagName==="INPUT"){eingabe(el,r,s);return null;}
+    if(el.tagName==="TEXTAREA"){eingabe(el,r,s);return null;}
+    pseudo(el,r,"::before");
+    var letzt=null;
+    for(var k=el.firstChild;k;k=k.nextSibling){var l=knoten(k);if(l)letzt=l;}
+    pseudo(el,r,"::after",letzt);
+    return letzt;
+  }
+  knoten(B);
+  if(fuss){var fs=getComputedStyle(fuss);g.font=schrift(fs);g.fillStyle=fs.color;g.textAlign="right";g.textBaseline="middle";
+    g.fillText(fuss.textContent,W-PAD,H-PAD-FH/2+6);g.textAlign="left";}
+  /* SVGs nachträglich – aber in richtiger Reihenfolge über ihren Hintergrund */
+  return Promise.all(jobs).then(function(){nachher.forEach(function(f){if(f)f();});return c;});
+}
+
+function alsBlob(c){return new Promise(function(ok,nein){c.toBlob(function(b){b?ok(b):nein(new Error("kein Bild"));},"image/png");});}
+
+/* Ersatzweg: Bild im Fenster zeigen (lange antippen / Rechtsklick → Kopieren) */
+var pop=document.createElement("div");pop.className="od-pop";pop.hidden=true;
+pop.innerHTML='<div class="od-box od-bildbox" role="dialog" aria-modal="true" aria-label="Kopie des Blattes"><h2>Bild kopieren</h2><div class="od-innen"><p>Tippe das Bild lange an (am Computer: Rechtsklick) und wähle <b>„Kopieren“</b>. Dann in OneNote einfügen.</p><img alt="Kopie des Blattes"><div class="od-leiste"><button type="button" class="knopf">Schließen</button></div></div></div>';
+document.body.appendChild(pop);
+function popZu(){pop.hidden=true;document.body.style.overflow="";}
+pop.querySelector("button").addEventListener("click",popZu);pop.addEventListener("click",function(e){if(e.target===pop)popZu();});
+function zeigeBild(c){pop.querySelector("img").src=c.toDataURL("image/png");pop.hidden=false;document.body.style.overflow="hidden";}
+
+var tm=null;
+function meld(t,ok){kb.innerHTML=t;kb.classList.toggle("od-ok",!!ok);clearTimeout(tm);tm=setTimeout(function(){kb.innerHTML=KTXT;kb.classList.remove("od-ok");},2600);}
+kb.addEventListener("click",function(){
+  var B=document.querySelector(".blatt:not([hidden])");if(!B)return;
+  if(document.activeElement&&document.activeElement!==kb)document.activeElement.blur();
+  var bild=malen(B);
+  var fehler=function(){bild.then(zeigeBild);};
+  try{
+    if(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write){
+      /* Safari braucht das Versprechen direkt im Klick */
+      navigator.clipboard.write([new ClipboardItem({"image/png":bild.then(alsBlob)})])
+        .then(function(){meld("✓ Kopiert – jetzt in OneNote einfügen",true);}).catch(fehler);
+    }else fehler();
+  }catch(e){fehler();}
+});
+})();
+</script>
+<script>
+(function(){
+/* ═══ Merkfunktion: Stand jeder Übung auf diesem Gerät speichern ═══ */
+var KEY="mathebase-uebung:"+location.pathname.replace(/index\.html$/,""),laden=false,tm=null;
+function lies(){try{return JSON.parse(localStorage.getItem(KEY)||"null");}catch(e){return null;}}
+function schreib(d){try{localStorage.setItem(KEY,JSON.stringify(d));}catch(e){}}
+function arr(B,s){return [].slice.call(B.querySelectorAll(s));}
+function felder(B){return arr(B,"input").filter(function(i){return !i.readOnly&&!i.classList.contains("echo")&&i.type!=="hidden";});}
+function zyklus(B){return arr(B,"button[data-z]").filter(function(b){return !b.closest(".wahl,.auswahl");});}
+function sig(B){return B.querySelectorAll("input,button,[data-aufgabe]").length;}
+
+function stand(B){
+  return {sig:sig(B),
+    e:felder(B).map(function(i){return i.type==="checkbox"||i.type==="radio"?(i.checked?1:0):i.value;}),
+    w:arr(B,".wahl,.auswahl").map(function(g){var a=g.querySelector("button.an");return a?arr(g,"button").indexOf(a):-1;}),
+    c:zyklus(B).map(function(b){return b.dataset.z;}),
+    m:arr(B,".mk").map(function(m){return m.dataset.r||"";}),
+    g:arr(B,".g100.malen").map(function(g){var r=[];arr(g,"i").forEach(function(c,k){if(c.classList.contains("an"))r.push(k);});return r;}),
+    z:arr(B,".zuo").map(function(Z){return arr(Z,'[data-s="l"]').map(function(l){return l.dataset.mit||"";});}),
+    s:arr(B,".sort").map(function(S){return (S._reihe||[]).map(function(b){return b.dataset.i;});}),
+    p:arr(B,"[data-aufgabe]").map(function(k){var e=k.querySelector(".ergebnis");return e&&e.textContent.trim()?1:0;})};
+}
+function sichern(){
+  if(laden)return;
+  var d={v:1,aktiv:(document.querySelector(".blatt:not([hidden])")||{}).id||"",b:{}};
+  arr(document,".blatt").forEach(function(B){d.b[B.id]=stand(B);});
+  schreib(d);
+}
+function klickBis(el,attr,ziel){for(var n=0;n<6&&(el.dataset[attr]||"")!==ziel;n++)el.click();}
+function zurueck(B,s){
+  if(!s||s.sig!==sig(B))return;
+  felder(B).forEach(function(i,k){var v=s.e[k];if(v==null)return;
+    if(i.type==="checkbox"||i.type==="radio"){if(!!v!==i.checked)i.click();return;}
+    if(v===""&&i.value==="")return;
+    i.value=v;i.dispatchEvent(new Event("input",{bubbles:true}));i.dispatchEvent(new Event("change",{bubbles:true}));});
+  arr(B,".wahl,.auswahl").forEach(function(g,k){var x=s.w[k];if(x>=0){var b=arr(g,"button")[x];if(b)b.click();}});
+  zyklus(B).forEach(function(b,k){if(s.c[k])klickBis(b,"z",s.c[k]);});
+  arr(B,".mk").forEach(function(m,k){if(s.m[k])klickBis(m,"r",s.m[k]);});
+  arr(B,".g100.malen").forEach(function(g,k){var an=s.g[k]||[];if(!an.length)return;
+    arr(g,"i").forEach(function(c,j){c.classList.toggle("an",an.indexOf(j)>=0);});
+    var z=g.closest(".innen")&&g.closest(".innen").querySelector(".zaehler b");if(z)z.textContent=an.length;});
+  arr(B,".zuo").forEach(function(Z,k){(s.z[k]||[]).forEach(function(mit,j){if(!mit)return;
+    var l=arr(Z,'[data-s="l"]')[j],r=Z.querySelector('[data-s="r"][data-i="'+mit+'"]');if(l&&r){l.click();r.click();}});});
+  arr(B,".sort").forEach(function(S,k){(s.s[k]||[]).forEach(function(i){var b=S.querySelector('button[data-i="'+i+'"]');if(b)b.click();});});
+  arr(B,"[data-aufgabe]").forEach(function(k,j){if(s.p[j]){var p=k.querySelector(".pruefen");if(p)p.click();}});
+}
+/* Beim Öffnen wiederherstellen */
+var d=lies();
+if(d&&d.b){
+  laden=true;
+  try{arr(document,".blatt").forEach(function(B){try{zurueck(B,d.b[B.id]);}catch(e){}});}catch(e){}
+  if(!location.hash&&d.aktiv&&document.getElementById(d.aktiv))location.hash=d.aktiv;
+  setTimeout(function(){laden=false;var B=document.querySelector(".blatt:not([hidden])");
+    var st=document.getElementById("stand");if(B&&st){var a=B.querySelectorAll("[data-aufgabe]").length,f=B.querySelectorAll("[data-aufgabe].fertig").length;
+      st.textContent=f+" von "+a+" Aufgaben geschafft"+(f===a?" – klasse!":"");}},0);
+}
+/* Bei jeder Änderung speichern */
+function bald(){clearTimeout(tm);tm=setTimeout(sichern,400);}
+["input","change","click","pointerup"].forEach(function(t){document.addEventListener(t,bald,true);});
+window.addEventListener("hashchange",bald);
+window.addEventListener("pagehide",sichern);
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")sichern();});
+})();
+</script>
+<script src="../../fortschritt.js"></script>
+</body>
+</html>

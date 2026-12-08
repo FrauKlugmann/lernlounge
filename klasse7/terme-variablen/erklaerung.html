@@ -1,0 +1,317 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Erklärvideo · Terme mit Variablen</title><meta name="claude:search" content="Erklärvideo zum Hefter-Eintrag Terme mit Variablen: eine Stimme liest die Erklärung vor, füllt die Lücken selbst aus und markiert sie gelb. Mit Start, Pause, Zurück und Abschnittswahl, für Schüler, die die Stunde verpasst haben."><style>
+:root{--g:#00805F;--gl:#D3F2E5}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#000;font-family:Arial,"Liberation Sans",Helvetica,sans-serif}
+.page{font-size:var(--fs);line-height:1.35}
+.title{background:var(--g);color:#fff;font-weight:bold;font-size:1.45em;padding:.35em .7em;border-radius:3px}
+.zn{font-weight:bold;font-size:.95em;padding:.3em .1em .45em}
+.box{border:2px solid var(--g);border-radius:4px;margin:0 0 .55em;break-inside:avoid}
+.box>h3{background:var(--gl);margin:0;padding:.2em .6em;font-size:1em;border-bottom:2px solid var(--g);display:flex;align-items:center;justify-content:space-between}
+.box .in{padding:.4em .6em .45em}
+.box p{margin:.25em 0}
+.f{display:inline-block;vertical-align:baseline;border:0;border-bottom:1.5px solid #222;height:1.45em;min-width:1em;margin:0 .12em;padding:0 .1em;font:inherit;text-align:center;background:transparent;border-radius:0;color:#1565C0;font-weight:bold;outline:none}
+.f.rot{color:#C62828!important;-webkit-text-fill-color:#C62828;opacity:1}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55em}
+.card{border:1.5px solid var(--g);border-radius:6px;padding:.3em .5em .45em}
+.card h4{margin:0 0 .3em;font-size:1em;color:var(--g);border-bottom:1.5px solid var(--gl);padding-bottom:.15em}
+.chip{display:block;margin:.35em 0}
+.formel{margin:.4em 0;padding:.35em .5em;background:#f2f2f2;border-radius:5px;font-weight:bold;text-align:center;line-height:1.9}
+.fz{margin-top:.45em;border:1.5px dashed var(--g);border-radius:6px;padding:.3em .6em;text-align:center;font-weight:bold;background:#fffdf0;font-size:.95em}
+.klein{font-size:.85em;color:#333;font-weight:normal}
+.bsp{display:flex;gap:.8em;align-items:center}
+.bsp>div:not(.fig){flex:1;min-width:0}
+.fig{text-align:center;line-height:0}
+.zl{margin:.5em 0;line-height:2.1}
+.tb{border-collapse:collapse;width:100%}
+.tb th,.tb td{border:1px solid #000;padding:.15em .3em;text-align:center}
+.tb th{background:#F2F2F2}
+.tb td.l,.tb th.l{text-align:left}
+.foot{text-align:right;font-style:italic;color:#555;font-size:.75em;margin-top:.3em}
+button.lsg{font:inherit;font-size:.8em;font-weight:bold;background:#C62828;color:#fff;border:0;border-radius:6px;padding:.25em .8em;cursor:pointer}
+button.vl{font:inherit;font-size:.85em;border:1.5px solid var(--g);background:#fff;border-radius:6px;padding:0 .4em;cursor:pointer;vertical-align:middle}
+.nw{white-space:nowrap}
+.cx{color:#1565C0;font-weight:bold}.cz{color:#C2410C;font-weight:bold}.cw{color:#2E7D32;font-weight:bold}
+.f.oz{color:#C2410C}
+.st{color:#E0A000;font-weight:bold;letter-spacing:-.05em;display:inline-block;min-width:2.4em}
+.ue td{padding:.1em .4em}.ue td.m{font-weight:bold;width:4.2em}
+.pfeil{color:#555}
+@media screen{
+ :root{--fs:19px}
+ .bar{position:sticky;top:0;z-index:10;background:#fff;border-bottom:2px solid #ddd;padding:8px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+ .bar button{font:inherit;font-size:16px;border:2px solid var(--g);background:#fff;color:#000;border-radius:8px;padding:8px 16px;cursor:pointer}
+ .bar .tab.on{background:var(--g);color:#fff;font-weight:bold}
+ .bar .sp{flex:1}
+ .bar button.warn{background:#C62828;border-color:#C62828;color:#fff;font-weight:bold}
+ .bar .gr button{padding:6px 10px;font-size:17px;min-width:2.2em}
+ .bar .gr{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+ .wrap{max-width:1050px;margin:0 auto;padding:14px 18px 40px}
+ .page{display:none}.page.on{display:block}
+ input.f:focus{background:#FFFDE7;box-shadow:0 0 0 2px #FDD835}
+ @media (max-width:760px){.grid2{grid-template-columns:1fr!important}.bsp{flex-direction:column}}
+}
+@page{size:A4;margin:1.0cm 1.5cm 0.9cm 2.5cm}
+@page :left{margin-left:1.5cm;margin-right:2.5cm}
+@page :right{margin-left:2.5cm;margin-right:1.5cm}
+@media print{
+ :root{--fs:12.8px}
+ .bar,button.lsg,button.vl,.videoctl{display:none!important}.wrap{padding:0;max-width:none}
+ .page{display:block!important;break-after:page;page-break-after:always}
+ .page:last-of-type{break-after:auto;page-break-after:auto}
+ .f{color:#000}
+ .zl{margin:.3em 0;line-height:1.9}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .15em;line-height:1.15}
+.nu{border-bottom:1.5px solid currentColor;padding:0 .2em .1em}.nu .f,.de .f{border-bottom:0;height:1.25em;background:#f3f6fa}.de{padding:.1em .2em 0}
+.f.cg{color:#2E7D32}
+@media print{.nu .f,.de .f{background:transparent}}
+.jr{display:flex;gap:.4em;align-items:baseline;margin:.15em 0}
+.jr .st{flex:0 0 3.3em}
+.ji{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1.4em}
+.ji>p{margin:.2em 0;line-height:2.1}
+.cy{color:#6A1B9A;font-weight:bold}
+@media (max-width:760px){.ji{grid-template-columns:1fr}}
+</style><style id="video-style">
+.videoctl{position:sticky;top:60px;z-index:12;background:#fff;padding:6px 8px;border:1.5px solid #00805F;border-radius:8px;display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:6px 0 8px;font:15px Arial,sans-serif}
+.videoctl button{font:inherit;font-weight:bold;border:1.5px solid #00805F;background:#fff;color:#000;border-radius:7px;padding:7px 12px;cursor:pointer}
+.videoctl button:disabled{opacity:.4;cursor:default}
+.videoctl .go{background:#00805F;color:#fff}.videoctl .go.warn{background:#C62828;border-color:#C62828}
+.videoctl .hint{color:#444;flex-basis:100%}
+.videoctl select{font:inherit;padding:5px;border:1.5px solid #00805F;border-radius:6px;background:#fff;max-width:16em}
+.videoctl .status{color:#555;font-size:13px}
+.speaking{background:#FFF2BD!important;box-shadow:0 0 0 3px #E9B72B!important;border-radius:4px}
+svg .seite.vglow{animation:vglow .9s ease-in-out infinite}
+@keyframes vglow{50%{stroke-width:10}}
+input.f,.box{scroll-margin-top:150px}
+@media print{.videoctl{display:none!important}}
+</style></head><body><div class="bar"><button class="tab" data-p="z1">Z1</button><button class="tab" data-p="z2">Z2</button><button class="tab" data-p="z3">Z3</button><button class="tab" data-p="z4">Z4</button><span class="gr" title="Zeichen ins gewählte Feld einsetzen"><button>·</button><button>−</button><button>:</button><button>(</button><button>)</button><button>x</button><button>²</button></span><span class="sp"></span><button id="clr1">Seite leeren</button><button id="clrA">Alles löschen</button></div><div class="wrap">
+
+<section class="page" id="z1"><div class="title">Terme aufstellen</div><div class="zn">Z1 · Ich kann Terme aus Texten und Figuren aufstellen.</div>
+<div class="box"><h3><span>Merke</span></h3><div class="in"><div class="grid2">
+<div class="card"><h4>Variable und Term</h4>
+<span class="chip">Eine <b>Variable</b> (z. B. <span class="cx">x</span>) ist ein <input data-k="z1-0" data-l="Platzhalter" class="f" style="width:7em" aria-label="Lücke"> für eine Zahl.</span>
+<span class="chip">Ein <b>Term</b> ist ein Rechenausdruck aus Zahlen, <input data-k="z1-1" data-l="Variablen" class="f" style="width:6.5em" aria-label="Lücke"> und Rechenzeichen – ohne „=“.</span>
+<div class="formel"><span class="cx">3 · x</span> + <span class="cz">5</span> &nbsp; <span class="klein">ist ein Term</span></div>
+<div class="klein" style="text-align:center"><span class="cx">blau</span> = Glieder mit Variable &nbsp;·&nbsp; <span class="cz">orange</span> = Zahlen</div></div>
+<div class="card"><h4>Deutsch → Mathematisch</h4>
+<table class="tb ue"><tr><th class="l">Deutsch</th><th>Mathematisch</th></tr><tr><td class="l">das Doppelte, verdoppeln</td><td class="m"><input data-k="z1-2" data-l="· 2" class="f" style="width:3em" aria-label="Lücke"></td></tr><tr><td class="l">das Dreifache, verdreifachen</td><td class="m"><input data-k="z1-3" data-l="· 3" class="f" style="width:3em" aria-label="Lücke"></td></tr><tr><td class="l">die Hälfte, halbieren</td><td class="m"><input data-k="z1-4" data-l=": 2" class="f" style="width:3em" aria-label="Lücke"></td></tr><tr><td class="l">vermehrt um, addieren, die Summe</td><td class="m"><input data-k="z1-5" data-l="+" class="f" style="width:3em" aria-label="Lücke"></td></tr><tr><td class="l">vermindert um, subtrahieren, die Differenz</td><td class="m"><input data-k="z1-6" data-l="−" class="f" style="width:3em" aria-label="Lücke"></td></tr><tr><td class="l">multiplizieren, das Produkt</td><td class="m"><input data-k="z1-7" data-l="·" class="f" style="width:3em" aria-label="Lücke"></td></tr><tr><td class="l">dividieren, der Quotient</td><td class="m"><input data-k="z1-8" data-l=":" class="f" style="width:3em" aria-label="Lücke"></td></tr></table>
+<div class="fz">Die Summe oder Differenz wird multipliziert? &nbsp;→&nbsp; Klammer!</div></div>
+</div></div></div>
+<div class="box"><h3><span>Musterbeispiel</span></h3><div class="in">
+<div class="bsp"><div>
+<p class="zl" style="margin-top:0"><b>a)</b> Das Dreifache einer Zahl, vermehrt um 5.<br>
+<span class="nw">das Dreifache einer Zahl <span class="pfeil">→</span> <input data-k="z1-9" data-l="3 · x" class="f" style="width:4em" aria-label="Lücke"></span> &nbsp;
+<span class="nw">vermehrt um 5 <span class="pfeil">→</span> <input data-k="z1-10" data-l="+ 5" class="f oz" style="width:3.2em" aria-label="Lücke"></span><br>
+<span class="nw">Term: <input data-k="z1-11" data-l="3 · x + 5" class="f" style="width:7em" aria-label="Lücke"></span></p></div>
+<div class="fig" data-fk="z1-f0"><svg viewBox="0 0 250 46" width="300" height="55" role="img" aria-label="Algebra-Kacheln: 3 blaue Stäbe und 5 orange Quadrate"><title>3 · x + 5 mit Kacheln</title><rect x="2" y="4" width="18" height="38" rx="3" fill="#1565C0" stroke="#0D3C78" stroke-width="1.2"/><text x="11" y="28" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">x</text><rect x="24" y="4" width="18" height="38" rx="3" fill="#1565C0" stroke="#0D3C78" stroke-width="1.2"/><text x="33" y="28" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">x</text><rect x="46" y="4" width="18" height="38" rx="3" fill="#1565C0" stroke="#0D3C78" stroke-width="1.2"/><text x="55" y="28" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">x</text><text x="82" y="30" font-size="20" font-weight="bold" text-anchor="middle">+</text><rect x="100" y="24" width="18" height="18" rx="3" fill="#C2410C" stroke="#7A2706" stroke-width="1.2"/><text x="109" y="37" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">1</text><rect x="122" y="24" width="18" height="18" rx="3" fill="#C2410C" stroke="#7A2706" stroke-width="1.2"/><text x="131" y="37" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">1</text><rect x="144" y="24" width="18" height="18" rx="3" fill="#C2410C" stroke="#7A2706" stroke-width="1.2"/><text x="153" y="37" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">1</text><rect x="166" y="24" width="18" height="18" rx="3" fill="#C2410C" stroke="#7A2706" stroke-width="1.2"/><text x="175" y="37" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">1</text><rect x="188" y="24" width="18" height="18" rx="3" fill="#C2410C" stroke="#7A2706" stroke-width="1.2"/><text x="197" y="37" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">1</text></svg></div></div>
+<div class="bsp"><div>
+<p class="zl"><b>b)</b> Stelle einen Term für den Umfang des Rechtecks auf.<br>
+<span class="klein">Umfang Rechteck: u = 2 · (a + b)</span><br>
+<span class="nw">u = <input data-k="z1-12" data-l="2 · (a + 4 cm)" class="f" style="width:9em" aria-label="Lücke"></span></p></div>
+<div class="fig" data-fk="z1-f1"><svg viewBox="0 0 250 120" width="280" height="134" role="img" aria-label="Rechteck mit den Seiten a und 4 cm"><title>Rechteck</title>
+<rect x="20" y="24" width="170" height="80" fill="#F2F8FF" stroke="#000" stroke-width="2"/>
+<path d="M20 90 A14 14 0 0 1 34 104" fill="none" stroke="#000" stroke-width="1.3"/><circle cx="25" cy="99" r="1.8" fill="#000"/>
+<text x="105" y="17" font-size="17" font-weight="bold" fill="#1565C0" text-anchor="middle">a</text>
+<text x="198" y="70" font-size="16" font-weight="bold" fill="#C2410C">4 cm</text></svg></div></div>
+</div></div>
+<div class="box"><h3><span>Jetzt ihr</span><button type="button" class="lsg">Lösung zeigen</button></h3><div class="in"><div class="jr"><span class="st">★</span><div class="ji"><p><b>a)</b> Eine Zahl, vermindert um 7. <span class="pfeil">→</span> <input data-k="z1-13" data-j="x − 7" class="f" style="width:5em" aria-label="Lücke"></p><p><b>b)</b> Die Hälfte einer Zahl. <span class="pfeil">→</span> <input data-k="z1-14" data-j="x : 2" class="f" style="width:5em" aria-label="Lücke"></p></div></div><div class="jr"><span class="st">★★</span><div class="ji"><p><b>c)</b> Das Doppelte der Summe aus einer Zahl und 3. <span class="pfeil">→</span> <input data-k="z1-15" data-j="2 · (x + 3)" class="f" style="width:7em" aria-label="Lücke"></p><p><b>d)</b> Das Dreifache der Differenz aus einer Zahl und 4. <span class="pfeil">→</span> <input data-k="z1-16" data-j="3 · (x − 4)" class="f" style="width:7em" aria-label="Lücke"></p></div></div><div class="jr"><span class="st">★★★</span><div class="ji"><p><b>e)</b> Detektiv Fuchs geht mit 3 Freunden ins Kino. Jede Karte kostet 9 €, jeder kauft dazu Popcorn für x €. Gesamtpreis in €: <input data-k="z1-17" data-j="4 · (9 + x)" class="f" style="width:7em" aria-label="Lücke"></p><p><b>f)</b> Die Summe aus dem Doppelten einer Zahl und der Hälfte dieser Zahl. <span class="pfeil">→</span> <input data-k="z1-18" data-j="2 · x + x : 2" class="f" style="width:8em" aria-label="Lücke"></p></div></div></div></div><p class="foot">Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</p></section>
+<section class="page" id="z2"><div class="title">Termwerte berechnen</div><div class="zn">Z2 · Ich kann Termwerte berechnen.</div>
+<div class="box"><h3><span>Merke</span></h3><div class="in"><div class="grid2">
+<div class="card"><h4>Einsetzen in 3 Schritten</h4>
+<span class="chip"><b>1.</b> Die Variable durch die Zahl <input data-k="z2-0" data-l="ersetzen" class="f" style="width:6em" aria-label="Lücke">.</span>
+<span class="chip"><b>2.</b> Negative Zahlen in <input data-k="z2-1" data-l="Klammern" class="f" style="width:6em" aria-label="Lücke"> setzen.</span>
+<span class="chip"><b>3.</b> <input data-k="z2-2" data-l="Ausrechnen" class="f" style="width:6em" aria-label="Lücke"> – Punkt vor Strich!</span>
+<div class="formel"><span class="cx">3 · x</span> + <span class="cz">5</span> &nbsp;für x = −2<br>3 · (−2) + 5 = <span class="cw">−1</span></div></div>
+<div class="card"><h4>Termwert und Wertetabelle</h4>
+<span class="chip">Das Ergebnis heißt <input data-k="z2-3" data-l="Termwert" class="f" style="width:6em" aria-label="Lücke">.</span>
+<span class="chip">In einer <b>Wertetabelle</b> stehen oben die eingesetzten Zahlen, unten die Termwerte.</span>
+<table class="tb" style="margin-top:.3em"><tr><th>x</th><td>0</td><td>1</td><td>2</td><td>3</td></tr><tr><th>2 · x + 1</th><td class="cw">1</td><td class="cw">3</td><td class="cw">5</td><td class="cw">7</td></tr></table>
+<div class="fz">Malpunkt und Klammer mitschreiben: 3 · (−2)</div></div>
+</div></div></div>
+<div class="box"><h3><span>Musterbeispiel</span></h3><div class="in">
+<p style="margin-top:0">Berechne die Termwerte von <span class="cx">2 · x</span> + <span class="cz">3</span> und fülle die Wertetabelle aus.</p>
+<table class="tb"><tr><th style="width:12%">x</th><th>Einsetzen und ausrechnen</th><th style="width:18%">Termwert</th></tr><tr><td>0</td><td><input data-k="z2-4" data-l="2 · 0 + 3" class="f" style="width:9em" aria-label="Lücke"></td><td><input data-k="z2-5" data-l="3" class="f cg" style="width:3em" aria-label="Lücke"></td></tr><tr><td>1</td><td><input data-k="z2-6" data-l="2 · 1 + 3" class="f" style="width:9em" aria-label="Lücke"></td><td><input data-k="z2-7" data-l="5" class="f cg" style="width:3em" aria-label="Lücke"></td></tr><tr><td>4</td><td><input data-k="z2-8" data-l="2 · 4 + 3" class="f" style="width:9em" aria-label="Lücke"></td><td><input data-k="z2-9" data-l="11" class="f cg" style="width:3em" aria-label="Lücke"></td></tr><tr><td>−2</td><td><input data-k="z2-10" data-l="2 · (−2) + 3" class="f" style="width:9em" aria-label="Lücke"></td><td><input data-k="z2-11" data-l="−1" class="f cg" style="width:3em" aria-label="Lücke"></td></tr></table>
+</div></div>
+<div class="box"><h3><span>Jetzt ihr</span><button type="button" class="lsg">Lösung zeigen</button></h3><div class="in"><div class="jr"><span class="st">★</span><div class="ji"><p><b>a)</b> 5 · x − 2 für x = 3 <span class="pfeil">→</span> <span class="nw"><input data-k="z2-12" data-j="5 · 3 − 2" class="f" style="width:6em" aria-label="Lücke"> = <input data-k="z2-13" data-j="13" class="f cg" style="width:3em" aria-label="Lücke"></span></p><p><b>b)</b> 4 · x + 7 für x = 5 <span class="pfeil">→</span> <span class="nw"><input data-k="z2-14" data-j="4 · 5 + 7" class="f" style="width:6em" aria-label="Lücke"> = <input data-k="z2-15" data-j="27" class="f cg" style="width:3em" aria-label="Lücke"></span></p></div></div><div class="jr"><span class="st">★★</span><div class="ji"><p><b>c)</b> 5 · x − 2 für x = −1,5 <span class="pfeil">→</span> <span class="nw"><input data-k="z2-16" data-j="5 · (−1,5) − 2" class="f" style="width:8em" aria-label="Lücke"> = <input data-k="z2-17" data-j="−9,5" class="f cg" style="width:3em" aria-label="Lücke"></span></p><p><b>d)</b> 3 · x − 8 für x = −4 <span class="pfeil">→</span> <span class="nw"><input data-k="z2-18" data-j="3 · (−4) − 8" class="f" style="width:7em" aria-label="Lücke"> = <input data-k="z2-19" data-j="−20" class="f cg" style="width:3em" aria-label="Lücke"></span></p></div></div><div class="jr"><span class="st">★★★</span><div class="ji"><p><b>e)</b> 2 · x − 3 · y für x = −1,5 und y = 2 <span class="pfeil">→</span> <span class="nw"><input data-k="z2-20" data-j="2 · (−1,5) − 3 · 2" class="f" style="width:9em" aria-label="Lücke"> = <input data-k="z2-21" data-j="−9" class="f cg" style="width:3em" aria-label="Lücke"></span></p><p><b>f)</b> x · x + 4 für x = −3 <span class="pfeil">→</span> <span class="nw"><input data-k="z2-22" data-j="(−3) · (−3) + 4" class="f" style="width:9em" aria-label="Lücke"> = <input data-k="z2-23" data-j="13" class="f cg" style="width:3em" aria-label="Lücke"></span></p></div></div></div></div><p class="foot">Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</p></section>
+<section class="page" id="z3"><div class="title">Gleichartige Glieder zusammenfassen</div><div class="zn">Z3 · Ich kann gleichartige Glieder zusammenfassen.</div>
+<div class="box"><h3><span>Merke</span></h3><div class="in"><div class="grid2">
+<div class="card"><h4>Gleichartige Glieder</h4>
+<span class="chip">Gleichartige Glieder haben dieselbe <input data-k="z3-0" data-l="Variable" class="f" style="width:6em" aria-label="Lücke">.</span>
+<span class="chip">Nur gleichartige Glieder darf man <input data-k="z3-1" data-l="zusammenfassen" class="f" style="width:8em" aria-label="Lücke">. Zahlen fasst man mit Zahlen zusammen.</span>
+<div class="fig" data-fk="z3-f0"><svg viewBox="0 0 218 46" width="300" height="46" role="img" aria-label="3 x plus 2 und 2 x plus 1 als Kacheln"><title>Kacheln</title><rect x="2" y="4" width="18" height="38" rx="3" fill="#1565C0" stroke="#0D3C78" stroke-width="1.2"/><text x="11" y="28" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">x</text><rect x="24" y="4" width="18" height="38" rx="3" fill="#1565C0" stroke="#0D3C78" stroke-width="1.2"/><text x="33" y="28" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">x</text><rect x="46" y="4" width="18" height="38" rx="3" fill="#1565C0" stroke="#0D3C78" stroke-width="1.2"/><text x="55" y="28" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">x</text><rect x="74" y="24" width="18" height="18" rx="3" fill="#C2410C" stroke="#7A2706" stroke-width="1.2"/><text x="83" y="37" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">1</text><rect x="96" y="24" width="18" height="18" rx="3" fill="#C2410C" stroke="#7A2706" stroke-width="1.2"/><text x="105" y="37" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">1</text><text x="131" y="30" font-size="20" font-weight="bold" text-anchor="middle">+</text><rect x="148" y="4" width="18" height="38" rx="3" fill="#1565C0" stroke="#0D3C78" stroke-width="1.2"/><text x="157" y="28" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">x</text><rect x="170" y="4" width="18" height="38" rx="3" fill="#1565C0" stroke="#0D3C78" stroke-width="1.2"/><text x="179" y="28" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">x</text><rect x="198" y="24" width="18" height="18" rx="3" fill="#C2410C" stroke="#7A2706" stroke-width="1.2"/><text x="207" y="37" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">1</text></svg></div>
+<div class="formel"><span class="cx">3 · x</span> + <span class="cz">2</span> + <span class="cx">2 · x</span> + <span class="cz">1</span> = <span class="cx">5 · x</span> + <span class="cz">3</span></div></div>
+<div class="card"><h4>Achtung, Falle!</h4>
+<div class="fig"><svg viewBox="0 0 120 46" width="160" height="62" role="img" aria-label="3 x plus 2 lässt sich nicht zusammenfassen"><title>3 · x + 2</title><rect x="2" y="4" width="18" height="38" rx="3" fill="#1565C0" stroke="#0D3C78" stroke-width="1.2"/><text x="11" y="28" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">x</text><rect x="24" y="4" width="18" height="38" rx="3" fill="#1565C0" stroke="#0D3C78" stroke-width="1.2"/><text x="33" y="28" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">x</text><rect x="46" y="4" width="18" height="38" rx="3" fill="#1565C0" stroke="#0D3C78" stroke-width="1.2"/><text x="55" y="28" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">x</text><rect x="74" y="24" width="18" height="18" rx="3" fill="#C2410C" stroke="#7A2706" stroke-width="1.2"/><text x="83" y="37" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">1</text><rect x="96" y="24" width="18" height="18" rx="3" fill="#C2410C" stroke="#7A2706" stroke-width="1.2"/><text x="105" y="37" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">1</text></svg></div>
+<div class="fz">3 · x + 2 ist NICHT 5 · x!<br><span class="klein">Stäbe und Quadrate kann man nicht zusammenzählen.</span></div>
+<span class="chip">x bedeutet <input data-k="z3-2" data-l="1 · x" class="f" style="width:3.5em" aria-label="Lücke">.</span>
+<span class="chip">Vor jedem Glied steht sein Rechenzeichen – es wandert mit!</span></div>
+</div></div></div>
+<div class="box"><h3><span>Musterbeispiel</span></h3><div class="in">
+<p class="zl" style="margin-top:0"><b>a)</b> <span class="cx">3 · x</span> + <span class="cx">5 · x</span> = <input data-k="z3-3" data-l="8 · x" class="f" style="width:4em" aria-label="Lücke"></p>
+<p class="zl"><b>b)</b> <span class="cx">4 · x</span> + <span class="cz">7</span> + <span class="cx">2 · x</span> − <span class="cz">3</span><br>
+<span class="nw">= <input data-k="z3-4" data-l="4 · x + 2 · x + 7 − 3" class="f" style="width:11em" aria-label="Lücke"></span> &nbsp;<span class="klein">gleichartige Glieder sortieren</span><br>
+<span class="nw">= <input data-k="z3-5" data-l="6 · x + 4" class="f" style="width:6em" aria-label="Lücke"></span> &nbsp;<span class="klein">zusammenfassen</span></p>
+<p class="zl" style="margin-bottom:0"><b>c)</b> <span class="cx">2 · x</span> + <span class="cy">3 · y</span> + <span class="cx">4 · x</span> − <span class="cy">y</span> &nbsp;<span class="klein">zwei verschiedene Variablen: x-Glieder und y-Glieder getrennt</span><br>
+<span class="nw">= <input data-k="z3-6" data-l="2 · x + 4 · x + 3 · y − y" class="f" style="width:11em" aria-label="Lücke"></span> &nbsp;<span class="klein">sortieren</span><br>
+<span class="nw">= <input data-k="z3-7" data-l="6 · x + 2 · y" class="f" style="width:7em" aria-label="Lücke"></span> &nbsp;<span class="klein">zusammenfassen</span></p>
+</div></div>
+<div class="box"><h3><span>Jetzt ihr</span><button type="button" class="lsg">Lösung zeigen</button></h3><div class="in"><div class="jr"><span class="st">★</span><div class="ji"><p><b>a)</b> 6 · x + 2 · x + 5 = <input data-k="z3-8" data-j="8 · x + 5" class="f" style="width:7em" aria-label="Lücke"></p><p><b>b)</b> 4 · x + 3 + x + 6 = <input data-k="z3-9" data-j="5 · x + 9" class="f" style="width:7em" aria-label="Lücke"></p></div></div><div class="jr"><span class="st">★★</span><div class="ji"><p><b>c)</b> 5 · x − 8 + 3 · y − 2 · x + 1 = <input data-k="z3-10" data-j="3 · x + 3 · y − 7" class="f" style="width:9em" aria-label="Lücke"></p><p><b>d)</b> 7 · y − 2 · x + 4 − 3 · y + 5 · x = <input data-k="z3-11" data-j="3 · x + 4 · y + 4" class="f" style="width:9em" aria-label="Lücke"></p></div></div><div class="jr"><span class="st">★★★</span><div class="ji"><p><b>e)</b> −2,5 · x + 4 − 1,5 · x − 7 = <input data-k="z3-12" data-j="−4 · x − 3" class="f" style="width:7em" aria-label="Lücke"></p><p><b>f)</b> 0,5 · x + 1,2 · y − 1,5 · x − y = <input data-k="z3-13" data-j="−x + 0,2 · y" class="f" style="width:8em" aria-label="Lücke"></p></div></div></div></div><p class="foot">Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</p></section>
+<section class="page" id="z4"><div class="title">Produkte vereinfachen</div><div class="zn">Z4 · Ich kann Produkte vereinfachen.</div>
+<div class="box"><h3><span>Merke</span></h3><div class="in"><div class="grid2">
+<div class="card"><h4>Zahl mal Variable</h4>
+<span class="chip">Die Zahlen <input data-k="z4-0" data-l="multiplizieren" class="f" style="width:8em" aria-label="Lücke">, die Variable dahinter schreiben.</span>
+<span class="chip">Ab jetzt lassen wir den Malpunkt zwischen Zahl und Variable <input data-k="z4-1" data-l="weg" class="f" style="width:6em" aria-label="Lücke">:</span>
+<div class="formel">3 · 4 · x = <span class="cx">12x</span> &nbsp;&nbsp; 1x = x</div></div>
+<div class="card"><h4>Variable mal Variable</h4>
+<div class="formel">x · y = xy &nbsp;&nbsp; x · x = <input data-k="z4-2" data-l="x²" class="f" style="width:2.5em" aria-label="Lücke"></div>
+<div class="fz">x · x = x², nicht 2x!<br><span class="klein">x² liest man „x Quadrat“.</span></div></div>
+</div></div></div>
+<div class="box"><h3><span>Musterbeispiel</span></h3><div class="in"><div class="bsp"><div>
+<p class="zl" style="margin-top:0"><b>a)</b> 3 · 4x = <input data-k="z4-3" data-l="12x" class="f" style="width:3.5em" aria-label="Lücke"></p>
+<p class="zl"><b>b)</b> 2x · 5y = <input data-k="z4-4" data-l="10xy" class="f" style="width:4em" aria-label="Lücke"></p>
+<p class="zl" style="margin-bottom:0"><b>c)</b> Flächeninhalt des Rechtecks:<br><span class="nw">A = 3x · 2x = <input data-k="z4-5" data-l="6x²" class="f" style="width:3.5em" aria-label="Lücke"></span></p></div>
+<div class="fig" data-fk="z4-f0"><svg viewBox="0 0 230 120" width="250" height="130" role="img" aria-label="Rechteck mit den Seiten 3x und 2x"><title>Rechteck 3x mal 2x</title>
+<rect x="15" y="22" width="150" height="80" fill="#F2F8FF" stroke="#000" stroke-width="2"/>
+<path d="M15 88 A14 14 0 0 1 29 102" fill="none" stroke="#000" stroke-width="1.3"/><circle cx="20" cy="97" r="1.8" fill="#000"/>
+<text x="90" y="15" font-size="17" font-weight="bold" fill="#1565C0" text-anchor="middle">3x</text>
+<text x="173" y="67" font-size="17" font-weight="bold" fill="#1565C0">2x</text></svg></div></div>
+</div></div>
+<div class="box"><h3><span>Jetzt ihr</span><button type="button" class="lsg">Lösung zeigen</button></h3><div class="in"><div class="jr"><span class="st">★</span><div class="ji"><p><b>a)</b> 7 · 3x = <input data-k="z4-6" data-j="21x" class="f" style="width:4em" aria-label="Lücke"></p><p><b>b)</b> 5 · 6x = <input data-k="z4-7" data-j="30x" class="f" style="width:4em" aria-label="Lücke"></p></div></div><div class="jr"><span class="st">★★</span><div class="ji"><p><b>c)</b> 4a · 3b = <input data-k="z4-8" data-j="12ab" class="f" style="width:4em" aria-label="Lücke"></p><p><b>d)</b> 2x · 4x = <input data-k="z4-9" data-j="8x²" class="f" style="width:4em" aria-label="Lücke"></p></div></div><div class="jr"><span class="st">★★★</span><div class="ji"><p><b>e)</b> <span class="nw">(−2x) · 6x + 5x² = <input data-k="z4-10" data-j="−12x² + 5x²" class="f" style="width:6em" aria-label="Lücke"> = <input data-k="z4-11" data-j="−7x²" class="f" style="width:3.5em" aria-label="Lücke"></span></p><p><b>f)</b> <span class="nw">3a · (−4b) + 10ab = <input data-k="z4-12" data-j="−12ab + 10ab" class="f" style="width:6em" aria-label="Lücke"> = <input data-k="z4-13" data-j="−2ab" class="f" style="width:3.5em" aria-label="Lücke"></span></p></div></div></div></div><p class="foot">Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</p></section>
+</div><script>
+(()=>{
+const $$=(q,r)=>[...(r||document).querySelectorAll(q)];
+const tabs=$$('.tab'),pages=$$('.page');
+function zeigeSeite(id){pages.forEach(p=>p.classList.toggle('on',p.id===id));tabs.forEach(t=>t.classList.toggle('on',t.dataset.p===id));window.scrollTo(0,0);}
+tabs.forEach(t=>t.onclick=()=>zeigeSeite(t.dataset.p));
+const h0=location.hash.slice(1);zeigeSeite(pages.some(p=>p.id===h0)?h0:'z1');
+let letztes=null;
+document.addEventListener('focusin',e=>{if(e.target.matches('input.f'))letztes=e.target;});
+$$('.gr button').forEach(b=>{b.addEventListener('mousedown',e=>e.preventDefault());b.onclick=()=>{const i=letztes;if(!i||i.disabled)return;
+ const a=i.selectionStart??i.value.length,z=i.selectionEnd??a;i.value=i.value.slice(0,a)+b.textContent+i.value.slice(z);i.focus();const p=a+b.textContent.length;try{i.setSelectionRange(p,p)}catch(e){}
+ i.dispatchEvent(new Event('input',{bubbles:true}));};});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.matches('input.f'))return;const f=$$('input.f',e.target.closest('.page')).filter(x=>!x.disabled);const k=f.indexOf(e.target);if(f[k+1])f[k+1].focus();});
+document.addEventListener('input',e=>{const i=e.target;if(!i.matches||!i.matches('input'))return;
+ if(i.value.includes('*')){const p=i.selectionStart;i.value=i.value.replace(/\*/g,'·');try{i.setSelectionRange(p,p)}catch(x){}}});
+$$('button.lsg').forEach(b=>{b.onclick=()=>{const box=b.closest('.box'),an=!box.classList.contains('lsgan');box.classList.toggle('lsgan',an);
+ $$('input.f[data-j]',box).forEach(i=>{if(an){i.dataset.alt=i.value;i.dataset.w=i.style.width;i.value=i.dataset.j;i.classList.add('rot');i.disabled=true;
+   const n=i.dataset.j.length*0.62+0.7;if(n>parseFloat(i.style.width))i.style.width=n+'em';}
+  else{i.value=i.dataset.alt||'';i.style.width=i.dataset.w;i.classList.remove('rot');i.disabled=false;}});
+ b.textContent=an?'Lösung ausblenden':'Lösung zeigen';};});
+function leere(p){$$('button.lsg',p).forEach(b=>{if(b.closest('.box').classList.contains('lsgan'))b.click();});$$('input.f',p).forEach(i=>{i.value='';});}
+function sicher(b,text,tun){let t=null;b.onclick=()=>{if(t){clearTimeout(t);t=null;b.textContent=text;b.classList.remove('warn');tun();return;}
+ b.textContent='Wirklich? Nochmal tippen';b.classList.add('warn');t=setTimeout(()=>{t=null;b.textContent=text;b.classList.remove('warn');},3500);};}
+sicher(document.getElementById('clr1'),'Seite leeren',()=>leere(document.querySelector('.page.on')));
+sicher(document.getElementById('clrA'),'Alles löschen',()=>pages.forEach(leere));
+})();
+</script><script id="video-script">(()=>{
+const ROT="#C62828",BLAU="#1565C0",GRUEN="#2E7D32",FC={h:ROT,g:BLAU,a:GRUEN};
+const SKRIPT={z1:[{"kap": "Merke", "t": "Heute lernst du, was Terme sind und wie man sie aufstellt. Eine Variable, zum Beispiel x, ist ein Platzhalter für eine Zahl.", "f": ["z1-0"]}, {"t": "Ein Term ist ein Rechenausdruck aus Zahlen, Variablen und Rechenzeichen. Ein Gleichheitszeichen kommt in einem Term nicht vor.", "f": ["z1-1"]}, {"t": "Drei mal x plus fünf ist zum Beispiel ein Term. Glieder mit einer Variablen schreiben wir blau, reine Zahlen orange.", "q": ".formel"}, {"kap": "Deutsch → Mathematisch", "t": "In Textaufgaben stehen Wörter, die wir in Rechenzeichen übersetzen. Das Doppelte oder verdoppeln heißt mal zwei.", "f": ["z1-2"], "q": ".ue"}, {"t": "Das Dreifache oder verdreifachen heißt mal drei.", "f": ["z1-3"]}, {"t": "Die Hälfte oder halbieren heißt geteilt durch zwei.", "f": ["z1-4"]}, {"t": "Vermehrt um, addieren oder die Summe bedeuten plus.", "f": ["z1-5"]}, {"t": "Vermindert um, subtrahieren oder die Differenz bedeuten minus.", "f": ["z1-6"]}, {"t": "Multiplizieren und das Produkt bedeuten mal.", "f": ["z1-7"]}, {"t": "Dividieren und der Quotient bedeuten geteilt durch.", "f": ["z1-8"]}, {"t": "Achtung! Wird eine Summe oder eine Differenz multipliziert, brauchst du eine Klammer.", "q": ".fz"}, {"kap": "Musterbeispiel a", "t": "Im Musterbeispiel a heißt es: Das Dreifache einer Zahl, vermehrt um fünf. Wir übersetzen Stück für Stück. Die unbekannte Zahl nennen wir x. Das Dreifache einer Zahl ist drei mal x.", "f": ["z1-9"]}, {"t": "Vermehrt um fünf heißt plus fünf.", "f": ["z1-10"]}, {"t": "Zusammen ergibt sich der Term drei mal x plus fünf. Im Bild siehst du den Term mit Kacheln. Drei blaue Stäbe stehen für drei x. Fünf orange Quadrate stehen für die Zahl fünf.", "f": ["z1-11"], "fig": "z1-f0"}, {"kap": "Musterbeispiel b", "t": "Im Musterbeispiel b suchen wir einen Term für den Umfang des Rechtecks. Eine Seite heißt a. Die andere Seite ist vier Zentimeter lang. Für den Umfang eines Rechtecks gilt: u gleich zwei mal Klammer auf a plus b Klammer zu.", "fig": "z1-f1"}, {"t": "Für b setzen wir vier Zentimeter ein. So erhalten wir: u gleich zwei mal Klammer auf a plus vier Zentimeter Klammer zu. Die Klammer ist wichtig, denn die Summe der beiden Seiten wird verdoppelt.", "f": ["z1-12"], "fig": "z1-f1"}, {"kap": "Jetzt ihr", "t": "Jetzt bist du dran! Bearbeite die Aufgaben im Kasten Jetzt ihr selbstständig. Fang mit der Aufgabe mit einem Stern an. Die Aufgaben mit mehr Sternen sind schwerer. Danach geht es mit Z2 weiter.", "box": "Jetzt ihr"}],z2:[{"kap": "Merke", "t": "Jetzt lernst du, wie man den Wert eines Terms berechnet. Das geht in drei Schritten. Erstens: Die Variable durch die Zahl ersetzen.", "f": ["z2-0"]}, {"t": "Zweitens: Negative Zahlen in Klammern setzen.", "f": ["z2-1"]}, {"t": "Drittens: Ausrechnen. Dabei gilt Punkt vor Strich.", "f": ["z2-2"]}, {"t": "Ein Beispiel: Wir setzen in drei mal x plus fünf die Zahl minus zwei ein. Das ergibt drei mal Klammer auf minus zwei Klammer zu plus fünf. Drei mal minus zwei ist minus sechs. Minus sechs plus fünf ist minus eins.", "q": "#z2 .formel"}, {"t": "Das Ergebnis heißt Termwert.", "f": ["z2-3"]}, {"t": "In einer Wertetabelle stehen oben die Zahlen, die wir einsetzen, und unten die Termwerte. Achte darauf, den Malpunkt und die Klammer mitzuschreiben.", "q": "#z2 .fz"}, {"kap": "Musterbeispiel", "t": "Im Musterbeispiel berechnen wir die Termwerte von zwei mal x plus drei. Für x gleich null rechnen wir zwei mal null plus drei. Das ergibt drei.", "f": ["z2-4", "z2-5"]}, {"t": "Für x gleich eins rechnen wir zwei mal eins plus drei. Das ergibt fünf.", "f": ["z2-6", "z2-7"]}, {"t": "Für x gleich vier rechnen wir zwei mal vier plus drei. Zwei mal vier ist acht, plus drei ergibt elf.", "f": ["z2-8", "z2-9"]}, {"t": "Für x gleich minus zwei setzen wir die Zahl in Klammern. Zwei mal Klammer auf minus zwei Klammer zu plus drei. Zwei mal minus zwei ist minus vier. Minus vier plus drei ergibt minus eins.", "f": ["z2-10", "z2-11"]}, {"kap": "Jetzt ihr", "t": "Jetzt bist du dran! Bearbeite die Aufgaben im Kasten Jetzt ihr selbstständig. Fang mit der Aufgabe mit einem Stern an. Danach geht es mit Z3 weiter.", "box": "Jetzt ihr"}],z3:[{"kap": "Merke", "t": "Jetzt lernst du, wie man Terme kürzer schreibt. Gleichartige Glieder haben dieselbe Variable.", "f": ["z3-0"]}, {"t": "Nur gleichartige Glieder darf man zusammenfassen. Zahlen fasst man mit Zahlen zusammen.", "f": ["z3-1"], "fig": "z3-f0"}, {"t": "Im Bild siehst du drei blaue Stäbe und zwei orange Quadrate, dazu zwei blaue Stäbe und ein oranges Quadrat. Zusammen sind es fünf Stäbe und drei Quadrate. Also ist drei mal x plus zwei plus zwei mal x plus eins gleich fünf mal x plus drei.", "q": "#z3 .formel"}, {"t": "Achtung, Falle! Drei mal x plus zwei ist nicht fünf mal x. Stäbe und Quadrate kann man nicht zusammenzählen.", "q": "#z3 .fz"}, {"t": "Steht x allein, bedeutet das eins mal x. Und denk daran: Vor jedem Glied steht sein Rechenzeichen. Es wandert beim Sortieren mit.", "f": ["z3-2"]}, {"kap": "Musterbeispiel", "t": "Im Musterbeispiel a rechnen wir drei mal x plus fünf mal x. Drei x und fünf x sind zusammen acht x. Wir schreiben acht mal x.", "f": ["z3-3"]}, {"t": "Im Musterbeispiel b sortieren wir zuerst die gleichartigen Glieder. Die blauen Glieder mit x kommen nach vorn, die orangen Zahlen nach hinten. Das Minus vor der Drei wandert mit.", "f": ["z3-4"]}, {"t": "Jetzt fassen wir zusammen. Vier mal x plus zwei mal x ergibt sechs mal x. Sieben minus drei ergibt vier. Das Ergebnis ist sechs mal x plus vier.", "f": ["z3-5"]}, {"t": "Im Musterbeispiel c kommen zwei verschiedene Variablen vor: x und y. Die x-Glieder und die y-Glieder werden getrennt zusammengefasst. Wir sortieren zuerst: zwei mal x plus vier mal x plus drei mal y minus y.", "f": ["z3-6"]}, {"t": "Zwei x plus vier x ergibt sechs x. Drei y minus ein y ergibt zwei y. Das Ergebnis ist sechs mal x plus zwei mal y. Weiter zusammenfassen geht nicht, denn x und y sind nicht gleichartig.", "f": ["z3-7"]}, {"kap": "Jetzt ihr", "t": "Jetzt bist du dran! Bearbeite die Aufgaben im Kasten Jetzt ihr selbstständig. Fang mit der Aufgabe mit einem Stern an. Danach geht es mit Z4 weiter.", "box": "Jetzt ihr"}],z4:[{"kap": "Merke", "t": "Jetzt lernst du, wie man Produkte vereinfacht. Die Zahlen werden multipliziert, und die Variable schreibt man dahinter.", "f": ["z4-0"]}, {"t": "Ab jetzt lassen wir den Malpunkt zwischen Zahl und Variable weg. Drei mal vier mal x ist zwölf x. Und eins x schreibt man einfach als x.", "f": ["z4-1"], "q": "#z4 .formel"}, {"t": "Multipliziert man zwei verschiedene Variablen, schreibt man sie direkt nebeneinander: x mal y ist x y. Multipliziert man x mit x, erhält man x Quadrat.", "f": ["z4-2"]}, {"t": "Achtung, Falle! x mal x ist x Quadrat und nicht zwei x.", "q": "#z4 .fz"}, {"kap": "Musterbeispiel", "t": "Im Musterbeispiel a rechnen wir drei mal vier x. Drei mal vier ist zwölf. Das Ergebnis ist zwölf x.", "f": ["z4-3"]}, {"t": "Im Musterbeispiel b rechnen wir zwei x mal fünf y. Zuerst die Zahlen: Zwei mal fünf ist zehn. Dahinter schreiben wir die Variablen. Das Ergebnis ist zehn x y.", "f": ["z4-4"]}, {"t": "Im Musterbeispiel c berechnen wir den Flächeninhalt des Rechtecks. Die Seiten sind drei x und zwei x lang. Flächeninhalt ist Länge mal Breite. Drei mal zwei ist sechs, und x mal x ist x Quadrat. Das Ergebnis ist sechs x Quadrat.", "f": ["z4-5"], "fig": "z4-f0"}, {"kap": "Jetzt ihr", "t": "Jetzt bist du dran! Bearbeite die Aufgaben im Kasten Jetzt ihr selbstständig. Fang mit der Aufgabe mit einem Stern an. Danach geht es mit den Übungen weiter.", "box": "Jetzt ihr"}]};
+const synth=window.speechSynthesis;let stimme=null;
+function waehleStimme(){if(!synth)return;const v=synth.getVoices().filter(x=>/^de/i.test(x.lang));
+ stimme=v.find(x=>/natural/i.test(x.name)&&/de-DE/i.test(x.lang))||v.find(x=>/google deutsch/i.test(x.name))||v.find(x=>/anna|helena|petra|markus|yannick/i.test(x.name)&&/de-DE/i.test(x.lang))||v.find(x=>/de-DE/i.test(x.lang))||v[0]||null;}
+if(synth){waehleStimme();try{synth.addEventListener('voiceschanged',waehleStimme)}catch(e){synth.onvoiceschanged=waehleStimme}}
+const saetze=t=>t.match(/[^.!?]+[.!?]*/g).map(s=>s.trim()).filter(Boolean);
+let lauf=null,token=0,wachhund=null;
+function stopWachhund(){if(wachhund){clearTimeout(wachhund);wachhund=null;}}
+function sprich(liste,fertig){
+ const my=++token;let k=0;
+ const weiter=()=>{if(my!==token)return;stopWachhund();
+  if(k>=liste.length){fertig();return;}
+  const text=liste[k++];let u;
+  try{u=new SpeechSynthesisUtterance(text);u.lang='de-DE';u.rate=.92;if(stimme)u.voice=stimme;}catch(e){keineStimme();return;}
+  let gestartet=false;
+  u.onstart=()=>{if(my!==token)return;gestartet=true;stopWachhund();
+    wachhund=setTimeout(()=>{if(my===token){synth.cancel();weiter();}},text.length*110+5000);};
+  u.onend=()=>{if(my===token)weiter();};
+  u.onerror=e=>{if(my!==token)return;if(e&&(e.error==='interrupted'||e.error==='canceled'))return;weiter();};
+  synth.speak(u);
+  wachhund=setTimeout(()=>{if(my===token&&!gestartet)keineStimme();},6000);
+ };
+ weiter();
+}
+function keineStimme(){const r=lauf;stopAlles();if(r)status(r.id,'Keine Sprachausgabe. iPad: Stummschalter und Lautstärke prüfen. Computer: Chrome, Edge oder Safari verwenden.');}
+function abbrechen(){token++;stopWachhund();if(synth)synth.cancel();}
+const page=id=>document.getElementById(id);
+const feld=k=>document.querySelector('input.f[data-k="'+k+'"]');
+const fig=k=>document.querySelector('[data-fk="'+k+'"]');
+function linie(fk,s){const d=fig(fk);return d&&d.querySelector('.seite[data-s="'+s+'"]');}
+function boxMit(p,titel){return [...p.querySelectorAll('.box')].find(b=>b.querySelector('h3')?.textContent.trim()===titel);}
+let aktiv=[];
+function markiereAus(){aktiv.forEach(el=>el.classList.remove('speaking','vglow'));aktiv=[];}
+function markiere(el,cls){if(!el)return;el.classList.add(cls||'speaking');aktiv.push(el);}
+function wirkung(st){
+ (st.f||[]).forEach(k=>{const i=feld(k);if(i)i.value=i.dataset.l;});
+ if(st.farbe)Object.entries(st.farbe).forEach(([s,c])=>{const l=linie(st.fig,s);if(l){l.setAttribute('stroke',FC[c]);l.setAttribute('stroke-width',5);}});
+}
+function zeige(st,p){
+ markiereAus();wirkung(st);
+ (st.f||[]).forEach(k=>markiere(feld(k)));
+ (st.glow||[]).forEach(s=>markiere(linie(st.fig,s),'vglow'));
+ if(st.farbe)Object.keys(st.farbe).forEach(s=>markiere(linie(st.fig,s),'vglow'));
+ let ziel=null;
+ if(st.q){const el=p.querySelector(st.q);markiere(el);ziel=el;}
+ if(st.box){const b=boxMit(p,st.box);if(b){b.scrollIntoView({block:'start',behavior:'smooth'});ziel=null;}}
+ const f0=(st.f||[]).map(feld).find(Boolean);
+ ziel=ziel||(st.fig?fig(st.fig):null)||f0;
+ if(ziel)ziel.scrollIntoView({block:'center',behavior:'smooth'});
+}
+function status(id,t){const c=page(id)?.querySelector('.videoctl .status');if(c)c.textContent=t;}
+function knoepfe(){document.querySelectorAll('.videoctl').forEach(c=>{const an=lauf&&lauf.id===c.parentNode.id;
+ c.querySelector('.pause').textContent=an&&lauf.pausiert?'▶ Weiter':'⏸ Pause';
+ c.querySelector('.pause').disabled=!an;c.querySelector('.zur').disabled=!an;c.querySelector('.vor').disabled=!an;});}
+function schritt(){
+ const r=lauf;if(!r||r.pausiert)return;
+ if(r.i>=r.schritte.length){markiereAus();status(r.id,'Erklärung beendet');lauf=null;knoepfe();return;}
+ const st=r.schritte[r.i],p=page(r.id);
+ zeige(st,p);kapitelAnzeige(r);
+ status(r.id,'Schritt '+(r.i+1)+' von '+r.schritte.length);
+ sprich(saetze(st.t),()=>{if(lauf!==r)return;r.i++;schritt();});
+}
+function kapitelAnzeige(r){const sel=page(r.id).querySelector('.videoctl select');let k=0;
+ r.schritte.forEach((s,i)=>{if(s.kap&&i<=r.i)k=i;});sel.value=String(k);}
+function starte(id,ab){
+ abbrechen();markiereAus();
+ const schritte=SKRIPT[id];ab=ab||0;
+ schritte.slice(0,ab).forEach(wirkung);
+ lauf={id,schritte,i:ab,pausiert:false};knoepfe();
+ const los=()=>{if(lauf&&lauf.id===id)schritt();};
+ if(synth&&synth.speaking)setTimeout(los,80);else los();
+}
+function springe(n){const r=lauf;if(!r)return;abbrechen();
+ n=Math.max(0,Math.min(r.schritte.length-1,n));
+ if(n>r.i)r.schritte.slice(r.i,n).forEach(wirkung);
+ r.i=n;r.pausiert=false;knoepfe();setTimeout(schritt,80);}
+function pause(){const r=lauf;if(!r)return;
+ if(r.pausiert){r.pausiert=false;knoepfe();schritt();}
+ else{r.pausiert=true;abbrechen();status(r.id,'Pausiert – tippe auf ▶ Weiter');knoepfe();}}
+function stopAlles(){abbrechen();markiereAus();if(lauf){status(lauf.id,'Gestoppt');}lauf=null;knoepfe();}
+function eigeneEintraege(id){return [...page(id).querySelectorAll('input.f[data-l]')].some(i=>i.value.trim()!==''&&i.value.trim()!==i.dataset.l);}
+for(const p of document.querySelectorAll('.page')){
+ const id=p.id,sk=SKRIPT[id];if(!sk)continue;
+ const c=document.createElement('div');c.className='videoctl';
+ const opts=sk.map((s,i)=>s.kap?'<option value="'+i+'">'+s.kap+'</option>':'').join('');
+ c.innerHTML='<span class="hint">Tippe auf ▶ Start, um dir die Erklärung anzuhören.</span>'+
+  '<button class="go" type="button">▶ Start</button><button class="pause" type="button">⏸ Pause</button>'+
+  '<button class="zur" type="button" title="Einen Schritt zurück">◀ Zurück</button><button class="vor" type="button" title="Einen Schritt weiter">Vor ▶</button>'+
+  '<button class="stop" type="button">■ Stopp</button>'+
+  '<label class="kap">Abschnitt: <select>'+opts+'</select></label><span class="status" aria-live="polite"></span>';
+ p.insertBefore(c,p.firstChild);
+ const go=c.querySelector('.go'),sel=c.querySelector('select');
+ if(!synth||typeof SpeechSynthesisUtterance==='undefined'){c.querySelector('.status').textContent='Sprachausgabe in diesem Browser nicht verfügbar';}
+ let warn=null;
+ const startMitPruefung=ab=>{
+  if(!warn&&eigeneEintraege(id)){warn=setTimeout(()=>{warn=null;go.textContent='▶ Start';go.classList.remove('warn');},4000);
+   go.textContent='Deine Einträge werden überschrieben – nochmal tippen';go.classList.add('warn');go.dataset.ab=ab;return;}
+  clearTimeout(warn);warn=null;go.textContent='▶ Start';go.classList.remove('warn');delete go.dataset.ab;starte(id,+ab||0);};
+ go.onclick=()=>startMitPruefung(go.dataset.ab||0);
+ sel.onchange=()=>{if(lauf&&lauf.id===id)springe(+sel.value);else{go.dataset.ab=sel.value;startMitPruefung(sel.value);}};
+ c.querySelector('.pause').onclick=pause;
+ c.querySelector('.zur').onclick=()=>lauf&&springe(lauf.i-1);
+ c.querySelector('.vor').onclick=()=>lauf&&springe(lauf.i+1);
+ c.querySelector('.stop').onclick=stopAlles;
+}
+knoepfe();
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',stopAlles));
+window.addEventListener('pagehide',()=>{if(synth)synth.cancel();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&lauf&&!lauf.pausiert)pause();});
+})();</script></body></html>

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Termwerkstatt</title>
+<style>
+:root{--t:#0E9C94;--td:#0A6F69;--tl:#E3F6F4;--x:#1565C0;--z:#C2410C;--w:#2E7D32;--y:#6A1B9A}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#fff;color:#111}
+header{background:var(--t);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font-size:1.5rem;flex:1}
+.lounge{color:#fff;text-decoration:none;border:2px solid #fff;border-radius:10px;padding:6px 12px;font-weight:bold}
+.wochen{display:flex;gap:6px;padding:10px 16px;flex-wrap:wrap;background:var(--tl)}
+.wochen button{font:inherit;font-weight:bold;padding:8px 12px;border-radius:10px;border:2px solid var(--t);background:#fff;color:var(--td);cursor:pointer}
+.wochen button.on{background:var(--t);color:#fff}
+.wochen button:disabled{border-style:dashed;color:#999;border-color:#bbb;cursor:default}
+.reiter{display:flex;gap:6px;padding:12px 16px 0}
+.reiter button{font:inherit;font-weight:bold;padding:9px 18px;border:2px solid var(--t);border-bottom:none;border-radius:10px 10px 0 0;background:#fff;color:var(--td);cursor:pointer}
+.reiter button.on{background:var(--t);color:#fff}
+main{border-top:3px solid var(--t);padding:14px 16px 30px;max-width:1050px;margin:0 auto}
+.box{border:2px solid var(--t);border-radius:12px;margin:0 0 16px;overflow:hidden}
+.box h2{margin:0;background:var(--tl);font-size:1.1rem;padding:8px 12px;color:var(--td)}
+.inner{padding:12px}
+.knopf{font:inherit;font-weight:bold;padding:8px 14px;border-radius:9px;border:2px solid var(--t);background:#fff;color:var(--td);cursor:pointer;margin:3px}
+.knopf.voll{background:var(--t);color:#fff}
+.tisch{min-height:110px;border:2px dashed #9cc;border-radius:10px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#fafefe}
+.k{display:inline-flex;align-items:center;justify-content:center;font-weight:bold;color:#fff;border-radius:6px;transition:transform .5s,order .5s}
+.kx{width:34px;height:84px;background:var(--x)}
+.ky{width:34px;height:64px;background:var(--y)}
+.k1{width:34px;height:34px;background:var(--z)}
+.k.neg{background:#fff;border:3px dashed currentColor}
+.kx.neg{color:var(--x)}.ky.neg{color:var(--y)}.k1.neg{color:var(--z)}
+.k small{font-size:.8rem}
+.term{font-size:1.7rem;font-weight:bold;margin:10px 0;min-height:1.3em}
+.cx{color:var(--x)}.cy{color:var(--y)}.cz{color:var(--z)}.cw{color:var(--w)}
+.regler{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:1.15rem}
+input[type=range]{width:260px;accent-color:var(--t)}
+.fuchs{display:flex;gap:10px;align-items:flex-start;background:#FFF8E6;border:1.5px solid #E9B72B;border-radius:10px;padding:8px 12px;margin:10px 0}
+.fuchs .f{font-size:2rem}
+.gruppe{display:flex;gap:18px;flex-wrap:wrap}
+.gruppe>div{display:flex;gap:6px;flex-wrap:wrap;align-items:flex-end;padding:6px;border-radius:8px;min-height:50px}
+svg text{font-family:Arial}
+.aufg{font-size:1.2rem;margin:6px 0 10px}
+.ein{font:inherit;font-size:1.25rem;font-weight:bold;padding:8px 10px;border:2px solid var(--t);border-radius:9px;width:12em;text-align:center}
+.fb{margin-top:10px;padding:8px 12px;border-radius:9px;font-weight:bold}
+.fb.ok{background:#E6F4EA;color:var(--w)}.fb.no{background:#FDECEA;color:#C62828}.fb.tip{background:#FFF8E6;color:#7a5200}
+.stand{font-weight:bold;color:var(--td)}
+.sterne button{font:inherit;font-weight:bold;padding:7px 12px;border-radius:9px;border:2px solid var(--t);background:#fff;color:var(--td);cursor:pointer;margin:2px}
+.sterne button.on{background:var(--t);color:#fff}
+.lh{font-size:.85rem;color:#555}
+footer{text-align:right;font-size:.85rem;color:#444;padding:10px 16px}
+@media print{header,.wochen,.reiter{display:none}}
+</style>
+</head>
+<body>
+<header><h1>Termwerkstatt</h1><a class="lounge" href="../index.html">← Lern-Lounge</a></header>
+<nav class="wochen" id="wochen"></nav>
+<nav class="reiter"><button class="on" data-r="ent">Entdecken</button><button data-r="ueb">Üben</button></nav>
+<main id="main"></main>
+<footer>Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</footer>
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+const WOCHEN=[["1","Terme mit Variablen",true],["2","Klammern auflösen",false],["3","Gleichungen mit der Waage",false],["4","Gleichungen mit Klammern",false],["5","Sachaufgaben",false]];
+$("#wochen").innerHTML=WOCHEN.map(w=>`<button ${w[2]?'class="on"':"disabled"} title="${w[2]?"":"kommt bald"}">Woche ${w[0]}: ${w[1]}</button>`).join("");
+let reiter="ent";
+document.querySelectorAll(".reiter button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".reiter button").forEach(x=>x.classList.toggle("on",x===b));reiter=b.dataset.r;zeige()});
+const de=n=>{const r=Math.round(n*100)/100;return (r<0?"−":"")+String(Math.abs(r)).replace(".",",")};
+const rand=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function termHTML(a,b,c){ // a·x + c·y + b
+ const t=[];const add=(n,v,cls)=>{if(!n)return;const s=n<0?"−":"+",m=Math.abs(n);t.push([s,`<span class="${cls}">${v?(m===1?"":m+" · ")+v:m}</span>`])};
+ add(a,"x","cx");add(c||0,"y","cy");add(b,"","cz");
+ if(!t.length)return '<span class="cz">0</span>';
+ return t.map((p,i)=>i===0?(p[0]==="−"?"−":"")+p[1]:" "+p[0]+" "+p[1]).join("")}
+/* ---------- Entdecken ---------- */
+let E={a:2,b:3,x:4};
+function kacheln(a,b,x,c){let h="";
+ for(let i=0;i<Math.abs(a);i++)h+=`<span class="k kx ${a<0?"neg":""}">${x!=null?"<small>"+de(x)+"</small>":"x"}</span>`;
+ for(let i=0;i<Math.abs(c||0);i++)h+=`<span class="k ky ${c<0?"neg":""}">y</span>`;
+ for(let i=0;i<Math.abs(b);i++)h+=`<span class="k k1 ${b<0?"neg":""}">1</span>`;
+ return h||'<span class="lh">Noch leer – lege Kacheln!</span>'}
+let Z={};
+function neuMisch(){const a1=rand(1,4),a2=rand(1,3),c1=rand(0,3),b1=rand(1,4),b2=rand(-3,3)||2;
+ const liste=[];for(let i=0;i<a1;i++)liste.push("x");for(let i=0;i<c1;i++)liste.push("y");for(let i=0;i<b1;i++)liste.push("1");for(let i=0;i<a2;i++)liste.push("x");for(let i=0;i<Math.abs(b2);i++)liste.push(b2<0?"-1":"1");
+ liste.sort(()=>Math.random()-.5);Z={liste,sort:false,a:a1+a2,c:c1,b:b1+b2,roh:{a1,c1,b1,a2,b2}}}
+neuMisch();
+let P={m:2,n:3};
+function entdecken(){
+ const {a,b,x}=E,w=a*x+b;
+ const z=Z,lang=`<span class="cx">${z.roh.a1===1?"":z.roh.a1+" · "}x</span>${z.roh.c1?` + <span class="cy">${z.roh.c1===1?"":z.roh.c1+" · "}y</span>`:""} + <span class="cz">${z.roh.b1}</span> + <span class="cx">${z.roh.a2===1?"":z.roh.a2+" · "}x</span> ${z.roh.b2<0?"−":"+"} <span class="cz">${Math.abs(z.roh.b2)}</span>`;
+ const ord={x:0,y:1,"1":2,"-1":2};
+ const misch=z.sort?[...z.liste].sort((p,q)=>ord[p]-ord[q]):z.liste;
+ const kz=t=>t==="x"?'<span class="k kx">x</span>':t==="y"?'<span class="k ky">y</span>':t==="1"?'<span class="k k1">1</span>':'<span class="k k1 neg">1</span>';
+ const {m,n}=P,S=52,W=n*S,H=m*S;
+ let rect="";for(let i=0;i<m;i++)for(let j=0;j<n;j++)rect+=`<rect x="${60+j*S}" y="${20+i*S}" width="${S-3}" height="${S-3}" fill="#BBDEFB" stroke="#1565C0"/><text x="${60+j*S+S/2-1.5}" y="${20+i*S+S/2+4}" font-size="15" text-anchor="middle" fill="#0d3c75">x²</text>`;
+ $("#main").innerHTML=`
+ <div class="box"><h2>1) Terme mit Kacheln legen</h2><div class="inner">
+  <p>Eine <b class="cx">blaue Kachel</b> steht für <b class="cx">x</b>, eine <b class="cz">orange Kachel</b> für die Zahl <b class="cz">1</b>. Gestrichelte Kacheln zählen minus.</p>
+  <div><button class="knopf" data-d="a+">+ x</button><button class="knopf" data-d="a-">− x</button><button class="knopf" data-d="b+">+ 1</button><button class="knopf" data-d="b-">− 1</button><button class="knopf" data-d="0">Tisch leeren</button></div>
+  <div class="tisch">${kacheln(a,b,null)}</div>
+  <div class="term">Term: ${termHTML(a,b)}</div>
+ </div></div>
+ <div class="box"><h2>2) Was ist x wert? Der Termwert</h2><div class="inner">
+  <div class="regler">x = <input type="range" id="xr" min="-5" max="10" step="0.5" value="${x}"><b class="cx" style="min-width:3em">${de(x)}</b></div>
+  <div class="tisch">${kacheln(a,b,x)}</div>
+  <div class="term">${termHTML(a,b)} &nbsp;→&nbsp; ${a?`${Math.abs(a)===1&&a>0?"":de(a)+" · "}${x<0?"("+de(x)+")":de(x)}`:""}${b?` ${b<0?"−":"+"} ${Math.abs(b)}`:""} = <span class="cw">${de(w)}</span></div>
+  <div class="fuchs"><span class="f">🦊</span><div>Jede blaue Kachel bekommt denselben Wert. Schiebe den Regler und beobachte den <b class="cw">Termwert</b>. Bei negativen x setzt man Klammern!</div></div>
+ </div></div>
+ <div class="box"><h2>3) Zusammenfassen: Sortieren macht Terme kürzer</h2><div class="inner">
+  <div class="term" style="font-size:1.35rem">${lang}</div>
+  <div class="tisch">${misch.map(kz).join("")}</div>
+  <div><button class="knopf voll" id="sort">${z.sort?"Durcheinander":"Sortieren"}</button><button class="knopf" id="neuz">Neue Kacheln</button></div>
+  <div class="term">${z.sort?"= "+termHTML(z.a,z.b,z.c):"= ?"}</div>
+  <div class="fuchs"><span class="f">🦊</span><div>Nur <b>Gleichartiges</b> darf zusammen: x mit x, y mit y, Zahlen mit Zahlen. Eine Plus- und eine Minus-Kachel heben sich auf.</div></div>
+ </div></div>
+ <div class="box"><h2>4) Produkte: x mal x gibt x²</h2><div class="inner">
+  <div class="regler">Breite <button class="knopf" data-p="n-">−</button><b class="cx">${n}x</b><button class="knopf" data-p="n+">+</button> &nbsp; Höhe <button class="knopf" data-p="m-">−</button><b class="cx">${m}x</b><button class="knopf" data-p="m+">+</button></div>
+  <svg viewBox="0 0 ${W+120} ${H+70}" width="${W+120}" style="max-width:100%">${rect}
+   <text x="${60+W/2}" y="${H+44}" text-anchor="middle" font-size="16" font-weight="bold" fill="#1565C0">${n}x</text>
+   <text x="40" y="${20+H/2+5}" text-anchor="middle" font-size="16" font-weight="bold" fill="#1565C0">${m}x</text></svg>
+  <div class="term">${m}x · ${n}x = <span class="cz">${m} · ${n}</span> · <span class="cx">x · x</span> = <span class="cw">${m*n}x²</span></div>
+  <div class="fuchs"><span class="f">🦊</span><div>Zähle die kleinen Quadrate: Jedes ist x mal x groß. Zahlen werden multipliziert, die Variablen stehen dahinter.</div></div>
+ </div></div>`;
+ document.querySelectorAll("[data-d]").forEach(bt=>bt.onclick=()=>{const d=bt.dataset.d;
+  if(d==="0"){E.a=0;E.b=0}else{const k=d[0],s=d[1]==="+"?1:-1;E[k]=Math.max(-6,Math.min(8,E[k]+s))}entdecken()});
+ $("#xr").oninput=e=>{E.x=+e.target.value;entdecken();$("#xr").focus()};
+ $("#sort").onclick=()=>{Z.sort=!Z.sort;entdecken()};$("#neuz").onclick=()=>{neuMisch();entdecken()};
+ document.querySelectorAll("[data-p]").forEach(bt=>bt.onclick=()=>{const d=bt.dataset.p,k=d[0];P[k]=Math.max(1,Math.min(5,P[k]+(d[1]==="+"?1:-1)));entdecken()});
+}
+/* ---------- Term-Prüfung ---------- */
+function tNorm(s){s=String(s).trim().replace(/\s+/g,"").replace(/[·×*]/g,"*").replace(/[−–]/g,"-").replace(/:/g,"/").replace(/,/g,".").replace(/²/g,"^2").replace(/X/g,"x").replace(/Y/g,"y");
+ s=s.replace(/(\d)([a-z(])/g,"$1*$2").replace(/([a-z)])(\d)/g,"$1*$2").replace(/([a-z)])([a-z(])/g,"$1*$2").replace(/([a-z)])([a-z(])/g,"$1*$2");return s}
+function tWert(s,v){if(!/^[0-9xyab.+\-*/^()]+$/.test(s))return NaN;try{return Function("V","return ("+s.replace(/\^/g,"**").replace(/([xyab])/g,"V.$1")+");")(v)}catch(e){return NaN}}
+function tGlieder(s){let d=0,cur="";const r=[];for(let i=0;i<s.length;i++){const c=s[i];if(c==="(")d++;if(c===")")d--;if(d===0&&(c==="+"||c==="-")&&i>0&&!/[*/^(]/.test(s[i-1])){r.push(cur);cur=""}else cur+=c}r.push(cur);return r.filter(g=>g&&g!=="+"&&g!=="-")}
+function tPruef(ein,soll,modus){const a=tNorm(ein),b=tNorm(soll);if(!a)return false;
+ for(const v of [{x:1.7,y:-2.3,a:3.1,b:.6},{x:-.9,y:1.4,a:-1.2,b:2.7},{x:2.6,y:.35,a:.8,b:-1.9}]){const p=tWert(a,v),q=tWert(b,v);if(!isFinite(p)||Math.abs(p-q)>1e-6)return false}
+ if(modus==="gleich")return true;if(tGlieder(a).length>tGlieder(b).length)return false;
+ if(modus==="einfach")return tGlieder(a.replace(/^-/,"")).every(g=>{const o=g.replace(/\^2/g,"");if((o.match(/\d+(\.\d+)?/g)||[]).length>1)return false;return ["x","y","a","b"].every(z=>o.split(z).length-1<=1)});
+ return true}
+/* ---------- Üben ---------- */
+const STUFE=[["★","für alle"],["★★","für LH 1 und LH 2"],["★★★","für LH 1"]];
+let U={st:0,richtig:0,serie:0,akt:null};
+const SVAL=n=>n<0?"("+de(n)+")":de(n);
+function aufgabe(st){const T=[];
+ // Typ 1: Kacheln -> Term
+ T.push(()=>{const a=rand(1,4+st),b=st?rand(-4,5)||3:rand(1,5),c=st===2?rand(1,3):0;
+  return {q:`Welcher Term liegt hier? Schreibe ihn so kurz wie möglich.`,fig:`<div class="tisch">${kacheln(a,b,null,c)}</div>`,soll:`${a}*x+${c}*y+${b}`,zeig:termHTML(a,b,c),m:"zf",art:"term"}});
+ // Typ 2: Termwert
+ T.push(()=>{const a=rand(2,6),b=rand(1,9),x=st===0?rand(1,6):st===1?rand(-5,-1):pick([-2.5,-1.5,0.5,1.5]);const neg=st>0&&Math.random()<.5;
+  return {q:`Berechne den Termwert von <b>${a} · x ${neg?"−":"+"} ${b}</b> für <b>x = ${de(x)}</b>.`,soll:a*x+(neg?-b:b),zeig:`${a} · ${SVAL(x)} ${neg?"−":"+"} ${b} = ${de(a*x+(neg?-b:b))}`,art:"zahl"}});
+ // Typ 3: Zusammenfassen
+ T.push(()=>{const a1=rand(2,7),a2=rand(1,5),b1=rand(1,8),b2=rand(1,6),c1=st===2?rand(2,5):0,c2=st===2?rand(1,4):0;
+  const s1=st>0?-1:1;const txt=`${a1} · x + ${b1}${c1?` + ${c1} · y`:""} ${s1<0?"−":"+"} ${a2} · x + ${b2}${c2?` − ${c2} · y`:""}`;
+  const A=a1+s1*a2,B=b1+b2,C=c1-c2;return {q:`Fasse zusammen: <b>${txt}</b>`,soll:`${A}*x+${C}*y+${B}`,zeig:termHTML(A,B,C),m:"zf",art:"term"}});
+ // Typ 4: Produkte (ab ★★)
+ if(st>0)T.push(()=>{const m=rand(2,5)*(st===2&&Math.random()<.5?-1:1),n=rand(2,6),v=st===2?"x":pick(["x","a"]),w=st===2?"x":pick(["y","b"]);
+  const s=`${m<0?"("+de(m)+v+")":m+v} · ${n}${w}`;return {q:`Vereinfache: <b>${s}</b>`,soll:`${m*n}*${v}*${w}`,zeig:`${de(m*n)}${v===w?v+"²":v+w}`,m:"einfach",art:"term"}});
+ // Typ 5: Text -> Term (Alltag)
+ T.push(()=>{const g=rand(2,6),p=pick([1.5,2,2.5,3]);const ctx=st===0?[`Ein Fuchs-Sticker kostet x €. Du kaufst ${g} Sticker und zahlst ${p===1.5?"1,50":de(p)} € Versand. Term für den Preis?`,`${g}*x+${p}`,`${g} · x + ${de(p)}`]
+  :st===1?[`Das Kino kostet ${g} € Eintritt pro Person. Popcorn kostet x € pro Person. Ihr seid 4 Freunde. Term für den Gesamtpreis?`,`4*(${g}+x)`,`4 · (${g} + x)`]
+  :[`Ein Handytarif kostet ${g} € Grundgebühr und ${de(p/10)} € pro Minute. Lena telefoniert x Minuten, Tom doppelt so lange. Term für beide Rechnungen zusammen?`,`${2*g}+${3*p/10}*x`,`${2*g} + ${de(3*p/10)} · x`];
+  return {q:ctx[0],soll:ctx[1],zeig:ctx[2],m:"gleich",art:"term"}});
+ return pick(T)()}
+function ueben(){
+ if(!U.akt)U.akt=aufgabe(U.st);const t=U.akt;
+ $("#main").innerHTML=`<div class="box"><h2>Üben: Terme mit Variablen</h2><div class="inner">
+  <div class="sterne">${STUFE.map((s,i)=>`<button class="${i===U.st?"on":""}" data-s="${i}">${s[0]}</button>`).join("")} <span class="lh">${STUFE[U.st][0]} ${STUFE[U.st][1]}</span></div>
+  <p class="stand">Richtig gelöst: ${U.richtig} &nbsp;&nbsp;&nbsp; Serie: ${"🔥".repeat(Math.min(U.serie,10))||"–"}</p>
+  <p class="aufg">${t.q}</p>${t.fig||""}
+  <div><input class="ein" id="ein" autocomplete="off" placeholder="${t.art==="zahl"?"Zahl":"Term"}"> <button class="knopf voll" id="pr">Prüfen</button> <button class="knopf" id="lo">Lösung</button> <button class="knopf" id="nx">Neue Aufgabe</button></div>
+  ${t.art==="term"?'<p class="lh">Für den Malpunkt kannst du * tippen.</p>':""}
+  <div id="fb"></div></div></div>`;
+ document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{U.st=+b.dataset.s;U.akt=null;ueben()});
+ const ein=$("#ein");ein.focus();
+ ein.oninput=()=>{if(ein.value.includes("*"))ein.value=ein.value.replace(/\*/g,"·")};
+ let versuche=0;
+ const pr=()=>{const v=ein.value.trim();if(!v)return;let ok;
+  if(t.art==="zahl"){const n=parseFloat(v.replace(/[−–]/g,"-").replace(",","."));ok=Math.abs(n-t.soll)<1e-6}
+  else ok=tPruef(v,t.soll,t.m);
+  if(ok){U.richtig++;U.serie++;$("#fb").innerHTML=`<div class="fb ok">🦊 ${pick(["Richtig!","Stark!","Genau so!","Volltreffer!"])} &nbsp; ${t.zeig}</div>`;$("#nx").focus()}
+  else{versuche++;U.serie=0;const fast=t.art==="term"&&t.m!=="gleich"&&tPruef(v,t.soll,"gleich");
+   $("#fb").innerHTML=`<div class="fb no">${fast?"Der Term stimmt, ist aber noch nicht so kurz wie möglich.":"Das stimmt noch nicht."}</div>`+(versuche>=2?`<div class="fb tip">Tipp: Tippe auf „Lösung“ und schau dir den Weg an.</div>`:"")}};
+ $("#pr").onclick=pr;ein.onkeydown=e=>{if(e.key==="Enter")pr()};
+ $("#lo").onclick=()=>{U.serie=0;$("#fb").innerHTML=`<div class="fb tip">Lösung: ${t.zeig}</div>`};
+ $("#nx").onclick=()=>{U.akt=aufgabe(U.st);ueben()};
+}
+function zeige(){reiter==="ent"?entdecken():ueben()}
+zeige();
+})();
+</script>
+</body>
+</html>
