@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Knobelproblem – Das Emoji-Rätsel</title>
+<style>
+:root{color-scheme:light;--t:#0A7F8C;--td:#075E68;--tl:#DFF5F6;--gold:#E0A100;--ok:#2E7D32;--rot:#C62828}
+*{box-sizing:border-box}
+html{background:#fff}
+body{margin:0;background:#fff;color:#000;font-family:Arial,"Liberation Sans",Helvetica,sans-serif;font-size:18px;line-height:1.45;padding:14px 16px 28px}
+[hidden]{display:none!important}
+.wrap{max-width:900px;margin:0 auto}
+.oben{display:flex;justify-content:space-between;align-items:center;gap:.6em;flex-wrap:wrap;font-size:.8em;color:#5a5a5a;margin-bottom:.4em}
+.oben a{color:var(--td);font-weight:700;text-decoration:none;border:1.5px solid var(--t);border-radius:999px;padding:.25em .8em;background:var(--tl)}
+.kopf{background:var(--t);color:#fff;text-align:center;padding:.5em .6em .6em;border-radius:10px 10px 0 0}
+.kopf small{display:block;letter-spacing:.08em;text-transform:uppercase;font-size:.7em;font-weight:700;opacity:.95}
+.kopf h1{margin:.1em 0 0;font-size:1.55em}
+.karte{border:2px solid var(--t);border-top:none;padding:.8em .9em 1em}
+.block{margin-top:.9em;border:2px solid var(--t);border-radius:10px;overflow:hidden}
+.block>h2{margin:0;font-size:1em;background:var(--tl);border-bottom:2px solid var(--t);padding:.35em .8em;display:flex;justify-content:space-between;align-items:center;gap:.6em}
+.block>div{padding:.7em .9em .9em}
+.story{display:grid;grid-template-columns:auto 1fr;gap:.9em;align-items:start}
+.story svg.fuchs{width:92px;height:auto}
+.story p{margin:.25em 0}
+.sprech{font:inherit;font-size:.9em;border:1.5px solid var(--t);background:#fff;color:var(--td);border-radius:999px;padding:.2em .8em;cursor:pointer;font-weight:700}
+.frage{font-weight:700;font-size:1.1em;background:#FFF6D6;border-left:6px solid var(--gold);padding:.45em .7em;margin:.8em 0 0}
+.zeile{display:flex;align-items:center;gap:.5em;flex-wrap:wrap;margin:.55em 0}
+.zeile label{flex:1 1 15em}
+.ein{font:inherit;height:1.9em;width:5.2em;text-align:center;border:1.5px solid #000;border-radius:0;background:#fff;color:#000;padding:0 .2em}
+.ein.satz{width:100%;text-align:left;padding:0 .5em}
+.ein:focus{outline:none;background:#FFF3B0}
+.ok{border-color:var(--ok)!important;background:#E5F4E6!important;border-width:2.5px!important}
+.gelb{border-color:#B58900!important;background:#FFF3B0!important;border-width:2.5px!important}
+.rot{border-color:var(--rot)!important;background:#FDE7E7!important;border-width:2.5px!important}
+.wahl{display:inline-flex;flex-wrap:wrap;gap:.3em}
+.wahl button{font:inherit;min-width:4.5em;height:1.9em;border:1.5px solid #000;background:#fff;cursor:pointer;padding:0 .7em}
+.wahl button.an{background:var(--tl);border-color:var(--t);border-width:2.5px;font-weight:700}
+.knopf{font:inherit;font-weight:700;border:none;border-radius:8px;padding:.5em 1.1em;cursor:pointer;background:var(--t);color:#fff}
+.knopf.hell{background:#fff;color:var(--td);border:2px solid var(--t)}
+.knopf.klein{font-size:.8em;padding:.3em .8em}
+.knopf:disabled{opacity:.45;cursor:default}
+.meld{font-weight:700;margin:.5em 0 0;min-height:1.4em}
+.tipp{border:1.5px dashed var(--t);border-radius:8px;padding:.45em .7em;margin:.5em 0;background:#fff}
+.tipp b{color:var(--td)}
+.pokalinfo{font-size:.85em;font-weight:400;color:#333}
+.sieg{text-align:center;position:relative;overflow:hidden}
+.sieg svg{width:110px;height:auto}
+.sieg h3{margin:.2em 0;font-size:1.35em}
+.sieg p{margin:.3em 0}
+.konf{position:absolute;top:-12px;width:9px;height:14px;opacity:0}
+@media (prefers-reduced-motion:no-preference){.konf{animation:fall 2.6s ease-in forwards}.sieg svg{animation:hops .7s ease-out 2}}
+@keyframes fall{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(330px) rotate(540deg)}}
+@keyframes hops{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.lsg{color:var(--rot)}.lsg h3{margin:.7em 0 .2em;font-size:1em;color:#000}.lsg p{margin:.3em 0}
+.unten{display:flex;justify-content:space-between;align-items:center;gap:.6em;flex-wrap:wrap;margin-top:1em}
+.fuss{text-align:right;font-size:.75em;color:#444;margin-top:1.2em}
+.bude{margin:.9em auto .3em;max-width:560px;border:4px solid #8a1c1c;border-radius:12px;background:repeating-linear-gradient(90deg,#fff 0 28px,#ffe3e3 28px 56px);padding:.7em .9em;text-align:center}
+.bude h3{margin:0 0 .4em;font-size:1.15em;color:#8a1c1c}
+.zettel{display:flex;gap:.8em;flex-wrap:wrap;justify-content:center}
+.zettel>div{border:2px solid #222;border-radius:10px;padding:.5em .8em;min-width:12em;background:#fff;text-align:center}
+.zettel b{display:block}.zettel small{display:block;color:#000;font-size:1.05em}
+@media (max-width:560px){.story{grid-template-columns:1fr}.story svg.fuchs{width:70px}}
+@media print{.knopf,.sprech,.oben a,.unten{display:none!important}}
+.prot{border-collapse:collapse;width:100%;font-size:15px;background:#fff}.prot th,.prot td{border:1px solid #000;padding:5px 6px;text-align:center}.prot th{background:#F2F2F2}
+.emo{margin:.4em auto;border-collapse:collapse;font-size:1.9rem}.emo td{padding:.15em .3em;vertical-align:middle}.emo .el{text-align:right}.emo .er{text-align:left;font-weight:bold}.emo.klein{font-size:1.5rem}.emo .pl{font-size:.8em;color:#555}
+.lgl{border-collapse:collapse;margin:.2em 0 .6em}.lgl td{padding:1px 6px}.lgl .gl{text-align:right}.lgl .gh{color:#555;padding-left:14px}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.1;margin:0 .15em}.fr span:first-child{border-bottom:1.5px solid currentColor;padding:0 .15em}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="oben"><a href="../index.html">← Lern-Lounge</a><span>Emil-Petri-Schule Arnstadt</span></div>
+<div class="kopf"><small>Knobelproblem der Woche – Terme und Gleichungen – Gleichungen lösen mit der Waage</small><h1>Das Emoji-Rätsel</h1></div>
+<div class="karte">
+  <div class="story">
+    <svg class="fuchs" viewBox="0 0 120 130" role="img" aria-label="Fuchs mit Brille">
+      <path d="M22 118 Q60 84 98 118 L98 130 L22 130 Z" fill="#1E5AA8"/>
+      <polygon points="18,8 44,40 14,50" fill="#E8701A"/><polygon points="102,8 76,40 106,50" fill="#E8701A"/>
+      <polygon points="22,18 38,38 20,43" fill="#3A2A20"/><polygon points="98,18 82,38 100,43" fill="#3A2A20"/>
+      <path d="M12 46 Q60 14 108 46 Q104 86 60 108 Q16 86 12 46 Z" fill="#E8701A"/>
+      <path d="M14 58 Q34 62 46 78 Q54 92 60 106 Q28 92 14 58 Z" fill="#fff"/>
+      <path d="M106 58 Q86 62 74 78 Q66 92 60 106 Q92 92 106 58 Z" fill="#fff"/>
+      <circle cx="42" cy="60" r="14" fill="#fff" stroke="#14315F" stroke-width="4"/><circle cx="78" cy="60" r="14" fill="#fff" stroke="#14315F" stroke-width="4"/>
+      <path d="M56 60 H64" stroke="#14315F" stroke-width="4"/><circle cx="43" cy="61" r="4.5" fill="#222"/><circle cx="77" cy="61" r="4.5" fill="#222"/>
+      <ellipse cx="60" cy="98" rx="6.5" ry="5" fill="#222"/>
+      <path d="M96 20 L112 4" stroke="#F2C230" stroke-width="6" stroke-linecap="round"/><path d="M110 6 L114 2" stroke="#444" stroke-width="5" stroke-linecap="round"/>
+    </svg>
+    <div>
+      <p id="storytext">Im Klassenchat postet der Fuchs ein Rätsel: <b>„Nur 3 % lösen das richtig! 🤯“</b> Gleiche Bilder haben immer den gleichen Preis in Euro. Ein Burger kostet immer gleich viel, eine Portion Pommes auch und eine Cola auch. Ben tippt sofort <b>17</b> als Antwort. Der Fuchs grinst: <b>„Leider falsch. Schau ganz genau hin!“</b></p>
+      <button class="sprech" id="sprech" type="button">🔊 Vorlesen</button>
+    </div>
+  </div>
+  <div class="bude"><h3>Das Rätsel im Klassenchat</h3><table class="emo"><tr><td class="el"><span class="em">🍔</span> <span class="pl">+</span> <span class="em">🍔</span> <span class="pl">+</span> <span class="em">🍔</span></td><td>=</td><td class="er">30 €</td></tr><tr><td class="el"><span class="em">🍔</span> <span class="pl">+</span> <span class="em">🍟</span> <span class="pl">+</span> <span class="em">🍟</span></td><td>=</td><td class="er">20 €</td></tr><tr><td class="el"><span class="em">🍟</span> <span class="pl">+</span> <span class="em">🥤</span> <span class="pl">+</span> <span class="em">🥤</span></td><td>=</td><td class="er">9 €</td></tr><tr><td class="el"><span class="em">🥤</span> <span class="pl">+</span> <span class="em">🍔</span> <span class="pl">+</span> <span class="em">🍟</span> <span class="pl">+</span> <span class="em">🍟</span></td><td>=</td><td class="er">? €</td></tr></table></div>
+  <p class="frage">Was kostet ein Burger, eine Portion Pommes und eine Cola? Und was kommt in der letzten Zeile wirklich heraus?</p>
+</div>
+
+<div class="block">
+  <h2><span>Deine Ergebnisse</span><span class="pokalinfo" id="pokalinfo"></span></h2>
+  <div id="haupt">
+    <div class="zeile"><label>Welche Gleichung passt zur zweiten Zeile? (b = Burger, p = Pommes)</label><span class="wahl" id="welche"><button type="button" data-v="a">b + p = 20</button><button type="button" data-v="b">b + 2p = 20</button><button type="button" data-v="c">3b = 20</button></span></div>
+    <div class="zeile"><label for="p8">Ein Burger kostet so viele Euro:</label><span><input class="ein" id="p8" inputmode="decimal" autocomplete="off"></span></div>
+    <div class="zeile"><label for="rad">Eine Portion Pommes kostet so viele Euro:</label><span><input class="ein" id="rad" inputmode="decimal" autocomplete="off"></span></div>
+    <div class="zeile"><label for="gold">Eine Cola kostet so viele Euro:</label><span><input class="ein" id="gold" inputmode="decimal" autocomplete="off"></span></div>
+    <div class="zeile"><label for="gw">Das Ergebnis der letzten Zeile in Euro:</label><span><input class="ein" id="gw" inputmode="decimal" autocomplete="off"></span></div>
+    <div class="zeile"><input class="ein satz" id="satz" placeholder="Antwortsatz" autocomplete="off" aria-label="Antwortsatz"></div>
+    <button class="knopf" id="pruef" type="button">Prüfen</button>
+    <p class="meld" id="meld" aria-live="polite"></p>
+  </div>
+</div>
+
+<div class="block">
+  <h2><span>Tipps vom Fuchs</span><button class="knopf klein" id="tippbtn" type="button">Tipp 1 zeigen (gratis)</button></h2>
+  <div id="tipps">
+    <p id="tipphinweis">Erst selbst knobeln! Der erste Tipp ist gratis. Auch mit ihm gibt es noch den Pokal in Gold.</p>
+    <div class="tipp" hidden><b>Tipp 1 (gratis):</b> Fang mit der ersten Zeile an. Drei gleiche Burger kosten zusammen 30 Euro.</div>
+<div class="tipp" hidden><b>Tipp 2:</b> Schreibe jede Zeile als Gleichung. Die erste Zeile heißt 3b = 30.</div>
+<div class="tipp" hidden><b>Tipp 3:</b> Setze den Burgerpreis in die zweite Zeile ein: 10 + 2p = 20. Was kostet eine Portion Pommes?</div>
+<div class="tipp" hidden><b>Tipp 4:</b> In der dritten Zeile stehen eine Portion Pommes und zwei Colas: 5 + 2c = 9.</div>
+<div class="tipp" hidden><b>Tipp 5:</b> Zähle in der letzten Zeile ganz genau: Wie viele Portionen Pommes sind es?</div>
+</div>
+</div>
+</div>
+
+<div class="block" id="siegblock" hidden>
+  <h2><span>Geschafft!</span></h2>
+  <div class="sieg" id="sieg">
+    <svg viewBox="0 0 120 120" role="img" aria-label="Pokal">
+      <path id="pk1" d="M34 14 H86 V44 Q86 72 60 74 Q34 72 34 44 Z" fill="#E0A100"/>
+      <path id="pk2" d="M34 22 H16 Q14 50 38 54 M86 22 H104 Q106 50 82 54" fill="none" stroke="#E0A100" stroke-width="7"/>
+      <rect id="pk3" x="54" y="72" width="12" height="18" fill="#E0A100"/>
+      <rect x="36" y="90" width="48" height="14" rx="3" fill="#3A2A20"/>
+      <path d="M60 26 l5 11 12 1 -9 8 3 12 -11 -6 -11 6 3 -12 -9 -8 12 -1 Z" fill="#fff"/>
+    </svg>
+    <h3 id="siegtitel"></h3><p id="siegtext"></p>
+    <p><b>Fuchs:</b> „Ben, in der letzten Zeile sind es zwei Portionen Pommes!“</p>
+  </div>
+</div>
+
+<div class="block" id="bonusblock" hidden>
+  <h2><span>Zugabe für Unermüdliche ★★</span></h2>
+  <div>
+    <p>Der Fuchs postet gleich das nächste Rätsel. Diesmal stehen die Bilder auf <b>beiden</b> Seiten:</p>
+    <table class="emo klein"><tr><td class="el"><span class="em">🍕</span> <span class="pl">+</span> <span class="em">🍕</span> <span class="pl">+</span> <span class="em">🍕</span> <span class="pl">+</span> 4 €</td><td>=</td><td class="er">🍕 <span class="pl">+</span> 18 €</td></tr><tr><td class="el"><span class="em">🧃</span> <span class="pl">+</span> <span class="em">🧃</span> <span class="pl">+</span> <span class="em">🧃</span> <span class="pl">+</span> <span class="em">🧃</span> <span class="pl">+</span> 1 €</td><td>=</td><td class="er"><span class="em">🧃</span> <span class="pl">+</span> <span class="em">🧃</span> <span class="pl">+</span> 8 €</td></tr></table>
+    <div class="zeile"><label for="aus">Ein Stück Pizza kostet so viele Euro:</label><span><input class="ein" id="aus" inputmode="decimal" autocomplete="off"></span></div>
+    <div class="zeile"><label for="aus2">Ein Saft kostet so viele Euro:</label><span><input class="ein" id="aus2" inputmode="decimal" autocomplete="off"></span></div>
+    <button class="knopf" id="pruef2" type="button">Prüfen</button>
+    <p class="meld" id="meld2" aria-live="polite"></p>
+  </div>
+</div>
+
+<div class="block" id="lsgblock" hidden>
+  <h2><span>Lösung mit Rechenweg</span><button class="knopf klein hell" id="lsgbtn" type="button">Lösung zeigen</button></h2>
+  <div class="lsg" id="lsg" hidden>
+    <h3>1. Burger</h3><table class="lgl"><tr><td class="gl">3b</td><td>=</td><td>30</td><td class="gh">| : 3</td></tr><tr><td class="gl">b</td><td>=</td><td>10</td><td class="gh"></td></tr></table>
+    <h3>2. Pommes</h3><table class="lgl"><tr><td class="gl">10 + 2p</td><td>=</td><td>20</td><td class="gh">| − 10</td></tr><tr><td class="gl">2p</td><td>=</td><td>10</td><td class="gh">| : 2</td></tr><tr><td class="gl">p</td><td>=</td><td>5</td><td class="gh"></td></tr></table>
+    <h3>3. Cola</h3><table class="lgl"><tr><td class="gl">5 + 2c</td><td>=</td><td>9</td><td class="gh">| − 5</td></tr><tr><td class="gl">2c</td><td>=</td><td>4</td><td class="gh">| : 2</td></tr><tr><td class="gl">c</td><td>=</td><td>2</td><td class="gh"></td></tr></table>
+    <h3>4. Die letzte Zeile</h3>
+    <p>Genau hinschauen: Es sind <b>zwei</b> Portionen Pommes. 2 + 10 + 5 + 5 = <b>22</b>. Wer nur eine Portion zählt, kommt auf 17.</p>
+    <h3>Antwort</h3>
+    <p>Ein Burger kostet 10 €, eine Portion Pommes 5 € und eine Cola 2 €. Die letzte Zeile ergibt 22 €.</p>
+    <div id="lsgbonus" hidden>
+      <h3>Zugabe</h3><table class="lgl"><tr><td class="gl">3z + 4</td><td>=</td><td>z + 18</td><td class="gh">| − z − 4</td></tr><tr><td class="gl">3z − z</td><td>=</td><td>18 − 4</td><td class="gh">zusammenfassen</td></tr><tr><td class="gl">2z</td><td>=</td><td>14</td><td class="gh">| : 2</td></tr><tr><td class="gl">z</td><td>=</td><td>7</td><td class="gh"></td></tr></table><table class="lgl"><tr><td class="gl">4s + 1</td><td>=</td><td>2s + 8</td><td class="gh">| − 2s − 1</td></tr><tr><td class="gl">4s − 2s</td><td>=</td><td>8 − 1</td><td class="gh">zusammenfassen</td></tr><tr><td class="gl">2s</td><td>=</td><td>7</td><td class="gh">| : 2</td></tr><tr><td class="gl">s</td><td>=</td><td>3,5</td><td class="gh"></td></tr></table>
+      <p>Ein Stück Pizza kostet 7 €, ein Saft 3,50 €.</p>
+    </div>
+  </div>
+</div>
+
+<div class="unten">
+  <button class="knopf klein hell" id="neu" type="button">Neu beginnen</button>
+  <span><input class="ein" id="code" style="width:7em" placeholder="Code" autocomplete="off" aria-label="Lehrer-Code" hidden><button class="knopf klein hell" id="lehrer" type="button">Lehrer</button></span>
+</div>
+<p class="fuss">Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</p>
+</div>
+
+<script>
+(function(){
+"use strict";
+var KEY="knobel-k7-gleichungen-emoji";
+var SOLL={"welche":{"t":"w","s":"b"},"p8":{"t":"z","s":10,"tol":0},"rad":{"t":"z","s":5,"tol":0},"gold":{"t":"z","s":2,"tol":0},"gw":{"t":"z","s":22,"tol":0}}, SOLL2={"aus":{"t":"z","s":7,"tol":0},"aus2":{"t":"z","s":3.5,"tol":0}}, TMAX=5;
+var S={v:{},n:{},g:{},tipps:0,checks:0,fertig:false,pokal:null,bonus:false,frei:false,lsg:false};
+var $=function(id){return document.getElementById(id);};
+try{var a=JSON.parse(localStorage.getItem(KEY)||"null");if(a&&a.v){S=a;S.g=S.g||{};}}catch(e){}
+function merk(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function zahl(t){t=String(t||"").trim().replace(",",".");if(t===""||isNaN(t))return null;return Number(t);}
+$("sprech").addEventListener("click",function(){try{var sy=window.speechSynthesis;if(!sy)return;if(sy.speaking){sy.cancel();return;}
+  var u=new SpeechSynthesisUtterance("Im Klassenchat postet der Fuchs ein Rätsel: Nur 3 Prozent lösen das richtig! Gleiche Bilder haben immer den gleichen Preis in Euro. Erste Zeile: drei Burger kosten 30 Euro. Zweite Zeile: ein Burger und zwei Portionen Pommes kosten 20 Euro. Dritte Zeile: eine Portion Pommes und zwei Colas kosten 9 Euro. Letzte Zeile: eine Cola, ein Burger und zwei Portionen Pommes kosten wie viel? Ben tippt sofort 17. Der Fuchs grinst: Leider falsch. Schau ganz genau hin!");
+  u.lang="de-DE";u.rate=0.9;sy.speak(u);}catch(e){}});
+$("satz").addEventListener("input",function(){if(this.value.indexOf("*")>=0)this.value=this.value.replace(/\*/g,"·");S.v.satz=this.value;merk();});
+[].forEach.call(document.querySelectorAll(".wahl"),function(w){[].forEach.call(w.children,function(b){b.addEventListener("click",function(){if(w.dataset.fest)return;S.v[w.id]=b.dataset.v;zeigWahl();merk();});});});
+function zeigWahl(){[].forEach.call(document.querySelectorAll(".wahl"),function(w){[].forEach.call(w.children,function(b){b.classList.toggle("an",S.v[w.id]===b.dataset.v);});});}
+function pokalName(t){return t<=1?"Gold":(t<=3?"Silber":"Bronze");}
+function zeigPokalinfo(){$("pokalinfo").textContent=S.fertig?("Pokal: "+S.pokal):("Möglicher Pokal: "+pokalName(S.tipps));}
+function zeigTipps(){var t=document.querySelectorAll("#tipps .tipp");for(var i=0;i<t.length;i++)t[i].hidden=i>=S.tipps;$("tipphinweis").hidden=S.tipps>0;
+  var b=$("tippbtn");if(S.tipps>=TMAX){b.disabled=true;b.textContent="Alle Tipps offen";}else{b.disabled=false;b.textContent="Tipp "+(S.tipps+1)+" zeigen"+(S.tipps===0?" (gratis)":"");}
+  zeigPokalinfo();zeigLsgBlock();}
+$("tippbtn").addEventListener("click",function(){if(S.tipps<TMAX){S.tipps++;merk();zeigTipps();}});
+function pruefe(soll,meldId){var alle=true,leer=false,gelb=false;
+  Object.keys(soll).forEach(function(id){var el=$(id),ok,so=soll[id];
+    if(so.t==="w"){if(el.dataset.fest)return;if(!S.v[id]){leer=true;alle=false;return;}ok=S.v[id]===so.s;
+      [].forEach.call(el.children,function(b){b.classList.remove("ok","gelb","rot");if(b.dataset.v===S.v[id])b.classList.add(ok?"ok":((S.n[id]||0)===0?"gelb":"rot"));});
+      if(ok){el.dataset.fest="1";}else{if((S.n[id]||0)===0)gelb=true;S.n[id]=(S.n[id]||0)+1;alle=false;}return;}
+    if(el.disabled)return;S.v[id]=el.value;var z=zahl(el.value);el.classList.remove("ok","gelb","rot");
+    if(z===null){leer=true;alle=false;return;}ok=Math.abs(z-so.s)<=(so.tol||0)+1e-9;
+    if(ok){el.classList.add("ok");el.disabled=true;S.g[id]=1;}else{if((S.n[id]||0)===0){el.classList.add("gelb");gelb=true;}else el.classList.add("rot");S.n[id]=(S.n[id]||0)+1;alle=false;}});
+  var m=$(meldId);if(alle){m.textContent="";}else if(leer){m.textContent="Fülle alle Felder aus. Grüne Felder stimmen schon.";}else if(gelb){m.textContent="Prüfe noch einmal.";}else{m.textContent="Noch nicht richtig. Knoble weiter oder hole dir einen Tipp.";}
+  return alle;}
+$("pruef").addEventListener("click",function(){S.checks++;if(pruefe(SOLL,"meld")&&!S.fertig){S.fertig=true;S.pokal=pokalName(S.tipps);S.bonus=true;sieg(true);}merk();zeigLsgBlock();});
+$("pruef2").addEventListener("click",function(){if(pruefe(SOLL2,"meld2")){$("meld2").textContent="Stark! Auch die Zugabe ist geknackt.";S.bonusfertig=true;$("lsgbonus").hidden=false;}merk();});
+function sieg(neu){var farbe={Gold:"#E0A100",Silber:"#9AA3AD",Bronze:"#B5702C"}[S.pokal];["pk1","pk3"].forEach(function(i){$(i).setAttribute("fill",farbe);});$("pk2").setAttribute("stroke",farbe);
+  $("siegtitel").textContent="Knobel-Pokal in "+S.pokal;
+  $("siegtext").textContent=S.tipps===0?"Ganz ohne Tipp gelöst. Das schaffen nur echte Superprofis!":S.tipps===1?"Nur mit dem Gratis-Tipp gelöst. Stark!":("Gelöst mit "+S.tipps+" Tipps.");
+  $("siegblock").hidden=false;$("bonusblock").hidden=false;$("tippbtn").disabled=true;zeigPokalinfo();
+  if(neu){var f=["#0A7F8C","#E0A100","#E8701A","#2E7D32","#C62828"],s=$("sieg");for(var i=0;i<40;i++){var k=document.createElement("i");k.className="konf";k.style.left=(Math.random()*100)+"%";k.style.background=f[i%5];k.style.animationDelay=(Math.random()*0.8)+"s";s.appendChild(k);}
+    $("siegblock").scrollIntoView({behavior:"smooth",block:"center"});}}
+function zeigLsgBlock(){var darf=S.fertig||S.frei||(S.tipps>=TMAX&&S.checks>=3);$("lsgblock").hidden=!darf;$("lsg").hidden=!S.lsg;$("lsgbtn").textContent=S.lsg?"Lösung ausblenden":"Lösung zeigen";$("lsgbonus").hidden=!(S.frei||S.bonusfertig);}
+$("lsgbtn").addEventListener("click",function(){S.lsg=!S.lsg;merk();zeigLsgBlock();});
+$("lehrer").addEventListener("click",function(){var c=$("code");if(c.hidden){c.hidden=false;c.focus();return;}
+  if(c.value.trim().toUpperCase()==="EPS2026"){S.frei=true;S.lsg=true;c.value="";c.hidden=true;$("bonusblock").hidden=false;merk();zeigLsgBlock();$("lsgblock").scrollIntoView({behavior:"smooth"});}else{c.classList.add("rot");}});
+$("code").addEventListener("input",function(){this.classList.remove("rot");});
+$("code").addEventListener("keydown",function(e){if(e.key==="Enter")$("lehrer").click();});
+var neuT=null;$("neu").addEventListener("click",function(){if(!neuT){this.textContent="Wirklich? Noch einmal tippen";var b=this;neuT=setTimeout(function(){neuT=null;b.textContent="Neu beginnen";},3000);return;}try{localStorage.removeItem(KEY);}catch(e){}location.reload();});
+var felder=["p8","rad","gold","gw","satz"];felder.forEach(function(id,i){$(id).addEventListener("keydown",function(e){if(e.key==="Enter"){var n=$(felder[i+1]);if(n&&!n.disabled)n.focus();else $("pruef").focus();}});});
+[SOLL,SOLL2].forEach(function(so){Object.keys(so).forEach(function(id){var el=$(id);if(so[id].t==="w"){if(S.fertig&&so===SOLL){el.dataset.fest="1";}return;}if(S.v[id]!=null)el.value=S.v[id];if(S.g[id]){el.classList.add("ok");el.disabled=true;}});});
+if(S.v.satz!=null)$("satz").value=S.v.satz;
+zeigWahl();
+if(S.fertig){[].forEach.call(document.querySelectorAll("#haupt .wahl"),function(w){w.dataset.fest="1";[].forEach.call(w.children,function(b){if(b.dataset.v===SOLL[w.id].s)b.classList.add("ok");});});sieg(false);}
+if(S.frei)$("bonusblock").hidden=false;
+if(S.bonusfertig)$("meld2").textContent="Stark! Auch die Zugabe ist geknackt.";
+zeigTipps();
+})();
+</script>
+</body>
+</html>

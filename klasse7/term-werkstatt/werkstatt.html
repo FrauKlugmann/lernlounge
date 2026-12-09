@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Termwerkstatt</title>
+<title>Termwerkstatt</title><meta name="claude:search" content="Termwerkstatt für Klasse 7 mit Wochen zu Termen, Klammern und Gleichungen: Kacheln legen, Rechtecke packen, Gleichungen an einer Waage lösen, Lösungen in Zahlbereiche einsortieren. Entdecken und Üben mit Sternstufen.">
 <style>
 :root{--t:#0E9C94;--td:#0A6F69;--tl:#E3F6F4;--x:#1565C0;--z:#C2410C;--w:#2E7D32;--y:#6A1B9A}
 *{box-sizing:border-box}
@@ -97,6 +97,13 @@ footer{text-align:right;font-size:.85rem;color:#444;padding:10px 16px}
 .vf{border:3px dashed var(--t);border-radius:12px;background:var(--tl);display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:bold}
 .vf.voll{border-style:solid;background:#fff;color:var(--w)}.vf.ueber{outline:4px solid #E9B72B}
 .bad{display:inline-block;background:#FFF8E6;border:1.5px solid #E9B72B;border-radius:999px;padding:2px 10px;font-weight:bold;margin-left:6px}
+.waage3{margin:8px 0;max-width:600px}.wteller{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:end;min-height:70px}
+.wschale{display:flex;flex-wrap:wrap;gap:4px;align-items:flex-end;justify-content:center;border-bottom:6px solid #444;border-radius:0 0 12px 12px;padding:6px;min-height:56px;transition:transform .5s}
+.k.wpk{width:30px;height:46px}.k.wgw{width:26px;height:26px}
+.wstatus{text-align:center;font-weight:bold;color:#7a5200}.wstatus.gg{color:var(--w)}
+.ltab{border-collapse:collapse;margin:8px 0;font-size:1.2rem}.ltab th,.ltab td{border:1.5px solid #333;padding:6px 14px;text-align:center}.ltab th{background:var(--tl)}
+.glz3{border-collapse:collapse;font-size:1.5rem;font-weight:bold;margin:8px 0}.glz3 td{padding:3px 6px}.glz3 .gl{text-align:right}.glz3 .gh{color:#555;font-size:1.15rem;padding-left:16px}
+.knopf:disabled{opacity:.4;cursor:default}
 </style>
 </head>
 <body>
@@ -108,7 +115,7 @@ footer{text-align:right;font-size:.85rem;color:#444;padding:10px 16px}
 <script>
 (()=>{
 const $=s=>document.querySelector(s);
-const WOCHEN=[["1","Terme mit Variablen",true],["2","Klammern auflösen",true],["3","Gleichungen mit der Waage",false],["4","Gleichungen mit Klammern",false],["5","Sachaufgaben",false]];
+const WOCHEN=[["1","Terme mit Variablen",true],["2","Klammern auflösen",true],["3","Gleichungen mit der Waage",true],["4","Gleichungen mit Klammern",false],["5","Sachaufgaben",false]];
 let woche=1;try{const h=location.hash.match(/woche([1-5])/);if(h&&WOCHEN[+h[1]-1][2])woche=+h[1]}catch(e){}
 function wochenNav(){$("#wochen").innerHTML=WOCHEN.map(w=>`<button data-w="${w[0]}" ${w[2]?(+w[0]===woche?'class="on"':""):"disabled"} title="${w[2]?"":"kommt bald"}">Woche ${w[0]}: ${w[1]}</button>`).join("");
  document.querySelectorAll("#wochen button:not([disabled])").forEach(b=>b.onclick=()=>{woche=+b.dataset.w;wochenNav();zeige();window.scrollTo(0,0)})}
@@ -496,7 +503,156 @@ function ueben2(){if(!U2.A)U2.A=NEU2[U2.sta](U2.st);
  document.querySelectorAll("[data-sta]").forEach(b=>b.onclick=()=>{U2.sta=b.dataset.sta;U2.A=null;ueben2()});
  document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{U2.st=+b.dataset.s;U2.A=null;ueben2()});
  ZEIG2[U2.sta]()}
-function zeige(){woche===2?(reiter==="ent"?entdecken2():ueben2()):(reiter==="ent"?entdecken():ueben())}
+/* ================= WOCHE 3: Gleichungen lösen mit der Waage ================= */
+/* Waage aus Kacheln: blaue Päckchen x, orange Gewichte 1. Neigung nach dem wahren Wert von x. */
+function waageW(L,R,xw,opt){opt=opt||{};
+ const lw=L.x*xw+L.z,rw=R.x*xw+R.z,d=Math.max(-28,Math.min(28,(rw-lw)*4));
+ const schale=(S,dy,name)=>{let h="";for(let i=0;i<S.x;i++)h+=`<span class="k kx wpk"><small>x</small></span>`;for(let i=0;i<S.z;i++)h+=`<span class="k k1 wgw"><small>1</small></span>`;
+  return `<div class="wschale" ${name?`data-ziel="${name}"`:""} style="transform:translateY(${dy}px)">${h||'<span class="lh">leer</span>'}</div>`};
+ return `<div class="waage3"><div class="wteller">${schale(L,-d,opt.zl)}${schale(R,d,opt.zr)}</div>
+  <svg viewBox="0 0 600 90" width="600" style="max-width:100%"><g transform="rotate(${(d/28*6).toFixed(2)} 300 20)"><rect x="40" y="14" width="520" height="10" rx="5" fill="#555"/></g><path d="M288 26 L300 8 L312 26 Z" fill="#555"/><rect x="294" y="24" width="12" height="52" fill="#888"/><rect x="240" y="76" width="120" height="12" rx="3" fill="#777"/></svg>
+  <div class="wstatus ${lw===rw?"gg":""}">${lw===rw?"⚖ Gleichgewicht":lw<rw?"Rechts ist es schwerer.":"Links ist es schwerer."}</div></div>`}
+const gTerm=S=>ppT([[S.x,"x"],[S.z,""]]);
+const gGl=(L,R)=>`<span class="cx">${gTerm(L)}</span> = <span class="cz">${gTerm(R)}</span>`;
+const gZ=(L,R,h)=>[`<span class="cx">${gTerm(L)}</span>`,`<span class="cz">${gTerm(R)}</span>`,h||""];
+const logT=log=>{const r=log.map((z,i)=>[z[0],z[1],log[i+1]?log[i+1][2]:""]);return logH(r)};
+const logH=log=>`<table class="glz3">${log.map(r=>`<tr><td class="gl">${r[0]}</td><td>=</td><td class="gr">${r[1]}</td><td class="gh">${r[2]}</td></tr>`).join("")}</table>`;
+/* ---------- Entdecken Woche 3 ---------- */
+const E3A=[{L:{x:1,z:3},R:{x:0,z:8},x:5},{L:{x:3,z:2},R:{x:0,z:14},x:4},{L:{x:2,z:5},R:{x:0,z:11},x:3}];
+const E3B=[{L:{x:3,z:5},R:{x:1,z:13},x:4},{L:{x:2,z:3},R:{x:0,z:11},x:4},{L:{x:4,z:1},R:{x:2,z:9},x:4}];
+let E3={a:0,g:2,b:0,S:null,log:[],nur:false,zs:0};
+function e3Start(){const B=E3B[E3.b];E3.S={L:{...B.L},R:{...B.R}};E3.log=[gZ(B.L,B.R)];E3.nur=false}
+function entdecken3(){if(!E3.S)e3Start();
+ const A=E3A[E3.a],B=E3B[E3.b],S=E3.S;
+ const fertig=S.L.x===1&&S.L.z===0&&S.R.x===0;
+ const teilbar=S.L.x>1&&S.L.z===0&&S.R.x===0&&S.R.z%S.L.x===0;
+ $("#main").innerHTML=`
+ <div class="box"><h2>1) Gleichung als Waage: Wie schwer ist ein Päckchen?</h2><div class="inner">
+  <div class="regler">Gleichung: ${E3A.map((e,i)=>`<button class="knopf ${i===E3.a?"voll":""}" data-ea="${i}">${gTerm(e.L)} = ${e.R.z}</button>`).join("")}</div>
+  <div class="regler" style="margin-top:8px">Ich probiere: x = <button class="knopf" data-g="-">−</button><b style="font-size:1.4rem">${E3.g}</b><button class="knopf" data-g="+">+</button></div>
+  ${waageW(A.L,A.R,E3.g)}
+  <table class="glz3"><tr><td class="gl">Probe: ${A.L.x===1?"":A.L.x+" · "}${E3.g} + ${A.L.z}</td><td>=</td><td class="gr">${A.R.z}</td><td></td></tr><tr><td class="gl">${A.L.x*E3.g+A.L.z}</td><td>=</td><td class="gr">${A.R.z}</td><td class="gh">${A.L.x*E3.g+A.L.z===A.R.z?'<span class="cw">✓</span>':'<span style="color:#C62828;font-weight:bold">f</span>'}</td></tr></table>
+  <div class="fuchs"><span class="f">🦊</span><div>Die Waage ist nur im Gleichgewicht, wenn du die richtige Zahl für x gefunden hast. Genau dann stimmt auch die Probe: Links und rechts kommt dasselbe heraus.</div></div>
+ </div></div>
+ <div class="box"><h2>2) Auf beiden Seiten dasselbe wegnehmen</h2><div class="inner">
+  <div class="regler">Gleichung: ${E3B.map((e,i)=>`<button class="knopf ${i===E3.b?"voll":""}" data-eb="${i}">${gTerm(e.L)} = ${gTerm(e.R)}</button>`).join("")}</div>
+  ${waageW(S.L,S.R,B.x)}
+  <div style="margin:6px 0"><button class="knopf voll" data-op="x" ${S.R.x>0?"":"disabled"}>beide Seiten: − x</button><button class="knopf voll" data-op="z" ${S.L.z>0&&S.R.z>0?"":"disabled"}>beide Seiten: − 1</button><button class="knopf voll" data-op="d" ${teilbar?"":"disabled"}>beide Seiten: : ${S.L.x}</button><button class="knopf" data-op="nur" ${S.L.z>0?"":"disabled"}>nur links: − 1</button><button class="knopf" data-op="neu">Von vorn</button></div>
+  ${logT(E3.log)}
+  <div class="fuchs"><span class="f">🦊</span><div>${E3.nur?"<b>Oh!</b> Nur links wegnehmen bringt die Waage aus dem Gleichgewicht. Das ist <b>nicht</b> erlaubt. Tippe auf „Von vorn“.":fertig?`<b>Geschafft!</b> x steht allein auf der linken Seite: <b class="cw">x = ${S.R.z}</b>. Du hast sortiert (alle x nach links, alle Zahlen nach rechts), zusammengefasst und dividiert.`:"Nimm auf <b>beiden</b> Seiten gleich viel weg, bis links nur noch Päckchen liegen und rechts nur noch Gewichte. Dann teilst du durch die Anzahl der Päckchen."}</div></div>
+ </div></div>
+ <div class="box"><h2>3) Lösung gefunden – aber ist sie erlaubt?</h2><div class="inner">
+  ${(()=>{const Z3=[["2x = 7","3,5"],["x + 9 = 4","−5"],["3x = 12","4"],["x + 4 = 4","0"],["4x = 2","0,5"],["x + 8 = 2","−6"]][E3.zs];
+   const w=parseFloat(Z3[1].replace("−","-").replace(",","."));const inN=Number.isInteger(w)&&w>=0,inZ=Number.isInteger(w);
+   return `<div class="term">${Z3[0]} &nbsp;→&nbsp; x = ${Z3[1]}</div>
+   <table class="ltab"><tr><th>x ∈ ℕ</th><th>x ∈ ℤ</th><th>x ∈ ℚ</th></tr><tr><td>${inN?`L = {${Z3[1]}}`:"L = { }"}</td><td>${inZ?`L = {${Z3[1]}}`:"L = { }"}</td><td>L = {${Z3[1]}}</td></tr></table>
+   <button class="knopf voll" id="zs">Nächste Gleichung</button>
+   <div class="fuchs"><span class="f">🦊</span><div>${inN?"Die Lösung ist eine natürliche Zahl. Sie ist in allen drei Bereichen erlaubt.":inZ?"Die Lösung ist negativ. In ℕ ist sie nicht erlaubt, in ℤ und ℚ schon.":"Die Lösung ist keine ganze Zahl. Nur in ℚ ist sie erlaubt. In ℕ und ℤ ist die Lösungsmenge leer: L = { }."}</div></div>`})()}
+ </div></div>`;
+ document.querySelectorAll("[data-ea]").forEach(b=>b.onclick=()=>{E3.a=+b.dataset.ea;entdecken3()});
+ document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{E3.g=Math.max(0,Math.min(12,E3.g+(b.dataset.g==="+"?1:-1)));entdecken3()});
+ document.querySelectorAll("[data-eb]").forEach(b=>b.onclick=()=>{E3.b=+b.dataset.eb;e3Start();entdecken3()});
+ document.querySelectorAll("[data-op]").forEach(b=>b.onclick=()=>{const o=b.dataset.op;
+  if(o==="neu"){e3Start();entdecken3();return}
+  if(E3.nur)return;
+  if(o==="x"){S.L.x--;S.R.x--;E3.log.push(gZ(S.L,S.R,"| − x"))}
+  if(o==="z"){S.L.z--;S.R.z--;E3.log.push(gZ(S.L,S.R,"| − 1"))}
+  if(o==="d"){const n=S.L.x;S.L.x=1;S.R.z=S.R.z/n;E3.log.push(gZ(S.L,S.R,"| : "+n))}
+  if(o==="nur"){S.L.z--;E3.nur=true}
+  entdecken3()});
+ $("#zs").onclick=()=>{E3.zs=(E3.zs+1)%6;entdecken3()};
+}
+/* ---------- Üben Woche 3: vier Stationen zum Anfassen ---------- */
+const STATIONEN3=[["wa","⚖ Waage einpendeln"],["weg","🧺 Wegnehmen"],["umf","🧾 Umformung wählen"],["sort","🗂 Zahlen einsortieren"]];
+let U3={st:0,sta:"wa",geloest:{wa:0,weg:0,umf:0,sort:0},A:null};
+window.__ws3={get U(){return U3}};
+/* ===== 1 Waage einpendeln (Lösung durch Überlegen + Probe) ===== */
+function neuWa(st){let a,b,x;if(st===0){a=1;b=rand(1,6);x=rand(2,9)}else if(st===1){a=rand(2,3);b=rand(1,5);x=rand(2,6)}else{a=rand(3,4);b=rand(2,6);x=rand(3,6)}
+ return {L:{x:a,z:b},R:{x:0,z:a*x+b},x,g:0,teil:0}}
+function wa(){const A=U3.A,ok=A.g===A.x;
+ $("#ub").innerHTML=`<p class="aufg">Finde x so, dass die Waage im Gleichgewicht ist: <b>${gGl(A.L,A.R)}</b></p>
+  <div class="regler">x = <button class="knopf" data-g="-">−</button><b style="font-size:1.4rem">${A.g}</b><button class="knopf" data-g="+">+</button> <span class="lh">Die Päckchen werden schwerer oder leichter.</span></div>
+  ${waageW(A.L,A.R,A.g)}
+  ${A.teil?`<div class="mzeile">Probe: ${A.L.x===1?"":A.L.x+" · "}${A.x} + ${A.L.z} = ${A.R.z}</div><div class="mzeile" style="margin-left:4.2em"><input class="term" id="p1" style="width:4em"> = <input class="term" id="p2" style="width:4em"> <button class="knopf" id="hk" style="min-width:3em">✓ / f</button></div>`:""}
+  <button class="knopf voll" id="pr">${A.teil?"Prüfen":"Im Gleichgewicht!"}</button> <button class="knopf" id="nx">Neue Aufgabe</button><div id="fb"></div>`;
+ document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{if(A.teil)return;A.g=Math.max(0,Math.min(15,A.g+(b.dataset.g==="+"?1:-1)));wa()});
+ if($("#hk")){A.hk="";$("#hk").onclick=()=>{const o=["","✓","f"];A.hk=o[(o.indexOf(A.hk)+1)%3];$("#hk").textContent=A.hk||"✓ / f"}}
+ $("#pr").onclick=()=>{
+  if(!A.teil){if(ok){A.teil=1;wa();fb(`🦊 Gleichgewicht bei x = ${A.x}! Mach jetzt die Probe: Rechne jede Seite extra aus.`,"tip")}else fb("Die Waage ist noch nicht im Gleichgewicht. Verändere x.","no");return}
+  const v=s=>parseFloat(String(s).replace("−","-").replace(",","."));const w=A.L.x*A.x+A.L.z;
+  if(v($("#p1").value)===w&&v($("#p2").value)===A.R.z&&A.hk==="✓"){fb(`${lob()} ${w} = ${A.R.z} ✓. Die Lösung ist x = ${A.x}.`,"ok");gut3("wa")}
+  else fb(A.hk!=="✓"&&v($("#p1").value)===w?"Die Zahlen stimmen. Beide Seiten sind gleich, also tippe auf ✓.":"Rechne die linke Seite aus und schreibe rechts die Zahl von der rechten Seite hin.","no")};
+ $("#nx").onclick=()=>{U3.A=neuWa(U3.st);wa()}}
+/* ===== 2 Wegnehmen (Äquivalenzumformungen an der Waage) ===== */
+function neuWeg(st){let a,b,c,x;
+ if(st===0){a=rand(1,3);c=0;x=rand(2,4);b=rand(1,5)}
+ else if(st===1){c=rand(1,2);a=c+rand(1,2);x=rand(2,4);b=rand(1,4)}
+ else{c=rand(1,3);a=c+rand(1,3);x=rand(1,3);b=rand(2,5)}
+ const L={x:a,z:b},R={x:c,z:a*x+b-c*x};return {S:{L:{...L},R:{...R}},L,R,x,schritte:0,log:[gZ(L,R)],teil:0}}
+function weg(){const A=U3.A,S=A.S,fertig=S.L.x===1&&S.L.z===0&&S.R.x===0,teilbar=S.L.x>1&&S.L.z===0&&S.R.x===0;
+ $("#ub").innerHTML=`<p class="aufg">Bringe x allein auf die linke Seite: <b>${gGl(A.L,A.R)}</b></p>
+  ${waageW(S.L,S.R,A.x)}
+  <div><button class="knopf voll" data-op="x" ${S.R.x>0?"":"disabled"}>beide Seiten: − x</button><button class="knopf voll" data-op="z" ${S.L.z>0?"":"disabled"}>beide Seiten: − 1</button><button class="knopf voll" data-op="d" ${teilbar?"":"disabled"}>beide Seiten: : ${S.L.x}</button><button class="knopf" data-op="neu">Von vorn</button></div>
+  ${logT(A.log)}
+  ${fertig?`<div class="mzeile">Die Lösung: x = <input class="term" id="w1" style="width:4em"></div><button class="knopf voll" id="pr">Prüfen</button>`:""} <button class="knopf" id="nx">Neue Aufgabe</button><div id="fb"></div>`;
+ document.querySelectorAll("[data-op]").forEach(b=>b.onclick=()=>{const o=b.dataset.op;
+  if(o==="neu"){U3.A={...A,S:{L:{...A.L},R:{...A.R}},log:[gZ(A.L,A.R)]};weg();return}
+  if(o==="x"){S.L.x--;S.R.x--;A.log.push(gZ(S.L,S.R,"| − x"))}
+  if(o==="z"){S.L.z--;S.R.z--;A.log.push(gZ(S.L,S.R,"| − 1"))}
+  if(o==="d"){const n=S.L.x;S.L.x=1;S.R.z=S.R.z/n;A.log.push(gZ(S.L,S.R,"| : "+n))}
+  weg();if(S.L.x===1&&S.L.z===0&&S.R.x===0)fb("🦊 x steht allein links. Trage die Lösung ein.","tip")});
+ if($("#pr"))$("#pr").onclick=()=>{const v=parseFloat(String($("#w1").value).replace(",","."));
+  if(v===A.x){fb(`${lob()} x = ${A.x}. Probe: ${gTerm(A.L).replace(/(\d*)x/,(m,k)=>(k?k+" · ":"")+A.x)} = ${A.L.x*A.x+A.L.z} und ${gTerm(A.R).replace(/(\d*)x/,(m,k)=>(k?k+" · ":"")+A.x)} = ${A.R.x*A.x+A.R.z} ✓`,"ok");gut3("weg")}
+  else fb("Schau auf die Waage: Wie viele Gewichte liegen rechts?","no")};
+ $("#nx").onclick=()=>{U3.A=neuWeg(U3.st);weg()}}
+/* ===== 3 Umformung wählen (Rechenweg mit = unter =) ===== */
+function neuUmf(st){const z=[];let x;
+ if(st===0){x=rand(2,12);const a=rand(2,9),f=rand(0,2);
+  if(f===0)z.push(["x + "+a,""+(x+a),"− "+a,["− "+a,"+ "+a,": "+a]],["x",""+x]);
+  else if(f===1)z.push([a+"x",""+(a*x),": "+a,[": "+a,"− "+a,"· "+a]],["x",""+x]);
+  else z.push(["x − "+a,""+(x-a),"+ "+a,["+ "+a,"− "+a,": "+a]],["x",""+x]);}
+ else if(st===1){x=rand(2,9);const a=rand(2,7),b=rand(1,12);z.push([a+"x + "+b,""+(a*x+b),"− "+b,["− "+b,": "+a,"+ "+b]],[a+"x",""+(a*x),": "+a,[": "+a,"− "+a,"· "+a]],["x",""+x]);}
+ else{x=rand(2,6);const c=rand(1,3),a=c+rand(1,3),b=rand(1,9),d=a*x+b-c*x,cx=c===1?"":c,k=a-c;
+  z.push([a+"x + "+b,cx+"x + "+d,"− "+cx+"x − "+b,["− "+cx+"x − "+b,"+ "+cx+"x + "+b,"− "+a+"x − "+b]],[a+"x − "+cx+"x",d+" − "+b,"Z",["zusammenfassen"]]);
+  if(k>1)z.push([k+"x",""+(k*x),": "+k,[": "+k,"− "+k,"· "+k]]);z.push(["x",""+x]);}
+ return {z,schritt:0,x}}
+function umf(){const A=U3.A,i=A.schritt,Z=A.z,fertig=i>=Z.length-1;
+ const zeilen=Z.slice(0,i+1).map((r,k)=>`<tr><td class="gl">${r[0]}</td><td>=</td><td class="gr">${r[1]}</td><td class="gh">${k<i?(r[2]==="Z"?"zusammenfassen":"| "+r[2]):""}</td></tr>`).join("");
+ const opts=fertig?[]:Z[i][3].slice().sort(()=>Math.random()-.5);
+ $("#ub").innerHTML=`<p class="aufg">Wähle den nächsten Schritt. Die neue Zeile schreibt sich von selbst.</p>
+  <table class="glz3">${zeilen}</table>
+  ${fertig?"":`<div class="pal">${opts.map(o=>`<button class="gk z wk" data-o="${o}">${o==="zusammenfassen"?o:"| "+o}</button>`).join("")}</div>`}
+  <button class="knopf" id="nx">Neue Aufgabe</button><div id="fb"></div>`;
+ document.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{const r=Z[i];const soll=r[2]==="Z"?"zusammenfassen":r[2];
+  if(b.dataset.o===soll){A.schritt++;umf();if(A.schritt>=Z.length-1){fb(`${lob()} x = ${A.x}. Die Gleichheitszeichen stehen genau untereinander.`,"ok");gut3("umf")}else fb("🦊 Richtig! Weiter so.","tip")}
+  else{b.classList.add("wack");setTimeout(()=>b.classList.remove("wack"),500);fb(/x/.test(soll)&&soll!=="zusammenfassen"?"Sortieren: Alle x nach links, alle Zahlen nach rechts. Was muss weg?":"Nimm die Umkehroperation: + und − gehören zusammen, · und : auch.","no")}});
+ $("#nx").onclick=()=>{U3.A=neuUmf(U3.st);umf()}}
+/* ===== 4 Zahlen einsortieren (Grundbereich) ===== */
+function neuSort(st){const P=[["3","N"],["0","N"],["12","N"],["−4","Z"],["−1","Z"],["2,5","Q"],["0,5","Q"],["−7","Z"],["−1,5","Q"],["8","N"]];
+ const k=st===0?P.filter(p=>p[1]!=="Z"):P;return {karten:k.slice().sort(()=>Math.random()-.5).slice(0,st===0?5:st===1?6:7).map(([t,b])=>({t,b,in:null})),gl:null}}
+function sort3(){const A=U3.A,rest=A.karten.filter(q=>!q.in);
+ const bin=(b,n,t)=>`<div class="bin ${b==="N"?"x":b==="Z"?"y":"z"}" data-ziel="${b}"><h4>${n}</h4><div class="lh">${t}</div><div class="inh">${A.karten.filter(q=>q.in===b).map(q=>`<span class="gk z">${q.t}</span>`).join("")}</div></div>`;
+ $("#ub").innerHTML=`<p class="aufg">Ziehe jede Lösung in den <b>kleinsten</b> Zahlbereich, zu dem sie gehört.</p>
+  <div class="feld">${rest.map(q=>`<span class="gk z" data-i="${A.karten.indexOf(q)}">${q.t}</span>`).join("")||'<span class="lh">Alle Zahlen sind einsortiert.</span>'}</div>
+  <div class="bins">${bin("N","ℕ","natürliche Zahlen 0; 1; 2; …")}${bin("Z","ℤ (ohne ℕ)","negative ganze Zahlen")}${bin("Q","ℚ (ohne ℤ)","Brüche und Dezimalzahlen")}</div>
+  <button class="knopf" id="nx">Neue Aufgabe</button><div id="fb"></div>`;
+ document.querySelectorAll(".feld .gk").forEach(el=>ziehbar(el,z=>{const q=A.karten[+el.dataset.i];if(!z)return;
+  if(z!==q.b){el.classList.add("wack");setTimeout(()=>el.classList.remove("wack"),500);fb(q.b==="N"?`${q.t} ist eine natürliche Zahl.`:q.b==="Z"?`${q.t} ist ganz, aber negativ. Das gehört nicht zu ℕ.`:`${q.t} ist keine ganze Zahl.`,"no");return}
+  q.in=z;sort3();if(A.karten.every(o=>o.in)){fb(`${lob()} Alles richtig einsortiert! Merke: Liegt die Lösung nicht im Grundbereich, ist L = { }.`,"ok");gut3("sort")}}));
+ antippZiele();
+ $("#nx").onclick=()=>{U3.A=neuSort(U3.st);sort3()}}
+const NEU3={wa:neuWa,weg:neuWeg,umf:neuUmf,sort:neuSort},ZEIG3={wa,weg,umf,sort:sort3};
+function gut3(s){U3.geloest[s]++;const b=document.querySelector(`.stat [data-sta="${s}"] .ok`);if(b)b.textContent="✔".repeat(Math.min(U3.geloest[s],5))}
+function ueben3(){if(!U3.A)U3.A=NEU3[U3.sta](U3.st);
+ $("#main").innerHTML=`<div class="box"><h2>Üben: Gleichungen lösen mit der Waage</h2><div class="inner">
+  <div class="stat">${STATIONEN3.map(([k,n])=>`<button data-sta="${k}" class="${k===U3.sta?"on":""}">${n}<span class="ok">${"✔".repeat(Math.min(U3.geloest[k],5))}</span></button>`).join("")}</div>
+  <div class="sterne">${STUFE.map((s,i)=>`<button class="${i===U3.st?"on":""}" data-s="${i}">${s[0]}</button>`).join("")} <span class="lh">${STUFE[U3.st][0]} ${STUFE[U3.st][1]}</span></div>
+  <div id="ub" style="margin-top:12px"></div></div></div>`;
+ document.querySelectorAll("[data-sta]").forEach(b=>b.onclick=()=>{U3.sta=b.dataset.sta;U3.A=null;ueben3()});
+ document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{U3.st=+b.dataset.s;U3.A=null;ueben3()});
+ ZEIG3[U3.sta]()}
+
+function zeige(){woche===3?(reiter==="ent"?entdecken3():ueben3()):woche===2?(reiter==="ent"?entdecken2():ueben2()):(reiter==="ent"?entdecken():ueben())}
 wochenNav();zeige();
 })();
 </script>
@@ -507,7 +663,7 @@ wochenNav();zeige();
 @media print{.tleiste{display:none!important}}
 </style>
 <script id="tasten-script">(()=>{/* Tastenleiste für Terme: x², ², ·, − usw. (iPad hat keine Hochzahl-Taste) */
-const SEL="#ub input.term",KEYS=["x","y","x²","²","·","−","(",")"];let L=null,akt=null;
+const SEL="#ub input.term:not(#p1):not(#p2):not(#w1)",KEYS=["x","y","x²","²","·","−","(",")"];let L=null,akt=null;
 function zeig(inp){akt=inp;if(!L){L=document.createElement("div");L.className="tleiste";L.setAttribute("aria-label","Sonderzeichen");
   L.innerHTML=KEYS.map(k=>`<button type="button" tabindex="-1" data-k="${k}">${k}</button>`).join("");
   L.addEventListener("pointerdown",e=>{const b=e.target.closest("button");if(!b)return;e.preventDefault();if(!akt||akt.readOnly||akt.disabled)return;
