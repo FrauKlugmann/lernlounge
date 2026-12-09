@@ -736,11 +736,11 @@ function neuKl(st){let k,b,x;if(st===0){k=rand(2,5);b=rand(1,6);x=rand(1,9)}else
  return {k,b,x,c:k*(x+b)}}
 function kl(){const A=U4.A,kt=A.k<0?"−"+(-A.k):A.k;
  $("#ub").innerHTML=`<p class="aufg">Löse: <b>${kt}${KL(A.b)} = ${de(A.c)}</b></p>
-  <div class="mzeile">Klammer aufgelöst: ${IN("k1")} x ${IN("k2",4)} = ${de(A.c)} <span class="lh">(Zahl mit Vorzeichen, z. B. −6)</span></div>
+  <div class="mzeile">Klammer aufgelöst: ${feldTerm("k1",8)} = ${de(A.c)}</div><p class="lh">Schreibe den ganzen Term ohne Klammer, z. B. 2x + 6.</p>
   <div class="mzeile">x = ${IN("k3")}</div>
   <button class="knopf voll" id="pr">Prüfen</button> <button class="knopf" id="nx">Neue Aufgabe</button><div id="fb"></div>`;
- $("#pr").onclick=()=>{const a=zv($("#k1").value),z=zv(String($("#k2").value).replace(/^\+/,"")),x=zv($("#k3").value);
-  if(a!==A.k||z!==A.k*A.b){fb(`Die ${de(A.k)} gilt für beide Teile in der Klammer: ${de(A.k)} · x und ${de(A.k)} · ${A.b<0?"("+de(A.b)+")":A.b}.`,"no");return}
+ $("#pr").onclick=()=>{const x=zv($("#k3").value),T=ppT([[A.k,"x"],[A.k*A.b,""]]);
+  if(!tPruef($("#k1").value,T,"aus")){fb(`Die ${de(A.k)} gilt für beide Teile in der Klammer: ${de(A.k)} · x und ${de(A.k)} · ${A.b<0?"("+de(A.b)+")":A.b}.`,"no");return}
   if(x!==A.x){fb(`Aufgelöst stimmt! Jetzt ${A.k*A.b>0?"− ":"+ "}${Math.abs(A.k*A.b)} auf beiden Seiten und dann durch ${de(A.k)} teilen.`,"no");return}
   fb(`${lob()} ${ppT([[A.k,"x"],[A.k*A.b,""]])} = ${de(A.c)} → x = ${de(A.x)}`,"ok");gut4("kl")};
  $("#nx").onclick=()=>{U4.A=neuKl(U4.st);kl()}}
@@ -752,11 +752,11 @@ function neuSm(st){let a,b,c,x,n=0;
  return {a,b,c,x}}
 function sm(){const A=U4.A;
  $("#ub").innerHTML=`<p class="aufg">Löse: <b>${KL(A.a)}${KL(A.b)} = x${KL(A.c)}</b> <span class="lh">(LH 1)</span></p>
-  <div class="mzeile">Nach dem Auflösen und | − x²: ${IN("s1")}x ${IN("s2",4)} = ${IN("s3")}x</div>
+  <div class="mzeile">Nach dem Auflösen und | − x²: ${feldTerm("s1",8)} = ${feldTerm("s3",5)}</div><p class="lh">Schreibe beide Seiten als Term, z. B. 5x + 6 = 4x.</p>
   <div class="mzeile">x = ${IN("s4")}</div>
   <button class="knopf voll" id="pr">Prüfen</button> <button class="knopf" id="nx">Neue Aufgabe</button><div id="fb"></div>`;
- $("#pr").onclick=()=>{const p=zv($("#s1").value),q=zv(String($("#s2").value).replace(/^\+/,"")),r=zv($("#s3").value),x=zv($("#s4").value);
-  if(p!==A.a+A.b||q!==A.a*A.b||r!==A.c){fb(`Jedes mit jedem: x · x = x², x · ${de(A.b)}, ${A.a} · x und ${A.a} · ${de(A.b)}. Fasse die x-Glieder zusammen und nimm x² auf beiden Seiten weg.`,"no");return}
+ $("#pr").onclick=()=>{const x=zv($("#s4").value);
+  if(!tPruef($("#s1").value,ppT([[A.a+A.b,"x"],[A.a*A.b,""]]),"aus")||!tPruef($("#s3").value,A.c+"x","aus")){fb(`Jedes mit jedem: x · x = x², x · ${de(A.b)}, ${A.a} · x und ${A.a} · ${de(A.b)}. Fasse die x-Glieder zusammen und nimm x² auf beiden Seiten weg.`,"no");return}
   if(x!==A.x){fb("Die Zeile stimmt! Jetzt sortieren, zusammenfassen und dividieren.","no");return}
   fb(`${lob()} ${ppT([[A.a+A.b,"x"],[A.a*A.b,""]])} = ${A.c}x → x = ${de(A.x)}`,"ok");gut4("sm")};
  $("#nx").onclick=()=>{U4.A=neuSm(U4.st);sm()}}
@@ -810,7 +810,7 @@ wochenNav();zeige();
 @media print{.tleiste{display:none!important}}
 </style>
 <script id="tasten-script">(()=>{/* Tastenleiste für Terme: x², ², ·, − usw. (iPad hat keine Hochzahl-Taste) */
-const SEL="#ub input.term:not(#p1):not(#p2):not(#w1)",KEYS=["x","y","x²","²","·","−","(",")"];let L=null,akt=null;
+const SEL="#ub input.term:not(#p1):not(#p2):not(#w1):not(#k3):not(#s4):not(#q1):not(#q2)",KEYS=["x","y","x²","²","·","−","(",")"];let L=null,akt=null;
 function zeig(inp){akt=inp;if(!L){L=document.createElement("div");L.className="tleiste";L.setAttribute("aria-label","Sonderzeichen");
   L.innerHTML=KEYS.map(k=>`<button type="button" tabindex="-1" data-k="${k}">${k}</button>`).join("");
   L.addEventListener("pointerdown",e=>{const b=e.target.closest("button");if(!b)return;e.preventDefault();if(!akt||akt.readOnly||akt.disabled)return;
