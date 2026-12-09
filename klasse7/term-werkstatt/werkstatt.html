@@ -104,6 +104,7 @@ footer{text-align:right;font-size:.85rem;color:#444;padding:10px 16px}
 .ltab{border-collapse:collapse;margin:8px 0;font-size:1.2rem}.ltab th,.ltab td{border:1.5px solid #333;padding:6px 14px;text-align:center}.ltab th{background:var(--tl)}
 .glz3{border-collapse:collapse;font-size:1.5rem;font-weight:bold;margin:8px 0}.glz3 td{padding:3px 6px}.glz3 .gl{text-align:right}.glz3 .gh{color:#555;font-size:1.15rem;padding-left:16px}
 .knopf:disabled{opacity:.4;cursor:default}
+.beutel{display:inline-flex;flex-wrap:wrap;gap:2px;align-items:flex-end;border:2.5px dashed #7a5200;border-radius:10px 10px 14px 14px;padding:3px;background:#fff7e6}
 </style>
 </head>
 <body>
@@ -115,7 +116,7 @@ footer{text-align:right;font-size:.85rem;color:#444;padding:10px 16px}
 <script>
 (()=>{
 const $=s=>document.querySelector(s);
-const WOCHEN=[["1","Terme mit Variablen",true],["2","Klammern auflösen",true],["3","Gleichungen mit der Waage",true],["4","Gleichungen mit Klammern",false],["5","Sachaufgaben",false]];
+const WOCHEN=[["1","Terme mit Variablen",true],["2","Klammern auflösen",true],["3","Gleichungen mit der Waage",true],["4","Gleichungen mit Klammern",true],["5","Sachaufgaben",false]];
 let woche=1;try{const h=location.hash.match(/woche([1-5])/);if(h&&WOCHEN[+h[1]-1][2])woche=+h[1]}catch(e){}
 function wochenNav(){$("#wochen").innerHTML=WOCHEN.map(w=>`<button data-w="${w[0]}" ${w[2]?(+w[0]===woche?'class="on"':""):"disabled"} title="${w[2]?"":"kommt bald"}">Woche ${w[0]}: ${w[1]}</button>`).join("");
  document.querySelectorAll("#wochen button:not([disabled])").forEach(b=>b.onclick=()=>{woche=+b.dataset.w;wochenNav();zeige();window.scrollTo(0,0)})}
@@ -652,7 +653,153 @@ function ueben3(){if(!U3.A)U3.A=NEU3[U3.sta](U3.st);
  document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{U3.st=+b.dataset.s;U3.A=null;ueben3()});
  ZEIG3[U3.sta]()}
 
-function zeige(){woche===3?(reiter==="ent"?entdecken3():ueben3()):woche===2?(reiter==="ent"?entdecken2():ueben2()):(reiter==="ent"?entdecken():ueben())}
+/* ================= WOCHE 4: Gleichungen mit Klammern ================= */
+const zv=s=>parseFloat(String(s).trim().replace("−","-").replace(",","."));
+/* Waage mit Beuteln: jeder Beutel enthält x-Päckchen und Gewichte (Klammer) */
+function waageB(k,b,R,xw){const lw=k*(xw+b),rw=R,d=Math.max(-28,Math.min(28,(rw-lw)*4));
+ let beutel="";for(let i=0;i<k;i++){let h=`<span class="k kx wpk"><small>x</small></span>`;for(let j=0;j<b;j++)h+=`<span class="k k1 wgw"><small>1</small></span>`;beutel+=`<span class="beutel">${h}</span>`}
+ let rechts="";for(let i=0;i<R;i++)rechts+=`<span class="k k1 wgw"><small>1</small></span>`;
+ return `<div class="waage3"><div class="wteller"><div class="wschale" style="transform:translateY(${-d}px)">${beutel}</div><div class="wschale" style="transform:translateY(${d}px)">${rechts}</div></div>
+  <svg viewBox="0 0 600 90" width="600" style="max-width:100%"><g transform="rotate(${(d/28*6).toFixed(2)} 300 20)"><rect x="40" y="14" width="520" height="10" rx="5" fill="#555"/></g><path d="M288 26 L300 8 L312 26 Z" fill="#555"/><rect x="294" y="24" width="12" height="52" fill="#888"/><rect x="240" y="76" width="120" height="10" rx="3" fill="#777"/></svg>
+  <div class="wstatus ${lw===rw?"gg":""}">${lw===rw?"⚖ Gleichgewicht":lw<rw?"Rechts ist es schwerer.":"Links ist es schwerer."}</div></div>`}
+/* Rechteck (x + a)(x + b) als Flächenbild; weg = x² ausgegraut */
+function rechteckQ(a,b,weg,titel){const X=90,u=16,W=X+b*u,H=X+a*u;
+ const t=(x,y,s,c)=>`<text x="${x}" y="${y}" text-anchor="middle" font-weight="bold" font-size="16" fill="${c}">${s}</text>`;
+ let s=`<svg viewBox="-24 -22 ${W+30} ${H+30}" width="${W+30}" style="max-width:100%" role="img" aria-label="${titel}">`;
+ s+=`<rect x="0" y="0" width="${X}" height="${X}" fill="${weg?"#eee":"#E3F0FF"}" stroke="#1565C0" stroke-width="2" ${weg?'stroke-dasharray="5 4"':""}/>`+t(X/2,X/2+6,"x²",weg?"#aaa":"#1565C0");
+ if(weg)s+=`<line x1="6" y1="6" x2="${X-6}" y2="${X-6}" stroke="#C62828" stroke-width="3"/><line x1="${X-6}" y1="6" x2="6" y2="${X-6}" stroke="#C62828" stroke-width="3"/>`;
+ if(b)s+=`<rect x="${X}" y="0" width="${b*u}" height="${X}" fill="#EEF5FF" stroke="#1565C0" stroke-width="2"/>`+t(X+b*u/2,X/2+6,b+"x","#1565C0");
+ if(a)s+=`<rect x="0" y="${X}" width="${X}" height="${a*u}" fill="#EEF5FF" stroke="#1565C0" stroke-width="2"/>`+t(X/2,X+a*u/2+6,a+"x","#1565C0");
+ if(a&&b)s+=`<rect x="${X}" y="${X}" width="${b*u}" height="${a*u}" fill="#FFE3CC" stroke="#C2410C" stroke-width="2"/>`+t(X+b*u/2,X+a*u/2+6,a*b,"#C2410C");
+ s+=`<text x="${X/2}" y="-6" text-anchor="middle" font-size="14">x</text>`+(b?`<text x="${X+b*u/2}" y="-6" text-anchor="middle" font-size="14">${b}</text>`:"")+
+  `<text x="-12" y="${X/2+5}" text-anchor="middle" font-size="14">x</text>`+(a?`<text x="-12" y="${X+a*u/2+5}" text-anchor="middle" font-size="14">${a}</text>`:"");
+ return s+"</svg>"}
+/* ---------- Entdecken Woche 4 ---------- */
+const E4A=[{k:2,b:3,R:14,x:4},{k:3,b:1,R:15,x:4},{k:2,b:4,R:16,x:4}];
+const E4B=[{a:2,b:3,c:4},{a:1,b:5,c:7},{a:3,b:2,c:7}];
+const E4C=[{L:{x:2,z:6},R:{x:2,z:6},t:"2(x + 3) = 2x + 6",art:2},{L:{x:1,z:4},R:{x:1,z:9},t:"x + 4 = x + 9",art:0},{L:{x:2,z:1},R:{x:1,z:5},t:"2x + 1 = x + 5",art:1}];
+let E4={a:0,offen:false,S:null,log:[],b:0,weg:false,c:0,g:0,treffer:[]};
+function e4Start(){const A=E4A[E4.a];E4.offen=false;E4.S={L:{x:A.k,z:A.k*A.b},R:{x:0,z:A.R}};E4.log=[[`<span class="cx">${A.k}(x + ${A.b})</span>`,`<span class="cz">${A.R}</span>`,""]]}
+function entdecken4(){if(!E4.S)e4Start();
+ const A=E4A[E4.a],S=E4.S,B=E4B[E4.b],C=E4C[E4.c];
+ const fertig=E4.offen&&S.L.x===1&&S.L.z===0;const teilbar=E4.offen&&S.L.x>1&&S.L.z===0&&S.R.z%S.L.x===0;
+ const lw=C.L.x*E4.g+C.L.z,rw=C.R.x*E4.g+C.R.z;
+ if(lw===rw&&!E4.treffer.includes(E4.g))E4.treffer.push(E4.g);
+ $("#main").innerHTML=`
+ <div class="box"><h2>1) Beutel öffnen = Klammer auflösen</h2><div class="inner">
+  <div class="regler">Gleichung: ${E4A.map((e,i)=>`<button class="knopf ${i===E4.a?"voll":""}" data-e4a="${i}">${e.k}(x + ${e.b}) = ${e.R}</button>`).join("")}</div>
+  <p class="lh">Jeder Beutel enthält ein Päckchen x und ${A.b} Gewichte. ${A.k} Beutel sind ${A.k}(x + ${A.b}).</p>
+  ${E4.offen?waageW(S.L,S.R,A.x):waageB(A.k,A.b,A.R,A.x)}
+  <div style="margin:6px 0"><button class="knopf voll" data-o4="auf" ${E4.offen?"disabled":""}>🎒 Beutel öffnen</button><button class="knopf voll" data-o4="z" ${E4.offen&&S.L.z>0?"":"disabled"}>beide Seiten: − 1</button><button class="knopf voll" data-o4="d" ${teilbar?"":"disabled"}>beide Seiten: : ${S.L.x}</button><button class="knopf" data-o4="neu">Von vorn</button></div>
+  ${logH(E4.log)}
+  <div class="fuchs"><span class="f">🦊</span><div>${!E4.offen?`Öffne die Beutel! In jedem Beutel steckt x + ${A.b}. Darum gilt die ${A.k} für <b>beide</b> Teile in der Klammer.`:fertig?`<b>Geschafft!</b> <b class="cw">x = ${S.R.z}</b>. Erst die Klammer auflösen, dann wie immer lösen.`:`Aus ${A.k}(x + ${A.b}) wurde ${A.k}x + ${A.k*A.b}. Jetzt nimmst du auf beiden Seiten Gewichte weg.`}</div></div>
+ </div></div>
+ <div class="box"><h2>2) Summe mal Summe: Das Quadrat x² hebt sich weg <span class="lh">(LH 1)</span></h2><div class="inner">
+  <div class="regler">Gleichung: ${E4B.map((e,i)=>`<button class="knopf ${i===E4.b?"voll":""}" data-e4b="${i}">(x + ${e.a})(x + ${e.b}) = x(x + ${e.c})</button>`).join("")}</div>
+  <div style="display:flex;gap:30px;flex-wrap:wrap;align-items:flex-end;margin:8px 0">
+   <div><div class="lh">links: (x + ${B.a})(x + ${B.b})</div>${rechteckQ(B.a,B.b,E4.weg,"Rechteck links")}</div>
+   <div><div class="lh">rechts: x(x + ${B.c})</div>${rechteckQ(0,B.c,E4.weg,"Rechteck rechts")}</div></div>
+  <div class="term">${E4.weg?`<span class="cx">${ppT([[B.a+B.b,"x"],[B.a*B.b,""]])}</span> = <span class="cx">${B.c}x</span>`:`<span class="cx">${ppT([[1,"x²"],[B.a+B.b,"x"],[B.a*B.b,""]])}</span> = <span class="cx">x² + ${B.c}x</span>`}</div>
+  <button class="knopf voll" id="xweg">${E4.weg?"↺ x² zurücklegen":"✂ x² auf beiden Seiten wegnehmen"}</button>
+  <div class="fuchs"><span class="f">🦊</span><div>${E4.weg?`Beide Rechtecke hatten ein Quadrat x². Weg damit! Übrig bleibt eine ganz normale Gleichung: ${ppT([[B.a+B.b,"x"],[B.a*B.b,""]])} = ${B.c}x. Lösung: <b class="cw">x = ${de((B.a*B.b)/(B.c-B.a-B.b))}</b>.`:"Beide Seiten enthalten ein Quadrat x². Was auf beiden Seiten gleich ist, darf weg – wie bei der Waage."}</div></div>
+ </div></div>
+ <div class="box"><h2>3) Eine Waage, die immer oder nie stimmt</h2><div class="inner">
+  <div class="regler">Gleichung: ${E4C.map((e,i)=>`<button class="knopf ${i===E4.c?"voll":""}" data-e4c="${i}">${e.t}</button>`).join("")}</div>
+  <div class="regler" style="margin-top:8px">Ich probiere: x = <button class="knopf" data-g4="-">−</button><b style="font-size:1.4rem">${E4.g}</b><button class="knopf" data-g4="+">+</button></div>
+  ${waageW(C.L,C.R,E4.g)}
+  <p class="lh">Links: ${lw} &nbsp; Rechts: ${rw} &nbsp;|&nbsp; Gleichgewicht bisher bei: ${E4.treffer.length?E4.treffer.join("; "):"noch nie"}</p>
+  <div class="fuchs"><span class="f">🦊</span><div>${C.art===2?"Probiere viele Zahlen aus: Die Waage ist <b>immer</b> im Gleichgewicht. Nach | − 2x bleibt 6 = 6. Das ist wahr: <b>unendlich viele Lösungen</b>, L = ℚ.":C.art===0?"Probiere viele Zahlen aus: Die Waage kommt <b>nie</b> ins Gleichgewicht. Nach | − x bleibt 4 = 9. Das ist falsch: <b>keine Lösung</b>, L = { }.":"Hier gibt es genau <b>eine</b> Zahl, bei der die Waage im Gleichgewicht ist. Findest du sie?"}</div></div>
+ </div></div>`;
+ document.querySelectorAll("[data-e4a]").forEach(b=>b.onclick=()=>{E4.a=+b.dataset.e4a;e4Start();entdecken4()});
+ document.querySelectorAll("[data-o4]").forEach(b=>b.onclick=()=>{const o=b.dataset.o4;
+  if(o==="neu"){e4Start();entdecken4();return}
+  const L=E4.log;
+  if(o==="auf"){E4.offen=true;L[L.length-1][2]="Klammer auflösen";L.push(gZ(S.L,S.R))}
+  if(o==="z"){S.L.z--;S.R.z--;L[L.length-1][2]="| − 1";L.push(gZ(S.L,S.R))}
+  if(o==="d"){const n=S.L.x;S.L.x=1;S.R.z=S.R.z/n;L[L.length-1][2]="| : "+n;L.push(gZ(S.L,S.R))}
+  entdecken4()});
+ document.querySelectorAll("[data-e4b]").forEach(b=>b.onclick=()=>{E4.b=+b.dataset.e4b;E4.weg=false;entdecken4()});
+ $("#xweg").onclick=()=>{E4.weg=!E4.weg;entdecken4()};
+ document.querySelectorAll("[data-e4c]").forEach(b=>b.onclick=()=>{E4.c=+b.dataset.e4c;E4.treffer=[];E4.g=0;entdecken4()});
+ document.querySelectorAll("[data-g4]").forEach(b=>b.onclick=()=>{E4.g=Math.max(0,Math.min(10,E4.g+(b.dataset.g4==="+"?1:-1)));const C2=E4C[E4.c];
+  if(C2.L.x*E4.g+C2.L.z===C2.R.x*E4.g+C2.R.z&&!E4.treffer.includes(E4.g))E4.treffer.push(E4.g);entdecken4()});
+}
+/* ---------- Üben Woche 4: vier Stationen ---------- */
+const STATIONEN4=[["kl","🎒 Klammer auflösen"],["sm","🟦 x² weg (LH 1)"],["sf","⚖ Sonderfall?"],["kopf","🧠 Im Kopf (LH 1)"]];
+let U4={st:0,sta:"kl",geloest:{kl:0,sm:0,sf:0,kopf:0},A:null};
+window.__ws4={get U(){return U4}};
+const gut4=s=>{U4.geloest[s]++;const b=document.querySelector(`.stat [data-sta="${s}"] .ok`);if(b)b.textContent="✔".repeat(Math.min(U4.geloest[s],5))};
+const KL=b=>b<0?`(x − ${-b})`:`(x + ${b})`;
+const IN=(id,w)=>`<input class="term" id="${id}" style="width:${w||3.5}em" inputmode="text" autocomplete="off">`;
+/* 1 Klammer auflösen, dann lösen */
+function neuKl(st){let k,b,x;if(st===0){k=rand(2,5);b=rand(1,6);x=rand(1,9)}else if(st===1){k=rand(2,6);b=-rand(1,6);x=-b+rand(1,8)}else{k=-rand(2,4);b=rand(1,6)*pick([1,-1]);x=rand(-5,6)||2}
+ return {k,b,x,c:k*(x+b)}}
+function kl(){const A=U4.A,kt=A.k<0?"−"+(-A.k):A.k;
+ $("#ub").innerHTML=`<p class="aufg">Löse: <b>${kt}${KL(A.b)} = ${de(A.c)}</b></p>
+  <div class="mzeile">Klammer aufgelöst: ${IN("k1")} x ${IN("k2",4)} = ${de(A.c)} <span class="lh">(Zahl mit Vorzeichen, z. B. −6)</span></div>
+  <div class="mzeile">x = ${IN("k3")}</div>
+  <button class="knopf voll" id="pr">Prüfen</button> <button class="knopf" id="nx">Neue Aufgabe</button><div id="fb"></div>`;
+ $("#pr").onclick=()=>{const a=zv($("#k1").value),z=zv(String($("#k2").value).replace(/^\+/,"")),x=zv($("#k3").value);
+  if(a!==A.k||z!==A.k*A.b){fb(`Die ${de(A.k)} gilt für beide Teile in der Klammer: ${de(A.k)} · x und ${de(A.k)} · ${A.b<0?"("+de(A.b)+")":A.b}.`,"no");return}
+  if(x!==A.x){fb(`Aufgelöst stimmt! Jetzt ${A.k*A.b>0?"− ":"+ "}${Math.abs(A.k*A.b)} auf beiden Seiten und dann durch ${de(A.k)} teilen.`,"no");return}
+  fb(`${lob()} ${ppT([[A.k,"x"],[A.k*A.b,""]])} = ${de(A.c)} → x = ${de(A.x)}`,"ok");gut4("kl")};
+ $("#nx").onclick=()=>{U4.A=neuKl(U4.st);kl()}}
+/* 2 Summe mal Summe: x² hebt sich weg (LH 1) */
+function neuSm(st){let a,b,c,x,n=0;
+ do{a=rand(1,6);b=st===0?rand(1,6):rand(-5,6);x=st===2?rand(-6,6):rand(1,8);c=x?a+b+(a*b)/x:0;n++}
+ while((!b||!x||!Number.isInteger(c)||c===0||c===a+b)&&n<500);
+ if(n>=500){a=2;b=6;x=3;c=12}
+ return {a,b,c,x}}
+function sm(){const A=U4.A;
+ $("#ub").innerHTML=`<p class="aufg">Löse: <b>${KL(A.a)}${KL(A.b)} = x${KL(A.c)}</b> <span class="lh">(LH 1)</span></p>
+  <div class="mzeile">Nach dem Auflösen und | − x²: ${IN("s1")}x ${IN("s2",4)} = ${IN("s3")}x</div>
+  <div class="mzeile">x = ${IN("s4")}</div>
+  <button class="knopf voll" id="pr">Prüfen</button> <button class="knopf" id="nx">Neue Aufgabe</button><div id="fb"></div>`;
+ $("#pr").onclick=()=>{const p=zv($("#s1").value),q=zv(String($("#s2").value).replace(/^\+/,"")),r=zv($("#s3").value),x=zv($("#s4").value);
+  if(p!==A.a+A.b||q!==A.a*A.b||r!==A.c){fb(`Jedes mit jedem: x · x = x², x · ${de(A.b)}, ${A.a} · x und ${A.a} · ${de(A.b)}. Fasse die x-Glieder zusammen und nimm x² auf beiden Seiten weg.`,"no");return}
+  if(x!==A.x){fb("Die Zeile stimmt! Jetzt sortieren, zusammenfassen und dividieren.","no");return}
+  fb(`${lob()} ${ppT([[A.a+A.b,"x"],[A.a*A.b,""]])} = ${A.c}x → x = ${de(A.x)}`,"ok");gut4("sm")};
+ $("#nx").onclick=()=>{U4.A=neuSm(U4.st);sm()}}
+/* 3 Sonderfall erkennen */
+function neuSf(st){const art=rand(0,2),k=rand(2,5),b=rand(1,7);let c=rand(1,20);while(c===k*b)c=rand(1,20);
+ let t,weg,x=null;
+ if(art===0){t=st===0?`x + ${b} = x + ${b+rand(1,5)}`:`${k}${KL(b)} = ${k}x + ${c}`;weg="Es bleibt eine falsche Aussage."}
+ else if(art===2){t=st===0?`${k}${KL(b)} = ${k}x + ${k*b}`:st===1?`${k+2}x − ${k}${KL(-b)} = 2x + ${k*b}`:`${KL(b)}${KL(k)} = x(x + ${b+k}) + ${b*k}`;weg="Es bleibt eine wahre Aussage."}
+ else{x=rand(1,6);if(x===k*b)x=k*b+1;t=`${k}${KL(b)} = ${k+1}x + ${k*b-x}`.replace("+ -","− ");weg=`Hier fällt x nicht weg: x = ${x}.`}
+ return {art,t,weg,x,w:null}}
+function sf(){const A=U4.A,ART=["keine Lösung","genau eine Lösung","unendlich viele Lösungen"];
+ $("#ub").innerHTML=`<p class="aufg">Wie viele Lösungen hat <b>${A.t}</b>?</p>
+  <div class="regler">${ART.map((n,i)=>`<button class="knopf ${A.w===i?"voll":""}" data-art="${i}">${n}</button>`).join("")}</div>
+  ${A.w===A.art?`<div class="mzeile">Lösungsmenge (x ∈ ℚ): ${["L = { }",A.art===1?`L = {${A.x}}`:"L = {0}","L = ℚ"].map((n,i)=>`<button class="knopf" data-lm="${i}">${n}</button>`).join("")}</div>`:""}
+  <button class="knopf" id="nx">Neue Aufgabe</button><div id="fb"></div>`;
+ document.querySelectorAll("[data-art]").forEach(b=>b.onclick=()=>{A.w=+b.dataset.art;sf();
+  if(A.w===A.art)fb(`Richtig! ${A.weg} Wähle jetzt die Lösungsmenge.`,"tip");else fb("Löse die Klammer auf und nimm x auf beiden Seiten weg. Was bleibt übrig?","no")});
+ document.querySelectorAll("[data-lm]").forEach(b=>b.onclick=()=>{if(+b.dataset.lm===A.art){fb(`${lob()} ${A.art===0?"Falsche Aussage: L = { }.":A.art===2?"Wahre Aussage: Jede Zahl passt, L = ℚ.":`Genau eine Lösung: L = {${A.x}}.`}`,"ok");gut4("sf")}else fb(A.art===2?"Jede Zahl ist eine Lösung. Das ist nicht nur die 0!":"Schau noch einmal, was übrig bleibt.","no")});
+ $("#nx").onclick=()=>{U4.A=neuSf(U4.st);sf()}}
+/* 4 Im Kopf: erst durch die Zahl vor der Klammer teilen (LH 1) */
+function neuKopf(st){const k=rand(2,9),b=rand(1,9)*(st===0?1:pick([1,-1]));let m=rand(2,12);if(st===2)m=-rand(1,9);return {k,b,m,x:m-b}}
+function kopf(){const A=U4.A;
+ $("#ub").innerHTML=`<p class="aufg">Löse im Kopf: <b>${A.k}${KL(A.b)} = ${de(A.k*A.m)}</b> <span class="lh">(LH 1, ohne Taschenrechner)</span></p>
+  <div class="mzeile">| : ${A.k} &nbsp;→&nbsp; x ${A.b<0?"−":"+"} ${Math.abs(A.b)} = ${IN("q1")}</div>
+  <div class="mzeile">x = ${IN("q2")}</div>
+  <button class="knopf voll" id="pr">Prüfen</button> <button class="knopf" id="nx">Neue Aufgabe</button><div id="fb"></div>`;
+ $("#pr").onclick=()=>{const a=zv($("#q1").value),x=zv($("#q2").value);
+  if(a!==A.m){fb(`Teile ${de(A.k*A.m)} durch ${A.k}.`,"no");return}
+  if(x!==A.x){fb(`Jetzt noch ${A.b<0?"+ "+(-A.b):"− "+A.b} auf beiden Seiten.`,"no");return}
+  fb(`${lob()} x = ${de(A.x)}`,"ok");gut4("kopf")};
+ $("#nx").onclick=()=>{U4.A=neuKopf(U4.st);kopf()}}
+const NEU4={kl:neuKl,sm:neuSm,sf:neuSf,kopf:neuKopf},ZEIG4={kl,sm,sf,kopf};
+function ueben4(){if(!U4.A)U4.A=NEU4[U4.sta](U4.st);
+ $("#main").innerHTML=`<div class="box"><h2>Üben: Gleichungen mit Klammern</h2><div class="inner">
+  <div class="stat">${STATIONEN4.map(([k,n])=>`<button data-sta="${k}" class="${k===U4.sta?"on":""}">${n}<span class="ok">${"✔".repeat(Math.min(U4.geloest[k],5))}</span></button>`).join("")}</div>
+  <div class="sterne">${STUFE.map((s,i)=>`<button class="${i===U4.st?"on":""}" data-s="${i}">${s[0]}</button>`).join("")} <span class="lh">${STUFE[U4.st][0]} ${STUFE[U4.st][1]}</span></div>
+  <div id="ub" style="margin-top:12px"></div></div></div>`;
+ document.querySelectorAll("[data-sta]").forEach(b=>b.onclick=()=>{U4.sta=b.dataset.sta;U4.A=null;ueben4()});
+ document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{U4.st=+b.dataset.s;U4.A=null;ueben4()});
+ ZEIG4[U4.sta]()}
+
+
+function zeige(){woche===4?(reiter==="ent"?entdecken4():ueben4()):woche===3?(reiter==="ent"?entdecken3():ueben3()):woche===2?(reiter==="ent"?entdecken2():ueben2()):(reiter==="ent"?entdecken():ueben())}
 wochenNav();zeige();
 })();
 </script>
