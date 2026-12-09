@@ -87,6 +87,15 @@ footer{text-align:right;font-size:.85rem;color:#444;padding:10px 16px}
 .mzeile input{font:inherit;width:4.5em;padding:4px 6px;border:2px solid #999;border-radius:8px;text-align:center}
 .raster{touch-action:none;user-select:none}
 .henkel{cursor:nwse-resize}
+.kq{width:84px;height:34px;background:var(--x)}.kq.neg{color:var(--x)}
+.reihe{display:flex;gap:5px;margin:5px 0}.stapel{display:inline-block;padding:6px 8px;border:2.5px solid #333;border-radius:10px;background:#fff;vertical-align:top}
+.rest{display:inline-flex;gap:5px;align-items:center;flex-wrap:wrap;margin-left:16px;padding:6px;border:2px dashed #C62828;border-radius:10px;vertical-align:top}
+.tpl{font-size:1.8rem;font-weight:bold}.mterm .kl{font-size:2.6rem;font-weight:normal}
+.gk.wk{cursor:pointer;font-family:inherit}.gk.wk.um{background:#FFF2BD;box-shadow:0 0 0 3px #E9B72B}.gk.wk:disabled{cursor:default;opacity:1}
+.vgitter{display:grid;grid-template-columns:70px 150px 150px;grid-auto-rows:70px;gap:6px;margin:10px 0;align-items:stretch}
+.vr{display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:bold}
+.vf{border:3px dashed var(--t);border-radius:12px;background:var(--tl);display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:bold}
+.vf.voll{border-style:solid;background:#fff;color:var(--w)}.vf.ueber{outline:4px solid #E9B72B}
 .bad{display:inline-block;background:#FFF8E6;border:1.5px solid #E9B72B;border-radius:999px;padding:2px 10px;font-weight:bold;margin-left:6px}
 </style>
 </head>
@@ -99,8 +108,10 @@ footer{text-align:right;font-size:.85rem;color:#444;padding:10px 16px}
 <script>
 (()=>{
 const $=s=>document.querySelector(s);
-const WOCHEN=[["1","Terme mit Variablen",true],["2","Klammern auflösen",false],["3","Gleichungen mit der Waage",false],["4","Gleichungen mit Klammern",false],["5","Sachaufgaben",false]];
-$("#wochen").innerHTML=WOCHEN.map(w=>`<button ${w[2]?'class="on"':"disabled"} title="${w[2]?"":"kommt bald"}">Woche ${w[0]}: ${w[1]}</button>`).join("");
+const WOCHEN=[["1","Terme mit Variablen",true],["2","Klammern auflösen",true],["3","Gleichungen mit der Waage",false],["4","Gleichungen mit Klammern",false],["5","Sachaufgaben",false]];
+let woche=1;try{const h=location.hash.match(/woche([1-5])/);if(h&&WOCHEN[+h[1]-1][2])woche=+h[1]}catch(e){}
+function wochenNav(){$("#wochen").innerHTML=WOCHEN.map(w=>`<button data-w="${w[0]}" ${w[2]?(+w[0]===woche?'class="on"':""):"disabled"} title="${w[2]?"":"kommt bald"}">Woche ${w[0]}: ${w[1]}</button>`).join("");
+ document.querySelectorAll("#wochen button:not([disabled])").forEach(b=>b.onclick=()=>{woche=+b.dataset.w;wochenNav();zeige();window.scrollTo(0,0)})}
 let reiter="ent";
 document.querySelectorAll(".reiter button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".reiter button").forEach(x=>x.classList.toggle("on",x===b));reiter=b.dataset.r;zeige()});
 const de=n=>{const r=Math.round(n*100)/100;return (r<0?"−":"")+String(Math.abs(r)).replace(".",",")};
@@ -173,7 +184,10 @@ function tWert(s,v){if(!/^[0-9xyab.+\-*/^()]+$/.test(s))return NaN;try{return Fu
 function tGlieder(s){let d=0,cur="";const r=[];for(let i=0;i<s.length;i++){const c=s[i];if(c==="(")d++;if(c===")")d--;if(d===0&&(c==="+"||c==="-")&&i>0&&!/[*/^(]/.test(s[i-1])){r.push(cur);cur=""}else cur+=c}r.push(cur);return r.filter(g=>g&&g!=="+"&&g!=="-")}
 function tPruef(ein,soll,modus){const a=tNorm(ein),b=tNorm(soll);if(!a)return false;
  for(const v of [{x:1.7,y:-2.3,a:3.1,b:.6},{x:-.9,y:1.4,a:-1.2,b:2.7},{x:2.6,y:.35,a:.8,b:-1.9}]){const p=tWert(a,v),q=tWert(b,v);if(!isFinite(p)||Math.abs(p-q)>1e-6)return false}
- if(modus==="gleich")return true;if(tGlieder(a).length>tGlieder(b).length)return false;
+ if(modus==="gleich")return true;
+ if(modus==="fak")return a.includes("(")&&tGlieder(a.replace(/^-/,"")).length===1;
+ if(modus==="aus")return !a.includes("(")&&tGlieder(a).length<=tGlieder(b).length;
+ if(tGlieder(a).length>tGlieder(b).length)return false;
  if(modus==="einfach")return tGlieder(a.replace(/^-/,"")).every(g=>{const o=g.replace(/\^2/g,"");if((o.match(/\d+(\.\d+)?/g)||[]).length>1)return false;return ["x","y","a","b"].every(z=>o.split(z).length-1<=1)});
  return true}
 /* ---------- Üben: vier Stationen zum Anfassen ---------- */
@@ -322,8 +336,168 @@ function ueben(){if(!U.A)U.A=NEU[U.sta](U.st);
  document.querySelectorAll("[data-sta]").forEach(b=>b.onclick=()=>{U.sta=b.dataset.sta;U.A=null;ueben()});
  document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{U.st=+b.dataset.s;U.A=null;ueben()});
  ZEIG[U.sta]()}
-function zeige(){reiter==="ent"?entdecken():ueben()}
-zeige();
+/* ================= WOCHE 2: Klammern auflösen ================= */
+const ggT=(a,b)=>b?ggT(b,a%b):Math.abs(a);
+const xq=neg=>`<span class="k kq ${neg?"neg":""}"><small>${neg?"−":""}x</small></span>`;
+const e1=neg=>`<span class="k k1 ${neg?"neg":""}"><small>${neg?"−":""}1</small></span>`;
+const reihen=(g,nx,nz,neg)=>`<div class="stapel">${Array.from({length:g},()=>`<div class="reihe">${xq().repeat(nx)}${e1(neg).repeat(nz)}</div>`).join("")}</div>`;
+const pz=n=>n<0?"−":"+";
+function ppT(parts){let s="";for(const [c,v] of parts){if(!c)continue;const ab=Math.abs(c),body=(v&&ab===1?"":ab)+v;s+=s===""?(c<0?"−":"")+body:(c<0?" − ":" + ")+body}return s||"0"}
+let E2={a:3,b:2,vz:-1,inn:1,t3:[2,6],leg:false,p:2,q:3};
+const T3=[[2,6],[3,6],[2,4],[4,8],[3,9],[2,8]];
+function entdecken2(){
+ const {a,b,vz,inn,t3,leg,p,q}=E2;
+ const k5=n=>`<span class="k kx ${n<0?"neg":""}"><small>${n<0?"−":""}x</small></span>`;
+ const X=96,u=28,x0=70,y0=34;
+ let f=`<rect x="${x0}" y="${y0}" width="${X}" height="${X}" fill="#BBDEFB" stroke="#1565C0" stroke-width="2"/><text x="${x0+X/2}" y="${y0+X/2+6}" text-anchor="middle" font-size="18" font-weight="bold" fill="#0d3c75">x²</text>`;
+ for(let j=0;j<q;j++)f+=`<rect x="${x0+X+j*u}" y="${y0}" width="${u}" height="${X}" fill="#DCEBFB" stroke="#1565C0"/><text x="${x0+X+j*u+u/2}" y="${y0+X/2+5}" text-anchor="middle" font-size="14" fill="#0d3c75">x</text>`;
+ for(let i=0;i<p;i++)f+=`<rect x="${x0}" y="${y0+X+i*u}" width="${X}" height="${u}" fill="#DCEBFB" stroke="#1565C0"/><text x="${x0+X/2}" y="${y0+X+i*u+u/2+5}" text-anchor="middle" font-size="14" fill="#0d3c75">x</text>`;
+ for(let i=0;i<p;i++)for(let j=0;j<q;j++)f+=`<rect x="${x0+X+j*u}" y="${y0+X+i*u}" width="${u}" height="${u}" fill="#F7C9AE" stroke="#C2410C"/>`;
+ const W=x0+X+5*u+20,H=y0+X+5*u+14;
+ $("#main").innerHTML=`
+ <div class="box"><h2>1) Zahl mal Summe: Reihen legen</h2><div class="inner">
+  <div class="regler">Faktor <button class="knopf" data-e="a-">−</button><b>${a}</b><button class="knopf" data-e="a+">+</button> &nbsp; Zahl in der Klammer <button class="knopf" data-e="b-">−</button><b class="cz">${b}</b><button class="knopf" data-e="b+">+</button></div>
+  <div class="tisch">${reihen(a,1,b)}</div>
+  <div class="term">${a} · (<span class="cx">x</span> + <span class="cz">${b}</span>) = ${a} · <span class="cx">x</span> + ${a} · <span class="cz">${b}</span> = <span class="cx">${a}x</span> + <span class="cz">${a*b}</span></div>
+  <div class="fuchs"><span class="f">🦊</span><div>Jede Reihe ist einmal die Klammer <b>x + ${b}</b>. Es sind ${a} Reihen. Zähle die blauen Stäbe und die orangen Einer!</div></div>
+ </div></div>
+ <div class="box"><h2>2) Plus oder Minus vor der Klammer</h2><div class="inner">
+  <div class="regler">Vor der Klammer: <button class="knopf ${vz>0?"voll":""}" data-v="1">+</button><button class="knopf ${vz<0?"voll":""}" data-v="-1">−</button> &nbsp; In der Klammer: <button class="knopf ${inn>0?"voll":""}" data-i="1">2x + 3</button><button class="knopf ${inn<0?"voll":""}" data-i="-1">2x − 3</button></div>
+  <div class="term">5x ${pz(vz)} (2x ${pz(inn)} 3)</div>
+  <div class="tisch">${k5(1).repeat(5)}<span class="tpl">${pz(vz)} (</span>${k5(1).repeat(2)}${e1(inn<0).repeat(3)}<span class="tpl">)</span></div>
+  <p class="lh">Ohne Klammer sehen die Kacheln so aus:</p>
+  <div class="tisch">${k5(1).repeat(5)}${k5(vz).repeat(2)}${e1(vz*inn<0).repeat(3)}</div>
+  <div class="term">= 5x ${pz(vz)} 2x ${pz(vz*inn)} 3 = <span class="cw">${ppT([[5+2*vz,"x"],[3*vz*inn,""]])}</span></div>
+  <div class="fuchs"><span class="f">🦊</span><div>${vz<0?"Bei <b>Minus</b> vor der Klammer dreht jede Kachel in der Klammer ihr Vorzeichen um. Gestrichelte Kacheln zählen minus.":"Bei <b>Plus</b> vor der Klammer bleibt jede Kachel, wie sie ist. Die Klammer darf einfach weg."}</div></div>
+ </div></div>
+ <div class="box"><h2>3) Ausklammern: Kacheln in gleiche Reihen packen</h2><div class="inner">
+  <div class="term"><span class="cx">${t3[0]}x</span> + <span class="cz">${t3[1]}</span> = ${leg?`<span class="cw">${t3[0]}(x + ${t3[1]/t3[0]})</span>`:"?"}</div>
+  <div class="tisch">${leg?reihen(t3[0],1,t3[1]/t3[0]):xq().repeat(t3[0])+e1().repeat(t3[1])}</div>
+  <div><button class="knopf voll" id="leg">${leg?"Durcheinander":"In gleiche Reihen packen"}</button><button class="knopf" id="neu3">Neuer Term</button></div>
+  <div class="fuchs"><span class="f">🦊</span><div>Ausklammern ist der Weg zurück: Aus den Kacheln werden gleiche Reihen. Die Anzahl der Reihen kommt als Faktor vor die Klammer.</div></div>
+ </div></div>
+ <div class="box"><h2>4) Summe mal Summe: vier Felder (für LH 1 und LH 2)</h2><div class="inner">
+  <div class="regler">Erste Klammer: x + <button class="knopf" data-e="p-">−</button><b class="cz">${p}</b><button class="knopf" data-e="p+">+</button> &nbsp; Zweite Klammer: x + <button class="knopf" data-e="q-">−</button><b class="cz">${q}</b><button class="knopf" data-e="q+">+</button></div>
+  <svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%">${f}
+   <text x="${x0+X/2}" y="${y0-10}" text-anchor="middle" font-size="18" font-weight="bold" fill="#1565C0">x</text><text x="${x0+X+q*u/2}" y="${y0-10}" text-anchor="middle" font-size="18" font-weight="bold" fill="#C2410C">${q}</text>
+   <text x="${x0-22}" y="${y0+X/2+6}" text-anchor="middle" font-size="18" font-weight="bold" fill="#1565C0">x</text><text x="${x0-22}" y="${y0+X+p*u/2+6}" text-anchor="middle" font-size="18" font-weight="bold" fill="#C2410C">${p}</text></svg>
+  <div class="term" style="font-size:1.4rem">(x + ${p})(x + ${q}) = <span class="cx">x²</span> + <span class="cx">${q}x</span> + <span class="cx">${p}x</span> + <span class="cz">${p*q}</span> = <span class="cw">x² + ${p+q}x + ${p*q}</span></div>
+  <div class="fuchs"><span class="f">🦊</span><div>Jedes Glied der ersten Klammer wird mit jedem Glied der zweiten Klammer multipliziert. Das große Quadrat ist x², die Streifen sind x-Glieder, die kleinen Quadrate sind Einer.</div></div>
+ </div></div>`;
+ document.querySelectorAll("[data-e]").forEach(bt=>bt.onclick=()=>{const k=bt.dataset.e[0],s=bt.dataset.e[1]==="+"?1:-1;E2[k]=Math.max(1,Math.min(k==="a"?6:5,E2[k]+s));entdecken2()});
+ document.querySelectorAll("[data-v]").forEach(bt=>bt.onclick=()=>{E2.vz=+bt.dataset.v;entdecken2()});
+ document.querySelectorAll("[data-i]").forEach(bt=>bt.onclick=()=>{E2.inn=+bt.dataset.i;entdecken2()});
+ $("#leg").onclick=()=>{E2.leg=!E2.leg;entdecken2()};
+ $("#neu3").onclick=()=>{let t;do{t=pick(T3)}while(t===E2.t3);E2.t3=t;E2.leg=false;entdecken2()};
+}
+/* ---------- Üben Woche 2: vier Stationen zum Anfassen ---------- */
+const STATIONEN2=[["bauk","🧱 Klammer bauen"],["wend","🔄 Vorzeichen-Wender"],["pack","📦 Rechteck packen"],["vier","🧩 Vier-Felder-Puzzle"]];
+let U2={st:0,sta:"bauk",geloest:{bauk:0,wend:0,pack:0,vier:0},A:null};
+window.__ws2={get U(){return U2}};
+const feldTerm=(id,w)=>`<input class="term" id="${id}" style="width:${w||9}em;font-size:1.3rem;padding:6px;border:2px solid #999;border-radius:8px;text-align:center" autocomplete="off" autocapitalize="off" spellcheck="false">`;
+/* ===== 1 Klammer bauen (ausmultiplizieren) ===== */
+function neuBauK(st){
+ if(st===0){const a=rand(2,4),b=rand(1,4);return {t:`${a}(x + ${b})`,soll:{x:a,z:a*b},ist:{x:0,z:0},teil:0}}
+ if(st===1){const a=rand(2,3),b=rand(1,3);return {t:`${a}(2x − ${b})`,soll:{x:2*a,z:-a*b},ist:{x:0,z:0},teil:0}}
+ let a,b,c,d;do{a=rand(2,3);b=rand(1,3);c=rand(2,3);d=rand(1,2)}while(a*b===c*d);return {t:`${a}(x + ${b}) + ${c}(x − ${d})`,soll:{x:a+c,z:a*b-c*d},ist:{x:0,z:0},teil:0}}
+function bauk(){const A=U2.A,i=A.ist,L=ppT([[A.soll.x,"x"],[A.soll.z,""]]);
+ let tisch="";for(const v of["x","z"]){const n=i[v];for(let k=0;k<Math.abs(n);k++)tisch+=kach1(v,n<0,true)}
+ $("#ub").innerHTML=`<p class="aufg">Baue den Term mit Kacheln: <b>${A.t}</b></p>
+  <div class="pal" data-ziel="pal"><span class="lab">Kacheln holen: auf den Tisch ziehen (oder antippen, dann den Tisch antippen). Zurück in die Kiste ziehen zum Wegräumen. Eine Plus- und eine Minus-Kachel heben sich auf.</span>${[["x",1],["x",-1],["z",1],["z",-1]].map(([v,s])=>`<span data-v="${v}" data-s="${s}" class="neu">${kach1(v,s<0)}</span>`).join("")}</div>
+  <div class="feld" data-ziel="tisch">${tisch||'<span class="lh">Dein Tisch ist noch leer.</span>'}</div>
+  ${A.teil?`<div class="mzeile">Ohne Klammer: ${A.t} = ${feldTerm("b2")}</div>`:""}
+  <button class="knopf voll" id="pr">${A.teil?"Prüfen":"Fertig gebaut"}</button> <button class="knopf" id="nx">Neue Aufgabe</button><div id="fb"></div>`;
+ if(!A.teil){document.querySelectorAll(".pal .neu").forEach(el=>ziehbar(el,z=>{if(z==="tisch"){A.ist[el.dataset.v]+= +el.dataset.s;bauk()}}));
+  document.querySelectorAll(".feld .kt").forEach(el=>ziehbar(el,z=>{if(z!=="tisch"){A.ist[el.dataset.v]-= el.dataset.neg==="1"?-1:1;bauk()}}));antippZiele()}
+ $("#pr").onclick=()=>{const s=A.soll;
+  if(!A.teil){if(i.x===s.x&&i.z===s.z){A.teil=1;bauk();fb("🦊 Richtig gebaut! Schreibe jetzt den Term ohne Klammer auf.","tip");setTimeout(()=>{const r=$("#b2");r&&r.focus()},50)}
+   else fb(i.x!==s.x?`Prüfe die <b class="cx">x-Kacheln</b>. ${i.x>s.x?"Es sind zu viele.":"Es sind zu wenige."} Denke daran: Der Faktor gilt für jedes Glied in der Klammer.`:`Prüfe die <b class="cz">Einer</b>. ${i.z>s.z?"Es sind zu viele.":"Es sind zu wenige."} Auch die Zahl in der Klammer wird multipliziert.`,"no");return}
+  const v=$("#b2").value;if(tPruef(v,L,"aus")){fb(`${lob()} ${A.t} = <b>${L}</b>`,"ok");gut2("bauk")}
+  else fb(tPruef(v,L,"gleich")?"Der Term stimmt, aber schreibe ihn ohne Klammer und so kurz wie möglich.":"Zähle deine Kacheln: Wie viele x, wie viele Einer?","no")};
+ $("#nx").onclick=()=>{U2.A=neuBauK(U2.st);bauk()}}
+/* ===== 2 Vorzeichen-Wender (Plus und Minus vor der Klammer) ===== */
+function neuWend(st){const G=(n,v)=>({n,v,um:false});let vor,kl;
+ if(st===0){const b=rand(2,4),a=b+rand(1,4),c=rand(1,9);if(Math.random()<.65){vor=G(a,"x");kl=[{vz:-1,g:[G(b,"x"),G(c,"")]}]}else{vor=G(a,"x");kl=[{vz:1,g:[G(b,"x"),G(-c,"")]}]}}
+ else if(st===1){const a=rand(2,6),b=rand(2,4),c=rand(1,9);if(Math.random()<.5){vor=G(a,"x");kl=[{vz:-1,g:[G(c,""),G(-b,"x")]}]}else{vor=G(c+rand(2,9),"");kl=[{vz:-1,g:[G(b,"x"),G(-c,"")]}]}}
+ else{let a,b,c,d,e;do{a=rand(4,8);b=rand(2,3);c=rand(1,6);d=rand(1,9);e=rand(2,3)}while(a-b+e===0||c===d);vor=G(a,"x");kl=[{vz:-1,g:[G(b,"x"),G(-c,"")]},{vz:Math.random()<.5?1:-1,g:[G(d,""),G(-e,"x")]}]}
+ return {vor,kl,teil:0}}
+const gT=(g,erst)=>{const m=Math.abs(g.n),b=(g.v&&m===1?"":m)+g.v;return erst?(g.n<0?"−":"")+b:(g.n<0?"− ":"+ ")+b};
+function wend(){const A=U2.A;
+ const roh=gT(A.vor,true)+A.kl.map(k=>` ${pz(k.vz)} (${k.g.map((g,j)=>gT(g,j===0)).join(" ")})`).join("");
+ const sum={x:A.vor.v==="x"?A.vor.n:0,"":A.vor.v===""?A.vor.n:0};A.kl.forEach(k=>k.g.forEach(g=>sum[g.v]+=k.vz*g.n));
+ const L=ppT(A.vor.v==="x"?[[sum.x,"x"],[sum[""],""]]:[[sum[""],""],[sum.x,"x"]]);
+ const karte=(g,ki,gi)=>{const n=g.um?-g.n:g.n;return `<button class="gk ${g.v==="x"?"x":"z"} wk ${g.um?"um":""}" data-k="${ki}" data-g="${gi}" ${A.teil?"disabled":""}>${gT({n,v:g.v},false)}</button>`};
+ const offen=gT(A.vor,true)+A.kl.map(k=>k.g.map(g=>" "+gT({n:k.vz*g.n,v:g.v},false)).join("")).join("");
+ $("#ub").innerHTML=`<p class="aufg">Löse die Klammern auf: <b>${roh}</b></p>
+  <p class="lh">Tippe jedes Glied an, dessen Vorzeichen wechseln muss. Tippe dann auf „Klammern weg“.</p>
+  <div class="mterm"><span>${gT(A.vor,true)}</span>${A.kl.map((k,ki)=>`<span>${pz(k.vz)}</span><span class="kl">(</span>${k.g.map((g,gi)=>karte(g,ki,gi)).join("")}<span class="kl">)</span>`).join("")}</div>
+  ${A.teil?`<div class="mzeile">= ${offen}</div><div class="mzeile">zusammengefasst: ${feldTerm("w2",7)}</div>`:""}
+  <button class="knopf voll" id="pr">${A.teil?"Prüfen":"Klammern weg"}</button> <button class="knopf" id="nx">Neue Aufgabe</button><div id="fb"></div>`;
+ document.querySelectorAll(".wk").forEach(b=>b.onclick=()=>{const g=A.kl[+b.dataset.k].g[+b.dataset.g];g.um=!g.um;wend()});
+ $("#pr").onclick=()=>{
+  if(!A.teil){let falschMinus=false,falschPlus=false;A.kl.forEach(k=>k.g.forEach(g=>{if(k.vz<0&&!g.um)falschMinus=true;if(k.vz>0&&g.um)falschPlus=true}));
+   if(!falschMinus&&!falschPlus){A.teil=1;wend();fb("🦊 Richtig aufgelöst! Fasse jetzt zusammen.","tip");setTimeout(()=>{const r=$("#w2");r&&r.focus()},50)}
+   else fb(falschMinus?"Schau auf das Minus vor der Klammer: Dort muss <b>jedes</b> Vorzeichen wechseln.":"Vor einer Klammer steht ein Plus: Dort bleibt alles, wie es ist.","no");return}
+  const v=$("#w2").value;if(tPruef(v,L,"aus")){fb(`${lob()} ${roh} = <b>${L}</b>`,"ok");gut2("wend")}
+  else fb(tPruef(v,L,"gleich")?"Der Term stimmt, ist aber noch nicht so kurz wie möglich.":"Fasse x-Glieder mit x-Gliedern und Zahlen mit Zahlen zusammen. Achte auf die Vorzeichen.","no")};
+ $("#nx").onclick=()=>{U2.A=neuWend(U2.st);wend()}}
+/* ===== 3 Rechteck packen (ausklammern) ===== */
+function neuPack(st){const [nx,nz]=st===0?pick([[2,2],[2,4],[2,6],[3,3],[3,6],[2,8],[3,9]]):st===1?pick([[4,8],[6,12],[4,12],[6,18],[4,4],[6,6]]):pick([[2,-6],[3,-9],[4,-8],[6,-12],[2,-4],[3,-6]]);
+ return {nx,nz,r:1,t:ppT([[nx,"x"],[nz,""]])}}
+function pack(){const A=U2.A,az=Math.abs(A.nz),neg=A.nz<0,geht=A.nx%A.r===0&&az%A.r===0;
+ let bild;if(geht)bild=reihen(A.r,A.nx/A.r,az/A.r,neg);
+ else{const px=Math.floor(A.nx/A.r),pe=Math.floor(az/A.r);bild=(px||pe?reihen(A.r,px,pe,neg):"")+`<div class="rest"><span class="lh">Rest:</span> ${xq().repeat(A.nx-px*A.r)}${e1(neg).repeat(az-pe*A.r)}</div>`}
+ $("#ub").innerHTML=`<p class="aufg">Packe die Kacheln von <b>${A.t}</b> in gleiche Reihen und klammere aus.</p>
+  <div class="regler">Reihen: <button class="knopf" data-r="-">−</button><b style="font-size:1.4rem">${A.r}</b><button class="knopf" data-r="+">+</button> <span class="lh">${geht?(A.r===1?"Eine Reihe ist noch kein Rechteck mit Faktor.":"Alle Reihen sind gleich. Das geht auf!"):"Es bleibt ein Rest. So viele Reihen gehen nicht auf."}</span></div>
+  <div class="feld" style="display:block">${bild}</div>
+  <div class="mzeile">${A.t} = ${feldTerm("p2",8)}</div>
+  <button class="knopf voll" id="pr">Prüfen</button> <button class="knopf" id="nx">Neue Aufgabe</button><div id="fb"></div>`;
+ document.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{const v=$("#p2").value;A.r=Math.max(1,Math.min(6,A.r+(b.dataset.r==="+"?1:-1)));pack();$("#p2").value=v});
+ $("#pr").onclick=()=>{const v=$("#p2").value;
+  if(A.r===1||!geht){fb(A.r===1?"Probiere mehr Reihen: Alle Reihen müssen gleich aussehen.":"Bei dieser Reihenzahl bleibt ein Rest. Probiere eine andere.","no");return}
+  if(tPruef(v,A.t,"fak")){fb(`${lob()} ${A.t} = <b>${String(v).replace(/\*/g,"·")}</b>. Die Anzahl der Reihen steht vor der Klammer.`,"ok");gut2("pack")}
+  else fb(tPruef(v,A.t,"gleich")?"Der Term stimmt, aber du sollst ausklammern: Faktor vor die Klammer.":`Du hast ${A.r} Reihen. Was liegt in einer Reihe? Das kommt in die Klammer.`,"no")};
+ $("#nx").onclick=()=>{U2.A=neuPack(U2.st);pack()}}
+/* ===== 4 Vier-Felder-Puzzle (Summe mal Summe, LH 1 und LH 2) ===== */
+function neuVier(st){let c=1,a,b;
+ if(st===0){do{a=rand(1,6);b=rand(1,6)}while(a===b)}
+ else if(st===1){do{a=-rand(1,6);b=rand(1,6)*pick([1,-1])}while(a+b===0||Math.abs(a)===Math.abs(b))}
+ else{c=2;do{a=rand(1,5)*pick([1,-1]);b=-rand(1,5)}while(2*b+a===0||Math.abs(a)===Math.abs(b)||Math.abs(a)===2)}
+ const soll={f1:[c,"x²"],f2:[c*b,"x"],f3:[a,"x"],f4:[a*b,""]};
+ const txt=([n,v])=>gT({n,v},false);const richtig=Object.values(soll).map(txt);
+ const kand=[[a+b,""],[a*b,"x"],[-a*b,""],[c,"x"],[-a,"x"],[c*b,"x²"],[a+b,"x"]].map(txt).filter(t=>!richtig.includes(t));
+ const stoer=[...new Set(kand)].sort(()=>Math.random()-.5).slice(0,2);
+ const karten=[...Object.entries(soll).map(([k,p])=>({t:txt(p),k,in:null})),...stoer.map(t=>({t,k:null,in:null}))].sort(()=>Math.random()-.5);
+ return {c,a,b,soll,karten,L:ppT([[c,"x²"],[c*b+a,"x"],[a*b,""]]),t:`(${c===1?"":c}x ${pz(a)} ${Math.abs(a)})(x ${pz(b)} ${Math.abs(b)})`}}
+function vier(){const A=U2.A,voll=["f1","f2","f3","f4"].every(k=>A.karten.some(q=>q.in===k));
+ const slot=k=>{const q=A.karten.find(q=>q.in===k);return `<div class="vf ${q?"voll":""}" data-ziel="${k}">${q?q.t.replace(/^\+ /,""):""}</div>`};
+ $("#ub").innerHTML=`<p class="aufg">Multipliziere aus: <b>${A.t}</b></p>
+  <p class="lh">Ziehe in jedes Feld das passende Produkt: Rand links mal Rand oben. Zwei Karten bleiben übrig. Diese Station ist für LH 1 und LH 2.</p>
+  <div class="vgitter"><div></div><div class="vr cx">${A.c===1?"":A.c}x</div><div class="vr cz">${gT({n:A.b,v:""},false)}</div>
+   <div class="vr cx">${A.c===1?"":A.c}x</div>${slot("f1")}${slot("f2")}
+   <div class="vr cz">${gT({n:A.a,v:""},false)}</div>${slot("f3")}${slot("f4")}</div>
+  <div class="feld">${A.karten.map((q,i)=>q.in?"":`<span class="gk ${/x/.test(q.t)?"x":"z"}" data-i="${i}">${q.t}</span>`).join("")||'<span class="lh">Alle Karten liegen.</span>'}</div>
+  ${voll?`<div class="mzeile">zusammengefasst: ${A.t} = ${feldTerm("v2",9)}</div><button class="knopf voll" id="pr">Prüfen</button>`:""} <button class="knopf" id="nx">Neue Aufgabe</button><div id="fb"></div>`;
+ document.querySelectorAll(".feld .gk").forEach(el=>ziehbar(el,z=>{const q=A.karten[+el.dataset.i];if(!z||z[0]!=="f")return;
+  if(A.karten.some(o=>o.in===z)){fb("In diesem Feld liegt schon eine Karte.","tip");return}
+  if(q.k!==z){el.classList.add("wack");setTimeout(()=>el.classList.remove("wack"),500);fb("Das passt hier nicht. Multipliziere den Rand links mit dem Rand oben und achte auf das Vorzeichen.","no");return}
+  q.in=z;vier();if(["f1","f2","f3","f4"].every(k=>A.karten.some(o=>o.in===k))){fb("🦊 Alle vier Produkte liegen richtig! Fasse jetzt zusammen.","tip");setTimeout(()=>{const r=$("#v2");r&&r.focus()},50)}}));
+ antippZiele();
+ if($("#pr"))$("#pr").onclick=()=>{const v=$("#v2").value;if(tPruef(v,A.L,"aus")){fb(`${lob()} ${A.t} = <b>${A.L}</b>`,"ok");gut2("vier")}
+  else fb(tPruef(v,A.L,"gleich")?"Der Term stimmt, aber fasse die beiden x-Glieder noch zusammen.":"Addiere die vier Felder. Die beiden x-Glieder kannst du zusammenfassen.","no")};
+ $("#nx").onclick=()=>{U2.A=neuVier(U2.st);vier()}}
+const NEU2={bauk:neuBauK,wend:neuWend,pack:neuPack,vier:neuVier},ZEIG2={bauk,wend,pack,vier};
+function gut2(s){U2.geloest[s]++;const b=document.querySelector(`.stat [data-sta="${s}"] .ok`);if(b)b.textContent="✔".repeat(Math.min(U2.geloest[s],5))}
+function ueben2(){if(!U2.A)U2.A=NEU2[U2.sta](U2.st);
+ $("#main").innerHTML=`<div class="box"><h2>Üben: Klammern auflösen</h2><div class="inner">
+  <div class="stat">${STATIONEN2.map(([k,n])=>`<button data-sta="${k}" class="${k===U2.sta?"on":""}">${n}<span class="ok">${"✔".repeat(Math.min(U2.geloest[k],5))}</span></button>`).join("")}</div>
+  <div class="sterne">${STUFE.map((s,i)=>`<button class="${i===U2.st?"on":""}" data-s="${i}">${s[0]}</button>`).join("")} <span class="lh">${STUFE[U2.st][0]} ${STUFE[U2.st][1]}</span></div>
+  <div id="ub" style="margin-top:12px"></div></div></div>`;
+ document.querySelectorAll("[data-sta]").forEach(b=>b.onclick=()=>{U2.sta=b.dataset.sta;U2.A=null;ueben2()});
+ document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{U2.st=+b.dataset.s;U2.A=null;ueben2()});
+ ZEIG2[U2.sta]()}
+function zeige(){woche===2?(reiter==="ent"?entdecken2():ueben2()):(reiter==="ent"?entdecken():ueben())}
+wochenNav();zeige();
 })();
 </script>
 <style id="tasten-style">
