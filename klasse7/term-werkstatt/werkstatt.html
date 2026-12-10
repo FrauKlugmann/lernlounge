@@ -118,7 +118,7 @@ footer{text-align:right;font-size:.85rem;color:#444;padding:10px 16px}
 <script>
 (()=>{
 const $=s=>document.querySelector(s);
-const WOCHEN=[["1","Terme mit Variablen",true],["2","Klammern auflösen",true],["3","Gleichungen mit der Waage",true],["4","Gleichungen mit Klammern",true],["5","Sachaufgaben",false]];
+const WOCHEN=[["1","Terme mit Variablen",true],["2","Klammern auflösen",true],["3","Gleichungen mit der Waage",true],["4","Gleichungen mit Klammern",true],["5","Sachaufgaben",true]];
 let woche=1;try{const h=location.hash.match(/woche([1-5])/);if(h&&WOCHEN[+h[1]-1][2])woche=+h[1]}catch(e){}
 function wochenNav(){$("#wochen").innerHTML=WOCHEN.map(w=>`<button data-w="${w[0]}" ${w[2]?(+w[0]===woche?'class="on"':""):"disabled"} title="${w[2]?"":"kommt bald"}">Woche ${w[0]}: ${w[1]}</button>`).join("");
  document.querySelectorAll("#wochen button:not([disabled])").forEach(b=>b.onclick=()=>{woche=+b.dataset.w;wochenNav();zeige();window.scrollTo(0,0)})}
@@ -833,7 +833,110 @@ function ueben4(){if(NUR1.includes(U4.sta))U4.st=2;if(!U4.A)U4.A=NEU4[U4.sta](U4
  ZEIG4[U4.sta]()}
 
 
-function zeige(){woche===4?(reiter==="ent"?entdecken4():ueben4()):woche===3?(reiter==="ent"?entdecken3():ueben3()):woche===2?(reiter==="ent"?entdecken2():ueben2()):(reiter==="ent"?entdecken():ueben())}
+/* ================= Woche 5: Sachaufgaben mit Gleichungen ================= */
+/* ---------- Entdecken ---------- */
+const RAETSEL5=[
+ {teile:[["Das Dreifache einer Zahl",["3x","x + 3","x³"],0],["vermehrt um 7,",["+ 7","· 7","− 7"],0],["ergibt 25.",["= 25","+ 25","− 25"],0]],gl:"3x + 7 = 25",x:6},
+ {teile:[["Verdoppelt man eine Zahl",["x + 2","2x","x²"],1],["und subtrahiert 9,",["+ 9","− 9","· 9"],1],["erhält man 15.",["− 15","+ 15","= 15"],2]],gl:"2x − 9 = 15",x:12},
+ {teile:[["Das Vierfache der Summe aus einer Zahl und 2",["4x + 2","4(x + 2)","x + 4 + 2"],1],["ist",["=","+","−"],0],["32.",["32","4 · 32","32x"],0]],gl:"4(x + 2) = 32",x:6},
+ {teile:[["Eine Zahl",["x","1","10"],0],["plus ihr Nachfolger",["+ x","+ (x + 1)","+ 1"],1],["ergibt 41.",["= 41","− 41","+ 41"],0]],gl:"x + (x + 1) = 41",x:20}];
+let E5={r:0,w:[null,null,null],m:{d:3,S:25,x:5},z:{u:30,a:8,ziel:5}};
+function entdecken5(){const R=RAETSEL5[E5.r],fertig=R.teile.every((t,i)=>E5.w[i]===t[2]);
+ const M=E5.m,mia=M.x+M.d,summe=M.x+mia,sk=18;
+ const Z5=E5.z,b=Z5.u/2-Z5.a,S=16,okZ=Z5.a-b===Z5.ziel;
+ $("#main").innerHTML=`
+ <div class="box"><h2>1) Übersetzen: Aus Deutsch wird Mathematisch</h2><div class="inner">
+  <p>Wähle zu jedem Satzbaustein den passenden mathematischen Baustein.</p>
+  ${R.teile.map((t,i)=>`<div class="mzeile" style="margin:8px 0"><b style="display:inline-block;min-width:16em">${t[0]}</b> ${t[1].map((o,j)=>`<button class="knopf${E5.w[i]===j?(j===t[2]?" voll":""):""}" data-e5="${i}-${j}" style="${E5.w[i]===j&&j!==t[2]?"border-color:#C62828;color:#C62828":""}">${o}</button>`).join(" ")}</div>`).join("")}
+  <div class="term">${fertig?`Gleichung: <b>${R.gl}</b> &nbsp;→&nbsp; <span class="cw">x = ${R.x}</span>`:"Gleichung: ?"}</div>
+  <button class="knopf" id="e5neu">Neues Rätsel</button>
+  <div class="fuchs"><span class="f">🦊</span><div>„Summe aus …“ heißt: erst addieren, darum kommt eine Klammer. „Ergibt“, „ist“ und „erhält man“ werden zum Gleichheitszeichen.</div></div>
+ </div></div>
+ <div class="box"><h2>2) Das Balkenmodell: Mia ist ${M.d} Jahre älter als ihr Bruder</h2><div class="inner">
+  <p>Zusammen sind beide <b>${M.S} Jahre</b> alt. Schiebe den Regler: Wie alt ist der Bruder?</p>
+  <div class="regler">Bruder: x = <input type="range" id="e5x" min="1" max="20" step="1" value="${M.x}"><b class="cx" style="min-width:2em">${M.x}</b></div>
+  <svg viewBox="0 0 640 120" width="640" style="max-width:100%">
+   <text x="0" y="32" font-size="16" font-weight="bold">Bruder</text><rect x="70" y="14" width="${M.x*sk}" height="26" fill="#BBDEFB" stroke="#1565C0" stroke-width="2"/><text x="${70+M.x*sk/2}" y="32" font-size="15" text-anchor="middle" font-weight="bold" fill="#1565C0">x</text>
+   <text x="0" y="78" font-size="16" font-weight="bold">Mia</text><rect x="70" y="60" width="${M.x*sk}" height="26" fill="#BBDEFB" stroke="#1565C0" stroke-width="2"/><text x="${70+M.x*sk/2}" y="78" font-size="15" text-anchor="middle" font-weight="bold" fill="#1565C0">x</text>
+   <rect x="${70+M.x*sk}" y="60" width="${M.d*sk}" height="26" fill="#FFE0B2" stroke="#C2410C" stroke-width="2"/><text x="${70+M.x*sk+M.d*sk/2}" y="78" font-size="15" text-anchor="middle" font-weight="bold" fill="#C2410C">${M.d}</text>
+   <text x="70" y="112" font-size="15">zusammen: ${M.x} + ${mia} = <tspan font-weight="bold" fill="${summe===M.S?"#2E7D32":"#C62828"}">${summe}</tspan> ${summe===M.S?"✓":summe<M.S?"(zu wenig)":"(zu viel)"}</text></svg>
+  <div class="term">x + (x + ${M.d}) = ${M.S} &nbsp;→&nbsp; 2x + ${M.d} = ${M.S}${summe===M.S?` &nbsp;→&nbsp; <span class="cw">x = ${M.x}</span>`:""}</div>
+  <button class="knopf" id="e5m">Neue Geschwister</button>
+  <div class="fuchs"><span class="f">🦊</span><div>Zwei gleiche blaue Balken sind 2x. Das orange Stück kommt nur einmal dazu. So siehst du die Gleichung direkt im Bild.</div></div>
+ </div></div>
+ <div class="box"><h2>3) Ein Zaun mit ${Z5.u} m: Welches Rechteck ist ${Z5.ziel} m länger als breit?</h2><div class="inner">
+  <div class="regler">Länge a = <input type="range" id="e5a" min="1" max="${Z5.u/2-1}" step="1" value="${Z5.a}"><b style="min-width:3em">${Z5.a} m</b> &nbsp; Breite b = <b>${b} m</b></div>
+  <svg viewBox="0 0 ${Z5.u/2*S+120} ${Z5.u/2*S/2+70}" width="${Z5.u/2*S+120}" style="max-width:100%"><rect x="20" y="16" width="${Z5.a*S}" height="${b*S}" fill="${okZ?"#C8E6C9":"#F3E5F5"}" stroke="${okZ?"#2E7D32":"#6A1B9A"}" stroke-width="3"/>
+   <text x="${20+Z5.a*S/2}" y="${16+b*S+22}" text-anchor="middle" font-size="16" font-weight="bold">a = ${Z5.a} m</text><text x="${28+Z5.a*S}" y="${16+b*S/2+5}" font-size="16" font-weight="bold">b = ${b} m</text></svg>
+  <div class="term">u = 2 · (${Z5.a} + ${b}) = ${Z5.u} m &nbsp; ${okZ?`<span class="cw">Gefunden! a ist ${Z5.ziel} m länger als b.</span>`:`Unterschied a − b = ${Z5.a-b} m`}</div>
+  ${okZ?`<div class="term">Mit Gleichung: Breite x, Länge x + ${Z5.ziel}: 2 · (x + ${Z5.ziel} + x) = ${Z5.u} → 4x + ${2*Z5.ziel} = ${Z5.u} → <span class="cw">x = ${b}</span></div>`:""}
+  <button class="knopf" id="e5z">Neuer Zaun</button>
+  <div class="fuchs"><span class="f">🦊</span><div>Der Umfang bleibt immer gleich. Wird a länger, wird b kürzer. Mit einer Gleichung findest du das gesuchte Rechteck ohne Ausprobieren.</div></div>
+ </div></div>`;
+ document.querySelectorAll("[data-e5]").forEach(bt=>bt.onclick=()=>{const [i,j]=bt.dataset.e5.split("-").map(Number);E5.w[i]=j;entdecken5()});
+ $("#e5neu").onclick=()=>{E5.r=(E5.r+1)%RAETSEL5.length;E5.w=[null,null,null];entdecken5()};
+ $("#e5x").oninput=e=>{E5.m.x=+e.target.value;entdecken5();$("#e5x").focus()};
+ $("#e5m").onclick=()=>{const d=rand(2,7),x=rand(5,14);E5.m={d,S:2*x+d,x:1};entdecken5()};
+ $("#e5a").oninput=e=>{E5.z.a=+e.target.value;entdecken5();$("#e5a").focus()};
+ $("#e5z").onclick=()=>{const ziel=pick([2,4,6]),b0=rand(2,8),u=2*(2*b0+ziel);E5.z={u,a:1,ziel};entdecken5()};
+}
+/* ---------- Üben Woche 5: drei Stationen ---------- */
+const STATIONEN5=[["zr","🧩 Zahlenrätsel"],["all","🛒 Alltag"],["fig","📐 Figuren"]];
+let U5={st:0,sta:"zr",geloest:{zr:0,all:0,fig:0},A:null};
+const gut5=s=>{U5.geloest[s]++;const b=document.querySelector(`.stat [data-sta="${s}"] .ok`);if(b)b.textContent="✔".repeat(Math.min(U5.geloest[s],5))};
+const VF5={2:"Doppelte",3:"Dreifache",4:"Vierfache",5:"Fünffache",6:"Sechsfache"};
+function neuZr(st){const x=rand(2,12);
+ if(st===0){const a=rand(2,6),b=rand(1,12),c=a*x+b;return {t:`Das ${VF5[a]} einer Zahl, vermehrt um ${b}, ergibt ${c}.`,opts:shuffle5([`${a}x + ${b} = ${c}`,`${a}(x + ${b}) = ${c}`,`${b}x + ${a} = ${c}`]),ok:`${a}x + ${b} = ${c}`,x}}
+ if(st===1){const a=rand(2,5),b=rand(1,8),c=a*(x+b);return {t:`Das ${VF5[a]} der Summe aus einer Zahl und ${b} ergibt ${c}.`,opts:shuffle5([`${a}(x + ${b}) = ${c}`,`${a}x + ${b} = ${c}`,`x + ${a} + ${b} = ${c}`]),ok:`${a}(x + ${b}) = ${c}`,x}}
+ const a=rand(4,7),c=rand(1,a-2),b=rand(1,10),d=(a-c)*x-b;if(d<1)return neuZr(st);
+ return {t:`Subtrahiert man vom ${VF5[a]}n einer Zahl ${b}, erhält man das ${VF5[c]||"Einfache"} der Zahl, vermehrt um ${d}.`.replace("das Einfache der Zahl","die Zahl"),opts:shuffle5([`${a}x − ${b} = ${c===1?"":c}x + ${d}`,`${a}(x − ${b}) = ${c===1?"":c}x + ${d}`,`${b} − ${a}x = ${c===1?"":c}x + ${d}`]),ok:`${a}x − ${b} = ${c===1?"":c}x + ${d}`,x}}
+function shuffle5(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function zr(){const A=U5.A;
+ $("#ub").innerHTML=`<p class="aufg">${A.t}</p>
+  <div class="mzeile">Gleichung: ${A.opts.map((o,j)=>`<button class="knopf${A.w===j?" voll":""}" data-zo="${j}">${o}</button>`).join(" ")}</div>
+  <div class="mzeile">x = ${IN("z1")}</div>
+  <button class="knopf voll" id="pr">Prüfen</button> <button class="knopf" id="nx">Neue Aufgabe</button><div id="fb"></div>`;
+ document.querySelectorAll("[data-zo]").forEach(b=>b.onclick=()=>{A.w=+b.dataset.zo;const v=$("#z1").value;zr();$("#z1").value=v});
+ $("#pr").onclick=()=>{if(A.w==null){fb("Wähle zuerst die passende Gleichung.","no");return}
+  if(A.opts[A.w]!==A.ok){fb("Diese Gleichung passt nicht. Übersetze Satzbaustein für Satzbaustein. Bei „Summe aus …“ brauchst du eine Klammer.","no");return}
+  if(zv($("#z1").value)!==A.x){fb("Die Gleichung stimmt! Jetzt lösen: sortieren, zusammenfassen, dividieren.","no");return}
+  fb(`${lob()} ${A.ok} → x = ${A.x}`,"ok");gut5("zr")};
+ $("#nx").onclick=()=>{U5.A=neuZr(U5.st);zr()}}
+function neuAll(st){
+ if(st===0){const n=rand(3,6),p=pick([2,3,4,5]),e=pick([1,2,3]),T=n*p+e,w=pick(["Mia","Ben","Lea","Tom"]);
+  return {t:`${w} kauft ${n} gleiche Comics und eine Tüte Chips für ${e} €. ${w} zahlt ${T} €. Wie teuer ist ein Comic?`,ein:"€",x:p,tipp:`x ist der Preis eines Comics. ${n}x + ${e} = ${T}.`}}
+ if(st===1){const p1=rand(1,3),p2=p1+rand(1,3),x=rand(3,12),g2=rand(0,10),g1=g2+(p2-p1)*x;
+  return {t:`Kletterhalle: Tarif A kostet ${g1} € im Jahr und ${p1} € pro Besuch. Tarif B kostet ${g2} € im Jahr und ${p2} € pro Besuch. Bei wie vielen Besuchen kosten beide gleich viel?`,ein:"Besuche",x,tipp:`${g1} + ${p1}x = ${g2} + ${p2}x. Bringe x auf eine Seite.`}}
+ const j=rand(2,6),x=2*j;return {t:`Eine Mutter ist heute 4-mal so alt wie ihr Sohn. In ${j} Jahren ist sie nur noch 3-mal so alt. Wie alt ist der Sohn heute?`,ein:"Jahre",x,tipp:`4x + ${j} = 3(x + ${j}). Löse zuerst die Klammer auf.`}}
+function all5(){const A=U5.A;
+ $("#ub").innerHTML=`<p class="aufg">${A.t}</p>
+  <div class="mzeile">Ergebnis: ${IN("a1",4)} ${A.ein}</div><p class="lh">Stelle die Gleichung im Hefter auf und löse sie. Mache die Probe am Text.</p>
+  <button class="knopf voll" id="pr">Prüfen</button> <button class="knopf" id="tp">Tipp</button> <button class="knopf" id="nx">Neue Aufgabe</button><div id="fb"></div>`;
+ $("#pr").onclick=()=>{if(zv($("#a1").value)!==A.x){fb("Noch nicht. Hole dir einen Tipp oder prüfe dein Ergebnis am Text.","no");return}fb(`${lob()} Das Ergebnis ist ${A.x} ${A.ein}.`,"ok");gut5("all")};
+ $("#tp").onclick=()=>fb("Tipp: "+A.tipp,"tip");
+ $("#nx").onclick=()=>{U5.A=neuAll(U5.st);all5()}}
+function neuFig(st){
+ if(st===0){const a=rand(3,9),b=rand(2,10);return pick([{t:`Ein Rechteck hat den Flächeninhalt ${a*b} cm². Die Seite a ist ${a} cm lang. Wie lang ist b?`,x:b,gl:`${a}b = ${a*b}`},{t:`Ein Rechteck hat den Umfang ${2*(a+b)} cm. Die Seite a ist ${a} cm lang. Wie lang ist b?`,x:b,gl:`2 · (${a} + b) = ${2*(a+b)}`}])}
+ if(st===1){const d=rand(2,8),x=rand(3,12),u=2*(2*x+d);return {t:`Ein Rechteck ist ${d} cm länger als breit. Sein Umfang beträgt ${u} cm. Wie breit ist es?`,x,gl:`2 · (x + ${d} + x) = ${u}`}}
+ const p=rand(1,4),q=p+rand(1,4),x=rand(q+1,q+8),u=3*x+p+q;return {t:`In einem Dreieck ist b ${p} cm länger als a und c ${q} cm länger als a. Der Umfang beträgt ${u} cm. Wie lang ist a?`,x,gl:`x + (x + ${p}) + (x + ${q}) = ${u}`}}
+function fig(){const A=U5.A;
+ $("#ub").innerHTML=`<p class="aufg">${A.t}</p>
+  <div class="mzeile">Ergebnis: ${IN("f1",4)} cm</div><p class="lh">Formel hinschreiben, einsetzen, Gleichung lösen.</p>
+  <button class="knopf voll" id="pr">Prüfen</button> <button class="knopf" id="tp">Tipp</button> <button class="knopf" id="nx">Neue Aufgabe</button><div id="fb"></div>`;
+ $("#pr").onclick=()=>{if(zv($("#f1").value)!==A.x){fb("Noch nicht. Hole dir einen Tipp.","no");return}fb(`${lob()} ${A.gl} → ${A.x} cm`,"ok");gut5("fig")};
+ $("#tp").onclick=()=>fb("Tipp: Die Gleichung heißt "+A.gl+".","tip");
+ $("#nx").onclick=()=>{U5.A=neuFig(U5.st);fig()}}
+const NEU5={zr:neuZr,all:neuAll,fig:neuFig},ZEIG5={zr,all:all5,fig};
+function ueben5(){if(!U5.A)U5.A=NEU5[U5.sta](U5.st);
+ $("#main").innerHTML=`<div class="box"><h2>Üben: Sachaufgaben mit Gleichungen</h2><div class="inner">
+  <div class="stat">${STATIONEN5.map(([k,n])=>`<button data-sta="${k}" class="${k===U5.sta?"on":""}">${n}<span class="ok">${"✔".repeat(Math.min(U5.geloest[k],5))}</span></button>`).join("")}</div>
+  <div class="sterne">${STUFE.map((s,i)=>`<button class="${i===U5.st?"on":""}" data-s="${i}">${s[0]}</button>`).join("")} <span class="lh">${STUFE[U5.st][0]} ${STUFE[U5.st][1]}</span></div>
+  <div id="ub" style="margin-top:12px"></div></div></div>`;
+ document.querySelectorAll("[data-sta]").forEach(b=>b.onclick=()=>{U5.sta=b.dataset.sta;U5.A=null;ueben5()});
+ document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{U5.st=+b.dataset.s;U5.A=null;ueben5()});
+ ZEIG5[U5.sta]()}
+
+function zeige(){woche===5?(reiter==="ent"?entdecken5():ueben5()):woche===4?(reiter==="ent"?entdecken4():ueben4()):woche===3?(reiter==="ent"?entdecken3():ueben3()):woche===2?(reiter==="ent"?entdecken2():ueben2()):(reiter==="ent"?entdecken():ueben())}
 wochenNav();zeige();
 })();
 </script>
