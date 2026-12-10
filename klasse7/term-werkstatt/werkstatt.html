@@ -104,6 +104,7 @@ footer{text-align:right;font-size:.85rem;color:#444;padding:10px 16px}
 .ltab{border-collapse:collapse;margin:8px 0;font-size:1.2rem}.ltab th,.ltab td{border:1.5px solid #333;padding:6px 14px;text-align:center}.ltab th{background:var(--tl)}
 .glz3{border-collapse:collapse;font-size:1.5rem;font-weight:bold;margin:8px 0}.glz3 td{padding:3px 6px}.glz3 .gl{text-align:right}.glz3 .gh{color:#555;font-size:1.15rem;padding-left:16px}
 .knopf:disabled{opacity:.4;cursor:default}
+.rechner{margin:10px 0 4px;font-size:1.1rem}.rzeile{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap;margin-left:8px}.opb{font:inherit;font-weight:bold;font-size:1.3rem;width:46px;height:46px;border:0;border-radius:10px;background:#1F4E8C;color:#fff;cursor:pointer}.opb:active{transform:scale(.95)}.rin{font:inherit;font-size:1.3rem;width:5.5em;height:46px;text-align:center;border:2px solid #111;border-radius:10px}
 .beutel{display:inline-flex;flex-wrap:wrap;gap:2px;align-items:flex-end;border:2.5px dashed #7a5200;border-radius:10px 10px 14px 14px;padding:3px;background:#fff7e6}
 </style>
 </head>
@@ -521,8 +522,20 @@ const logH=log=>`<table class="glz3">${log.map(r=>`<tr><td class="gl">${r[0]}</t
 /* ---------- Entdecken Woche 3 ---------- */
 const E3A=[{L:{x:1,z:3},R:{x:0,z:8},x:5},{L:{x:3,z:2},R:{x:0,z:14},x:4},{L:{x:2,z:5},R:{x:0,z:11},x:3}];
 const E3B=[{L:{x:3,z:5},R:{x:1,z:13},x:4},{L:{x:2,z:3},R:{x:0,z:11},x:4},{L:{x:4,z:1},R:{x:2,z:9},x:4}];
+/* Rechner „Auf beiden Seiten rechnen“: Rechenzeichen wählen, Zahl oder x-Glied eingeben */
+function rechnerH(id){return `<div class="rechner"><b>Rechne auf beiden Seiten:</b> <span class="rzeile">${["+","−","·","÷"].map(o=>`<button type="button" class="opb" data-rop="${id}" data-o="${o}">${o}</button>`).join("")}<input class="rin" id="${id}" inputmode="text" autocomplete="off" placeholder="z. B. 2"> <span class="lh">(auf <b>beiden Seiten</b>)</span></span></div>`}
+function rechneBeide(S,o,txt){const t=String(txt).trim().replace(/\s/g,"").replace("−","-");let a=0,b=0;
+ let m=t.match(/^(\d*)x$/);if(m)a=m[1]===""?1:+m[1];else if(/^\d+$/.test(t))b=+t;else return {msg:"Gib eine Zahl (z. B. 2) oder ein x-Glied (z. B. x oder 2x) ein."};
+ if(a+b===0)return {msg:"Mit 0 ändert sich nichts. Gib eine andere Zahl ein."};
+ const L=S.L,R=S.R,zeig=a?(a===1?"x":a+"x"):b;
+ if(o==="+"){if(L.x+a>8||R.x+a>8||L.z+b>20||R.z+b>20)return {msg:"So viel passt nicht mehr auf die Waage."};L.x+=a;R.x+=a;L.z+=b;R.z+=b;return {h:"| + "+zeig}}
+ if(o==="−"){if(L.x<a||R.x<a||L.z<b||R.z<b)return {msg:"So viel liegt nicht auf beiden Seiten. Du kannst nur wegnehmen, was links UND rechts liegt."};L.x-=a;R.x-=a;L.z-=b;R.z-=b;return {h:"| − "+zeig}}
+ if(a)return {msg:"Mal und geteilt gehen hier nur mit einer Zahl."};
+ if(o==="·"){if((L.x+R.x)*b>16||(L.z+R.z)*b>40)return {msg:"So viel passt nicht mehr auf die Waage."};L.x*=b;R.x*=b;L.z*=b;R.z*=b;return {h:"| · "+b}}
+ if([L.x,L.z,R.x,R.z].some(v=>v%b))return {msg:`Nicht alles auf der Waage lässt sich in ${b} gleiche Teile aufteilen. Nimm erst etwas weg.`};
+ L.x/=b;R.x/=b;L.z/=b;R.z/=b;return {h:"| : "+b}}
 let E3={a:0,g:2,b:0,S:null,log:[],nur:false,zs:0};
-function e3Start(){const B=E3B[E3.b];E3.S={L:{...B.L},R:{...B.R}};E3.log=[gZ(B.L,B.R)];E3.nur=false}
+function e3Start(){const B=E3B[E3.b];E3.S={L:{...B.L},R:{...B.R}};E3.log=[gZ(B.L,B.R)];E3.nur=false;E3.msg=""}
 function entdecken3(){if(!E3.S)e3Start();
  const A=E3A[E3.a],B=E3B[E3.b],S=E3.S;
  const fertig=S.L.x===1&&S.L.z===0&&S.R.x===0;
@@ -538,9 +551,9 @@ function entdecken3(){if(!E3.S)e3Start();
  <div class="box"><h2>2) Auf beiden Seiten dasselbe wegnehmen</h2><div class="inner">
   <div class="regler">Gleichung: ${E3B.map((e,i)=>`<button class="knopf ${i===E3.b?"voll":""}" data-eb="${i}">${gTerm(e.L)} = ${gTerm(e.R)}</button>`).join("")}</div>
   ${waageW(S.L,S.R,B.x)}
-  <div style="margin:6px 0"><button class="knopf voll" data-op="x" ${S.R.x>0?"":"disabled"}>beide Seiten: − x</button><button class="knopf voll" data-op="z" ${S.L.z>0&&S.R.z>0?"":"disabled"}>beide Seiten: − 1</button><button class="knopf voll" data-op="d" ${teilbar?"":"disabled"}>beide Seiten: : ${S.L.x}</button><button class="knopf" data-op="nur" ${S.L.z>0?"":"disabled"}>nur links: − 1</button><button class="knopf" data-op="neu">Von vorn</button></div>
+  ${rechnerH("r3")}<div style="margin:6px 0"><button class="knopf" data-op="nur" ${S.L.z>0?"":"disabled"}>nur links: − 1</button><button class="knopf" data-op="neu">Von vorn</button></div>
   ${logT(E3.log)}
-  <div class="fuchs"><span class="f">🦊</span><div>${E3.nur?"<b>Oh!</b> Nur links wegnehmen bringt die Waage aus dem Gleichgewicht. Das ist <b>nicht</b> erlaubt. Tippe auf „Von vorn“.":fertig?`<b>Geschafft!</b> x steht allein auf der linken Seite: <b class="cw">x = ${S.R.z}</b>. Du hast sortiert (alle x nach links, alle Zahlen nach rechts), zusammengefasst und dividiert.`:"Nimm auf <b>beiden</b> Seiten gleich viel weg, bis links nur noch Päckchen liegen und rechts nur noch Gewichte. Dann teilst du durch die Anzahl der Päckchen."}</div></div>
+  <div class="fuchs"><span class="f">🦊</span><div>${E3.msg?E3.msg:E3.nur?"<b>Oh!</b> Nur links wegnehmen bringt die Waage aus dem Gleichgewicht. Das ist <b>nicht</b> erlaubt. Tippe auf „Von vorn“.":fertig?`<b>Geschafft!</b> x steht allein auf der linken Seite: <b class="cw">x = ${S.R.z}</b>. Du hast sortiert (alle x nach links, alle Zahlen nach rechts), zusammengefasst und dividiert.`:"Nimm auf <b>beiden</b> Seiten gleich viel weg, bis links nur noch Päckchen liegen und rechts nur noch Gewichte. Dann teilst du durch die Anzahl der Päckchen."}</div></div>
  </div></div>
  <div class="box"><h2>3) Lösung gefunden – aber ist sie erlaubt?</h2><div class="inner">
   ${(()=>{const Z3=[["2x = 7","3,5"],["x + 9 = 4","−5"],["3x = 12","4"],["x + 4 = 4","0"],["4x = 2","0,5"],["x + 8 = 2","−6"]][E3.zs];
@@ -556,11 +569,10 @@ function entdecken3(){if(!E3.S)e3Start();
  document.querySelectorAll("[data-op]").forEach(b=>b.onclick=()=>{const o=b.dataset.op;
   if(o==="neu"){e3Start();entdecken3();return}
   if(E3.nur)return;
-  if(o==="x"){S.L.x--;S.R.x--;E3.log.push(gZ(S.L,S.R,"| − x"))}
-  if(o==="z"){S.L.z--;S.R.z--;E3.log.push(gZ(S.L,S.R,"| − 1"))}
-  if(o==="d"){const n=S.L.x;S.L.x=1;S.R.z=S.R.z/n;E3.log.push(gZ(S.L,S.R,"| : "+n))}
-  if(o==="nur"){S.L.z--;E3.nur=true}
+  E3.msg="";if(o==="nur"){S.L.z--;E3.nur=true}
   entdecken3()});
+ document.querySelectorAll('[data-rop="r3"]').forEach(b=>b.onclick=()=>{if(E3.nur)return;const r=rechneBeide(S,b.dataset.o,$("#r3").value);
+  E3.msg=r.msg?"<b>Hoppla:</b> "+r.msg:"";if(r.h)E3.log.push(gZ(S.L,S.R,r.h));entdecken3()});
  $("#zs").onclick=()=>{E3.zs=(E3.zs+1)%6;entdecken3()};
 }
 /* ---------- Üben Woche 3: vier Stationen zum Anfassen ---------- */
@@ -679,7 +691,7 @@ const E4A=[{k:2,b:3,R:14,x:4},{k:3,b:1,R:15,x:4},{k:2,b:4,R:16,x:4}];
 const E4B=[{a:2,b:3,c:4},{a:1,b:5,c:7},{a:3,b:2,c:7}];
 const E4C=[{L:{x:2,z:6},R:{x:2,z:6},t:"2(x + 3) = 2x + 6",art:2},{L:{x:1,z:4},R:{x:1,z:9},t:"x + 4 = x + 9",art:0},{L:{x:2,z:1},R:{x:1,z:5},t:"2x + 1 = x + 5",art:1}];
 let E4={a:0,offen:false,S:null,log:[],b:0,weg:false,c:0,g:0,treffer:[]};
-function e4Start(){const A=E4A[E4.a];E4.offen=false;E4.S={L:{x:A.k,z:A.k*A.b},R:{x:0,z:A.R}};E4.log=[[`<span class="cx">${A.k}(x + ${A.b})</span>`,`<span class="cz">${A.R}</span>`,""]]}
+function e4Start(){const A=E4A[E4.a];E4.offen=false;E4.msg="";E4.S={L:{x:A.k,z:A.k*A.b},R:{x:0,z:A.R}};E4.log=[[`<span class="cx">${A.k}(x + ${A.b})</span>`,`<span class="cz">${A.R}</span>`,""]]}
 function entdecken4(){if(!E4.S)e4Start();
  const A=E4A[E4.a],S=E4.S,B=E4B[E4.b],C=E4C[E4.c];
  const fertig=E4.offen&&S.L.x===1&&S.L.z===0;const teilbar=E4.offen&&S.L.x>1&&S.L.z===0&&S.R.z%S.L.x===0;
@@ -690,9 +702,9 @@ function entdecken4(){if(!E4.S)e4Start();
   <div class="regler">Gleichung: ${E4A.map((e,i)=>`<button class="knopf ${i===E4.a?"voll":""}" data-e4a="${i}">${e.k}(x + ${e.b}) = ${e.R}</button>`).join("")}</div>
   <p class="lh">Jeder Beutel enthält ein Päckchen x und ${A.b} Gewichte. ${A.k} Beutel sind ${A.k}(x + ${A.b}).</p>
   ${E4.offen?waageW(S.L,S.R,A.x):waageB(A.k,A.b,A.R,A.x)}
-  <div style="margin:6px 0"><button class="knopf voll" data-o4="auf" ${E4.offen?"disabled":""}>🎒 Beutel öffnen</button><button class="knopf voll" data-o4="z" ${E4.offen&&S.L.z>0?"":"disabled"}>beide Seiten: − 1</button><button class="knopf voll" data-o4="d" ${teilbar?"":"disabled"}>beide Seiten: : ${S.L.x}</button><button class="knopf" data-o4="neu">Von vorn</button></div>
+  <div style="margin:6px 0"><button class="knopf voll" data-o4="auf" ${E4.offen?"disabled":""}>🎒 Beutel öffnen</button><button class="knopf" data-o4="neu">Von vorn</button></div>${E4.offen?rechnerH("r4"):""}
   ${logH(E4.log)}
-  <div class="fuchs"><span class="f">🦊</span><div>${!E4.offen?`Öffne die Beutel! In jedem Beutel steckt x + ${A.b}. Darum gilt die ${A.k} für <b>beide</b> Teile in der Klammer.`:fertig?`<b>Geschafft!</b> <b class="cw">x = ${S.R.z}</b>. Erst die Klammer auflösen, dann wie immer lösen.`:`Aus ${A.k}(x + ${A.b}) wurde ${A.k}x + ${A.k*A.b}. Jetzt nimmst du auf beiden Seiten Gewichte weg.`}</div></div>
+  <div class="fuchs"><span class="f">🦊</span><div>${E4.msg?E4.msg:!E4.offen?`Öffne die Beutel! In jedem Beutel steckt x + ${A.b}. Darum gilt die ${A.k} für <b>beide</b> Teile in der Klammer.`:fertig?`<b>Geschafft!</b> <b class="cw">x = ${S.R.z}</b>. Erst die Klammer auflösen, dann wie immer lösen.`:`Aus ${A.k}(x + ${A.b}) wurde ${A.k}x + ${A.k*A.b}. Jetzt nimmst du auf beiden Seiten Gewichte weg.`}</div></div>
  </div></div>
  <div class="box"><h2>2) Summe mal Summe: Das Quadrat x² hebt sich weg <span class="lh">(LH 1)</span></h2><div class="inner">
   <div class="regler">Gleichung: ${E4B.map((e,i)=>`<button class="knopf ${i===E4.b?"voll":""}" data-e4b="${i}">(x + ${e.a})(x + ${e.b}) = x(x + ${e.c})</button>`).join("")}</div>
@@ -715,9 +727,9 @@ function entdecken4(){if(!E4.S)e4Start();
   if(o==="neu"){e4Start();entdecken4();return}
   const L=E4.log;
   if(o==="auf"){E4.offen=true;L[L.length-1][2]="Klammer auflösen";L.push(gZ(S.L,S.R))}
-  if(o==="z"){S.L.z--;S.R.z--;L[L.length-1][2]="| − 1";L.push(gZ(S.L,S.R))}
-  if(o==="d"){const n=S.L.x;S.L.x=1;S.R.z=S.R.z/n;L[L.length-1][2]="| : "+n;L.push(gZ(S.L,S.R))}
   entdecken4()});
+ document.querySelectorAll('[data-rop="r4"]').forEach(b=>b.onclick=()=>{const r=rechneBeide(S,b.dataset.o,$("#r4").value);E4.msg=r.msg?"<b>Hoppla:</b> "+r.msg:"";
+  if(r.h){E4.log[E4.log.length-1][2]=r.h;E4.log.push(gZ(S.L,S.R))}entdecken4()});
  document.querySelectorAll("[data-e4b]").forEach(b=>b.onclick=()=>{E4.b=+b.dataset.e4b;E4.weg=false;entdecken4()});
  $("#xweg").onclick=()=>{E4.weg=!E4.weg;entdecken4()};
  document.querySelectorAll("[data-e4c]").forEach(b=>b.onclick=()=>{E4.c=+b.dataset.e4c;E4.treffer=[];E4.g=0;entdecken4()});
