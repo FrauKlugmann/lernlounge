@@ -203,7 +203,7 @@ function tPruef(ein,soll,modus){const a=tNorm(ein),b=tNorm(soll);if(!a)return fa
 /* ---------- Üben: vier Stationen zum Anfassen ---------- */
 const VIEL={2:"Doppelte",3:"Dreifache",4:"Vierfache",5:"Fünffache",6:"Sechsfache"};
 const STUFE=[["★","für alle"],["★★","für LH 1 und LH 2"],["★★★","für LH 1"]];
-const STATIONEN=[["bau","🧱 Term bauen"],["masch","🎯 Einsetzen"],["auf","🧹 Aufräumen"],["recht","📐 Rechteck-Baustelle"]];
+const STATIONEN=[["bau","🧱 Term bauen"],["masch","🎯 Einsetzen"],["auf","🧹 Sortieren"],["recht","📐 Rechteck-Baustelle"]];
 window.__ws={get U(){return U}};
 let U={st:0,sta:"bau",geloest:{bau:0,masch:0,auf:0,recht:0},A:null};
 const fb=(h,k)=>{$("#fb").innerHTML=`<div class="fb ${k||"tip"}">${h}</div>`};
@@ -290,7 +290,7 @@ function auf(){const A=U.A,offen=A.L.filter(g=>!g.in);
  const roh=A.L.map((g,i)=>i===0?glS(g.n,g.v==="z"?"":g.v):gl(g.n,g.v==="z"?"":g.v)).join(" ");
  const bin=(v,titel)=>{const G=A.L.filter(g=>g.in===v);return `<div class="bin ${v}" data-ziel="${v}"><h4>${titel}</h4><div class="inh">${G.map(g=>`<span class="gk ${v}">${gl(g.n,v==="z"?"":v)}</span>`).join("")}</div>
   ${offen.length===0&&G.length?`<div class="sum">zusammen: <input class="term" data-sum="${v}" placeholder="${v==="z"?"Zahl":"…"+v}"></div>`:""}</div>`};
- $("#ub").innerHTML=`<p class="aufg">Räume den Term auf: <b>${roh}</b></p>
+ $("#ub").innerHTML=`<p class="aufg">Erst sortieren, dann zusammenfassen. Term: <b>${roh}</b></p>
   <p class="lh">Ziehe jedes Glied in die passende Kiste. Das Rechenzeichen davor gehört zum Glied!</p>
   <div class="feld">${offen.length?A.L.map((g,i)=>g.in?"":`<span class="gk ${g.v}" data-i="${i}">${gl(g.n,g.v==="z"?"":g.v)}</span>`).join(""):'<span class="lh">Alles aufgeräumt! Fasse jetzt in jeder Kiste zusammen.</span>'}</div>
   <div class="bins">${bin("x","x-Glieder")}${A.y?bin("y","y-Glieder"):""}${bin("z","Zahlen")}</div>
@@ -462,7 +462,7 @@ function pack(){const A=U2.A,az=Math.abs(A.nz),neg=A.nz<0,geht=A.nx%A.r===0&&az%
   <div class="feld" style="display:block">${bild}</div>
   <div class="mzeile">${A.t} = ${feldTerm("p2",8)}</div>
   <button class="knopf voll" id="pr">Prüfen</button> <button class="knopf" id="nx">Neue Aufgabe</button><div id="fb"></div>`;
- document.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{const v=$("#p2").value;A.r=Math.max(1,Math.min(6,A.r+(b.dataset.r==="+"?1:-1)));pack();$("#p2").value=v});
+ document.querySelectorAll("#ub [data-r]").forEach(b=>b.onclick=()=>{const v=$("#p2").value;A.r=Math.max(1,Math.min(6,A.r+(b.dataset.r==="+"?1:-1)));pack();$("#p2").value=v});
  $("#pr").onclick=()=>{const v=$("#p2").value;
   if(A.r===1||!geht){fb(A.r===1?"Probiere mehr Reihen: Alle Reihen müssen gleich aussehen.":"Bei dieser Reihenzahl bleibt ein Rest. Probiere eine andere.","no");return}
   if(tPruef(v,A.t,"fak")){fb(`${lob()} ${A.t} = <b>${String(v).replace(/\*/g,"·")}</b>. Die Anzahl der Reihen steht vor der Klammer.`,"ok");gut2("pack")}
