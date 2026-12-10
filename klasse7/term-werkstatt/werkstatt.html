@@ -69,6 +69,7 @@ footer{text-align:right;font-size:.85rem;color:#444;padding:10px 16px}
 .bin .inh{display:flex;flex-wrap:wrap;gap:6px;min-height:60px}
 .bin.x{border-color:var(--x);background:#eef4fc}.bin.y{border-color:var(--y);background:#f6eefa}.bin.z{border-color:var(--z);background:#fdf1ea}
 .bin.ueber{outline:4px solid #E9B72B}
+.menge{border:3px dashed;border-radius:18px;padding:10px 12px 12px;margin-top:10px;display:flex;flex-direction:column;gap:8px}.menge h4{margin:0;font-size:1.05rem}.menge .lh{font-weight:normal;margin-left:6px}.menge .inh{display:flex;flex-wrap:wrap;gap:6px;min-height:58px}.mq{border-color:var(--z);background:#fdf1ea}.mz{border-color:var(--y);background:#f6eefa}.mn{border-color:var(--x);background:#eef4fc;min-height:110px}.menge.ueber{outline:4px solid #E9B72B}.bru{display:inline-flex;flex-direction:column;align-items:center;line-height:1.05;font-size:.85em;vertical-align:middle}.bru span:first-child{border-bottom:2px solid currentColor;padding:0 3px}
 .bin .sum{display:flex;align-items:center;gap:6px;font-weight:bold}
 .bin .sum input{font:inherit;font-size:1.1rem;font-weight:bold;width:6.5em;padding:6px;border:2px solid #999;border-radius:8px;text-align:center}
 .wack{animation:wack .45s}@keyframes wack{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
@@ -222,7 +223,7 @@ function ziehbar(el,drop){el.classList.add("zk");
    el.classList.remove("zieh");const z=ziel(ev.clientX,ev.clientY);Object.assign(el.style,{position:"",left:"",top:"",zIndex:"",margin:""});drop(z?z.dataset.ziel:null,el)};
   el.addEventListener("pointermove",mv);el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up)});
  el._drop=drop}
-function ziel(x,y){return [...document.querySelectorAll("[data-ziel]")].find(z=>{const r=z.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom})||null}
+function ziel(x,y){return [...document.querySelectorAll("[data-ziel]")].reverse().find(z=>{const r=z.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom})||null}
 function antippZiele(){document.querySelectorAll("[data-ziel]").forEach(z=>z.addEventListener("click",e=>{if(!gewaehlt||e.target.closest(".zk"))return;const g=gewaehlt;gewaehlt=null;g.style.outline="";g._drop(z.dataset.ziel,g)}))}
 
 /* ===== 1 Term bauen ===== */
@@ -653,16 +654,23 @@ function umf(){const A=U3.A,S=A.S,fertig=S.L.x===1&&S.L.z===0&&S.R.x===0;
   if(S.L.x===1&&S.L.z===0&&S.R.x===0){fb(`${lob()} x = ${A.x}. Die Gleichheitszeichen stehen genau untereinander.`,"ok");gut3("umf")}else fb("🦊 Richtig! Weiter so.","tip")});
  $("#nx").onclick=()=>{U3.A=neuUmf(U3.st);umf()}}
 /* ===== 4 Zahlen einsortieren (Grundbereich) ===== */
-function neuSort(st){const P=[["3","N"],["0","N"],["12","N"],["−4","Z"],["−1","Z"],["2,5","Q"],["0,5","Q"],["−7","Z"],["−1,5","Q"],["8","N"]];
- const k=st===0?P.filter(p=>p[1]!=="Z"):P;return {karten:k.slice().sort(()=>Math.random()-.5).slice(0,st===0?5:st===1?6:7).map(([t,b])=>({t,b,in:null})),gl:null}}
+function neuSort(st){const P={N:["3","0","12","8","5","1"],Z:["−4","−1","−7","−2","−10"],Q:["2,5","0,5","−1,5","1/2","−0,25","3,2"]};
+ const n=st===0?[2,1,2]:st===1?[2,2,2]:[2,2,3],mix=a=>a.slice().sort(()=>Math.random()-.5);
+ const k=[...mix(P.N).slice(0,n[0]).map(t=>[t,"N"]),...mix(P.Z).slice(0,n[1]).map(t=>[t,"Z"]),...mix(P.Q).slice(0,n[2]).map(t=>[t,"Q"])];
+ return {karten:mix(k).map(([t,b])=>({t:t.includes("/")?bruchH(t):t,b,in:null})),gl:null}}
+function bruchH(t){const [z,n]=t.split("/");return `<span class="bru"><span>${z}</span><span>${n}</span></span>`}
 function sort3(){const A=U3.A,rest=A.karten.filter(q=>!q.in);
- const bin=(b,n,t)=>`<div class="bin ${b==="N"?"x":b==="Z"?"y":"z"}" data-ziel="${b}"><h4>${n}</h4><div class="lh">${t}</div><div class="inh">${A.karten.filter(q=>q.in===b).map(q=>`<span class="gk z">${q.t}</span>`).join("")}</div></div>`;
+ const inh=b=>`<div class="inh">${A.karten.filter(q=>q.in===b).map(q=>`<span class="gk z">${q.t}</span>`).join("")}</div>`;
  $("#ub").innerHTML=`<p class="aufg">Ziehe jede Lösung in den <b>kleinsten</b> Zahlbereich, zu dem sie gehört.</p>
   <div class="feld">${rest.map(q=>`<span class="gk z" data-i="${A.karten.indexOf(q)}">${q.t}</span>`).join("")||'<span class="lh">Alle Zahlen sind einsortiert.</span>'}</div>
-  <div class="bins">${bin("N","ℕ","natürliche Zahlen 0; 1; 2; …")}${bin("Z","ℤ (ohne ℕ)","negative ganze Zahlen")}${bin("Q","ℚ (ohne ℤ)","Brüche und Dezimalzahlen")}</div>
+  <div class="menge mq" data-ziel="Q"><h4>ℚ rationale Zahlen <span class="lh">Brüche und Dezimalzahlen, auch negativ</span></h4>${inh("Q")}
+   <div class="menge mz" data-ziel="Z"><h4>ℤ ganze Zahlen <span class="lh">auch die negativen: …; −2; −1; 0; 1; 2; …</span></h4>${inh("Z")}
+    <div class="menge mn" data-ziel="N"><h4>ℕ natürliche Zahlen <span class="lh">0; 1; 2; 3; …</span></h4>${inh("N")}</div></div></div>
+  <div class="fuchs" style="margin-top:8px"><span class="f">🦊</span><div>ℕ liegt in ℤ, und ℤ liegt in ℚ. Jede natürliche Zahl ist also auch ganz und rational. Lege sie trotzdem in den kleinsten Bereich, also so weit innen wie möglich.</div></div>
   <button class="knopf" id="nx">Neue Aufgabe</button><div id="fb"></div>`;
  document.querySelectorAll(".feld .gk").forEach(el=>ziehbar(el,z=>{const q=A.karten[+el.dataset.i];if(!z)return;
-  if(z!==q.b){el.classList.add("wack");setTimeout(()=>el.classList.remove("wack"),500);fb(q.b==="N"?`${q.t} ist eine natürliche Zahl.`:q.b==="Z"?`${q.t} ist ganz, aber negativ. Das gehört nicht zu ℕ.`:`${q.t} ist keine ganze Zahl.`,"no");return}
+  if(z!==q.b){el.classList.add("wack");setTimeout(()=>el.classList.remove("wack"),500);const t=q.t;
+   fb(q.b==="N"?`${t} ist eine natürliche Zahl. Sie gehört ganz nach innen in ℕ.`:q.b==="Z"?(z==="N"?`${t} ist negativ. Negative Zahlen gehören nicht zu ℕ.`:`${t} ist eine ganze Zahl. Der kleinste Bereich dafür ist ℤ.`):`${t} ist keine ganze Zahl. Sie gehört nur in den äußeren Bereich ℚ.`,"no");return}
   q.in=z;sort3();if(A.karten.every(o=>o.in)){fb(`${lob()} Alles richtig einsortiert! Merke: Liegt die Lösung nicht im Grundbereich, ist L = { }.`,"ok");gut3("sort")}}));
  antippZiele();
  $("#nx").onclick=()=>{U3.A=neuSort(U3.st);sort3()}}
