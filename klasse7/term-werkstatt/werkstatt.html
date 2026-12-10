@@ -821,12 +821,14 @@ function kopf(){const A=U4.A;
   fb(`${lob()} x = ${de(A.x)}`,"ok");gut4("kopf")};
  $("#nx").onclick=()=>{U4.A=neuKopf(U4.st);kopf()}}
 const NEU4={kl:neuKl,sm:neuSm,sf:neuSf,kopf:neuKopf},ZEIG4={kl,sm,sf,kopf};
-function ueben4(){if(!U4.A)U4.A=NEU4[U4.sta](U4.st);
+const NUR1=["sm","kopf"];
+function ueben4(){if(NUR1.includes(U4.sta))U4.st=2;if(!U4.A)U4.A=NEU4[U4.sta](U4.st);const nur1=NUR1.includes(U4.sta);
  $("#main").innerHTML=`<div class="box"><h2>Üben: Gleichungen mit Klammern</h2><div class="inner">
   <div class="stat">${STATIONEN4.map(([k,n])=>`<button data-sta="${k}" class="${k===U4.sta?"on":""}">${n}<span class="ok">${"✔".repeat(Math.min(U4.geloest[k],5))}</span></button>`).join("")}</div>
-  <div class="sterne">${STUFE.map((s,i)=>`<button class="${i===U4.st?"on":""}" data-s="${i}">${s[0]}</button>`).join("")} <span class="lh">${STUFE[U4.st][0]} ${STUFE[U4.st][1]}</span></div>
+  <div class="sterne">${STUFE.map((s,i)=>nur1&&i<2?"":`<button class="${i===U4.st?"on":""}" data-s="${i}">${s[0]}</button>`).join("")} <span class="lh">${STUFE[U4.st][0]} ${STUFE[U4.st][1]}</span></div>
   <div id="ub" style="margin-top:12px"></div></div></div>`;
- document.querySelectorAll("[data-sta]").forEach(b=>b.onclick=()=>{U4.sta=b.dataset.sta;U4.A=null;ueben4()});
+ document.querySelectorAll("[data-sta]").forEach(b=>b.onclick=()=>{const vor=NUR1.includes(U4.sta),nach=NUR1.includes(b.dataset.sta);
+  if(!vor&&nach)U4.merk=U4.st;if(vor&&!nach)U4.st=U4.merk??0;U4.sta=b.dataset.sta;U4.A=null;ueben4()});
  document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{U4.st=+b.dataset.s;U4.A=null;ueben4()});
  ZEIG4[U4.sta]()}
 
