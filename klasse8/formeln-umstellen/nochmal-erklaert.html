@@ -428,7 +428,7 @@ const FOLIEN = [
 ];
 const miniA = () => `<div class="minih"><span>y = 3x + 5 ➜ x = ${br('y − 5', '3')}</span></div>`;
 const miniB = () => `<div class="minih"><span>v = ${br('s', 't')} ➜ t = ${br('s', 'v')}</span></div>`;
-const miniC = () => `<div class="minih"><span>19,50 € − 3,50 € = 16 € ➜ 8 km</span></div>`;
+const miniC = () => `<div class="minih" style="font-size:28px;gap:10px"><span>19,50 € − 3,50 € = 16 €</span><span>16 € : 2 €/km = 8 km</span></div>`;
 const z = (id, x, y, w, inhalt, st) => `<div class="zeile" data-id="${id}" style="left:${x}px;top:${y}px;width:${w}px;${st || ''}">${inhalt}</div>`;
 const RX = t => `<span style="color:${ROT}">${t}</span>`;
 const GR = t => `<span style="font-size:32px;color:#555">${t}</span>`;
@@ -494,7 +494,7 @@ FOLIEN.forEach(f => {
         <h1>Formeln umstellen <span>Schritt für Schritt</span></h1>
         <div class="unter">Zwei Schritte, Bruchstrich und Sachaufgabe</div>
         <div class="fluss">
-          ${['A', 'B', 'C'].map((k, i) => `${i ? '<div class="strecke"></div>' : ''}<div class="station"><div class="kachel" style="background:#fff;border:3px solid ${TEIL[k].pf};font-size:22px;display:flex;align-items:center;justify-content:center">${['+ :', 'a/b', '€ km'][i]}</div><b>${TEIL[k].name}</b><span>${['jedes mit jedem', 'a² + 2ab + b²', 'x² fällt weg'][i]}</span></div>`).join('')}
+          ${['A', 'B', 'C'].map((k, i) => `${i ? '<div class="strecke"></div>' : ''}<div class="station"><div class="kachel" style="background:#fff;border:3px solid ${TEIL[k].pf};font-size:22px;display:flex;align-items:center;justify-content:center">${['+ :', 'a/b', '€ km'][i]}</div><b>${TEIL[k].name}</b><span>${['erst + und −, dann · und :', 'Größe steht unten', 'Grundgebühr zuerst'][i]}</span></div>`).join('')}
         </div>
         <div class="startwahl">
           ${['A', 'B', 'C'].map(k => `<button class="start" data-ziel="${k}" style="--c:${TEIL[k].pf}">${TEIL[k].name} ${PFEIL}</button>`).join('')}
