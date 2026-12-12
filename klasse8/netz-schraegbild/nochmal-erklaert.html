@@ -380,6 +380,7 @@ const TEIL = {
 };
 const BSP = {};
 const S = (g, titel, schritte) => ({ art: 'schritt', g, titel, schritte });
+const FA4 = "<svg class=\"geo\" viewBox=\"-8 -77.3 256 274.6\" width=\"360\" style=\"max-width:100%;height:auto\"><polygon points=\"0,0 80,0 80,120 0,120\" fill=\"rgba(194,65,12,.35)\" stroke=\"#000\" stroke-width=\"2\" stroke-linejoin=\"round\" vector-effect=\"non-scaling-stroke\"/>\n<polygon points=\"80,0 160,0 160,120 80,120\" fill=\"rgba(194,65,12,.35)\" stroke=\"#000\" stroke-width=\"2\" stroke-linejoin=\"round\" vector-effect=\"non-scaling-stroke\"/>\n<polygon points=\"160,0 240,0 240,120 160,120\" fill=\"rgba(194,65,12,.35)\" stroke=\"#000\" stroke-width=\"2\" stroke-linejoin=\"round\" vector-effect=\"non-scaling-stroke\"/>\n<polygon points=\"0,0 80,0 40,-69.3\" fill=\"rgba(21,101,192,.45)\" stroke=\"#000\" stroke-width=\"2\" stroke-linejoin=\"round\" vector-effect=\"non-scaling-stroke\"/>\n<polygon points=\"160,120 240,120 200,189.3\" fill=\"rgba(21,101,192,.45)\" stroke=\"#000\" stroke-width=\"2\" stroke-linejoin=\"round\" vector-effect=\"non-scaling-stroke\"/>\n<line x1=\"0\" y1=\"0\" x2=\"0\" y2=\"120\" stroke=\"#2E7D32\" stroke-width=\"9\" stroke-linecap=\"round\" vector-effect=\"non-scaling-stroke\"/>\n<line x1=\"240\" y1=\"0\" x2=\"240\" y2=\"120\" stroke=\"#2E7D32\" stroke-width=\"9\" stroke-linecap=\"round\" vector-effect=\"non-scaling-stroke\"/>\n<line x1=\"80\" y1=\"0\" x2=\"40\" y2=\"-69.3\" stroke=\"#8E24AA\" stroke-width=\"9\" stroke-linecap=\"round\" vector-effect=\"non-scaling-stroke\"/>\n<line x1=\"80\" y1=\"0\" x2=\"160\" y2=\"0\" stroke=\"#8E24AA\" stroke-width=\"9\" stroke-linecap=\"round\" vector-effect=\"non-scaling-stroke\"/>\n<line x1=\"240\" y1=\"120\" x2=\"200\" y2=\"189.3\" stroke=\"#E0A000\" stroke-width=\"9\" stroke-linecap=\"round\" vector-effect=\"non-scaling-stroke\"/>\n<line x1=\"0\" y1=\"120\" x2=\"80\" y2=\"120\" stroke=\"#E0A000\" stroke-width=\"9\" stroke-linecap=\"round\" vector-effect=\"non-scaling-stroke\"/></svg>";
 const FA0 = "<svg class=\"geo\" viewBox=\"-8 -77.3 256 274.6\" width=\"360\" style=\"max-width:100%;height:auto\"><polygon points=\"0,0 80,0 80,120 0,120\" fill=\"#fff\" stroke=\"#000\" stroke-width=\"2\" stroke-linejoin=\"round\" vector-effect=\"non-scaling-stroke\"/>\n<polygon points=\"80,0 160,0 160,120 80,120\" fill=\"#fff\" stroke=\"#000\" stroke-width=\"2\" stroke-linejoin=\"round\" vector-effect=\"non-scaling-stroke\"/>\n<polygon points=\"160,0 240,0 240,120 160,120\" fill=\"#fff\" stroke=\"#000\" stroke-width=\"2\" stroke-linejoin=\"round\" vector-effect=\"non-scaling-stroke\"/>\n<polygon points=\"0,0 80,0 40,-69.3\" fill=\"#fff\" stroke=\"#000\" stroke-width=\"2\" stroke-linejoin=\"round\" vector-effect=\"non-scaling-stroke\"/>\n<polygon points=\"160,120 240,120 200,189.3\" fill=\"#fff\" stroke=\"#000\" stroke-width=\"2\" stroke-linejoin=\"round\" vector-effect=\"non-scaling-stroke\"/></svg>";
 const FA1 = "<svg class=\"geo\" viewBox=\"-8 -77.3 256 274.6\" width=\"360\" style=\"max-width:100%;height:auto\"><polygon points=\"0,0 80,0 80,120 0,120\" fill=\"rgba(194,65,12,.35)\" stroke=\"#000\" stroke-width=\"2\" stroke-linejoin=\"round\" vector-effect=\"non-scaling-stroke\"/>\n<polygon points=\"80,0 160,0 160,120 80,120\" fill=\"rgba(194,65,12,.35)\" stroke=\"#000\" stroke-width=\"2\" stroke-linejoin=\"round\" vector-effect=\"non-scaling-stroke\"/>\n<polygon points=\"160,0 240,0 240,120 160,120\" fill=\"rgba(194,65,12,.35)\" stroke=\"#000\" stroke-width=\"2\" stroke-linejoin=\"round\" vector-effect=\"non-scaling-stroke\"/>\n<polygon points=\"0,0 80,0 40,-69.3\" fill=\"#fff\" stroke=\"#000\" stroke-width=\"2\" stroke-linejoin=\"round\" vector-effect=\"non-scaling-stroke\"/>\n<polygon points=\"160,120 240,120 200,189.3\" fill=\"#fff\" stroke=\"#000\" stroke-width=\"2\" stroke-linejoin=\"round\" vector-effect=\"non-scaling-stroke\"/></svg>";
 const FA2 = "<svg class=\"geo\" viewBox=\"-8 -77.3 256 274.6\" width=\"360\" style=\"max-width:100%;height:auto\"><polygon points=\"0,0 80,0 80,120 0,120\" fill=\"rgba(194,65,12,.35)\" stroke=\"#000\" stroke-width=\"2\" stroke-linejoin=\"round\" vector-effect=\"non-scaling-stroke\"/>\n<polygon points=\"80,0 160,0 160,120 80,120\" fill=\"rgba(194,65,12,.35)\" stroke=\"#000\" stroke-width=\"2\" stroke-linejoin=\"round\" vector-effect=\"non-scaling-stroke\"/>\n<polygon points=\"160,0 240,0 240,120 160,120\" fill=\"rgba(194,65,12,.35)\" stroke=\"#000\" stroke-width=\"2\" stroke-linejoin=\"round\" vector-effect=\"non-scaling-stroke\"/>\n<polygon points=\"0,0 80,0 40,-69.3\" fill=\"rgba(21,101,192,.45)\" stroke=\"#000\" stroke-width=\"2\" stroke-linejoin=\"round\" vector-effect=\"non-scaling-stroke\"/>\n<polygon points=\"160,120 240,120 200,189.3\" fill=\"rgba(21,101,192,.45)\" stroke=\"#000\" stroke-width=\"2\" stroke-linejoin=\"round\" vector-effect=\"non-scaling-stroke\"/></svg>";
@@ -403,8 +404,11 @@ const FOLIEN = [
   S('A', 'Frage 2: Vielecke gegenüber?', [
     { t: 'Jetzt schaust du die beiden Dreiecke an. Eins liegt oben, eins liegt unten. Ich färbe sie blau.', add: ['a6', 'a7'], weg: ['a4'] },
     { t: 'Zweimal ja: Das ist ein Netz! Beim Falten wird ein Dreieck der Deckel und das andere der Boden.', add: ['a8'], notiz: `<div class="merke">n Rechtecke + 2 Vielecke gegenüber = Netz</div>` } ]),
+  S('A', 'Welche Kanten treffen sich?', [
+    { t: 'Beim Falten treffen immer zwei Kanten aufeinander. Kanten mit gleicher Farbe werden zusammengeklebt.', add: ['a11'], weg: ['a6'] },
+    { t: 'Grün sind die beiden Enden des Streifens. Lila und Gelb zeigen, wo die Dreiecke ankleben. Zusammengeklebte Kanten sind immer gleich lang.', add: ['a12'], blick: ['a11'] } ]),
   S('A', 'Und dieses Netz?', [
-    { t: 'Hier liegen beide Dreiecke oben. Beim Falten liegen sie übereinander, und unten bleibt ein Loch.', add: ['a9', 'a10'] },
+    { t: 'Hier liegen beide Dreiecke oben. Beim Falten liegen sie übereinander, und unten bleibt ein Loch.', add: ['a9', 'a10'], weg: ['a11', 'a12'] },
     { t: 'Darum ist das kein Netz. Die Vielecke müssen immer an gegenüberliegenden Seiten des Streifens liegen.', blick: ['a10'] } ]),
   { art: 'schluss', teil: 'A' },
   { art: 'kapitel', teil: 'B', ziel: 'B' },
@@ -442,13 +446,14 @@ const fig = (id, x, y, f) => z(id, x, y, 460, f, 'height:auto;justify-content:ce
 const T = (id, y, inhalt, fs) => z(id, 520, y, 540, inhalt, `height:70px;font-size:${fs || 32}px;justify-content:flex-start`);
 function blattA() {
   return z('a1', 30, 20, 1020, `Lässt sich das Netz ${RX('falten')}?`, 'height:80px;font-size:50px') +
-    fig('a2', 30, 110, FA0) + fig('a4', 30, 110, FA1) + fig('a6', 30, 110, FA2) +
+    fig('a2', 30, 110, FA0) + fig('a4', 30, 110, FA1) + fig('a6', 30, 110, FA2) + fig('a11', 30, 110, FA4) +
     T('a3', 120, 'Zwei Fragen:') +
     T('a5', 200, `① ${og('3 Rechtecke')} für Dreiecke? ${gr('ja ✓')}`, 30) +
     T('a7', 280, `② ${bl('Dreiecke')} gegenüber? ${gr('ja ✓')}`, 30) +
     T('a8', 360, `${gr('Netz ✓')}`, 40) +
-    z('a9', 60, 470, 300, FA3, 'height:auto') +
-    z('a10', 400, 520, 640, `beide oben → ${RX('kein Netz')}`, 'height:70px;font-size:36px;justify-content:flex-start');
+    T('a12', 430, `gleiche Farbe = ${gr('zusammenkleben')}`, 30) +
+    fig('a9', 30, 150, FA3) +
+    z('a10', 520, 470, 560, `beide oben → ${RX('kein Netz')}`, 'height:70px;font-size:36px;justify-content:flex-start');
 }
 function blattB() {
   return z('b1', 30, 20, 1020, `Netz: Dreieck ${bl('2 cm')}, Höhe ${gr('h = 3 cm')}`, 'height:80px;font-size:44px') +
