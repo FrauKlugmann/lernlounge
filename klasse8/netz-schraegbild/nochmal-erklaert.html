@@ -355,28 +355,33 @@
 .bA .zeile,.bB .zeile,.bC .zeile,.bD .zeile{justify-content:flex-start}.klein2{font-size:.6em;color:#5b5f6b;margin-left:.6em}.minih svg{max-width:100%}
 </style><style>
 .f3box{position:relative;width:460px;height:400px;perspective:1600px}
-.f3box .stage{position:absolute;left:50%;top:50%;transform-style:preserve-3d;transform:translate(-55px,-75px);transition:transform 1.4s ease-in-out .5s}
-.f3box .face{position:absolute;transform-style:preserve-3d;transition:transform 1.6s ease-in-out 1.2s}
-.f3box .rect{width:110px;height:150px;top:0;background:rgba(194,65,12,.92);box-shadow:inset 0 0 0 3px #7a2607}
+.f3box .stage{position:absolute;left:50%;top:50%;transform-style:preserve-3d;transform:translate(-55px,-82px);transition:transform 1.4s ease-in-out .3s}
+.f3box .face{position:absolute;transform-style:preserve-3d;transition:transform 1.6s ease-in-out 1s}
+.f3box .rect{width:110px;height:165px;top:0;left:0}
 .f3box .tri{width:110px;height:95.3px;left:0}
-.f3box .tri svg{display:block;width:100%;height:100%;overflow:visible}
-.f3box .tri polygon{fill:rgba(21,101,192,.92);stroke:#0b3a75;stroke-width:3;stroke-linejoin:round}
-.f3box .tri.dop polygon{fill:rgba(120,170,230,.75);stroke:#C62828}
+.f3box svg{position:absolute;inset:0;display:block;width:100%;height:100%;overflow:visible}
+.f3box polygon{fill:#fff;stroke:#000;stroke-width:3;stroke-linejoin:round;transition:fill .5s}
+.f3box .kf{stroke-width:8;stroke-linecap:round;opacity:0;transition:opacity .5s}
+.f3box.schlecht .fr polygon{fill:#EABCAA}.f3box.schlecht .ft polygon{fill:#96BAE3}
+body:has([data-id="a4"].sicht) .f3box.gut .fr polygon{fill:#EABCAA}
+body:has([data-id="a6"].sicht) .f3box.gut .ft polygon{fill:#96BAE3}
+body:has([data-id="a11"].sicht) .f3box.gut .kf{opacity:1}
+.f3box .tri.dop polygon{stroke:#C62828}
+.f3box .tri.loch{opacity:0;transition:opacity .4s 2.6s}
 .f3box .tri.loch polygon{fill:none;stroke:#C62828;stroke-width:4;stroke-dasharray:8 6}
 .f3box .tri.up{bottom:100%;transform-origin:50% 100%}
 .f3box .tri.down{top:100%;transform-origin:50% 0}
 .f3box .r-left{left:-110px;transform-origin:100% 50%}
 .f3box .r-right{left:110px;transform-origin:0 50%}
 .f3l{position:absolute;right:6px;font-size:28px;font-weight:bold;color:#C62828;opacity:0;transition:opacity .4s 3s}
-.sicht .f3l{opacity:1}
-.sicht .f3box.gut .stage{transform:translate(-55px,-75px) scale(1.2) rotateX(-30deg) rotateY(-40deg)}
-.sicht .f3box.schlecht .stage{transform:translate(-55px,-75px) scale(1.2) rotateX(38deg) rotateY(-40deg)}
-@keyframes f3wipp{0%,100%{transform:translate(-55px,-75px) scale(1.2) rotateX(38deg) rotateY(-40deg)}50%{transform:translate(-55px,-75px) scale(1.2) rotateX(-34deg) rotateY(-40deg)}}
-.sicht .f3box.schlecht .stage{animation:f3wipp 6s ease-in-out 3.2s infinite}
-.sicht .f3box .r-left{transform:rotateY(-120deg)}
-.sicht .f3box .r-right{transform:rotateY(120deg)}
-.sicht .f3box .tri.up{transform:rotateX(90deg)}
-.sicht .f3box .tri.down{transform:rotateX(-90deg)}
+body:has([data-id="a13"].sicht) .f3box.gut .stage{transform:translate(-55px,-82px) scale(1.1) rotateX(-30deg) rotateY(-40deg)}
+body:has([data-id="a14"].sicht) .f3box.schlecht .stage{transform:translate(-55px,-82px) scale(1.1) rotateX(38deg) rotateY(-40deg);animation:f3wipp 6s ease-in-out 3.2s infinite}
+@keyframes f3wipp{0%,100%{transform:translate(-55px,-82px) scale(1.1) rotateX(38deg) rotateY(-40deg)}50%{transform:translate(-55px,-82px) scale(1.1) rotateX(-34deg) rotateY(-40deg)}}
+body:has([data-id="a13"].sicht) .f3box.gut .r-left,body:has([data-id="a14"].sicht) .f3box.schlecht .r-left{transform:rotateY(-120deg)}
+body:has([data-id="a13"].sicht) .f3box.gut .r-right,body:has([data-id="a14"].sicht) .f3box.schlecht .r-right{transform:rotateY(120deg)}
+body:has([data-id="a13"].sicht) .f3box.gut .tri.up,body:has([data-id="a14"].sicht) .f3box.schlecht .tri.up{transform:rotateX(90deg)}
+body:has([data-id="a13"].sicht) .f3box.gut .tri.down,body:has([data-id="a14"].sicht) .f3box.schlecht .tri.down{transform:rotateX(-90deg)}
+body:has([data-id="a14"].sicht) .f3box.schlecht .tri.loch,body:has([data-id="a14"].sicht) .f3l{opacity:1}
 </style></head>
 <body><div class="ll-oben ll-fix"><div class="ll-leiste"><a class="ll-zurueck" id="ll-zurueck" href="../">← Lern-Lounge</a></div></div>
 
@@ -404,8 +409,8 @@ const TEIL = {
 };
 const BSP = {};
 const S = (g, titel, schritte) => ({ art: 'schritt', g, titel, schritte });
-const F3G = "<div class=\"f3box gut\"><div class=\"stage\"><div class=\"face rect\" style=\"left:0\"><div class=\"face rect r-left\"><div class=\"face tri up\"><svg viewBox=\"0 0 70 60.6\" preserveAspectRatio=\"none\"><polygon points=\"35,1.5 68.5,59.1 1.5,59.1\"/></svg></div></div><div class=\"face rect r-right\"><div class=\"face tri down\"><svg viewBox=\"0 0 70 60.6\" preserveAspectRatio=\"none\"><polygon points=\"1.5,1.5 68.5,1.5 35,59.1\"/></svg></div></div></div></div></div>";
-const F3S = "<div class=\"f3box schlecht\"><div class=\"f3l\" style=\"top:18px\">oben: doppelt</div><div class=\"f3l\" style=\"bottom:18px\">unten: Loch</div><div class=\"stage\"><div class=\"face rect\" style=\"left:0\"><div class=\"face tri down loch\"><svg viewBox=\"0 0 70 60.6\" preserveAspectRatio=\"none\"><polygon points=\"1.5,1.5 68.5,1.5 35,59.1\"/></svg></div><div class=\"face rect r-left\"><div class=\"face tri up\"><svg viewBox=\"0 0 70 60.6\" preserveAspectRatio=\"none\"><polygon points=\"35,1.5 68.5,59.1 1.5,59.1\"/></svg></div></div><div class=\"face rect r-right\"><div class=\"face tri up dop\"><svg viewBox=\"0 0 70 60.6\" preserveAspectRatio=\"none\"><polygon points=\"35,1.5 68.5,59.1 1.5,59.1\"/></svg></div></div></div></div></div>";
+const F3G = "<div class=\"f3box gut\"><div class=\"stage\"><div class=\"face rect\"><svg viewBox=\"0 0 110 165\" preserveAspectRatio=\"none\" class=\"fr\"><polygon points=\"0,0 110,0 110,165 0,165\"/><line class=\"kf\" x1=\"0\" y1=\"0\" x2=\"110\" y2=\"0\" stroke=\"#8E24AA\"/></svg><div class=\"face rect r-left\"><svg viewBox=\"0 0 110 165\" preserveAspectRatio=\"none\" class=\"fr\"><polygon points=\"0,0 110,0 110,165 0,165\"/><line class=\"kf\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"165\" stroke=\"#2E7D32\"/><line class=\"kf\" x1=\"0\" y1=\"165\" x2=\"110\" y2=\"165\" stroke=\"#E0A000\"/></svg><div class=\"face tri up\"><svg viewBox=\"0 0 110 95.3\" preserveAspectRatio=\"none\" class=\"ft\"><polygon points=\"55.0,0 110,95.3 0,95.3\"/><line class=\"kf\" x1=\"55.0\" y1=\"0\" x2=\"110\" y2=\"95.3\" stroke=\"#8E24AA\"/></svg></div></div><div class=\"face rect r-right\"><svg viewBox=\"0 0 110 165\" preserveAspectRatio=\"none\" class=\"fr\"><polygon points=\"0,0 110,0 110,165 0,165\"/><line class=\"kf\" x1=\"110\" y1=\"0\" x2=\"110\" y2=\"165\" stroke=\"#2E7D32\"/></svg><div class=\"face tri down\"><svg viewBox=\"0 0 110 95.3\" preserveAspectRatio=\"none\" class=\"ft\"><polygon points=\"0,0 110,0 55.0,95.3\"/><line class=\"kf\" x1=\"110\" y1=\"0\" x2=\"55.0\" y2=\"95.3\" stroke=\"#E0A000\"/></svg></div></div></div></div></div>";
+const F3S = "<div class=\"f3box schlecht\"><div class=\"f3l\" style=\"top:10px\">oben: doppelt</div><div class=\"f3l\" style=\"bottom:10px\">unten: Loch</div><div class=\"stage\"><div class=\"face rect\"><svg viewBox=\"0 0 110 165\" preserveAspectRatio=\"none\" class=\"fr\"><polygon points=\"0,0 110,0 110,165 0,165\"/></svg><div class=\"face tri down loch\"><svg viewBox=\"0 0 110 95.3\" preserveAspectRatio=\"none\" class=\"ft\"><polygon points=\"0,0 110,0 55.0,95.3\"/></svg></div><div class=\"face rect r-left\"><svg viewBox=\"0 0 110 165\" preserveAspectRatio=\"none\" class=\"fr\"><polygon points=\"0,0 110,0 110,165 0,165\"/></svg><div class=\"face tri up\"><svg viewBox=\"0 0 110 95.3\" preserveAspectRatio=\"none\" class=\"ft\"><polygon points=\"55.0,0 110,95.3 0,95.3\"/></svg></div></div><div class=\"face rect r-right\"><svg viewBox=\"0 0 110 165\" preserveAspectRatio=\"none\" class=\"fr\"><polygon points=\"0,0 110,0 110,165 0,165\"/></svg><div class=\"face tri up dop\"><svg viewBox=\"0 0 110 95.3\" preserveAspectRatio=\"none\" class=\"ft\"><polygon points=\"55.0,0 110,95.3 0,95.3\"/></svg></div></div></div></div></div>";
 const FA4 = "<svg class=\"geo\" viewBox=\"-8 -77.3 256 274.6\" width=\"360\" style=\"max-width:100%;height:auto\"><polygon points=\"0,0 80,0 80,120 0,120\" fill=\"rgba(194,65,12,.35)\" stroke=\"#000\" stroke-width=\"2\" stroke-linejoin=\"round\" vector-effect=\"non-scaling-stroke\"/>\n<polygon points=\"80,0 160,0 160,120 80,120\" fill=\"rgba(194,65,12,.35)\" stroke=\"#000\" stroke-width=\"2\" stroke-linejoin=\"round\" vector-effect=\"non-scaling-stroke\"/>\n<polygon points=\"160,0 240,0 240,120 160,120\" fill=\"rgba(194,65,12,.35)\" stroke=\"#000\" stroke-width=\"2\" stroke-linejoin=\"round\" vector-effect=\"non-scaling-stroke\"/>\n<polygon points=\"0,0 80,0 40,-69.3\" fill=\"rgba(21,101,192,.45)\" stroke=\"#000\" stroke-width=\"2\" stroke-linejoin=\"round\" vector-effect=\"non-scaling-stroke\"/>\n<polygon points=\"160,120 240,120 200,189.3\" fill=\"rgba(21,101,192,.45)\" stroke=\"#000\" stroke-width=\"2\" stroke-linejoin=\"round\" vector-effect=\"non-scaling-stroke\"/>\n<line x1=\"0\" y1=\"0\" x2=\"0\" y2=\"120\" stroke=\"#2E7D32\" stroke-width=\"9\" stroke-linecap=\"round\" vector-effect=\"non-scaling-stroke\"/>\n<line x1=\"240\" y1=\"0\" x2=\"240\" y2=\"120\" stroke=\"#2E7D32\" stroke-width=\"9\" stroke-linecap=\"round\" vector-effect=\"non-scaling-stroke\"/>\n<line x1=\"80\" y1=\"0\" x2=\"40\" y2=\"-69.3\" stroke=\"#8E24AA\" stroke-width=\"9\" stroke-linecap=\"round\" vector-effect=\"non-scaling-stroke\"/>\n<line x1=\"80\" y1=\"0\" x2=\"160\" y2=\"0\" stroke=\"#8E24AA\" stroke-width=\"9\" stroke-linecap=\"round\" vector-effect=\"non-scaling-stroke\"/>\n<line x1=\"240\" y1=\"120\" x2=\"200\" y2=\"189.3\" stroke=\"#E0A000\" stroke-width=\"9\" stroke-linecap=\"round\" vector-effect=\"non-scaling-stroke\"/>\n<line x1=\"0\" y1=\"120\" x2=\"80\" y2=\"120\" stroke=\"#E0A000\" stroke-width=\"9\" stroke-linecap=\"round\" vector-effect=\"non-scaling-stroke\"/></svg>";
 const FA0 = "<svg class=\"geo\" viewBox=\"-8 -77.3 256 274.6\" width=\"360\" style=\"max-width:100%;height:auto\"><polygon points=\"0,0 80,0 80,120 0,120\" fill=\"#fff\" stroke=\"#000\" stroke-width=\"2\" stroke-linejoin=\"round\" vector-effect=\"non-scaling-stroke\"/>\n<polygon points=\"80,0 160,0 160,120 80,120\" fill=\"#fff\" stroke=\"#000\" stroke-width=\"2\" stroke-linejoin=\"round\" vector-effect=\"non-scaling-stroke\"/>\n<polygon points=\"160,0 240,0 240,120 160,120\" fill=\"#fff\" stroke=\"#000\" stroke-width=\"2\" stroke-linejoin=\"round\" vector-effect=\"non-scaling-stroke\"/>\n<polygon points=\"0,0 80,0 40,-69.3\" fill=\"#fff\" stroke=\"#000\" stroke-width=\"2\" stroke-linejoin=\"round\" vector-effect=\"non-scaling-stroke\"/>\n<polygon points=\"160,120 240,120 200,189.3\" fill=\"#fff\" stroke=\"#000\" stroke-width=\"2\" stroke-linejoin=\"round\" vector-effect=\"non-scaling-stroke\"/></svg>";
 const FA1 = "<svg class=\"geo\" viewBox=\"-8 -77.3 256 274.6\" width=\"360\" style=\"max-width:100%;height:auto\"><polygon points=\"0,0 80,0 80,120 0,120\" fill=\"rgba(194,65,12,.35)\" stroke=\"#000\" stroke-width=\"2\" stroke-linejoin=\"round\" vector-effect=\"non-scaling-stroke\"/>\n<polygon points=\"80,0 160,0 160,120 80,120\" fill=\"rgba(194,65,12,.35)\" stroke=\"#000\" stroke-width=\"2\" stroke-linejoin=\"round\" vector-effect=\"non-scaling-stroke\"/>\n<polygon points=\"160,0 240,0 240,120 160,120\" fill=\"rgba(194,65,12,.35)\" stroke=\"#000\" stroke-width=\"2\" stroke-linejoin=\"round\" vector-effect=\"non-scaling-stroke\"/>\n<polygon points=\"0,0 80,0 40,-69.3\" fill=\"#fff\" stroke=\"#000\" stroke-width=\"2\" stroke-linejoin=\"round\" vector-effect=\"non-scaling-stroke\"/>\n<polygon points=\"160,120 240,120 200,189.3\" fill=\"#fff\" stroke=\"#000\" stroke-width=\"2\" stroke-linejoin=\"round\" vector-effect=\"non-scaling-stroke\"/></svg>";
@@ -425,18 +430,18 @@ const FOLIEN = [
     { t: 'Der Fuchs hat ein Netz für ein Kletter-Volumen gezeichnet. Lässt es sich zu einem Prisma falten?', add: ['a1', 'a2'] },
     { t: 'Du prüfst das mit zwei Fragen.', add: ['a3'] } ]),
   S('A', 'Frage 1: Genug Rechtecke?', [
-    { t: 'Zähle die Rechtecke im Streifen. Es sind drei. Ich färbe sie orange.', add: ['a4', 'a5'], weg: ['a2'] },
+    { t: 'Zähle die Rechtecke im Streifen. Es sind drei. Ich färbe sie orange.', add: ['a4', 'a5'] },
     { t: 'Die Vielecke sind Dreiecke. Ein Dreieck hat drei Seiten. Also braucht man drei Rechtecke. Das passt!', blick: ['a5'] } ]),
   S('A', 'Frage 2: Vielecke gegenüber?', [
-    { t: 'Jetzt schaust du die beiden Dreiecke an. Eins liegt oben, eins liegt unten. Ich färbe sie blau.', add: ['a6', 'a7'], weg: ['a4'] },
+    { t: 'Jetzt schaust du die beiden Dreiecke an. Eins liegt oben, eins liegt unten. Ich färbe sie blau.', add: ['a6', 'a7'] },
     { t: 'Zweimal ja: Das ist ein Netz! Beim Falten wird ein Dreieck der Deckel und das andere der Boden.', add: ['a8'], notiz: `<div class="merke">n Rechtecke + 2 Vielecke gegenüber = Netz</div>` } ]),
   S('A', 'Welche Kanten treffen sich?', [
-    { t: 'Beim Falten treffen immer zwei Kanten aufeinander. Kanten mit gleicher Farbe werden zusammengeklebt.', add: ['a11'], weg: ['a6'] },
+    { t: 'Beim Falten treffen immer zwei Kanten aufeinander. Kanten mit gleicher Farbe werden zusammengeklebt.', add: ['a11'] },
     { t: 'Grün sind die beiden Enden des Streifens. Lila und Gelb zeigen, wo die Dreiecke ankleben. Zusammengeklebte Kanten sind immer gleich lang.', add: ['a12'], blick: ['a11'] },
-    { t: 'Jetzt falten wir das Netz. Die Kanten mit gleicher Farbe treffen sich. Es entsteht ein dreiseitiges Prisma.', add: ['a13'], weg: ['a11'] } ]),
+    { t: 'Jetzt falten wir das Netz. Die Kanten mit gleicher Farbe treffen sich. Es entsteht ein dreiseitiges Prisma.', add: ['a13'] } ]),
   S('A', 'Und dieses Netz?', [
-    { t: 'Hier liegen beide Dreiecke oben am Streifen.', add: ['a9'], weg: ['a13', 'a12'] },
-    { t: 'Wir versuchen es zu falten. Oben liegen die beiden Dreiecke übereinander. Unten bleibt ein Loch.', add: ['a14'], weg: ['a9'] },
+    { t: 'Hier liegen beide Dreiecke oben am Streifen.', add: ['a9'], weg: ['a2', 'a4', 'a6', 'a11', 'a13', 'a12'] },
+    { t: 'Wir versuchen es zu falten. Oben liegen die beiden Dreiecke übereinander. Unten bleibt ein Loch.', add: ['a14'] },
     { t: 'Darum ist das kein Netz. Die Vielecke müssen immer an gegenüberliegenden Seiten des Streifens liegen.', add: ['a10'] } ]),
   { art: 'schluss', teil: 'A' },
   { art: 'kapitel', teil: 'B', ziel: 'B' },
@@ -474,13 +479,13 @@ const fig = (id, x, y, f) => z(id, x, y, 460, f, 'height:auto;justify-content:ce
 const T = (id, y, inhalt, fs) => z(id, 520, y, 540, inhalt, `height:70px;font-size:${fs || 32}px;justify-content:flex-start`);
 function blattA() {
   return z('a1', 30, 20, 1020, `Lässt sich das Netz ${RX('falten')}?`, 'height:80px;font-size:50px') +
-    fig('a2', 30, 110, FA0) + fig('a4', 30, 110, FA1) + fig('a6', 30, 110, FA2) + fig('a11', 30, 110, FA4) + z('a13', 30, 110, 460, F3G, 'height:400px') + z('a14', 30, 110, 460, F3S, 'height:400px') +
+    z('a2', 30, 110, 460, F3G, 'height:400px') + z('a4', 30, 110, 460, '', 'height:400px') + z('a6', 30, 110, 460, '', 'height:400px') + z('a11', 30, 110, 460, '', 'height:400px') + z('a13', 30, 110, 460, '', 'height:400px') + z('a14', 30, 110, 460, '', 'height:400px') +
     T('a3', 120, 'Zwei Fragen:') +
     T('a5', 200, `① ${og('3 Rechtecke')} für Dreiecke? ${gr('ja ✓')}`, 30) +
     T('a7', 280, `② ${bl('Dreiecke')} gegenüber? ${gr('ja ✓')}`, 30) +
     T('a8', 360, `${gr('Netz ✓')}`, 40) +
     T('a12', 430, `gleiche Farbe = ${gr('zusammenkleben')}`, 30) +
-    fig('a9', 30, 150, FA3) +
+    z('a9', 30, 110, 460, F3S, 'height:400px') +
     z('a10', 520, 470, 560, `beide oben → ${RX('kein Netz')}`, 'height:70px;font-size:36px;justify-content:flex-start');
 }
 function blattB() {
