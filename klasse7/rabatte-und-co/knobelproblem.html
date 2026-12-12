@@ -25,14 +25,6 @@ body{margin:0;background:#fff;color:#000;font-family:Arial,"Liberation Sans",Hel
 .story svg.fuchs{width:92px;height:auto}
 .story p{margin:.25em 0}
 .sprech{font:inherit;font-size:.9em;border:1.5px solid var(--t);background:#fff;color:var(--td);border-radius:999px;padding:.2em .8em;cursor:pointer;font-weight:700}
-.handys{display:flex;gap:1.2em;flex-wrap:wrap;justify-content:center;margin:.9em 0 .3em}
-.handy{width:230px;border:3px solid #222;border-radius:22px;padding:.7em .8em .9em;background:#fff}
-.handy .uhr{font-weight:700;font-size:1.25em;text-align:center}
-.handy .spiel{text-align:center;font-size:.8em;color:#444;margin:.1em 0 .5em}
-.balken{height:22px;border:2px solid var(--td);border-radius:999px;overflow:hidden;background:#fff}
-.balken i{display:block;height:100%;width:0;background:var(--t);transition:width 1.6s ease}
-.handy .proz{text-align:center;font-weight:700;font-size:1.3em;margin-top:.25em}
-.plus{text-align:center;font-weight:700;color:var(--td);margin:.2em 0 0}
 .frage{font-weight:700;font-size:1.1em;background:#FFF6D6;border-left:6px solid var(--gold);padding:.45em .7em;margin:.8em 0 0}
 .zeile{display:flex;align-items:center;gap:.5em;flex-wrap:wrap;margin:.55em 0}
 .zeile label{flex:1 1 15em}
@@ -70,17 +62,16 @@ body{margin:0;background:#fff;color:#000;font-family:Arial,"Liberation Sans",Hel
 .lsg{color:var(--rot)}
 .lsg h3{margin:.7em 0 .2em;font-size:1em;color:#000}
 .lsg p{margin:.3em 0}
-.lsg .abk{color:var(--td);border:1.5px dashed var(--t);border-radius:8px;padding:.4em .7em;margin-top:.7em}
 .unten{display:flex;justify-content:space-between;align-items:center;gap:.6em;flex-wrap:wrap;margin-top:1em}
 .fuss{text-align:right;font-size:.75em;color:#444;margin-top:1.2em}
-.bild{margin:.9em 0 .3em;text-align:center}.bild svg{max-width:100%;height:auto}
-.bild text{font-family:Arial,Helvetica,sans-serif}
+.bild{margin:.9em 0 .3em;text-align:center}
 .zettel{display:flex;gap:.8em;flex-wrap:wrap;justify-content:center}
 .zettel>div{border:2px solid #222;border-radius:10px;padding:.5em .8em;min-width:8.5em;background:#fff;text-align:center}
 .zettel b{display:block}.zettel .w{font-size:1.3em;font-weight:700}
 .zettel small{display:block;color:#444}
-.tab{border-collapse:collapse;margin:0 auto}.tab th,.tab td{border:1.5px solid #000;padding:.3em .8em;text-align:center}.tab th{background:#E6E6E6}
 .wahl{display:inline-flex;flex-wrap:wrap;gap:.3em}.wahl button{margin-right:0;padding:0 .7em}
+.staat{margin-top:.9em;padding-top:.6em;border-top:1.5px dashed var(--t)}
+.staat p{margin:.2em 0}
 @media (max-width:560px){.story{grid-template-columns:1fr}.story svg.fuchs{width:70px}}
 @media print{.knopf,.sprech,.oben a,.unten{display:none!important}}
 </style>
@@ -121,15 +112,15 @@ body{margin:0;background:#fff;color:#000;font-family:Arial,"Liberation Sans",Hel
     </div>
   </div>
 
-  <div class="bild"><div class="zettel"><div><b>Laden A</b><span class="w">25 % Rabatt</span></div><div><b>Laden B</b><span class="w">MwSt. geschenkt!</span><small>19 % Rabatt</small></div><div><b>Laden C</b><span class="w">20 % Rabatt</span><small>und danach 5 % Skonto</small></div></div></div>
+  <div class="bild"><div class="zettel"><div><b>Laden A</b><span class="w">19 % Rabatt</span></div><div><b>Laden B</b><span class="w">MwSt. geschenkt!</span></div><div><b>Laden C</b><span class="w">15 % Rabatt</span><small>und zusätzlich 4 % Skonto an der Kasse</small></div></div></div>
   <p class="frage">Was kosten die Kopfhörer in jedem Laden, und wo sind sie am billigsten?</p>
 </div>
 
 <div class="block">
   <h2><span>Deine Ergebnisse</span><span class="pokalinfo" id="pokalinfo"></span></h2>
   <div id="haupt">
-    <div class="zeile"><label for="a">Preis in Laden A:</label><span><input class="ein" id="a" inputmode="decimal" autocomplete="off"> €</span></div>
-    <div class="zeile"><label for="b">Preis in Laden B (auf Cent gerundet):</label><span><input class="ein" id="b" inputmode="decimal" autocomplete="off"> €</span></div>
+    <div class="zeile"><label for="a">Preis in Laden A (auf Cent gerundet):</label><span><input class="ein" id="a" inputmode="decimal" autocomplete="off"> €</span></div>
+    <div class="zeile"><label for="b">Preis in Laden B:</label><span><input class="ein" id="b" inputmode="decimal" autocomplete="off"> €</span></div>
     <div class="zeile"><label for="c">Preis in Laden C (auf Cent gerundet):</label><span><input class="ein" id="c" inputmode="decimal" autocomplete="off"> €</span></div>
     <div class="zeile"><label>Am billigsten ist:</label><span class="wahl" id="bill"><button type="button" data-v="a">Laden A</button><button type="button" data-v="b">Laden B</button><button type="button" data-v="c">Laden C</button></span></div>
     <div class="zeile"><input class="ein satz" id="satz" placeholder="Antwortsatz" autocomplete="off" aria-label="Antwortsatz"></div>
@@ -144,9 +135,9 @@ body{margin:0;background:#fff;color:#000;font-family:Arial,"Liberation Sans",Hel
     <p id="tipphinweis">Erst selbst knobeln! Der erste Tipp ist gratis. Auch mit ihm gibt es noch den Pokal in Gold.</p>
     <div class="tipp" hidden><b>Tipp 1 (gratis):</b> Berechne zuerst den Ladenpreis mit Mehrwertsteuer. Auf ihn beziehen sich alle drei Angebote.</div>
     <div class="tipp" hidden><b>Tipp 2:</b> Ladenpreis: 119 % ≙ 1,19 · 80 €</div>
-    <div class="tipp" hidden><b>Tipp 3:</b> Laden B: 19 % Rabatt vom Ladenpreis. Der Grundwert ist jetzt 95,20 € und nicht mehr 80 €.</div>
+    <div class="tipp" hidden><b>Tipp 3:</b> Laden A: 19 % Rabatt vom Ladenpreis. Der Grundwert ist jetzt 95,20 € und nicht mehr 80 €.</div>
     <div class="tipp" hidden><b>Tipp 4:</b> Laden C: Das Skonto wird vom schon gesenkten Preis berechnet.</div>
-    <div class="tipp" hidden><b>Tipp 5:</b> Kurzweg: Bei 20 % Rabatt bleiben 80 %. Bei 5 % Skonto bleiben 95 %.</div>
+    <div class="tipp" hidden><b>Tipp 5:</b> Kurzweg: Bei 15 % Rabatt bleiben 85 %. Bei 4 % Skonto bleiben 96 %.</div>
   </div>
 </div>
 
@@ -170,8 +161,12 @@ body{margin:0;background:#fff;color:#000;font-family:Arial,"Liberation Sans",Hel
   <h2><span>Zugabe für Unermüdliche ★★</span></h2>
   <div>
     <p>Jetzt will es der Fuchs genau wissen.</p>
-    <div class="zeile"><label for="cges">So viel Prozent Rabatt gibt Laden C insgesamt:</label><span><input class="ein" id="cges" inputmode="decimal" autocomplete="off"> %</span></div>
-    <div class="zeile"><label for="bneu">So viel Prozent Rabatt müsste Laden B geben, damit wirklich nur 80 € bleiben (auf ganze Prozent gerundet):</label><span><input class="ein" id="bneu" inputmode="decimal" autocomplete="off"> %</span></div>
+    <div class="zeile"><label for="cges">So viel Prozent Rabatt gibt Laden C insgesamt (auf eine Stelle nach dem Komma gerundet):</label><span><input class="ein" id="cges" inputmode="decimal" autocomplete="off"> %</span></div>
+    <div class="staat">
+      <p><b>Und der Staat?</b> Laden B „schenkt“ die Mehrwertsteuer. Aber auch Laden B muss Mehrwertsteuer an den Staat zahlen. Sie steckt schon in den 80 €.</p>
+      <div class="zeile"><label>Bekommt der Staat beim Kauf in Laden B Geld?</label><span class="wahl" id="staat"><button type="button" data-v="ja">Ja</button><button type="button" data-v="nein">Nein</button></span></div>
+      <div class="zeile"><label for="steuer">So viel Mehrwertsteuer bekommt der Staat in Laden B (auf Cent gerundet):</label><span><input class="ein" id="steuer" inputmode="decimal" autocomplete="off"> €</span></div>
+    </div>
     <button class="knopf" id="pruef2" type="button">Prüfen</button>
     <p class="meld" id="meld2" aria-live="polite"></p>
   </div>
@@ -183,21 +178,23 @@ body{margin:0;background:#fff;color:#000;font-family:Arial,"Liberation Sans",Hel
     <h3>1. Ladenpreis mit MwSt.</h3>
     <p>119 % ≙ 1,19 · 80 € = 95,20 €</p>
     <h3>2. Laden A</h3>
-    <p>Es bleiben 75 % &nbsp;→&nbsp; 75 % ≙ 0,75 · 95,20 € = 71,40 €</p>
-    <h3>3. Laden B</h3>
     <p>Es bleiben 81 % &nbsp;→&nbsp; 81 % ≙ 0,81 · 95,20 € ≈ 77,11 €</p>
-    <p>Das sind nicht 80 €, denn 19 % von 95,20 € sind mehr als 19 % von 80 €.</p>
+    <h3>3. Laden B</h3>
+    <p>Du zahlst 80 €. Laden B schenkt dir nur 95,20 € − 80 € = 15,20 €.</p>
+    <p>Das sind weniger als 19 % von 95,20 €, denn 19 % von 95,20 € sind mehr als 19 % von 80 €.</p>
     <h3>4. Laden C</h3>
-    <p>Nach dem Rabatt: 80 % ≙ 0,80 · 95,20 € = 76,16 €</p>
-    <p>Nach dem Skonto: 95 % ≙ 0,95 · 76,16 € ≈ 72,35 €</p>
+    <p>Nach dem Rabatt: 85 % ≙ 0,85 · 95,20 € = 80,92 €</p>
+    <p>Nach dem Skonto: 96 % ≙ 0,96 · 80,92 € ≈ 77,68 €</p>
     <h3>Antwort</h3>
-    <p>Laden A ist mit 71,40 € am billigsten. Der Fuchs hat sich zweimal geirrt.</p>
+    <p>Laden A ist mit 77,11 € am billigsten. Laden B ist mit 80 € sogar am teuersten. A und C sind auch nicht gleich. Der Fuchs hat sich zweimal geirrt.</p>
 
     <div id="lsgbonus" hidden>
       <h3>Zugabe</h3>
-    <p>Laden C: <span class="frac"><span>95,20</span><span>100 %</span></span> = <span class="frac"><span>72,35</span><span>x</span></span> &nbsp;→&nbsp; x = <span class="frac"><span>72,35 · 100</span><span>95,20</span></span> ≈ 76 &nbsp;→&nbsp; 100 % − 76 % = 24 % Rabatt</p>
-    <p>Laden B: <span class="frac"><span>95,20</span><span>100 %</span></span> = <span class="frac"><span>80</span><span>x</span></span> &nbsp;→&nbsp; x = <span class="frac"><span>80 · 100</span><span>95,20</span></span> ≈ 84 &nbsp;→&nbsp; 100 % − 84 % = 16 % Rabatt</p>
-
+      <p>Laden C: <span class="frac"><span>95,20</span><span>100 %</span></span> = <span class="frac"><span>77,68</span><span>x</span></span> &nbsp;→&nbsp; x = <span class="frac"><span>77,68 · 100</span><span>95,20</span></span> ≈ 81,6 &nbsp;→&nbsp; 100 % − 81,6 % = 18,4 % Rabatt</p>
+      <p>15 % und 4 % ergeben also nicht 19 %, denn die 4 % werden von einem kleineren Grundwert berechnet.</p>
+      <p>Der Staat: Ja, er bekommt Geld. Die 80 € enthalten schon die Mehrwertsteuer, also sind 80 € jetzt 119 %.</p>
+      <p><span class="frac"><span>80</span><span>119 %</span></span> = <span class="frac"><span>x</span><span>19 %</span></span> &nbsp;→&nbsp; x = <span class="frac"><span>80 · 19</span><span>119</span></span> ≈ 12,77 €</p>
+      <p>Der Staat bekommt 12,77 € statt 15,20 €. Der Laden behält 80 € − 12,77 € = 67,23 € statt 80 €. Den „Geschenk“-Betrag zahlt also vor allem der Laden.</p>
     </div>
   </div>
 </div>
@@ -216,23 +213,20 @@ body{margin:0;background:#fff;color:#000;font-family:Arial,"Liberation Sans",Hel
 <script>
 (function(){
 "use strict";
-var KEY="knobel-k7-rabatte-kopfhoerer";
-var SOLL={"a": {"t": "z", "s": 71.4, "tol": 0}, "b": {"t": "z", "s": 77.11, "tol": 0.006}, "c": {"t": "z", "s": 72.35, "tol": 0.006}, "bill": {"t": "w", "s": "a"}}, SOLL2={"cges": {"t": "z", "s": 24, "tol": 0.05}, "bneu": {"t": "z", "s": 16, "tol": 0}}, TMAX=5;
+var KEY="knobel-k7-rabatte-kopfhoerer-v2";
+var SOLL={"a": {"t": "z", "s": 77.11, "tol": 0.006}, "b": {"t": "z", "s": 80, "tol": 0}, "c": {"t": "z", "s": 77.68, "tol": 0.006}, "bill": {"t": "w", "s": "a"}}, SOLL2={"cges": {"t": "z", "s": 18.4, "tol": 0.05}, "staat": {"t": "w", "s": "ja"}, "steuer": {"t": "z", "s": 12.77, "tol": 0.006}}, TMAX=5;
 var S={v:{},n:{},g:{},tipps:0,checks:0,fertig:false,pokal:null,bonus:false,frei:false,lsg:false};
 var $=function(id){return document.getElementById(id);};
 try{var a=JSON.parse(localStorage.getItem(KEY)||"null");if(a&&a.v){S=a;S.g=S.g||{};}}catch(e){}
 function merk(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 function zahl(t){t=String(t||"").trim().replace(",",".");if(t===""||isNaN(t))return null;return Number(t);}
 
-/* Balken füllen */
-setTimeout(function(){[].forEach.call(document.querySelectorAll(".balken i"),function(b){b.style.width=b.dataset.w+"%";});},250);
-
 /* Vorlesen */
 $("sprech").addEventListener("click",function(){
   try{
     var sy=window.speechSynthesis;if(!sy)return;
     if(sy.speaking){sy.cancel();return;}
-    var u=new SpeechSynthesisUtterance("Der Fuchs will neue Kopfhörer. Ohne Mehrwertsteuer kosten sie 80 Euro, dazu kommen 19 Prozent Mehrwertsteuer. Drei Läden werben mit Angeboten auf diesen Ladenpreis. Laden A: 25 Prozent Rabatt. Laden B: Mehrwertsteuer geschenkt, das sind 19 Prozent Rabatt. Laden C: 20 Prozent Rabatt und danach 5 Prozent Skonto. Der Fuchs meint: Laden B ist am billigsten, da zahle ich ja nur 80 Euro. Und A und C sind gleich. Was kosten die Kopfhörer in jedem Laden, und wo sind sie am billigsten?");
+    var u=new SpeechSynthesisUtterance("Der Fuchs will neue Kopfhörer. Ohne Mehrwertsteuer kosten sie 80 Euro, dazu kommen 19 Prozent Mehrwertsteuer. Drei Läden werben mit Angeboten auf diesen Ladenpreis. Laden A: 19 Prozent Rabatt. Laden B: Mehrwertsteuer geschenkt. Laden C: 15 Prozent Rabatt und zusätzlich 4 Prozent Skonto an der Kasse. Der Fuchs meint: Laden B ist am billigsten, da zahle ich ja nur 80 Euro. Und A und C sind gleich. Was kosten die Kopfhörer in jedem Laden, und wo sind sie am billigsten?");
     u.lang="de-DE";u.rate=0.9;sy.speak(u);
   }catch(e){}
 });
@@ -306,7 +300,7 @@ function sieg(neu){
   var farbe={Gold:"#E0A100",Silber:"#9AA3AD",Bronze:"#B5702C"}[S.pokal];
   ["pk1","pk3"].forEach(function(i){$(i).setAttribute("fill",farbe);});$("pk2").setAttribute("stroke",farbe);
   $("siegtitel").textContent="Knobel-Pokal in "+S.pokal;
-  $("siegtext").textContent=S.tipps===0?"Ganz ohne Tipp gelöst. Das schaffen nur echte Superprofis!":S.tipps===1?"Nur mit dem Gratis-Tipp gelöst. Stark!":("Gelöst mit "+S.tipps+(S.tipps===1?" Tipp.":" Tipps."));
+  $("siegtext").textContent=S.tipps===0?"Ganz ohne Tipp gelöst. Das schaffen nur echte Superprofis!":S.tipps===1?"Nur mit dem Gratis-Tipp gelöst. Stark!":("Gelöst mit "+S.tipps+" Tipps.");
   $("siegblock").hidden=false;$("bonusblock").hidden=false;
   $("tippbtn").disabled=true;zeigPokalinfo();
   if(neu){
@@ -351,13 +345,13 @@ felder.forEach(function(id,i){$(id).addEventListener("keydown",function(e){if(e.
 /* Stand wiederherstellen */
 [SOLL,SOLL2].forEach(function(so){Object.keys(so).forEach(function(id){
   var el=$(id);
-  if(so[id].t==="w"){if(S.v[id]===so[id].s&&(S.n[id]!=null||S.fertig)&&(so===SOLL?S.fertig||S.checks>0:S.bonusfertig)){el.dataset.fest="1";[].forEach.call(el.children,function(b){if(b.dataset.v===so[id].s)b.classList.add("ok");});}return;}
+  if(so[id].t==="w"){if(S.v[id]===so[id].s&&(so===SOLL?S.fertig:S.bonusfertig)){el.dataset.fest="1";[].forEach.call(el.children,function(b){if(b.dataset.v===so[id].s)b.classList.add("ok");});}return;}
   if(S.v[id]!=null)el.value=S.v[id];
   if(S.g[id]){el.classList.add("ok");el.disabled=true;}
 });});
 if(S.v.satz!=null)$("satz").value=S.v.satz;
 zeigWahl();
-if(S.fertig){[].forEach.call(document.querySelectorAll("#haupt .wahl"),function(w){w.dataset.fest="1";[].forEach.call(w.children,function(b){if(b.dataset.v===SOLL[w.id].s)b.classList.add("ok");});});sieg(false);}
+if(S.fertig)sieg(false);
 if(S.frei)$("bonusblock").hidden=false;
 if(S.bonusfertig)$("meld2").textContent="Stark! Auch die Zugabe ist geknackt.";
 zeigTipps();
