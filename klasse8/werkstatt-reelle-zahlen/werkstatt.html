@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wurzel-Maschine – Werkstatt Reelle Zahlen</title>
+<meta name="claude:search" content="Werkstatt Wurzel-Maschine für die Lernhäuser Klasse 8, Stoffgebiet Reelle Zahlen: Quadrier- und Wurzel-Maschine mit Quadratbild, x² = 49 mit zwei Lösungen, Wurzeln aus Dezimalzahlen und Brüchen, Würfel-Maschine mit Kubikwurzeln, Wurzeln zwischen ganzen Zahlen einordnen, Taschenrechner und Probe, Komma-Regel, √2 durch Probieren annähern, Sortier-Maschine für die Zahlbereiche N, Z, Q, R, Zahlengerade. Mit Lernhaus-Schalter, Entdecken und Üben.">
+<style>
+:root{--t:#0E9C94;--td:#0A6F69;--tl:#E3F6F4;--q:#1565C0;--m:#6A1B9A;--z:#C2410C;--w:#2E7D32}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#fff;color:#111}
+header{background:var(--t);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font-size:1.5rem;flex:1}
+.lounge{color:#fff;text-decoration:none;border:2px solid #fff;border-radius:10px;padding:6px 12px;font-weight:bold}
+.lhbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 16px;background:#fff;border-bottom:1px solid #cfe9e6;font-weight:bold;color:var(--td)}
+.lhbar button{font:inherit;font-weight:bold;padding:6px 14px;border-radius:999px;border:2px solid var(--t);background:#fff;color:var(--td);cursor:pointer}
+.lhbar button.on{background:var(--t);color:#fff}
+.lhbar .hin{font-weight:normal;color:#555;font-size:.9rem}
+.wochen{display:flex;gap:6px;padding:10px 16px;flex-wrap:wrap;background:var(--tl)}
+.wochen button{font:inherit;font-weight:bold;padding:8px 12px;border-radius:10px;border:2px solid var(--t);background:#fff;color:var(--td);cursor:pointer}
+.wochen button.on{background:var(--t);color:#fff}
+.wochen button:disabled{border-style:dashed;color:#999;border-color:#bbb;cursor:default}
+.reiter{display:flex;gap:6px;padding:12px 16px 0}
+.reiter button{font:inherit;font-weight:bold;padding:9px 18px;border:2px solid var(--t);border-bottom:none;border-radius:10px 10px 0 0;background:#fff;color:var(--td);cursor:pointer}
+.reiter button.on{background:var(--t);color:#fff}
+main{border-top:3px solid var(--t);padding:14px 16px 30px;max-width:1050px;margin:0 auto}
+.box{border:2px solid var(--t);border-radius:12px;margin:0 0 16px;overflow:hidden}
+.box h2{margin:0;background:var(--tl);font-size:1.1rem;padding:8px 12px;color:var(--td);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.box h2 .lhs{margin-left:auto;background:#fff;color:var(--td);border-radius:999px;padding:3px 12px;font-size:.85rem;border:1.5px solid var(--t)}
+.inner{padding:12px}
+.zwei{display:grid;grid-template-columns:minmax(260px,auto) 1fr;gap:18px;align-items:start}
+@media(max-width:760px){.zwei{grid-template-columns:1fr}}
+.knopf{font:inherit;font-weight:bold;padding:8px 14px;border-radius:9px;border:2px solid var(--t);background:#fff;color:var(--td);cursor:pointer;margin:3px}
+.knopf.voll{background:var(--t);color:#fff}
+.knopf:disabled{opacity:.4;cursor:default}
+.regler{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:1.1rem;margin:4px 0}
+.regler b{min-width:2.2em;display:inline-block}
+input[type=range]{width:180px;accent-color:var(--t)}
+.cq{color:var(--q)}.cm{color:var(--m)}.cz{color:var(--z)}.cw{color:var(--w)}
+.glz{border-collapse:collapse;font-size:1.4rem;font-weight:bold;margin:8px 0}
+.glz td{padding:4px 5px;vertical-align:middle}
+.glz .l{text-align:right}.glz .h{color:#777;font-size:1.05rem;font-weight:normal;padding-left:18px}
+.glz .leer{color:#bbb}
+.fuchs{display:flex;gap:10px;align-items:flex-start;background:#FFF8E6;border:1.5px solid #E9B72B;border-radius:10px;padding:8px 12px;margin:10px 0}
+.fuchs .f{font-size:2rem;line-height:1}
+.falle{border:2px dashed #C62828;border-radius:10px;padding:8px 12px;margin:10px 0;color:#7f1d1d;background:#fff6f6}
+svg text{font-family:Arial;font-weight:bold}
+.gruppe{transition:transform .6s}
+.ein{font:inherit;font-size:1.25rem;font-weight:bold;padding:6px 10px;border:2px solid var(--t);border-radius:9px;width:7em;text-align:center}
+.fb{margin-top:8px;padding:8px 12px;border-radius:9px;font-weight:bold}
+.fb.ok{background:#E6F4EA;color:var(--w)}.fb.tip{background:#FFF8E6;color:#7a5200}
+.waage{max-width:640px;margin:10px 0}
+.balken{height:8px;background:#444;border-radius:4px;margin:0 30px}
+.fuss{width:0;height:0;border-left:26px solid transparent;border-right:26px solid transparent;border-bottom:36px solid #666;margin:0 auto}
+.teller{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:end;min-height:80px}
+.schale{display:flex;flex-wrap:wrap;gap:4px;align-items:flex-end;justify-content:center;border-bottom:6px solid #444;border-radius:0 0 14px 14px;padding:6px;min-height:60px}
+.kq{width:46px;height:46px;background:var(--q);color:#fff;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;font-weight:bold}
+.km{width:16px;height:46px;background:var(--m);color:#fff;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-weight:bold;font-size:.8rem}
+.kg{min-width:40px;height:34px;padding:0 8px;background:var(--z);color:#fff;border-radius:6px 6px 3px 3px;display:inline-flex;align-items:center;justify-content:center;font-weight:bold}
+.paket{border:2.5px dashed var(--td);border-radius:10px;padding:8px 10px;background:#f2fbfa;font-weight:bold;font-size:1.1rem;color:var(--td)}
+.wahl{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.wahl button{font:inherit;font-weight:bold;padding:7px 12px;border-radius:9px;border:2px solid var(--t);background:#fff;color:var(--td);cursor:pointer}
+.wahl button.on{background:var(--td);color:#fff}
+.bald{color:#555;font-size:1.1rem}
+.sterne{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.sterne button{font:inherit;font-weight:bold;padding:7px 14px;border-radius:9px;border:2px solid var(--t);background:#fff;color:var(--td);cursor:pointer}
+.sterne button.on{background:var(--t);color:#fff}
+.stand{font-weight:bold;color:var(--td);margin:4px 0}
+.aufg{font-size:1.15rem;margin:8px 0}
+.ein.lang{width:13em}
+.fb.no{background:#FDECEA;color:#C62828}
+.rbau{display:grid;gap:0;align-items:start;justify-items:start;margin:6px 0}
+.rbau .lab{font-weight:bold;font-size:1.2rem;align-self:center;justify-self:center}
+.zone{display:flex;flex-wrap:wrap;align-content:flex-start;outline:2.5px dashed #9cc;outline-offset:-2px;background:#fafefe;touch-action:none}
+.zone.frei{min-width:24px;min-height:24px;width:100%;height:100%}
+.zone.ecke{outline:none;background:none}
+.zone.ueber{outline:3px solid #E9B72B;background:#FFF8E6}
+.bk{display:inline-flex;align-items:center;justify-content:center;font-weight:bold;border:1.5px solid;flex:none;font-size:.8rem;cursor:pointer;user-select:none;-webkit-user-select:none}
+.bq{background:#BBDEFB;border-color:var(--q);color:var(--q);font-size:1.2rem}
+.bm{background:#E1BEE7;border-color:var(--m);color:var(--m)}
+.bz{background:#FFCCBC;border-color:var(--z);color:var(--z);font-size:.7rem}
+.pal{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;padding:10px;border:2px solid #ddd;border-radius:12px;background:#fff}
+.pal .lab2{width:100%;font-size:.95rem;color:#444}
+.quelle{touch-action:none;cursor:grab;display:inline-flex}
+.zieh{pointer-events:none;opacity:.9;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.haufen{display:flex;flex-wrap:wrap;gap:2px;max-width:200px}
+.luecke{display:inline-block;border:2px dashed var(--m);border-radius:6px;padding:0 10px;color:var(--m)}
+body.ziehen,.rbau,.pal,.schale{-webkit-user-select:none;user-select:none}
+.tl{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 6px}
+.tk{font:inherit;font-weight:bold;font-size:1.2rem;min-width:46px;height:44px;border:0;border-radius:10px;background:#1F4E8C;color:#fff;cursor:pointer}
+.kq.tipp{cursor:pointer;box-shadow:0 0 0 3px #E9B72B}.kq.mark{opacity:.35}
+.km,.kg{cursor:default}
+.kg.neg{background:#fff;color:var(--z);border:3px dashed var(--z)}
+.wack{animation:wack .45s}@keyframes wack{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.br{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.15;margin:0 3px}
+.br>span:first-child{border-bottom:2.5px solid currentColor;padding:0 4px 1px}.br>span:last-child{padding:1px 4px 0}
+.langbr .br>span:first-child{border-bottom:4px solid var(--w)}
+.unter{font-size:1.05rem;color:var(--td);margin:14px 0 6px;border-top:1.5px solid #cfe9e6;padding-top:10px}
+.mtab{display:grid;grid-template-columns:60px 130px 100px;grid-template-rows:44px 130px 100px;gap:4px;margin:8px 0}
+.mh{display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:1.3rem}
+.mz{display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:1.4rem;border:2.5px solid;border-radius:6px;position:relative}
+.mz.zq{background:#BBDEFB;border-color:var(--q);color:var(--q)}.mz.zm{background:#E1BEE7;border-color:var(--m);color:var(--m)}.mz.zz{background:#FFCCBC;border-color:var(--z);color:var(--z)}
+.mz.neg{background:#fff;border-style:dashed}.leer2{border:2px dashed #ddd;border-radius:6px}
+.mz.weg::after{content:"";position:absolute;left:8%;right:8%;top:50%;border-top:4px solid #C62828;transform:rotate(-20deg)}
+.durch{text-decoration:line-through;text-decoration-color:#C62828;text-decoration-thickness:3px}
+.flow{display:flex;flex-direction:column;gap:6px;margin:8px 0}.fk{border:2px solid var(--t);border-radius:10px;padding:8px 12px;background:#f6fcfb;font-size:1.1rem;animation:rein .4s}
+@keyframes rein{from{opacity:0;transform:translateY(-6px)}}
+.pdet{margin-top:10px;border:2px solid #E9B72B;border-radius:10px;padding:8px 12px}.pdet summary{font-weight:bold;cursor:pointer;display:flex;gap:10px;align-items:center}
+.pdet .lhs{background:#fff;color:var(--td);border-radius:999px;padding:2px 10px;font-size:.8rem;border:1.5px solid var(--t)}
+.pascal{display:flex;flex-direction:column;gap:4px;margin-top:6px}.prow{display:flex;align-items:center;gap:18px;cursor:pointer;padding:2px 6px;border-radius:8px}
+.prow.on{background:#FFF8E6}.pz{display:flex;gap:6px;justify-content:center;min-width:260px}.pz span{width:34px;height:34px;border-radius:50%;background:#E3F6F4;display:inline-flex;align-items:center;justify-content:center;font-weight:bold}
+.pf{font-weight:bold;font-size:1.15rem;color:var(--td)}
+.ukarten{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.uk{font:inherit;border:3px solid var(--t);border-radius:14px;background:#fff;padding:14px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:120px;transition:transform .4s}
+.uk.um{background:var(--tl);transform:rotateY(360deg)}.ukop{font-size:2rem;font-weight:bold;color:var(--td)}.ukb{font-size:.9rem;color:#444;text-align:center}
+.tok{cursor:pointer;padding:0 3px;border-radius:999px}.tok.kreis,.kreis{border:2.5px solid #C62828;border-radius:999px;padding:0 6px}.tok.stoer{background:#FFF2BD;box-shadow:0 0 0 2px #E9B72B}
+.schale.schrift{font-size:1.3rem;font-weight:bold;min-height:64px;align-items:center}
+.teller.tausch .schale{animation:tausch .7s}@keyframes tausch{50%{transform:translateY(-14px);opacity:.3}}
+.schrittl{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.schrittl span{border:1.5px solid #bbb;border-radius:999px;padding:3px 10px;font-size:.9rem;color:#777}
+.schrittl span.on{border-color:var(--t);background:var(--t);color:#fff;font-weight:bold}.schrittl span.ok{border-color:var(--w);color:var(--w)}
+.stapel2{display:flex;gap:10px;flex-wrap:wrap;min-height:56px;padding:8px;border:2px dashed #ccc;border-radius:12px;margin:6px 0}
+.karte{display:inline-flex;align-items:center;padding:8px 14px;border:2.5px solid #333;border-radius:10px;background:#fff;font-weight:bold;font-size:1.2rem;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.karte.gross{font-size:1.6rem;padding:10px 20px}.karte.gut{border-color:var(--w);cursor:default}.karte.rot{border-color:#C62828;color:#C62828;cursor:default}
+.faecher{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:8px}
+.fach{min-height:110px;border:3px dashed;border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:6px}.fach h4{margin:0;font-size:1rem}.fach h4 span{font-weight:normal;color:#444}
+.fach .inh{display:flex;flex-wrap:wrap;gap:6px}.fach.f1{border-color:var(--q);background:#eef4fc}.fach.f2{border-color:var(--m);background:#f6eefa}.fach.f3{border-color:var(--z);background:#fdf1ea}.fach.f0{border-color:#777;background:#f4f4f4}
+.fach.ueber{outline:4px solid #E9B72B}
+.ein.kurz{width:4.5em}.spiegel{color:#555}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.chip,.wkarte{display:inline-flex;align-items:center;padding:8px 14px;border-radius:999px;background:#1F4E8C;color:#fff;font-weight:bold;font-size:1.15rem;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.wkarte{border-radius:10px;background:#C2410C}
+.slot2{display:inline-block;border:2.5px dashed var(--t);border-radius:8px;padding:2px 10px;color:var(--td);min-width:70px}
+.slot{display:inline-block;border:2.5px dashed var(--z);border-radius:8px;padding:0 8px;color:var(--z);min-width:40px;text-align:center}.slot.voll{border-style:solid;background:#fdf1ea}
+.slot.ueber,.slot2.ueber,.leer3.ueber{outline:3px solid #E9B72B;background:#FFF8E6}
+.cr{color:#C62828}
+.summe{font-size:1.2rem;line-height:2;margin:10px 0;padding:6px 12px;border:2px dashed var(--t);border-radius:10px;background:#f6fcfb}.summe .ein{width:5em}
+.luecke2{color:#999;font-weight:bold}.summe span{white-space:nowrap}
+.sach{background:#f6fcfb;border-left:5px solid var(--t);padding:8px 12px;border-radius:6px;font-size:1.1rem;margin:6px 0}
+.wahl.gross button{font-size:1.25rem;padding:10px 16px}
+.masch{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 0}
+.mbox{min-width:84px;min-height:64px;border:3px solid #555;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 8px;background:#fff}
+.mbox.klein{min-width:60px;min-height:44px}.mbox.an{border-color:var(--w);background:#E6F4EA}.mn{font-weight:bold;color:#555}.mv{font-weight:bold;font-size:1.2rem;color:var(--w)}
+.mop{min-width:90px;padding:10px 12px;border-radius:16px;background:#1F4E8C;color:#fff;font-weight:bold;text-align:center;font-size:1.1rem}
+.mop.inv{background:var(--td)}.mop.aktiv{box-shadow:0 0 0 4px #E9B72B;animation:wack .45s}.mop.rotr{background:#C62828}.mop.leer3{background:#fff;color:#999;border:3px dashed var(--t)}
+.mpf{font-size:1.4rem;color:#777}.masch.klein2 .mbox{min-height:44px}
+
+.zwei{grid-template-columns:minmax(300px,460px) 1fr}
+@media(max-width:900px){.zwei{grid-template-columns:1fr}.d3{max-width:460px}}
+.d3{width:100%;border:1.5px solid #cfe9e6;border-radius:12px;background:#fff;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;max-width:440px}
+.dreh{font-size:.85rem;color:#666;margin:3px 0 0 4px}
+.sterne .sthin{align-self:center;color:#666;font-size:.85rem;margin-left:6px}
+.pk{display:inline-flex;flex-direction:column;align-items:center;width:150px;border:2.5px solid #333;border-radius:12px;background:#fff;padding:4px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.pk svg{width:140px;height:auto}.pk span{font-weight:bold;font-size:.85rem;text-align:center;min-height:1.2em}
+.pk.gut{border-color:var(--w);cursor:default}.pk.rot{border-color:#C62828;cursor:default}
+.pkst{min-height:170px}
+.fach .inh .pk{width:120px}.fach .inh .pk svg{width:110px}
+.netzfeld{border:1.5px solid #cfe9e6;border-radius:12px;padding:8px;background:#fff;overflow-x:auto}
+.netzfeld rect[data-zone].ueber{fill:#FFF2BD;stroke:#E9B72B;stroke-width:3}
+.pal .quelle svg{display:block}
+.anz{font-size:1.1rem;margin:8px 0;line-height:1.7}
+.balken2{height:12px;background:#eee;border-radius:6px;overflow:hidden;max-width:320px}.balken2 span{display:block;height:100%}
+select.ein{font-size:1.05rem;text-align:left}
+.cr{color:#C62828}
+footer{text-align:right;font-size:.85rem;color:#444;padding:10px 16px}
+@media print{header,.lhbar,.wochen,.reiter{display:none}}
+
+.baumwrap{overflow-x:auto;margin:8px 0;-webkit-overflow-scrolling:touch}
+.baum{position:relative;font-weight:bold}
+.baum svg{position:absolute;left:0;top:0}
+.ast{stroke:#333;stroke-width:2}.ast.on{stroke:#E9B72B;stroke-width:5}
+.nl{position:absolute;transform:translate(-50%,-50%);font-size:1.25rem;background:#fff;padding:0 3px;border-radius:5px}
+.nl.on{background:#FFF2BD;box-shadow:0 0 0 2px #E9B72B}
+.pl{position:absolute;transform:translate(-50%,-50%);background:#fff;padding:1px 3px;border-radius:5px;color:var(--w);font-size:1.05rem}
+.pin{position:absolute;transform:translate(-50%,-50%);width:3.6em;font:inherit;font-size:1.05rem;font-weight:bold;text-align:center;padding:3px;border:2px solid var(--t);border-radius:7px;background:#fff}
+.pin.gut{border-color:var(--w);background:#E6F4EA}.pin.falsch{border-color:#C62828;background:#FDECEA}
+.res{position:absolute;transform:translateY(-50%);white-space:nowrap;padding:2px 8px;border-radius:8px;font-size:1.05rem}
+.res.kl{cursor:pointer;border:2px dashed #9cc}
+.res.sel{background:#FFF2BD;border:2px solid #E9B72B}
+.res .pp{color:var(--w);font-weight:bold}.res .hf{color:#6A1B9A;font-size:.95rem}
+.kopfz{position:absolute;top:2px;transform:translateX(-50%);color:#777;font-size:.85rem;font-weight:normal;white-space:nowrap}
+.frc{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;font-size:.92em;margin:0 1px}
+.frc>span:first-child{border-bottom:2px solid currentColor;padding:0 2px}
+.dz{white-space:nowrap}
+.bild{display:flex;gap:8px;align-items:center;min-height:90px}
+.urne{display:flex;flex-wrap:wrap;gap:5px;width:130px;padding:10px;border:3px solid #555;border-top:none;border-radius:0 0 30px 30px;justify-content:center}
+.kug{width:24px;height:24px;border-radius:50%;box-shadow:inset -3px -3px 0 rgba(0,0,0,.25)}
+.muenze{width:56px;height:56px;border-radius:50%;background:#E9B72B;color:#5a3d00;display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:bold;border:3px solid #b8860b}
+.muenze.z{background:#d9d9d9;color:#333;border-color:#999}
+.wue,.zw{font-size:3.4rem}
+.cbx{font-size:1rem;display:inline-flex;gap:6px;align-items:center;margin-left:10px}
+.cbx input{width:20px;height:20px;accent-color:var(--t)}
+.zaehl{font-size:1.2rem;margin:6px 0}.grau{color:#666;font-weight:normal;font-size:.95rem}
+.pfadinfo{background:#F4F9FF;border:1.5px solid #9EC3EA;border-radius:10px;padding:8px 12px;margin:8px 0;line-height:1.6}
+.sim{display:flex;gap:4px;align-items:center;flex-wrap:wrap;margin:10px 0;padding:8px;background:#F7F2FB;border-radius:10px}
+.erg{font-size:1.25rem;font-weight:bold;background:#F2FBFA;border:2px solid var(--t);border-radius:10px;padding:8px 12px;margin:8px 0;line-height:1.9}
+.erg.gegen{border-color:#6A1B9A;background:#F7F2FB}
+.hinw{color:#555;font-size:.95rem;margin:4px 0}
+.sthin{color:#666;font-size:.85rem;align-self:center}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.zchip{font:inherit;font-weight:bold;font-size:1.2rem;min-width:46px;padding:7px 10px;border-radius:9px;border:2px solid var(--t);background:#fff;cursor:pointer}
+.zchip.on{background:#E9B72B;border-color:#b8860b}
+.venn{max-width:100%;height:auto}.venn [data-z]{cursor:pointer}
+.vbox{margin:6px 0}
+select{font:inherit;font-size:1.05rem;padding:5px;border:2px solid var(--t);border-radius:8px;max-width:100%}
+.ov{text-decoration:overline;text-decoration-thickness:2px}.zwb{position:absolute;transform:translateX(-50%);background:#6A1B9A;color:#fff;border-radius:8px;padding:1px 6px;font-size:.95rem;white-space:nowrap}.zwb .frc>span:first-child{border-color:#fff}
+.venn .vz{cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+
+.wz{white-space:nowrap;display:inline-block}.wz .ra{border-top:2px solid currentColor;padding:0 .12em;margin-left:-.04em;line-height:1.15;display:inline-block}
+.wz .ix{font-size:.6em;margin-right:-.32em;vertical-align:1.05em;line-height:0;font-weight:bold}
+.wm{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}
+.wmein,.wmaus{min-width:110px;min-height:72px;border:3px solid #555;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:bold;font-size:1.45rem;background:#fff;padding:4px 10px}
+.wmein small,.wmaus small{font-size:.72rem;color:#666;font-weight:normal}
+.wmaus.an{border-color:var(--w);background:#E6F4EA;color:var(--w)}.wmaus.err{border-color:#C62828;background:#FDECEA;color:#C62828;font-size:1.05rem}
+.wmk{min-width:130px;min-height:86px;border-radius:18px;background:linear-gradient(#2a6fb5,#1F4E8C);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 14px;box-shadow:inset 0 -6px 0 rgba(0,0,0,.25)}
+.wmk.inv{background:linear-gradient(#11a89f,#0A6F69)}.wmk .zr{font-size:1.8rem;line-height:1;display:inline-block}.wmk .op{font-weight:bold;font-size:1.3rem}.wmk small{font-size:.8rem}
+.wmk.lauf .zr{animation:dreh .8s linear}@keyframes dreh{to{transform:rotate(360deg)}}
+.wmpf{font-size:1.8rem;color:#777}
+.wmein .regler{margin:0}.wmein .regler .knopf{padding:2px 10px;margin:0}
+.qtab{display:flex;flex-wrap:wrap;gap:5px}.qz{border:1.5px dashed #bbb;border-radius:8px;padding:3px 8px;color:#999;font-weight:bold}.qz.on{border:2px solid var(--q);color:var(--q);background:#E3F2FD}.qz.kz.on{border-color:var(--z);color:var(--z);background:#FFF3E0}
+.fsp{display:flex;flex-direction:column;gap:2px;font-size:1.3rem;font-weight:bold;margin:8px 0;background:#f6fcfb;border-radius:10px;padding:8px 12px}.fsp .pfeil{font-size:.85rem;color:var(--z);font-weight:normal}
+.versl{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.versl span{border:1.5px solid #bbb;border-radius:999px;padding:3px 10px;font-weight:bold}.versl .tr{border-color:var(--w);background:#E6F4EA;color:var(--w)}.versl .kl{border-color:var(--q);color:var(--q)}.versl .gr{border-color:var(--z);color:var(--z)}
+.wtab{border-collapse:collapse;font-size:1.3rem;margin:8px 0}.wtab td{padding:5px 8px;vertical-align:middle}.wtab .rr{text-align:right;font-weight:bold}
+.negw{border:2px dashed var(--z);border-radius:12px;padding:16px;color:var(--z);font-weight:bold;max-width:230px}
+.trd{font-family:"Courier New",monospace;background:#263238;color:#B9F6CA;padding:2px 8px;border-radius:6px}
+.intv{font-size:1.35rem;font-weight:bold;margin:6px 0;color:var(--td)}
+.menge{border:3px solid;border-radius:14px;padding:6px 8px 8px;margin-top:6px}.ml{font-weight:bold;font-size:1.1rem}.ml small{font-weight:normal;font-size:.8rem}
+.m4{border-color:#6A1B9A;background:#F7F2FB}.m3{border-color:var(--z);background:#FFF3E0}.m2{border-color:var(--w);background:#E8F5E9}.m1{border-color:var(--q);background:#E3F2FD}
+.minh{display:flex;flex-wrap:wrap;gap:5px;min-height:26px;margin:3px 0}.zk{background:#fff;border-radius:7px;padding:1px 7px;font-weight:bold;border:1px solid #ccc}
+.grosszahl{font-size:2rem;min-width:140px;min-height:84px;display:inline-flex;margin:4px 0}
+.grz{font-size:1.4rem;font-weight:bold}.wahl button small{font-weight:normal;font-size:.8rem}.wahl button.weg{opacity:.4}
+.reihe{font-size:1.4rem;font-weight:bold;margin:8px 0;min-height:1.6em}
+.zg{width:100%;max-width:640px;height:auto;margin:6px 0}.zgl{text-align:center;font-weight:bold;font-size:14px;color:#C2410C;font-family:Arial}
+.zgl .frc{font-size:11px}
+.nw{white-space:nowrap;font-size:1.25rem;font-weight:bold}
+.vlk{font-size:1.1rem;border:1.5px solid var(--t);border-radius:8px;background:#fff;cursor:pointer;margin-left:6px}
+.ov{text-decoration:overline}
+.ausgebl{margin-top:4px}
+</style>
+</head>
+<body>
+<header><h1>Die Wurzel-Maschine</h1><a class="lounge" href="../index.html">← Lern-Lounge</a></header>
+<div class="lhbar">Mein Lernhaus:
+ <button data-lh="1">LH 1</button><button data-lh="2">LH 2</button><button data-lh="3">LH 3</button><button data-lh="0">Alle zeigen</button>
+ <span class="hin" id="lhhin"></span></div>
+<nav class="wochen" id="wochen"></nav>
+<nav class="reiter"><button class="on" data-r="ent">Entdecken</button><button data-r="ueb">Üben</button></nav>
+<main id="main"></main>
+<footer>Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</footer>
+<script>(()=>{
+const $=s=>document.querySelector(s);
+const rand=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const fx=t=>`<div class="fuchs"><span class="f">🦊</span><div>${t}</div></div>`;
+const ZAHL=5;
+const de=x=>String(Math.round(x*1e8)/1e8).replace(".",",").replace("-","−");
+const WZ=(x,i)=>`<span class="wz">${i?`<sup class="ix">${i}</sup>`:""}√<span class="ra">${x}</span></span>`;
+const FR=(z,n)=>`<span class="frc"><span>${z}</span><span>${n}</span></span>`;
+function lies(t){t=String(t).trim().replace(/\s/g,"").replace(/[−–]/g,"-");if(!t)return NaN;t=t.replace(",",".");if(t.includes("/")){const[a,b]=t.split("/");return +a/+b}return +t}
+const nah=(a,b,tol)=>Math.abs(a-b)<=(tol||1e-6);
+const vl=t=>`<button type="button" class="vlk" aria-label="Vorlesen" data-t="${t.replace(/<[^>]+>/g,"").replace(/"/g,"&quot;")}">🔊</button>`;
+document.addEventListener("click",e=>{const b=e.target.closest(".vlk");if(!b)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(b.dataset.t.replace(/√/g,"Wurzel aus ").replace(/·/g," mal "));u.lang="de-DE";u.rate=.92;speechSynthesis.speak(u)}catch(err){}});
+
+/* ---------- Lernhaus ---------- */
+let LH=0;try{LH=+(localStorage.getItem("werkstatt-rz-lh")||0)}catch(e){}
+const maxStern=()=>LH===3?1:LH===2?2:3;
+let ST={};
+function lhBar(){document.querySelectorAll(".lhbar button").forEach(b=>b.classList.toggle("on",+b.dataset.lh===LH));
+ $("#lhhin").textContent=LH===3?"Für dich reichen die Aufgaben mit ★.":LH===2?"Für dich: Aufgaben mit ★ und ★★.":LH===1?"Für dich: Aufgaben mit ★, ★★ und ★★★.":"Tippe auf dein Lernhaus, dann stellt sich die Werkstatt auf dich ein."}
+document.querySelectorAll(".lhbar button").forEach(b=>b.onclick=()=>{LH=+b.dataset.lh;try{localStorage.setItem("werkstatt-rz-lh",LH)}catch(e){};ST={};lhBar();zeige()});
+const SCH={alle:"Für alle","12":"Für LH 1 und LH 2","1":"Nur für LH 1"};
+const sichtbar=r=>LH===0||r==="alle"||(r==="12"&&LH<=2)||(r==="1"&&LH===1);
+const boxH=(titel,inner,req)=>`<div class="box"><h2>${titel} <span class="lhs">${SCH[req]||req}</span></h2><div class="inner">${inner}</div></div>`;
+function sterneHTML(akt,id){const n=["★","★★","★★★"];return `<div class="sterne">${n.slice(0,maxStern()).map((w,i)=>`<button data-st="${id}:${i+1}" class="${akt===i+1?"on":""}">${w}</button>`).join("")}<span class="sthin">★ alle · ★★ LH 1 und LH 2 · ★★★ LH 1</span></div>`}
+const stdSt=()=>LH===2?2:LH===1?3:1;
+
+/* ---------- Maschine (Anzeige) ---------- */
+function maschine(ein,einLab,op,opZeichen,aus,ausLab,o){o=o||{};
+ return `<div class="wm"><div class="wmein"><small>${einLab}</small>${ein}</div><span class="wmpf">→</span>
+ <div class="wmk ${o.inv?"inv":""} ${o.lauf?"lauf":""}"><span class="zr">⚙️</span><span class="op">${opZeichen}</span><small>${op}</small></div><span class="wmpf">→</span>
+ <div class="wmaus ${o.err?"err":aus!==""&&aus!=null?"an":""}"><small>${ausLab}</small>${aus===""||aus==null?"?":aus}</div></div>`}
+function laufen(el){const k=el.querySelector(".wmk");if(k){k.classList.remove("lauf");void k.offsetWidth;k.classList.add("lauf")}}
+
+/* Quadrat mit Kästchen */
+function quadratSVG(a,lab){const n=Number.isInteger(a)&&a<=20?a:0,S=200,s=n?S/n:S;let g="";
+ if(n)for(let i=1;i<n;i++)g+=`<line x1="${20+i*s}" y1="20" x2="${20+i*s}" y2="${20+S}" stroke="#90CAF9" stroke-width="1"/><line x1="20" y1="${20+i*s}" x2="${20+S}" y2="${20+i*s}" stroke="#90CAF9" stroke-width="1"/>`;
+ return `<svg viewBox="0 0 260 250" width="240" class="qsvg"><rect x="20" y="20" width="${S}" height="${S}" fill="#E3F2FD" stroke="#1565C0" stroke-width="3"/>${g}
+ <text x="${20+S/2}" y="${20+S/2+8}" text-anchor="middle" font-size="22" fill="#1565C0" stroke="#fff" stroke-width="5" paint-order="stroke">${lab||""}</text>
+ <text x="${20+S/2}" y="${S+44}" text-anchor="middle" font-size="18" fill="#C2410C">a = ${de(a)}</text><text x="${S+26}" y="${20+S/2}" font-size="18" fill="#C2410C" transform="rotate(90 ${S+26} ${20+S/2})" text-anchor="middle">a = ${de(a)}</text></svg>`}
+/* Würfel (Schrägbild) */
+function wuerfelSVG(a){const n=Number.isInteger(a)&&a>0&&a<=10?a:0,L=130,k=.5,dx=L*k*.7,dy=L*k*.7,x0=20,y0=20+dy;let g="";
+ const P=(x,y)=>`${x.toFixed(1)},${y.toFixed(1)}`;
+ const front=[[x0,y0],[x0+L,y0],[x0+L,y0+L],[x0,y0+L]],top=[[x0,y0],[x0+dx,y0-dy],[x0+L+dx,y0-dy],[x0+L,y0]],side=[[x0+L,y0],[x0+L+dx,y0-dy],[x0+L+dx,y0+L-dy],[x0+L,y0+L]];
+ g+=`<polygon points="${top.map(p=>P(...p)).join(" ")}" fill="#FFE0B2" stroke="#C2410C" stroke-width="2.5"/><polygon points="${side.map(p=>P(...p)).join(" ")}" fill="#FFCC80" stroke="#C2410C" stroke-width="2.5"/><polygon points="${front.map(p=>P(...p)).join(" ")}" fill="#FFF3E0" stroke="#C2410C" stroke-width="2.5"/>`;
+ if(n)for(let i=1;i<n;i++){const t=i/n;g+=`<line x1="${x0+t*L}" y1="${y0}" x2="${x0+t*L}" y2="${y0+L}" stroke="#FFB74D"/><line x1="${x0}" y1="${y0+t*L}" x2="${x0+L}" y2="${y0+t*L}" stroke="#FFB74D"/>`+
+  `<line x1="${x0+t*L}" y1="${y0}" x2="${x0+t*L+dx}" y2="${y0-dy}" stroke="#FFB74D"/><line x1="${x0+t*dx}" y1="${y0-t*dy}" x2="${x0+L+t*dx}" y2="${y0-t*dy}" stroke="#FFB74D"/>`+
+  `<line x1="${x0+L+t*dx}" y1="${y0-t*dy}" x2="${x0+L+t*dx}" y2="${y0+L-t*dy}" stroke="#FFB74D"/><line x1="${x0+L}" y1="${y0+t*L}" x2="${x0+L+dx}" y2="${y0+t*L-dy}" stroke="#FFB74D"/>`}
+ return `<svg viewBox="0 0 ${L+dx+60} ${L+dy+60}" width="230">${g}<text x="${x0+L/2}" y="${y0+L+26}" text-anchor="middle" font-size="18" fill="#C2410C">a = ${de(a)}</text></svg>`}
+
+/* ---------- allgemeine Übungsstationen ---------- */
+function stKopf(S,id){return `${sterneHTML(S.st,id)}<div class="stand">Beispiel ${S.nr} von ${ZAHL}</div>`}
+function stBinden(el,S,neu,r){el.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{S.st=+b.dataset.st.split(":")[1];S.nr=1;S.fertig=false;neu();r()});
+ const n=el.querySelector("[data-nochmal]");if(n)n.onclick=()=>{S.nr=1;S.fertig=false;neu();r()}}
+const fertigBox=()=>`<div class="fb ok">Station geschafft: ${ZAHL} Beispiele gelöst!</div><button class="knopf voll" data-nochmal="1">Noch einmal</button>`;
+function getS(id,gen){if(!ST[id])ST[id]={st:Math.min(stdSt(),maxStern()),nr:1,fertig:false};const S=ST[id];if(!S.a){S.a=gen(S.st);S.v=[];S.chk=0;S.ok=false}return S}
+/* Zahl-Eingaben: a={q, f:[{pre,post,ans,tol}], menge:bool, tip, loes} */
+function numStation(id,titel,req,gen){const r=()=>{const el=$("#"+id);if(!el)return;const S=getS(id,gen),a=S.a;
+ const neu=()=>{S.a=gen(S.st);S.v=[];S.chk=0;S.ok=false};
+ if(S.fertig){el.innerHTML=boxH(titel,sterneHTML(S.st,id)+fertigBox(),req);stBinden(el,S,neu,r);return}
+ const fz=a.f.map((f,i)=>`<span class="nw">${f.pre||""}<input class="ein kurz" data-i="${i}" inputmode="decimal" autocomplete="off" value="${S.v[i]??""}" ${S.ok||S.chk>=2?"disabled":""}>${f.post||""}</span>`).join(" ");
+ let fb="";if(S.ok)fb=`<div class="fb ok">${pick(["Richtig!","Super!","Genau so!","Stark!"])}</div>`;else if(S.chk===1)fb=`<div class="fb tip">Noch nicht ganz. Tipp: ${a.tip}</div>`;else if(S.chk>=2)fb=`<div class="fb no">Lösung: ${a.loes}</div>`;
+ el.innerHTML=boxH(titel,`${stKopf(S,id)}<div class="aufg">${a.q}</div><div class="regler">${fz} ${!S.ok&&S.chk<2?`<button class="knopf voll" data-pr="1">Prüfen</button>`:""}</div>${fb}${S.ok||S.chk>=2?`<button class="knopf voll" data-wei="1">${S.nr<ZAHL?"Nächstes Beispiel":"Fertig"}</button>`:""}`,req);
+ stBinden(el,S,neu,r);
+ el.querySelectorAll("input[data-i]").forEach(i=>{i.oninput=()=>S.v[+i.dataset.i]=i.value;i.onkeydown=e=>{if(e.key==="Enter"){const p=el.querySelector("[data-pr]");if(p)p.click()}}});
+ const p=el.querySelector("[data-pr]");if(p)p.onclick=()=>{const v=a.f.map((f,i)=>lies(S.v[i]));let ok;
+  if(a.menge){const an=a.f.map(f=>f.ans),rest=an.slice();ok=v.every(x=>{const j=rest.findIndex(y=>nah(x,y));if(j<0)return false;rest.splice(j,1);return true})}
+  else ok=a.f.every((f,i)=>nah(v[i],f.ans,f.tol));
+  if(ok)S.ok=true;else S.chk++;r()};
+ const w=el.querySelector("[data-wei]");if(w)w.onclick=()=>{if(S.nr>=ZAHL)S.fertig=true;else{S.nr++;neu()}r()}};return r}
+/* Auswahl: a={q, opts:[html], ans, tip, loes} */
+function wahlStation(id,titel,req,gen){const r=()=>{const el=$("#"+id);if(!el)return;const S=getS(id,gen),a=S.a;
+ const neu=()=>{S.a=gen(S.st);S.chk=0;S.ok=false;S.falsch=[]};S.falsch=S.falsch||[];
+ if(S.fertig){el.innerHTML=boxH(titel,sterneHTML(S.st,id)+fertigBox(),req);stBinden(el,S,neu,r);return}
+ let fb="";if(S.ok)fb=`<div class="fb ok">${pick(["Richtig!","Super!","Genau so!"])} ${a.loes}</div>`;else if(S.chk===1)fb=`<div class="fb tip">Noch nicht ganz. Tipp: ${a.tip}</div>`;else if(S.chk>=2)fb=`<div class="fb no">Lösung: ${a.opts[a.ans]} – ${a.loes}</div>`;
+ const fertig=S.ok||S.chk>=2;
+ el.innerHTML=boxH(titel,`${stKopf(S,id)}<div class="aufg">${a.q}</div><div class="wahl gross">${a.opts.map((o,i)=>`<button data-o="${i}" class="${fertig&&i===a.ans?"on":""} ${S.falsch.includes(i)?"weg":""}" ${fertig?"disabled":""}>${o}</button>`).join("")}</div>${fb}${fertig?`<button class="knopf voll" data-wei="1">${S.nr<ZAHL?"Nächstes Beispiel":"Fertig"}</button>`:""}`,req);
+ stBinden(el,S,neu,r);
+ el.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{const i=+b.dataset.o;if(i===a.ans)S.ok=true;else{S.chk++;S.falsch.push(i)}r()});
+ const w=el.querySelector("[data-wei]");if(w)w.onclick=()=>{if(S.nr>=ZAHL)S.fertig=true;else{S.nr++;neu()}r()}};return r}
+/* Ordnen: a={q, items:[{h,v}]} */
+function ordnenStation(id,titel,req,gen){const r=()=>{const el=$("#"+id);if(!el)return;const S=getS(id,gen),a=S.a;
+ const neu=()=>{S.a=gen(S.st);S.chk=0;S.ok=false;S.fol=[]};S.fol=S.fol||[];
+ if(S.fertig){el.innerHTML=boxH(titel,sterneHTML(S.st,id)+fertigBox(),req);stBinden(el,S,neu,r);return}
+ const sorted=a.items.map((x,i)=>i).sort((x,y)=>a.items[x].v-a.items[y].v),fertig=S.ok||S.chk>=2;
+ let fb="";if(S.ok)fb=`<div class="fb ok">Richtig geordnet!</div>`;else if(S.chk===1)fb=`<div class="fb tip">Die Reihenfolge stimmt noch nicht. Tipp: Rechne jede Zahl ungefähr als Kommazahl aus.</div>`;else if(S.chk>=2)fb=`<div class="fb no">Richtig ist: ${sorted.map(i=>a.items[i].h).join(" &lt; ")}</div>`;
+ el.innerHTML=boxH(titel,`${stKopf(S,id)}<div class="aufg">${a.q}</div><div class="wahl gross">${a.items.map((o,i)=>`<button data-o="${i}" class="${S.fol.includes(i)?"on":""}" ${fertig?"disabled":""}>${o.h}</button>`).join("")}</div>
+  <div class="reihe">${S.fol.length?S.fol.map(i=>a.items[i].h).join(" &lt; "):"<span class='grau'>Tippe die Zahlen von der kleinsten zur größten an.</span>"}</div>
+  ${!fertig?`<button class="knopf" data-zu="1">Neu anfangen</button>`:""}${fb}${fertig?`<button class="knopf voll" data-wei="1">${S.nr<ZAHL?"Nächstes Beispiel":"Fertig"}</button>`:""}${fertig?zahlengerade(a.items,sorted):""}`,req);
+ stBinden(el,S,neu,r);
+ el.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{const i=+b.dataset.o;if(S.fol.includes(i))return;S.fol.push(i);if(S.fol.length===a.items.length){if(S.fol.every((x,k)=>a.items[x].v===a.items[sorted[k]].v))S.ok=true;else{S.chk++;if(S.chk<2)S.fol=[]}}r()});
+ const z=el.querySelector("[data-zu]");if(z)z.onclick=()=>{S.fol=[];r()};
+ const w=el.querySelector("[data-wei]");if(w)w.onclick=()=>{if(S.nr>=ZAHL)S.fertig=true;else{S.nr++;neu()}r()}};return r}
+function zahlengerade(items,sorted){const vs=items.map(x=>x.v),lo=Math.floor(Math.min(...vs)*10)/10-.1,hi=Math.ceil(Math.max(...vs)*10)/10+.1,W=600,Y=110,X=v=>30+(v-lo)/(hi-lo)*(W-60);let g=`<line x1="20" y1="${Y}" x2="${W-10}" y2="${Y}" stroke="#333" stroke-width="2"/><polygon points="${W-10},${Y} ${W-20},${Y-5} ${W-20},${Y+5}" fill="#333"/>`;
+ const st=(hi-lo)>3?1:.1;for(let t=Math.ceil(lo/st)*st;t<=hi+1e-9;t+=st){const x=X(t),gz=Math.abs(t-Math.round(t))<1e-9;g+=`<line x1="${x}" y1="${gz?Y-10:Y-6}" x2="${x}" y2="${gz?Y+10:Y+6}" stroke="#333"/>`+(gz||st===1||Math.round(t*10)%5===0?`<text x="${x}" y="${Y+28}" font-size="13" text-anchor="middle">${de(Math.round(t*10)/10)}</text>`:"")}
+ const lev=[-1e9,-1e9,-1e9,-1e9],LY=[76,42,8,-26];
+ sorted.forEach(i=>{const x=X(items[i].v);let l=0;while(l<3&&lev[l]>x-62)l++;lev[l]=x;const y=LY[l]+10;g+=`<circle cx="${x}" cy="${Y}" r="5" fill="#C2410C"/><line x1="${x}" y1="${y+18}" x2="${x}" y2="${Y-5}" stroke="#C2410C" stroke-dasharray="3 2"/><foreignObject x="${x-30}" y="${y-8}" width="60" height="28"><div xmlns="http://www.w3.org/1999/xhtml" class="zgl">${items[i].h}</div></foreignObject>`});
+ return `<svg viewBox="0 -30 ${W} 175" class="zg">${g}</svg>`}
+
+/* =================== WOCHE 1: Quadratwurzeln =================== */
+const E1={modus:"vor",a:5,ein:"",erg:null,err:"",gef:new Set(),lauf:false};
+function w1e1(){const el=$("#w1e1");const vor=E1.modus==="vor";
+ let ma;if(vor)ma=maschine(`<span class="regler"><button class="knopf" data-a="-1">−</button><b>${E1.a}</b><button class="knopf" data-a="1">+</button></span>`,"Seitenlänge a","quadrieren","x²",E1.erg!=null?E1.erg:"","Flächeninhalt A",{lauf:E1.lauf});
+ else ma=maschine(`<input class="ein kurz" id="w1ein" inputmode="decimal" value="${E1.ein}">`,"Flächeninhalt A","Wurzel ziehen","√",E1.err?E1.err:E1.erg!=null?de(E1.erg):"","Seitenlänge a",{inv:true,err:!!E1.err,lauf:E1.lauf});
+ const fsp=!vor&&E1.erg!=null&&!E1.err?`<div class="fsp"><span>${WZ(E1.ein)} = ${de(E1.erg)}</span><span class="pfeil">↑ Radikand: die Zahl unter dem Wurzelzeichen</span><span>denn ${de(E1.erg)}² = ${E1.ein}</span></div>`:"";
+ const tab=Array.from({length:20},(_,i)=>i+1).map(k=>`<span class="qz ${E1.gef.has(k)?"on":""}">${k}² = ${E1.gef.has(k)?k*k:"?"}</span>`).join("");
+ const bild=E1.erg!=null&&!E1.err?quadratSVG(vor?E1.a:E1.erg,`A = ${vor?E1.a*E1.a:E1.ein}`):quadratSVG(vor?E1.a:4,"");
+ el.innerHTML=boxH("E1) Die Wurzel-Maschine",`<div class="wahl"><button data-m="vor" class="${vor?"on":""}">Vorwärts: quadrieren</button><button data-m="rueck" class="${!vor?"on":""}">Rückwärts: Wurzel ziehen</button></div>
+ <div class="zwei"><div>${bild}</div><div>${ma}<button class="knopf voll" id="w1go">⚙️ Maschine starten</button>${fsp}
+ <div class="unter">Deine Sammlung: Quadratzahlen bis 20² (${E1.gef.size} von 20)</div><div class="qtab">${tab}</div></div></div>
+ ${fx(vor?"Die Quadrier-Maschine rechnet <b>a · a</b>: aus der Seitenlänge wird der Flächeninhalt. Sammle alle Quadratzahlen bis 20²!":"Die Wurzel-Maschine läuft <b>rückwärts</b>: aus dem Flächeninhalt wird die Seitenlänge. Probier auch eine <b>negative</b> Zahl aus!")}
+ ${E1.gef.size===20?fx("Alle 20 gesammelt! Merke: <b>Quadrieren und Wurzelziehen heben sich gegenseitig auf.</b>"):""}`,"alle");
+ el.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{E1.modus=b.dataset.m;E1.erg=null;E1.err="";w1e1()});
+ el.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{E1.a=Math.max(1,Math.min(20,E1.a+ +b.dataset.a));E1.erg=null;E1.lauf=false;w1e1()});
+ const i=$("#w1ein");if(i){i.oninput=()=>E1.ein=i.value;i.onkeydown=e=>{if(e.key==="Enter")$("#w1go").click()}}
+ $("#w1go").onclick=()=>{E1.err="";if(vor){E1.erg=E1.a*E1.a;E1.gef.add(E1.a)}else{const v=lies(E1.ein);
+   if(isNaN(v)){E1.err="Zahl?";E1.erg=null}else if(v<0){E1.err="Fehler!";E1.erg=null}
+   else{const w=Math.sqrt(v);if(nah(w,Math.round(w*1000)/1000,1e-9)){E1.erg=Math.round(w*1000)/1000;E1.ein=de(v);if(Number.isInteger(E1.erg)&&E1.erg>=1&&E1.erg<=20)E1.gef.add(E1.erg)}else{E1.err="geht nicht auf";E1.erg=null}}}
+  E1.lauf=true;w1e1();E1.lauf=false;
+  if(!vor&&E1.err==="Fehler!")el.querySelector(".inner").insertAdjacentHTML("beforeend",fx("Kein Quadrat hat einen <b>negativen Flächeninhalt</b>. Darum gibt es <b>keine Quadratwurzel aus einer negativen Zahl</b>. Und das Ergebnis einer Wurzel ist auch nie negativ."));
+  if(!vor&&E1.err==="geht nicht auf")el.querySelector(".inner").insertAdjacentHTML("beforeend",fx("Diese Wurzel geht nicht auf. Wie du sie einordnest, lernst du in Woche 2."))}}
+
+const E2={ziel:0,vers:[],ein:""};
+function w1e2(){const el=$("#w1e2");if(!E2.ziel)E2.ziel=pick([16,25,36,49,64,81,100,121,144]);const k=Math.sqrt(E2.ziel);
+ const treff=E2.vers.filter(x=>x*x===E2.ziel),beide=treff.includes(k)&&treff.includes(-k);
+ el.innerHTML=boxH("E2) Zwei Zahlen – ein Quadrat",`<p class="aufg">Welche Zahlen musst du in die Quadrier-Maschine stecken, damit <b>${E2.ziel}</b> herauskommt? Finde <b>alle</b>! Negative Zahlen sind erlaubt.</p>
+ ${maschine(`<input class="ein kurz" id="w2ein" inputmode="decimal" value="${E2.ein}">`,"x","quadrieren","x²",E2.vers.length?de(E2.vers[E2.vers.length-1]**2):"","x²")}
+ <button class="knopf voll" id="w2go">⚙️ Maschine starten</button>
+ <div class="versl">${E2.vers.map(x=>`<span class="${x*x===E2.ziel?"tr":""}">${x<0?"("+de(x)+")":de(x)}² = ${de(x*x)}</span>`).join("")}</div>
+ ${beide?fx(`Beide gefunden: ${k}² = ${E2.ziel} und (−${k})² = ${E2.ziel}. Die Gleichung <b>x² = ${E2.ziel}</b> hat also <b>zwei Lösungen: x = ${k} und x = −${k}</b>.<br>Aber die Wurzel-Maschine gibt nur <b>eine</b> Zahl aus: ${WZ(E2.ziel)} = ${k}. Eine Wurzel ist nie negativ.`)+`<button class="knopf" id="w2neu">Neue Zahl</button>`:treff.length?fx("Einen Treffer hast du! Gibt es noch eine zweite Zahl?"):""}`,"12");
+ const i=$("#w2ein");i.oninput=()=>E2.ein=i.value;i.onkeydown=e=>{if(e.key==="Enter")$("#w2go").click()};
+ $("#w2go").onclick=()=>{const v=lies(E2.ein);if(isNaN(v))return;E2.vers.push(v);E2.ein="";w1e2();laufen(el)};
+ const n=$("#w2neu");if(n)n.onclick=()=>{E2.ziel=0;E2.vers=[];w1e2()}}
+
+const E3={k:7,m:9,auf:{},tip:{}};
+function w1e3(){const el=$("#w1e3");const k=E3.k,m=E3.m;
+ const reihen=[[`${k*k}`,k,""],[`${k*k*100}`,k*10,"zwei Nullen mehr"],[`${de(k*k/100)}`,k/10,"zwei Stellen nach dem Komma"],[`${de(k*k/10000)}`,k/100,"vier Stellen nach dem Komma"],[FR(k*k,m*m),null,"Bruch"]];
+ el.innerHTML=boxH("E3) Nullen, Kommas und Brüche",`<div class="regler">Grundzahl: ${[2,3,4,5,6,7,8,9].map(x=>`<button class="knopf ${x===k?"voll":""}" data-k="${x}">${x}</button>`).join("")}</div>
+ <p class="aufg">Was gibt die Wurzel-Maschine aus? Schreib deine Vermutung hin, dann lass die Maschine rechnen.</p>
+ <table class="wtab">${reihen.map((r,i)=>`<tr><td class="rr">${WZ(r[0])}</td><td>=</td><td>${E3.auf[i]?`<b class="cw">${r[1]==null?FR(k,m):de(r[1])}</b>`:`<input class="ein kurz" data-r="${i}" value="${E3.tip[i]||""}">`}</td><td><button class="knopf" data-g="${i}" ${E3.auf[i]?"disabled":""}>⚙️</button></td><td class="grau">${r[2]}${E3.auf[i]&&E3.tip[i]!=null&&E3.tip[i]!==""?(nah(lies(E3.tip[i]),r[1]==null?k/m:r[1])?" ✔ deine Vermutung stimmt":" ✘ deine Vermutung: "+E3.tip[i]):""}</td></tr>`).join("")}</table>
+ ${Object.keys(E3.auf).length>=4?fx(`<b>Zwei Nullen</b> unter der Wurzel → <b>eine Null</b> im Ergebnis.<br><b>Zwei Stellen</b> nach dem Komma unter der Wurzel → <b>eine Stelle</b> nach dem Komma im Ergebnis.<br>Beim Bruch ziehst du die Wurzel aus Zähler und Nenner: ${WZ(FR(k*k,m*m))} = ${FR(k,m)}`):""}`,"12");
+ el.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{E3.k=+b.dataset.k;E3.m=pick([3,5,7,9,10,11].filter(x=>x!==E3.k));E3.auf={};E3.tip={};w1e3()});
+ el.querySelectorAll("input[data-r]").forEach(i=>i.oninput=()=>E3.tip[i.dataset.r]=i.value);
+ el.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{E3.auf[b.dataset.g]=1;w1e3()})}
+
+function g1u1(st){if(st===1){const k=rand(1,20);return{q:`Die Wurzel-Maschine bekommt ${k*k}. Was kommt heraus?`,f:[{pre:WZ(k*k)+" = ",ans:k}],tip:`Welche Zahl mal sich selbst ergibt ${k*k}?`,loes:`${WZ(k*k)} = ${k}, denn ${k}² = ${k*k}`}}
+ if(st===2){const t=rand(1,3),k=rand(2,9),m=pick([3,5,7,9,10,11].filter(x=>x!==k));
+  if(t===1)return{q:"Was gibt die Maschine aus?",f:[{pre:WZ(k*k*100)+" = ",ans:k*10}],tip:"Zwei Nullen unter der Wurzel → eine Null im Ergebnis.",loes:`${WZ(k*k*100)} = ${k*10}`};
+  if(t===2)return{q:"Was gibt die Maschine aus?",f:[{pre:WZ(de(k*k/100))+" = ",ans:k/10}],tip:"Zwei Stellen nach dem Komma unter der Wurzel → eine Stelle im Ergebnis.",loes:`${WZ(de(k*k/100))} = ${de(k/10)}`};
+  return{q:"Was gibt die Maschine aus? (Bruch so eingeben: 2/3)",f:[{pre:WZ(FR(k*k,m*m))+" = ",ans:k/m}],tip:"Zieh die Wurzel aus dem Zähler und aus dem Nenner.",loes:`${WZ(FR(k*k,m*m))} = ${FR(k,m)}`}}
+ const n=rand(4,20);return{q:`Welche Zahlen kann man in die Quadrier-Maschine stecken, damit ${n*n} herauskommt? Löse x² = ${n*n}`,menge:true,f:[{pre:"x₁ = ",ans:n},{pre:"x₂ = ",ans:-n}],tip:"Auch eine negative Zahl ergibt quadriert eine positive Zahl.",loes:`x₁ = ${n} und x₂ = −${n}`}}
+function g1u2(st){const k=rand(4,15);
+ if(st===1){const t=`Das quadratische Beet vom Fuchs hat einen Flächeninhalt von ${k*k} m². Wie lang ist eine Seite?`;return{q:`<div class="sach">${t}${vl(t)}</div>`,f:[{pre:"a = ",post:" m",ans:k}],tip:"A = a · a, also a = √A",loes:`a = ${WZ(k*k)} m = ${k} m`}}
+ if(st===2){const t=`Ein quadratisches Grundstück ist ${k*k*100} m² groß. Rundherum soll ein Zaun. Wie lang wird der Zaun?`;return{q:`<div class="sach">${t}</div>`,f:[{pre:"Zaun: ",post:" m",ans:40*k}],tip:"Berechne zuerst die Seitenlänge, dann den Umfang u = 4 · a",loes:`a = ${WZ(k*k*100)} m = ${10*k} m, u = 4 · ${10*k} m = ${40*k} m`}}
+ const n=rand(6,20),s=pick([20,25,30,40,50]);const t=`Ein quadratischer Boden ist mit ${n*n} quadratischen Fliesen belegt. Jede Fliese ist ${s} cm lang. Wie lang ist eine Seite des Bodens in Metern?`;
+ return{q:`<div class="sach">${t}</div>`,f:[{pre:"a = ",post:" m",ans:n*s/100}],tip:`An einer Seite liegen ${WZ(n*n)} Fliesen.`,loes:`${WZ(n*n)} = ${n} Fliesen, ${n} · ${s} cm = ${n*s} cm = ${de(n*s/100)} m`}}
+const w1u1=numStation("w1u1","Ü1) Füttere die Wurzel-Maschine","alle",g1u1);
+const w1u2=numStation("w1u2","Ü2) Die Maschine im Alltag","alle",g1u2);
+
+/* =================== WOCHE 2: Kubikwurzeln, Abschätzen, TR =================== */
+const K1={modus:"vor",a:3,ein:"",erg:null,err:"",gef:new Set(),neg:false};
+function w2e1(){const el=$("#w2e1");const vor=K1.modus==="vor";
+ let ma;if(vor)ma=maschine(`<span class="regler"><button class="knopf" data-a="-1">−</button><b>${de(K1.a)}</b><button class="knopf" data-a="1">+</button></span>`,"Kante a","hoch drei","x³",K1.erg!=null?de(K1.erg):"","Volumen V");
+ else ma=maschine(`<input class="ein kurz" id="k1ein" inputmode="decimal" value="${K1.ein}">`,"Volumen V","Kubikwurzel","∛",K1.err?K1.err:K1.erg!=null?de(K1.erg):"","Kante a",{inv:true,err:!!K1.err});
+ const tab=Array.from({length:10},(_,i)=>i+1).map(k=>`<span class="qz kz ${K1.gef.has(k)?"on":""}">${k}³ = ${K1.gef.has(k)?k**3:"?"}</span>`).join("");
+ const a0=vor?K1.a:(K1.erg!=null?K1.erg:3);
+ el.innerHTML=boxH("E1) Die Würfel-Maschine",`<div class="wahl"><button data-m="vor" class="${vor?"on":""}">Vorwärts: hoch drei</button><button data-m="rueck" class="${!vor?"on":""}">Rückwärts: Kubikwurzel</button></div>
+ <div class="zwei"><div>${a0>0?wuerfelSVG(a0):`<div class="negw">Eine negative Kante gibt es am echten Würfel nicht – rechnen kann die Maschine trotzdem!</div>`}</div><div>${ma}<button class="knopf voll" id="k1go">⚙️ Maschine starten</button>
+ ${!vor&&K1.erg!=null&&!K1.err?`<div class="fsp"><span>${WZ(K1.ein,3)} = ${de(K1.erg)}</span><span>denn ${K1.erg<0?"("+de(K1.erg)+")":de(K1.erg)}³ = ${K1.ein}</span></div>`:""}
+ <div class="unter">Deine Sammlung: Kubikzahlen bis 10³ (${K1.gef.size} von 10)</div><div class="qtab">${tab}</div></div></div>
+ ${fx(vor?"Die Würfel-Maschine rechnet <b>a · a · a</b>: aus der Kante wird das Volumen. Drück auch mal unter 1 – was passiert bei negativen Zahlen?":"Die Kubikwurzel-Maschine läuft rückwärts: aus dem Volumen wird die Kante. Probier eine <b>negative</b> Zahl wie −27 und eine Kommazahl wie 0,008!")}
+ ${K1.neg?fx("Anders als bei der Quadratwurzel geht das: (−3)³ = −27, also <b>"+WZ("−27",3)+" = −3</b>. Die Kubikwurzel aus einer negativen Zahl ist negativ."):""}`,"alle");
+ el.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{K1.modus=b.dataset.m;K1.erg=null;K1.err="";w2e1()});
+ el.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{K1.a=Math.max(-10,Math.min(10,K1.a+ +b.dataset.a));K1.erg=null;w2e1()});
+ const i=$("#k1ein");if(i){i.oninput=()=>K1.ein=i.value;i.onkeydown=e=>{if(e.key==="Enter")$("#k1go").click()}}
+ $("#k1go").onclick=()=>{K1.err="";if(vor){K1.erg=K1.a**3;if(K1.a>0)K1.gef.add(K1.a);if(K1.a<0)K1.neg=true}else{const v=lies(K1.ein);
+   if(isNaN(v)){K1.err="Zahl?";K1.erg=null}else{const w=Math.sign(v)*Math.cbrt(Math.abs(v)),r=Math.round(w*1000)/1000;if(nah(r**3,v,1e-9)){K1.erg=r;K1.ein=de(v);if(Number.isInteger(r)&&r>=1&&r<=10)K1.gef.add(r);if(v<0)K1.neg=true}else{K1.err="geht nicht auf";K1.erg=null}}}
+  w2e1();laufen(el)}}
+
+const K2={art:2,n:"",z:null,u:"",o:"",chk:0};
+function w2e2(){const el=$("#w2e2");const q=K2.art===2,p=q?2:3;
+ let info="";if(K2.z!=null){const n=K2.z,a=Math.floor(Math.pow(n,1/p)+1e-9);const ok=lies(K2.u)===a&&lies(K2.o)===a+1;
+  const tief=K2.chk&&ok?`<div class="fb ok">Richtig! ${a}${q?"²":"³"} = ${a**p} &lt; ${n} &lt; ${(a+1)**p} = ${a+1}${q?"²":"³"}, also ${a} &lt; ${WZ(n,q?0:3)} &lt; ${a+1}</div>${linieSVG(a,n,p)}`:K2.chk?`<div class="fb tip">Noch nicht. Suche die ${q?"Quadratzahlen":"Kubikzahlen"} direkt unter und über ${n}.</div>`:"";
+  info=`<p class="aufg">Die Maschine klemmt: ${WZ(n,q?0:3)} geht nicht auf. Zwischen welchen ganzen Zahlen liegt das Ergebnis?</p><div class="regler"><input class="ein kurz" id="k2u" value="${K2.u}"> &lt; ${WZ(n,q?0:3)} &lt; <input class="ein kurz" id="k2o" value="${K2.o}"><button class="knopf voll" id="k2p">Prüfen</button></div>${tief}`}
+ el.innerHTML=boxH("E2) Die Maschine klemmt: Wurzeln einordnen",`<div class="wahl"><button data-art="2" class="${q?"on":""}">Quadratwurzel √</button><button data-art="3" class="${!q?"on":""}">Kubikwurzel ∛</button></div>
+ ${maschine(`<input class="ein kurz" id="k2ein" inputmode="numeric" value="${K2.n}">`,"Zahl",q?"Wurzel ziehen":"Kubikwurzel",q?"√":"∛",K2.z!=null?"klemmt!":"","Ergebnis",{inv:true,err:K2.z!=null})}
+ <button class="knopf voll" id="k2go">⚙️ Maschine starten</button> <button class="knopf" id="k2zf">🎲 Zufallszahl</button>${info}
+ ${fx(`So ordnest du ein: Suche die ${q?"Quadratzahl":"Kubikzahl"} direkt <b>darunter</b> und direkt <b>darüber</b>. Beispiel: 25 &lt; 32 &lt; 36, also liegt ${WZ(32)} zwischen <b>5 und 6</b>.`)}`,"alle");
+ el.querySelectorAll("[data-art]").forEach(b=>b.onclick=()=>{K2.art=+b.dataset.art;K2.z=null;K2.n="";w2e2()});
+ const i=$("#k2ein");i.oninput=()=>K2.n=i.value;
+ const start=()=>{const v=Math.round(lies(K2.n));if(isNaN(v)||v<2)return;const w=Math.pow(v,1/p);if(nah(w,Math.round(w),1e-9)){K2.z=null;w2e2();el.querySelector(".inner").insertAdjacentHTML("beforeend",fx(`${WZ(v,q?0:3)} = ${Math.round(w)} – die geht auf! Nimm eine andere Zahl.`));return}K2.z=v;K2.u="";K2.o="";K2.chk=0;w2e2();laufen(el)};
+ $("#k2go").onclick=start;$("#k2zf").onclick=()=>{let v;do{v=q?rand(5,399):rand(10,999)}while(nah(Math.pow(v,1/p),Math.round(Math.pow(v,1/p)),1e-9));K2.n=String(v);start()};
+ const u=$("#k2u");if(u){u.oninput=()=>K2.u=u.value;$("#k2o").oninput=e=>K2.o=e.target.value;$("#k2p").onclick=()=>{K2.chk=1;w2e2()}}}
+function linieSVG(a,n,p){const lo=a**p,hi=(a+1)**p,W=520,X=v=>30+(v-lo)/(hi-lo)*(W-60);
+ return `<svg viewBox="0 0 ${W} 80" class="zg"><line x1="20" y1="40" x2="${W-20}" y2="40" stroke="#333" stroke-width="2"/><line x1="${X(lo)}" y1="30" x2="${X(lo)}" y2="50" stroke="#1565C0" stroke-width="3"/><line x1="${X(hi)}" y1="30" x2="${X(hi)}" y2="50" stroke="#1565C0" stroke-width="3"/>
+ <text x="${X(lo)}" y="22" text-anchor="middle" font-size="15" fill="#1565C0">${lo} = ${a}${p===2?"²":"³"}</text><text x="${X(hi)}" y="22" text-anchor="middle" font-size="15" fill="#1565C0">${hi} = ${a+1}${p===2?"²":"³"}</text>
+ <circle cx="${X(n)}" cy="40" r="6" fill="#C2410C"/><text x="${X(n)}" y="68" text-anchor="middle" font-size="15" fill="#C2410C">${n}</text></svg>`}
+
+const K3={n:0,ein:"",chk:0,stellen:2};
+function w2e3(){const el=$("#w2e3");if(!K3.n){do{K3.n=rand(2,99)}while(Number.isInteger(Math.sqrt(K3.n)))}const w=Math.sqrt(K3.n),anz=w.toFixed(10).replace(".",","),r=Math.round(w*10**K3.stellen)/10**K3.stellen;
+ const ok=nah(lies(K3.ein),r,1e-9);
+ el.innerHTML=boxH("E3) Taschenrechner und Probe",`<p class="aufg">Die Maschine rechnet wie ein Taschenrechner: ${WZ(K3.n)} ≈ <span class="trd">${anz}…</span></p>
+ <div class="wahl">${[1,2].map(s=>`<button data-s="${s}" class="${K3.stellen===s?"on":""}">auf ${s} Stelle${s>1?"n":""} runden</button>`).join("")}</div>
+ <div class="regler">${WZ(K3.n)} ≈ <input class="ein kurz" id="k3e" inputmode="decimal" value="${K3.ein}"><button class="knopf voll" id="k3p">Prüfen</button><button class="knopf" id="k3n">Neue Zahl</button></div>
+ ${K3.chk?(ok?`<div class="fb ok">Richtig gerundet!</div><div class="unter">Probe mit der Quadrier-Maschine:</div>${maschine(de(r),"gerundet","quadrieren","x²",de(Math.round(r*r*1e6)/1e6),"Ergebnis")}${fx(`${de(r)}² = ${de(Math.round(r*r*1e6)/1e6)} – das ist <b>fast</b> ${K3.n}, aber nicht genau. Das liegt am Runden. Die Probe zeigt dir: Dein Ergebnis passt ungefähr. Hättest du dich vertippt, käme etwas ganz anderes heraus!`)}`:`<div class="fb tip">Schau auf die Stelle hinter der letzten Stelle, die du behältst: 0 bis 4 abrunden, 5 bis 9 aufrunden.</div>`):""}
+ ${fx("Taschenrechner-Fallen: Erst die Wurzeltaste, dann die Zahl. Bei Kommazahlen das Komma als <b>Punkt</b> eintippen. Und immer prüfen: Liegt das Ergebnis zwischen den richtigen ganzen Zahlen?")}`,"alle");
+ el.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{K3.stellen=+b.dataset.s;K3.chk=0;K3.ein="";w2e3()});
+ const i=$("#k3e");i.oninput=()=>K3.ein=i.value;i.onkeydown=e=>{if(e.key==="Enter")$("#k3p").click()};$("#k3p").onclick=()=>{K3.chk=1;w2e3()};$("#k3n").onclick=()=>{K3.n=0;K3.ein="";K3.chk=0;w2e3()}}
+
+const K4={k:4,z:2,art:2};
+function w2e4(){const el=$("#w2e4");const p=K4.art,k=K4.k;
+ const zeilen=[0,1,2].map(z=>{const rad=k**p/10**(p*z);return `<tr><td class="rr">${WZ(de(rad),p===3?3:0)}</td><td>=</td><td><b class="cw">${de(k/10**z)}</b></td><td class="grau">${z===0?"":`${p*z} Stellen nach dem Komma → ${z} Stelle${z>1?"n":""}`}</td></tr>`}).join("");
+ el.innerHTML=boxH("E4) Ohne Hilfsmittel: die Komma-Regel",`<div class="wahl"><button data-p="2" class="${p===2?"on":""}">Quadratwurzel</button><button data-p="3" class="${p===3?"on":""}">Kubikwurzel</button></div>
+ <div class="regler">Grundzahl: ${[2,3,4,5,6,7,8,9].map(x=>`<button class="knopf ${x===k?"voll":""}" data-k="${x}">${x}</button>`).join("")}</div>
+ <table class="wtab">${zeilen}</table>
+ ${fx(p===2?"Bei der <b>Quadratwurzel</b> halbiert sich die Anzahl der Stellen nach dem Komma: 4 Stellen unter der Wurzel → 2 Stellen im Ergebnis. Zum Beispiel "+WZ("0,0016")+" = 0,04":"Bei der <b>Kubikwurzel</b> drittelt sich die Anzahl der Stellen nach dem Komma: 3 Stellen unter der Wurzel → 1 Stelle im Ergebnis. Zum Beispiel "+WZ("0,027",3)+" = 0,3")}`,"1");
+ el.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{K4.art=+b.dataset.p;w2e4()});el.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{K4.k=+b.dataset.k;w2e4()})}
+
+function g2u1(st){if(st===1){const k=rand(1,10);return{q:"Was gibt die Kubikwurzel-Maschine aus?",f:[{pre:WZ(k**3,3)+" = ",ans:k}],tip:`Welche Zahl hoch drei ergibt ${k**3}?`,loes:`${WZ(k**3,3)} = ${k}, denn ${k}³ = ${k**3}`}}
+ if(st===2){const d=rand(1,5);if(Math.random()<.5)return{q:"Was gibt die Maschine aus?",f:[{pre:WZ(de(d**3/1000),3)+" = ",ans:d/10}],tip:"3 Stellen nach dem Komma unter der Kubikwurzel → 1 Stelle im Ergebnis.",loes:`${WZ(de(d**3/1000),3)} = ${de(d/10)}`};
+  const k=rand(2,6);return{q:"Was gibt die Maschine aus?",f:[{pre:WZ("−"+k**3,3)+" = ",ans:-k}],tip:"Eine negative Zahl hoch drei ist negativ.",loes:`${WZ("−"+k**3,3)} = −${k}, denn (−${k})³ = −${k**3}`}}
+ const t=rand(1,3),k=rand(2,9);
+ if(t===1)return{q:"Ohne Taschenrechner!",f:[{pre:WZ(de(k*k/10000))+" = ",ans:k/100}],tip:"4 Stellen nach dem Komma unter der Wurzel → 2 Stellen im Ergebnis.",loes:`${WZ(de(k*k/10000))} = ${de(k/100)}`};
+ if(t===2){const d=rand(2,5);return{q:"Ohne Taschenrechner!",f:[{pre:WZ(de(d**3/1000),3)+" = ",ans:d/10}],tip:"3 Stellen unter der Kubikwurzel → 1 Stelle im Ergebnis.",loes:`${WZ(de(d**3/1000),3)} = ${de(d/10)}`}}
+ const m=pick([6,7,9,11,12].filter(x=>x!==k));return{q:"Ohne Taschenrechner! (Bruch so eingeben: 5/6)",f:[{pre:WZ(FR(k*k,m*m))+" = ",ans:k/m}],tip:"Zieh die Wurzel aus Zähler und Nenner.",loes:`${WZ(FR(k*k,m*m))} = ${FR(k,m)}`}}
+function g2u2(st){const p=st===1?2:st===2?pick([2,3]):3;let n;const lim=p===2?(st===1?150:400):(st===2?200:1000);do{n=rand(3,lim)}while(nah(Math.pow(n,1/p),Math.round(Math.pow(n,1/p)),1e-9));const a=Math.floor(Math.pow(n,1/p)+1e-9);
+ return{q:`Zwischen welchen ganzen Zahlen liegt ${WZ(n,p===3?3:0)}?`,f:[{ans:a,post:" &lt; "+WZ(n,p===3?3:0)+" &lt; "},{ans:a+1}],tip:`Suche die ${p===2?"Quadratzahlen":"Kubikzahlen"} direkt unter und über ${n}.`,loes:`${a**p} &lt; ${n} &lt; ${(a+1)**p}, also ${a} &lt; ${WZ(n,p===3?3:0)} &lt; ${a+1}`}}
+function g2u3(st){let n;do{n=rand(2,150)}while(Number.isInteger(Math.sqrt(n)));const w=Math.sqrt(n);
+ if(st===1)return{q:`Der Taschenrechner zeigt: ${WZ(n)} ≈ ${w.toFixed(8).replace(".",",")}. Runde auf eine Stelle nach dem Komma.`,f:[{pre:WZ(n)+" ≈ ",ans:Math.round(w*10)/10}],tip:"Schau auf die zweite Stelle nach dem Komma.",loes:`${WZ(n)} ≈ ${de(Math.round(w*10)/10)}`};
+ if(st===2)return{q:`Der Taschenrechner zeigt: ${WZ(n)} ≈ ${w.toFixed(8).replace(".",",")}. Runde auf zwei Stellen nach dem Komma.`,f:[{pre:WZ(n)+" ≈ ",ans:Math.round(w*100)/100}],tip:"Schau auf die dritte Stelle nach dem Komma.",loes:`${WZ(n)} ≈ ${de(Math.round(w*100)/100)}`};
+ const c=rand(10,99),wc=Math.cbrt(c);if(Number.isInteger(Math.round(wc*1e9)/1e9))return g2u3(st);return{q:`Rechne mit dem Taschenrechner und runde auf zwei Stellen nach dem Komma.`,f:[{pre:WZ(n)+" ≈ ",ans:Math.round(w*100)/100},{pre:"&nbsp;&nbsp;"+WZ(c,3)+" ≈ ",ans:Math.round(wc*100)/100}],tip:"Probe: Quadriere bzw. rechne hoch drei – kommt ungefähr die Zahl heraus?",loes:`${WZ(n)} ≈ ${de(Math.round(w*100)/100)} und ${WZ(c,3)} ≈ ${de(Math.round(wc*100)/100)}`}}
+const w2u1=numStation("w2u1","Ü1) Füttere die Würfel-Maschine","alle",g2u1);
+const w2u2=numStation("w2u2","Ü2) Wurzeln einordnen","alle",g2u2);
+const w2u3=numStation("w2u3","Ü3) Taschenrechner und Runden","alle",g2u3);
+
+/* =================== WOCHE 3: Irrationale Zahlen, Zahlbereiche =================== */
+const I1={z:2,ein:"",vers:[],u:null,o:null,auto:false};
+function w3e1(){const el=$("#w3e1");const z=I1.z,w=Math.sqrt(z);
+ const best=`<div class="intv">${I1.u!=null?de(I1.u):"?"} &lt; ${WZ(z)} &lt; ${I1.o!=null?de(I1.o):"?"}</div>`;
+ const stellen=I1.u!=null&&I1.o!=null?Math.max(String(I1.u).split(".")[1]?.length||0,String(I1.o).split(".")[1]?.length||0):0;
+ el.innerHTML=boxH("E1) Die Maschine sucht "+WZ(z),`<div class="zwei"><div>${faltSVG()}<p class="grau">Falte die Ecken eines Quadrats mit 4 cm² zur Mitte: Das innere Quadrat hat genau <b>2 cm²</b>. Wie lang ist seine Seite?</p></div>
+ <div><div class="wahl">${[2,3,5].map(x=>`<button data-z="${x}" class="${x===z?"on":""}">${WZ(x)}</button>`).join("")}</div>
+ <p class="aufg">Rate eine Kommazahl! Die Maschine quadriert sie und sagt dir, ob du zu klein oder zu groß bist.</p>
+ ${maschine(`<input class="ein kurz" id="i1e" inputmode="decimal" value="${I1.ein}">`,"Versuch","quadrieren","x²",I1.vers.length?de(I1.vers[I1.vers.length-1][1]):"","Ergebnis")}
+ <button class="knopf voll" id="i1go">⚙️ Maschine starten</button>
+ <div class="versl">${I1.vers.slice(-6).map(v=>`<span class="${v[1]<z?"kl":"gr"}">${de(v[0])}² = ${de(v[1])} ${v[1]<z?"→ zu klein":"→ zu groß"}</span>`).join("")}</div>${best}
+ ${stellen>=3||I1.auto?fx(`Du kannst immer weiter machen – <b>es wird nie genau ${z}</b>! Die Maschine kennt schon viele Stellen: ${WZ(z)} = ${w.toFixed(12).replace(".",",")}… Die Stellen nach dem Komma hören nie auf und wiederholen sich nicht (keine Periode). So eine Zahl heißt <b>irrational</b>.`):stellen>=1?fx("Gut! Jetzt mit noch einer Stelle mehr nach dem Komma."):""}
+ <button class="knopf" id="i1auto">Maschine viele Stellen rechnen lassen</button></div></div>`,"alle");
+ el.querySelectorAll("[data-z]").forEach(b=>b.onclick=()=>{I1.z=+b.dataset.z;I1.vers=[];I1.u=I1.o=null;I1.auto=false;w3e1()});
+ const i=$("#i1e");i.oninput=()=>I1.ein=i.value;i.onkeydown=e=>{if(e.key==="Enter")$("#i1go").click()};
+ $("#i1go").onclick=()=>{const v=lies(I1.ein);if(isNaN(v)||v<=0)return;const q=Math.round(v*v*1e10)/1e10;I1.vers.push([v,q]);if(q<z&&(I1.u==null||v>I1.u))I1.u=v;if(q>z&&(I1.o==null||v<I1.o))I1.o=v;I1.ein="";w3e1();laufen(el)};
+ $("#i1auto").onclick=()=>{I1.auto=true;w3e1()}}
+function faltSVG(){return `<svg viewBox="0 0 220 240" width="200"><rect x="10" y="10" width="200" height="200" fill="#E3F2FD" stroke="#1565C0" stroke-width="3"/><polygon points="110,10 210,110 110,210 10,110" fill="#FFE0B2" stroke="#C2410C" stroke-width="3"/>
+ <line x1="10" y1="10" x2="210" y2="210" stroke="#1565C0" stroke-dasharray="5 4"/><line x1="210" y1="10" x2="10" y2="210" stroke="#1565C0" stroke-dasharray="5 4"/><text x="110" y="118" text-anchor="middle" font-size="18" fill="#C2410C">2 cm²</text><text x="110" y="232" text-anchor="middle" font-size="14" fill="#1565C0">2 cm</text></svg>`}
+
+const BER=["ℕ","ℤ","ℚ","ℝ"],BERN={"ℕ":"natürliche Zahlen","ℤ":"ganze Zahlen","ℚ":"rationale Zahlen","ℝ":"reelle Zahlen"};
+function zahlPool(st){const L=[[String(rand(1,30)),"ℕ"],["−"+rand(1,20),"ℤ"],[FR(rand(1,4),pick([3,5,7])),"ℚ"],[de(rand(1,99)/10),"ℚ"],[WZ(pick([2,3,5,6,7,10])),"ℝ"],["π","ℝ"]];
+ if(st>=2)L.push([WZ(pick([4,9,16,25,36,49])),"ℕ"],["−"+de(rand(1,9)/10),"ℚ"],[WZ(pick([8,12,20]),3),"ℝ"],["0,<span class='ov'>3</span>","ℚ"]);
+ if(st>=3)L.push(["−"+WZ(pick([4,9,16])),"ℤ"],[WZ(FR(4,9)),"ℚ"],[WZ("−8",3),"ℤ"],[WZ("0,25"),"ℚ"],[FR(12,4),"ℕ"]);return L}
+const I2={zahl:null,fach:{"ℕ":[],"ℤ":[],"ℚ":[],"ℝ":[]},fb:"",n:0};
+function w3e2(){const el=$("#w3e2");if(!I2.zahl)I2.zahl=pick(zahlPool(2));
+ const venn=`<div class="menge m4"><span class="ml">ℝ <small>reelle Zahlen</small></span><div class="minh">${I2.fach["ℝ"].join(" ")}</div>
+  <div class="menge m3"><span class="ml">ℚ <small>rationale Zahlen</small></span><div class="minh">${I2.fach["ℚ"].join(" ")}</div>
+   <div class="menge m2"><span class="ml">ℤ <small>ganze Zahlen</small></span><div class="minh">${I2.fach["ℤ"].join(" ")}</div>
+    <div class="menge m1"><span class="ml">ℕ <small>natürliche Zahlen</small></span><div class="minh">${I2.fach["ℕ"].join(" ")}</div></div></div></div></div>`;
+ el.innerHTML=boxH("E2) Die Sortier-Maschine",`<div class="zwei"><div>${venn}</div><div>
+ <p class="aufg">Die Maschine spuckt eine Zahl aus. In welchen <b>kleinsten</b> Zahlbereich gehört sie?</p>
+ <div class="wmaus an grosszahl">${I2.zahl[0]}</div>
+ <div class="wahl gross">${BER.map(b=>`<button data-b="${b}">${b}</button>`).join("")}</div>${I2.fb}
+ <p class="grau">Sortiert: ${I2.n}</p></div></div>
+ ${fx("Jeder Zahlbereich steckt im nächsten: <b>ℕ ⊂ ℤ ⊂ ℚ ⊂ ℝ</b>. Eine natürliche Zahl ist also auch ganz, rational und reell. ℤ bringt die negativen Zahlen dazu, ℚ die Brüche, ℝ die irrationalen Zahlen.")}`,"alle");
+ el.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{const r=I2.zahl[1];if(b.dataset.b===r){I2.fach[r].push(`<span class="zk">${I2.zahl[0]}</span>`);I2.n++;I2.fb=`<div class="fb ok">Richtig: ${I2.zahl[0]} gehört zu ${r} – ${BERN[r]}</div>`;let nz;do{nz=pick(zahlPool(2))}while(nz[0]===I2.zahl[0]);I2.zahl=nz}
+  else I2.fb=`<div class="fb tip">${BER.indexOf(b.dataset.b)>BER.indexOf(r)?"Da passt sie hinein – aber es gibt einen kleineren Bereich.":"Da passt sie nicht hinein. Ist sie negativ? Ein Bruch? Geht die Wurzel auf?"}</div>`;w3e2()})}
+
+function ordnenGen(st){const n=st===1?3:st===2?4:5;const kand=[()=>{const k=pick([2,3,5,6,7,8,10,11]);return{h:WZ(k),v:Math.sqrt(k)}},()=>{const v=rand(10,40)/10;return{h:de(v),v}},()=>{const [z,m]=pick([[9,4],[5,2],[7,3],[11,4],[13,5],[8,3]]);return{h:FR(z,m),v:z/m}},()=>({h:"π",v:Math.PI}),()=>{const k=pick([10,20,30]);return{h:WZ(k,3),v:Math.cbrt(k)}}];
+ const pool=st===1?kand.slice(0,3):st===2?kand.slice(0,4):kand;let it;do{it=[];const used=new Set();for(let i=0;i<n;i++){let x,g=0;do{x=pick(pool)();g++}while((used.has(x.h)||it.some(y=>Math.abs(y.v-x.v)<.02))&&g<50);used.add(x.h);it.push(x)}}while(it.length<n);
+ return{q:"Ordne die Zahlen der Größe nach.",items:mix(it)}}
+const I3={a:null,fol:[],chk:0};
+function w3e3(){const el=$("#w3e3");if(!I3.a)I3.a={items:mix([{h:WZ(5),v:Math.sqrt(5)},{h:"2,2",v:2.2},{h:FR(9,4),v:2.25},{h:"π",v:Math.PI}])};const it=I3.a.items;
+ const sorted=it.map((x,i)=>i).sort((x,y)=>it[x].v-it[y].v),fertig=I3.fol.length===it.length;
+ el.innerHTML=boxH("E3) Reelle Zahlen ordnen",`<p class="aufg">Die Maschine verwandelt jede Zahl in eine Kommazahl. Tippe zuerst die Zahlen von klein nach groß an – dann siehst du sie auf der Zahlengeraden.</p>
+ <div class="wahl gross">${it.map((o,i)=>`<button data-o="${i}" class="${I3.fol.includes(i)?"on":""}">${o.h}</button>`).join("")}</div><div class="reihe">${I3.fol.map(i=>it[i].h).join(" &lt; ")}</div>
+ ${fertig?`<table class="wtab">${sorted.map(i=>`<tr><td class="rr">${it[i].h}</td><td>≈</td><td><b class="cw">${de(Math.round(it[i].v*1000)/1000)}</b></td></tr>`).join("")}</table>${zahlengerade(it,sorted)}${I3.fol.every((x,k)=>x===sorted[k])?`<div class="fb ok">Richtig geordnet!</div>`:`<div class="fb tip">Vergleiche deine Reihenfolge mit der Zahlengeraden.</div>`}${fx(`Zum Vergleichen schreibst du jede Zahl als Kommazahl: ${WZ(5)} ≈ 2,236 und ${FR(9,4)} = 2,25. Irrationale Zahlen wie ${WZ(5)} und π haben auch einen festen Platz auf der Zahlengeraden.`)}<button class="knopf" id="i3n">Noch einmal</button>`:""}`,"12");
+ el.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{const i=+b.dataset.o;if(I3.fol.includes(i)||fertig)return;I3.fol.push(i);w3e3()});
+ const n=$("#i3n");if(n)n.onclick=()=>{I3.a=ordnenGen(2);I3.fol=[];w3e3()}}
+
+function g3u1(st){const p=zahlPool(st),z=st===1?pick(p):pick(p.slice(st===2?6:10).concat(p.slice(0,6)));return{q:`In welchen <b>kleinsten</b> Zahlbereich gehört <span class="grz">${z[0]}</span>?`,opts:BER.map(b=>b+" <small>"+BERN[b]+"</small>"),ans:BER.indexOf(z[1]),tip:"Ist die Zahl negativ? Ein Bruch? Geht die Wurzel auf? Hat sie unendlich viele Stellen ohne Periode?",loes:`${z[0]} gehört zu ${z[1]}.`}}
+function g3u3(st){const t=st===1?pick([1,2]):st===2?pick([2,3]):pick([3,4]);
+ if(t===1){const k=pick([2,3,5,7]),a=rand(11,49)/10;return{q:`Rechne geschickt: ${WZ(k)} + ${de(a)} − ${WZ(k)}`,f:[{pre:"= ",ans:a}],tip:`${WZ(k)} und − ${WZ(k)} heben sich auf.`,loes:`${WZ(k)} − ${WZ(k)} = 0, bleibt ${de(a)}`}}
+ if(t===2){const x=rand(13,99)/10;return{q:`Rechne geschickt im Kopf: 25 · ${de(x)} · 4`,f:[{pre:"= ",ans:Math.round(x*1000)/10}],tip:"Tausche die Faktoren: 25 · 4 = 100",loes:`25 · 4 · ${de(x)} = 100 · ${de(x)} = ${de(Math.round(x*1000)/10)}`}}
+ if(t===3){const a=rand(12,48);return{q:`Rechne geschickt: ${a} · 99 + ${a}`,f:[{pre:"= ",ans:100*a}],tip:`${a} · 99 + ${a} · 1 = ${a} · (99 + 1)`,loes:`${a} · 100 = ${100*a}`}}
+ const k=pick([2,3,5]),a=rand(2,9),b=rand(2,9);return{q:`Rechne geschickt: ${a} · ${WZ(k)} + ${b} − ${a} · ${WZ(k)} + ${WZ(16)}`,f:[{pre:"= ",ans:b+4}],tip:`${a} · ${WZ(k)} − ${a} · ${WZ(k)} = 0 und ${WZ(16)} = 4`,loes:`${b} + 4 = ${b+4}`}}
+const w3u1=wahlStation("w3u1","Ü1) Die Sortier-Maschine","alle",g3u1);
+const w3u2=ordnenStation("w3u2","Ü2) Reelle Zahlen ordnen","12",ordnenGen);
+const w3u3=numStation("w3u3","Ü3) Geschickt rechnen","alle",g3u3);
+
+/* ---------- Wochen und Anzeige ---------- */
+const WOCHEN=["Quadratwurzeln","Kubikwurzeln und Abschätzen","Irrationale Zahlen"];
+const ENT={1:[["w1e1",w1e1,"alle"],["w1e2",w1e2,"12"],["w1e3",w1e3,"12"]],2:[["w2e1",w2e1,"alle"],["w2e2",w2e2,"alle"],["w2e3",w2e3,"alle"],["w2e4",w2e4,"1"]],3:[["w3e1",w3e1,"alle"],["w3e2",w3e2,"alle"],["w3e3",w3e3,"12"]]};
+const UEB={1:[["w1u1",w1u1,"alle"],["w1u2",w1u2,"alle"]],2:[["w2u1",w2u1,"alle"],["w2u2",w2u2,"alle"],["w2u3",w2u3,"alle"]],3:[["w3u1",w3u1,"alle"],["w3u2",w3u2,"12"],["w3u3",w3u3,"alle"]]};
+let woche=1;try{const h=location.hash.match(/woche([1-3])/);if(h)woche=+h[1]}catch(e){}
+let reiter="ent";
+function wochenNav(){$("#wochen").innerHTML=[1,2,3].map(n=>`<button data-w="${n}" class="${n===woche?"on":""}">Woche ${n}: ${WOCHEN[n-1]}</button>`).join("");
+ document.querySelectorAll("#wochen button").forEach(b=>b.onclick=()=>{woche=+b.dataset.w;try{history.replaceState(null,"","#woche"+woche)}catch(e){}wochenNav();zeige();window.scrollTo(0,0)})}
+document.querySelectorAll(".reiter button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".reiter button").forEach(x=>x.classList.toggle("on",x===b));reiter=b.dataset.r;zeige()});
+function zeige(){const us=(reiter==="ueb"?UEB:ENT)[woche];const vis=us.filter(u=>sichtbar(u[2])),weg=us.filter(u=>!sichtbar(u[2]));
+ $("#main").innerHTML=vis.map(u=>`<div id="${u[0]}"></div>`).join("")+(weg.length?`<p class="grau ausgebl">${weg.length} Station${weg.length>1?"en":""} für ein anderes Lernhaus ausgeblendet. Oben auf „Alle zeigen“ tippen, wenn du sie trotzdem ausprobieren willst.</p>`:"");vis.forEach(u=>u[1]())}
+window.__W={setze:(w,r)=>{woche=w;reiter=r;document.querySelectorAll(".reiter button").forEach(x=>x.classList.toggle("on",x.dataset.r===r));wochenNav();zeige()},ST:()=>ST};
+lhBar();wochenNav();zeige();
+})();
+</script>
+</body>
+</html>
