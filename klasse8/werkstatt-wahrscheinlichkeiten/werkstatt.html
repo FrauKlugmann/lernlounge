@@ -202,6 +202,7 @@ footer{text-align:right;font-size:.85rem;color:#444;padding:10px 16px}
 .venn{max-width:100%;height:auto}.venn [data-z]{cursor:pointer}
 .vbox{margin:6px 0}
 select{font:inherit;font-size:1.05rem;padding:5px;border:2px solid var(--t);border-radius:8px;max-width:100%}
+.ov{text-decoration:overline;text-decoration-thickness:2px}.zwb{position:absolute;transform:translateX(-50%);background:#6A1B9A;color:#fff;border-radius:8px;padding:1px 6px;font-size:.95rem;white-space:nowrap}.zwb .frc>span:first-child{border-color:#fff}
 </style>
 </head>
 <body>
@@ -278,11 +279,12 @@ function baumHTML(t,ex,o){
   const mx=px+(n.x-px)*.6,my=py+(n.y-py)*.6;
   if(o.pMode==="zeigen")labs.push(`<div class="pl" style="left:${mx}px;top:${my}px">${ex.urne&&!ex.mit?frRoh(n.p[0],n.p[1]):frH(B(n.p[0],n.p[1]),ex.dez)}</div>`);
   else if(o.pMode==="ein")labs.push(`<input class="pin" data-k="${n.id}" style="left:${mx}px;top:${my}px" inputmode="text" autocomplete="off" value="${(o.werte&&o.werte[n.id])||""}">`);
+  if(o.zw&&o.zw[name(n)]&&n.k.length)labs.push(`<div class="zwb" style="left:${n.x}px;top:${n.y+26}px">${o.zw[name(n)]}</div>`);
   const c=FARBE[n.l];labs.push(`<div class="nl${on?" on":""}" style="left:${n.x}px;top:${n.y}px;${c?`color:${c}`:""}">${n.l}</div>`);
   if(n.k.length)dr(n.k,n.x,n.y)})}
  dr(t,x0,ry);
  if(o.res)L.forEach(n=>{const nm=name(n),s=o.sel&&o.sel.has(nm);
-  labs.push(`<div class="res${s?" sel":""}${o.klick?" kl":""}" data-blatt="${nm}" style="left:${n.x+22}px;top:${n.y}px">→ <b>${nm}</b>${o.prod&&(o.prodAlle||(o.mark&&o.mark.has(nm))||(o.sel&&o.sel.has(nm)))?` <span class="pp">P = ${n.pfad.map(k=>ex.urne&&!ex.mit?frRoh(k.p[0],k.p[1]):frH(B(k.p[0],k.p[1]),ex.dez)).join(" · ")} = ${frH(n.prod,ex.dez)}</span>`:""}${o.hf&&o.hf[nm]!==undefined?` <span class="hf">${o.hf[nm]}</span>`:""}</div>`)});
+  labs.push(`<div class="res${s?" sel":""}${o.klick?" kl":""}" data-blatt="${nm}" style="left:${n.x+22}px;top:${n.y}px">→ <b>${nm}</b>${o.prod&&(o.prodAlle||(o.zw?o.zw[nm]:((o.mark&&o.mark.has(nm))||(o.sel&&o.sel.has(nm)))))?` <span class="pp">P = ${n.pfad.map(k=>ex.urne&&!ex.mit?frRoh(k.p[0],k.p[1]):frH(B(k.p[0],k.p[1]),ex.dez)).join(" · ")} = ${frH(n.prod,ex.dez)}</span>`:""}${o.hf&&o.hf[nm]!==undefined?` <span class="hf">${o.hf[nm]}</span>`:""}</div>`)});
  const heads=Array.from({length:D},(_,k)=>`<div class="kopfz" style="left:${x0+(k+1)*cw}px">${k+1}. ${ex.stufe}</div>`).join("");
  return `<div class="baumwrap"><div class="baum" style="width:${W}px;height:${H}px"><svg width="${W}" height="${H}"><circle cx="${x0}" cy="${ry}" r="5" fill="#111"/>${lines.join("")}</svg>${heads}${labs.join("")}</div></div>`;
 }
@@ -357,24 +359,30 @@ function w1u1(){const el=$("#w1u1");const S=station("w1u1",S=>{S.a=w1aufg(S.st);
 }
 
 /* =========================== WOCHE 2 =========================== */
-const E2={exp:"muenze",stufen:2,sel:new Set(),sim:{},n:0};
-function ziehe(ex,stufen){let st=ex.urne?{...ex.urne}:null;let nm="";for(let d=0;d<stufen;d++){const ks=ex.kids(st);let r=Math.random(),acc=0,k=ks[ks.length-1];for(const x of ks){acc+=x.p[0]/x.p[1];if(r<acc){k=x;break}}nm+=k.l;st=k.st}return nm}
+const E2={exp:"muenze",stufen:2,sel:"",schritt:0,alle:false};
 function w2e1(){const el=$("#w2e1");const A=AUSWAHL[E2.exp],ex=A.ex();const t=baue(ex,E2.stufen);const L=blaetter(t);
- const hf={};if(E2.n)L.forEach(n=>{const c=E2.sim[name(n)]||0;hf[name(n)]=`${c}-mal (${de(Math.round(c/E2.n*1000)/1000)})`});
- const sel=[...E2.sel][0];
- el.innerHTML=boxH("1) Einen Pfad berechnen und die Zufallsmaschine",`${wahlHTML(E2.exp,"e2",Object.keys(AUSWAHL))}
-  <div class="regler"><button class="knopf" id="e2m" ${E2.stufen>1?"":"disabled"}>− Stufe</button><b>${E2.stufen} ${E2.stufen===1?"Stufe":"Stufen"}</b><button class="knopf voll" id="e2p" ${E2.stufen<3?"":"disabled"}>+ Stufe</button></div>
-  ${baumHTML(t,ex,{pMode:"zeigen",res:true,klick:true,sel:E2.sel,mark:E2.sel,prod:true,hf,lh:60})}
-  ${sel?fx(`Entlang des Pfades wird <b>multipliziert</b>: P(${sel}) = ${L.find(x=>name(x)===sel).pfad.map(k=>ex.urne&&!ex.mit?frRoh(k.p[0],k.p[1]):frH(B(k.p[0],k.p[1]),ex.dez)).join(" · ")} = ${frH(L.find(x=>name(x)===sel).prod,ex.dez)}${ex.dez?"":` ≈ ${de(Math.round(wert(L.find(x=>name(x)===sel).prod)*1000)/1000)}`}`):fx("Tippe rechts auf ein Ergebnis. Der Fuchs rechnet dann die Pfadwahrscheinlichkeit aus.")}
-  <div class="sim"><b>Zufallsmaschine:</b> <button class="knopf" data-sim="10">10-mal</button><button class="knopf" data-sim="100">100-mal</button><button class="knopf voll" data-sim="1000">1000-mal</button><button class="knopf" id="e2r">Zurücksetzen</button>
-  <span class="grau">${E2.n?`Schon ${E2.n} Versuche. In Klammern steht der Anteil.`:"Lass das Experiment ganz oft laufen."}</span></div>
-  ${E2.n>=500&&sel?fx(`Vergleiche: Der Anteil bei <b>${sel}</b> liegt nah an der Pfadwahrscheinlichkeit (${de(Math.round(wert(L.find(x=>name(x)===sel).prod)*1000)/1000)}). Je öfter, desto näher!`):""}
-  ${E2.n?`<div class="hinw">Probe: Alle Anteile zusammen ergeben 1, genau wie alle Pfadwahrscheinlichkeiten zusammen.</div>`:""}`);
- el.querySelectorAll("[data-wahl]").forEach(b=>b.onclick=()=>{E2.exp=b.dataset.wahl.split(":")[1];E2.sel=new Set();E2.sim={};E2.n=0;w2e1()});
- $("#e2m").onclick=()=>{E2.stufen--;E2.sel=new Set();E2.sim={};E2.n=0;w2e1()};$("#e2p").onclick=()=>{E2.stufen++;E2.sel=new Set();E2.sim={};E2.n=0;w2e1()};
- el.querySelectorAll("[data-blatt]").forEach(d=>d.onclick=()=>{const k=d.dataset.blatt;E2.sel=E2.sel.has(k)?new Set():new Set([k]);w2e1()});
- el.querySelectorAll("[data-sim]").forEach(b=>b.onclick=()=>{const m=+b.dataset.sim;for(let i=0;i<m;i++){const k=ziehe(ex,E2.stufen);E2.sim[k]=(E2.sim[k]||0)+1}E2.n+=m;w2e1()});
- $("#e2r").onclick=()=>{E2.sim={};E2.n=0;w2e1()};
+ const roh=k=>ex.urne&&!ex.mit?frRoh(k.p[0],k.p[1]):frH(B(k.p[0],k.p[1]),ex.dez);
+ const n=E2.sel?L.find(x=>name(x)===E2.sel):null;const D=E2.stufen;
+ let zw={},mark=new Set(),rech="";
+ if(n){let p=[1,1];mark=new Set([E2.sel]);
+  for(let i=0;i<E2.schritt;i++){p=mal(p,B(n.pfad[i].p[0],n.pfad[i].p[1]));zw[n.pfad.slice(0,i+1).map(k=>k.l).join("")]=frH(p,ex.dez)}
+  const fs=n.pfad.slice(0,E2.schritt).map(roh);
+  rech=`<div class="erg">P(${E2.sel}) = ${fs.length?fs.join(" · "):"…"}${E2.schritt<D?` · <span class="grau">${Array(D-E2.schritt).fill("?").join(" · ")}</span>`:` = ${frH(n.prod,ex.dez)}`}</div>`}
+ let summe=[0,1];L.forEach(x=>summe=plus(summe,x.prod));
+ el.innerHTML=boxH("1) Einen Pfad entlanggehen und malnehmen",`${wahlHTML(E2.exp,"e2",Object.keys(AUSWAHL))}
+  <div class="regler"><button class="knopf" id="e2m" ${E2.stufen>1?"":"disabled"}>− Stufe</button><b>${E2.stufen} ${E2.stufen===1?"Stufe":"Stufen"}</b><button class="knopf voll" id="e2p" ${E2.stufen<3?"":"disabled"}>+ Stufe</button>
+  <label class="cbx"><input type="checkbox" id="e2a" ${E2.alle?"checked":""}> Alle Pfade ausrechnen</label></div>
+  ${baumHTML(t,ex,{pMode:"zeigen",res:true,klick:true,sel:new Set(E2.sel?[E2.sel]:[]),mark,prod:true,prodAlle:E2.alle,zw,lh:62})}
+  ${n?rech+`<div class="regler"><button class="knopf voll" id="e2s" ${E2.schritt<D?"":"disabled"}>Nächster Ast ▶</button><button class="knopf" id="e2g" ${E2.schritt<D?"":"disabled"}>Ganzer Pfad</button><button class="knopf" id="e2v">Von vorn</button></div>`
+   +(E2.schritt===0?fx("Tippe auf <b>Nächster Ast</b>. Der Fuchs geht den Pfad entlang und nimmt bei jedem Ast mit der Wahrscheinlichkeit am Ast mal."):E2.schritt<D?fx(`Bis hierher ergibt das ${zw[n.pfad.slice(0,E2.schritt).map(k=>k.l).join("")]} (lila Kästchen) – beim nächsten Ast wird wieder malgenommen.`):fx(`Am Ende des Pfades steht die Wahrscheinlichkeit des Ergebnisses: <b>P(${E2.sel}) = ${frH(n.prod,ex.dez)}</b>. Entlang des Pfades wird <b>multipliziert</b>. Darum wird die Zahl bei jedem Ast kleiner.`))
+   :fx("Tippe rechts auf ein Ergebnis. Dann gehst du seinen Pfad Ast für Ast entlang.")}
+  ${E2.alle?`<div class="erg gegen">Probe: ${L.map(x=>frH(x.prod,ex.dez)).join(" + ")} = ${frH(summe,ex.dez)}</div>`+fx("Alle Pfadwahrscheinlichkeiten zusammen ergeben <b>1</b> – so kannst du deine Rechnung prüfen!"):""}`);
+ const reset=()=>{E2.sel="";E2.schritt=0};
+ el.querySelectorAll("[data-wahl]").forEach(b=>b.onclick=()=>{E2.exp=b.dataset.wahl.split(":")[1];reset();w2e1()});
+ $("#e2m").onclick=()=>{E2.stufen--;reset();w2e1()};$("#e2p").onclick=()=>{E2.stufen++;reset();w2e1()};
+ $("#e2a").onchange=e=>{E2.alle=e.target.checked;w2e1()};
+ el.querySelectorAll("[data-blatt]").forEach(d=>d.onclick=()=>{const k=d.dataset.blatt;if(E2.sel===k)reset();else{E2.sel=k;E2.schritt=0}w2e1()});
+ const st=$("#e2s");if(st){st.onclick=()=>{E2.schritt++;w2e1()};$("#e2g").onclick=()=>{E2.schritt=D;w2e1()};$("#e2v").onclick=()=>{E2.schritt=0;w2e1()}}
 }
 function w2aufg(st){
  if(st===1){const v=rand(0,2);let ex,txt;if(v===0){ex=exp_muenze();txt="Eine Münze wird zweimal geworfen."}else if(v===1){const o=pick([3,4,6,7,8]);ex=exp_zwecke(o);txt=`Eine Reißzwecke landet mit ${de(o/10)} auf O, sonst auf S. Sie wird zweimal geworfen.`}
@@ -526,6 +534,12 @@ function w4u1(){const el=$("#w4u1");const S=station("w4u1",S=>{S.a=w4aufg(S.st);
   const i=$("#u4e");i.oninput=()=>S.e=i.value;i.onkeydown=e=>{if(e.key==="Enter")$("#u4c").click()};}
  $("#u4c").onclick=()=>{S.chk=true;w4u1()};const nb=$("#u4n");if(nb)nb.onclick=()=>{if(S.nr>=ZAHL)S.fertig=true;else{S.nr++;neu()}w4u1()};
 }
+
+
+/* ---------- Strich drüber (6̄, r̄) sauber darstellen ---------- */
+function ueberstrich(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const L=[];while(w.nextNode())if(w.currentNode.nodeValue.includes("\u0304"))L.push(w.currentNode);
+ L.forEach(t=>{const f=document.createDocumentFragment();t.nodeValue.split(/(.\u0304)/).forEach(p=>{if(!p)return;if(p.length===2&&p[1]==="\u0304"){const sp=document.createElement("span");sp.className="ov";sp.textContent=p[0];f.appendChild(sp)}else f.appendChild(document.createTextNode(p))});t.replaceWith(f)})}
+new MutationObserver(()=>ueberstrich($("#main"))).observe($("#main"),{childList:true,subtree:true});
 
 /* ---------- Wochen und Anzeige ---------- */
 const WOCHEN=["Baumdiagramme","Pfadmultiplikationsregel","Pfadadditionsregel","Verknüpfte Ereignisse"];
