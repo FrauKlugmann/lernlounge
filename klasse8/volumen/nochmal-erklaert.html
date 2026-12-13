@@ -445,10 +445,11 @@ const FOLIEN = [
     { t: 'Die Grundfläche eines Prismas ist ein Trapez: a = 10 cm, c = 4 cm und h<sub>g</sub> = 4 cm. Das Prisma ist 12 cm lang.', add: ['b1', 'b2'] } ]),
   S('B', '1. Die Grundfläche', [
     { t: 'Das blaue Trapez ist die Grundfläche. Für das Trapez brauchst du die Höhe h<sub>g</sub> im Trapez.', blick: ['b2'] },
-    { t: 'Ein halb mal 10 cm plus 4 cm, mal 4 cm ergibt 28 cm².', add: ['b3'] } ]),
+    { t: 'Schreibe zuerst die Formel für das Trapez auf: A G gleich ein halb mal, a plus c, mal h g.', add: ['b7'] },
+    { t: 'Jetzt setzt du die Zahlen ein. Ein halb mal, 10 cm plus 4 cm, mal 4 cm ergibt 28 cm².', add: ['b3'] } ]),
   S('B', '2. Das Volumen', [
-    { t: 'Jetzt multiplizierst du mit der grünen Höhe des Prismas. Das ist hier die Länge von 12 cm.', add: ['b4'] },
-    { t: '28 cm² mal 12 cm ergibt 336 cm³.', add: ['b5'] } ]),
+    { t: 'Schreibe wieder zuerst die Formel auf: V gleich A G mal h. Die grüne Höhe des Prismas ist hier die Länge von 12 cm.', add: ['b4'] },
+    { t: 'Jetzt setzt du ein: 28 cm² mal 12 cm ergibt 336 cm³.', add: ['b5'] } ]),
   S('B', '3. Die Einheit', [
     { t: 'Quadratzentimeter mal Zentimeter ergibt Kubikzentimeter. Das Volumen ist 336 cm³.', add: ['b6'], notiz: `<div class="merke">V = A<sub>G</sub> · h</div>` } ]),
   { art: 'schluss', teil: 'B' },
@@ -456,8 +457,10 @@ const FOLIEN = [
   S('C', 'Die Aufgabe', [
     { t: 'Eine Saftpackung ist 9 cm breit, 6 cm tief und 18 cm hoch. Passt 1 l Orangensaft hinein?', add: ['c1', 'c2'] } ]),
   S('C', 'Das Volumen', [
-    { t: 'Die Packung ist ein Quader. Die Grundfläche ist 9 cm mal 6 cm, also 54 cm².', add: ['c3'] },
-    { t: 'Mal die Höhe: 54 cm² mal 18 cm ergibt 972 cm³.', add: ['c4'] } ]),
+    { t: 'Die Packung ist ein Quader. Die Grundfläche ist ein Rechteck. Zuerst die Formel: A G gleich a mal b.', add: ['c9'] },
+    { t: 'Jetzt einsetzen: 9 cm mal 6 cm ergibt 54 cm².', add: ['c3'] },
+    { t: 'Dann die Formel für das Volumen: V gleich A G mal h.', add: ['c10'] },
+    { t: 'Einsetzen: 54 cm² mal 18 cm ergibt 972 cm³.', add: ['c4'] } ]),
   S('C', 'Umrechnen', [
     { t: 'Ein Kubikzentimeter ist ein Milliliter. Also passen 972 ml hinein.', add: ['c5'] },
     { t: 'Ein Liter sind 1000 ml.', add: ['c6'] } ]),
@@ -486,20 +489,23 @@ function blattA() {
 function blattB() {
   return z('b1', 30, 20, 1020, `Trapez ${bl('a = 10 cm, c = 4 cm, h<sub>g</sub> = 4 cm')}, ${gr('h = 12 cm')}`, 'height:80px;font-size:36px') +
     z('b2', 20, 150, 480, TRAP, 'height:400px;justify-content:flex-start;align-items:flex-start') +
-    T('b3', 130, `${bl('A<sub>G</sub>')} = ${HALB} · (10 cm + 4 cm) · 4 cm = 28 cm²`, 26) +
-    T('b4', 230, `V = ${bl('A<sub>G</sub>')} · ${gr('h')}`, 32) +
-    T('b5', 310, `V = 28 cm² · ${gr('12 cm')} = 336 cm³`, 30) +
-    T('b6', 400, `cm² · cm = cm³ → V = ${gr('336 cm³')}`, 30);
+    T('b7', 120, `${bl('A<sub>G</sub>')} = ${HALB} · (a + c) · h<sub>g</sub>`, 30) +
+    T('b3', 200, `${bl('A<sub>G</sub>')} = ${HALB} · (10 cm + 4 cm) · 4 cm = 28 cm²`, 26) +
+    T('b4', 290, `V = ${bl('A<sub>G</sub>')} · ${gr('h')}`, 32) +
+    T('b5', 370, `V = 28 cm² · ${gr('12 cm')} = 336 cm³`, 30) +
+    T('b6', 460, `cm² · cm = cm³ → V = ${gr('336 cm³')}`, 30);
 }
 function blattC() {
   return z('c1', 30, 20, 1020, `Saftpackung 9 cm × 6 cm × 18 cm – passt 1 l hinein?`, 'height:80px;font-size:36px') +
     z('c2', 60, 140, 420, PACK, 'height:420px;justify-content:flex-start;align-items:flex-start') +
-    T('c3', 120, `${bl('A<sub>G</sub>')} = 9 cm · 6 cm = 54 cm²`, 30) +
-    T('c4', 195, `V = 54 cm² · ${gr('18 cm')} = 972 cm³`, 30) +
-    T('c5', 270, `972 cm³ = 972 ml`, 30) +
-    T('c6', 340, `1 l = 1000 ml`, 30) +
-    T('c7', 410, `972 ml < 1000 ml → ${RX('passt nicht')}`, 30) +
-    T('c8', 480, `Nur ${gr('972 ml')} passen hinein.`, 32);
+    T('c9', 110, `${bl('A<sub>G</sub>')} = a · b`, 30) +
+    T('c3', 175, `${bl('A<sub>G</sub>')} = 9 cm · 6 cm = 54 cm²`, 30) +
+    T('c10', 240, `V = ${bl('A<sub>G</sub>')} · ${gr('h')}`, 30) +
+    T('c4', 305, `V = 54 cm² · ${gr('18 cm')} = 972 cm³`, 30) +
+    T('c5', 370, `972 cm³ = 972 ml`, 30) +
+    T('c6', 435, `1 l = 1000 ml`, 30) +
+    T('c7', 500, `972 ml < 1000 ml → ${RX('passt nicht')}`, 30) +
+    T('c8', 565, `Nur ${gr('972 ml')} passen hinein.`, 32);
 }
 function setzeBogen() {} function setzeRolle() {}
 
