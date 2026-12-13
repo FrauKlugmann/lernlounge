@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wahrscheinlichkeitswerkstatt</title>
+<meta name="claude:search" content="Wahrscheinlichkeitswerkstatt für die Lernhäuser Klasse 8: Baumdiagramm-Baukasten mit Münze, Glücksrad, Reißzwecke, Würfel und Urne mit und ohne Zurücklegen, Pfadmultiplikation mit Zufallsmaschine, Pfadaddition und Gegenereignis, Venn-Diagramme. Mit Lernhaus-Schalter, Entdecken und Üben.">
+<style>
+:root{--t:#0E9C94;--td:#0A6F69;--tl:#E3F6F4;--q:#1565C0;--m:#6A1B9A;--z:#C2410C;--w:#2E7D32}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#fff;color:#111}
+header{background:var(--t);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font-size:1.5rem;flex:1}
+.lounge{color:#fff;text-decoration:none;border:2px solid #fff;border-radius:10px;padding:6px 12px;font-weight:bold}
+.lhbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 16px;background:#fff;border-bottom:1px solid #cfe9e6;font-weight:bold;color:var(--td)}
+.lhbar button{font:inherit;font-weight:bold;padding:6px 14px;border-radius:999px;border:2px solid var(--t);background:#fff;color:var(--td);cursor:pointer}
+.lhbar button.on{background:var(--t);color:#fff}
+.lhbar .hin{font-weight:normal;color:#555;font-size:.9rem}
+.wochen{display:flex;gap:6px;padding:10px 16px;flex-wrap:wrap;background:var(--tl)}
+.wochen button{font:inherit;font-weight:bold;padding:8px 12px;border-radius:10px;border:2px solid var(--t);background:#fff;color:var(--td);cursor:pointer}
+.wochen button.on{background:var(--t);color:#fff}
+.wochen button:disabled{border-style:dashed;color:#999;border-color:#bbb;cursor:default}
+.reiter{display:flex;gap:6px;padding:12px 16px 0}
+.reiter button{font:inherit;font-weight:bold;padding:9px 18px;border:2px solid var(--t);border-bottom:none;border-radius:10px 10px 0 0;background:#fff;color:var(--td);cursor:pointer}
+.reiter button.on{background:var(--t);color:#fff}
+main{border-top:3px solid var(--t);padding:14px 16px 30px;max-width:1050px;margin:0 auto}
+.box{border:2px solid var(--t);border-radius:12px;margin:0 0 16px;overflow:hidden}
+.box h2{margin:0;background:var(--tl);font-size:1.1rem;padding:8px 12px;color:var(--td);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.box h2 .lhs{margin-left:auto;background:#fff;color:var(--td);border-radius:999px;padding:3px 12px;font-size:.85rem;border:1.5px solid var(--t)}
+.inner{padding:12px}
+.zwei{display:grid;grid-template-columns:minmax(260px,auto) 1fr;gap:18px;align-items:start}
+@media(max-width:760px){.zwei{grid-template-columns:1fr}}
+.knopf{font:inherit;font-weight:bold;padding:8px 14px;border-radius:9px;border:2px solid var(--t);background:#fff;color:var(--td);cursor:pointer;margin:3px}
+.knopf.voll{background:var(--t);color:#fff}
+.knopf:disabled{opacity:.4;cursor:default}
+.regler{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:1.1rem;margin:4px 0}
+.regler b{min-width:2.2em;display:inline-block}
+input[type=range]{width:180px;accent-color:var(--t)}
+.cq{color:var(--q)}.cm{color:var(--m)}.cz{color:var(--z)}.cw{color:var(--w)}
+.glz{border-collapse:collapse;font-size:1.4rem;font-weight:bold;margin:8px 0}
+.glz td{padding:4px 5px;vertical-align:middle}
+.glz .l{text-align:right}.glz .h{color:#777;font-size:1.05rem;font-weight:normal;padding-left:18px}
+.glz .leer{color:#bbb}
+.fuchs{display:flex;gap:10px;align-items:flex-start;background:#FFF8E6;border:1.5px solid #E9B72B;border-radius:10px;padding:8px 12px;margin:10px 0}
+.fuchs .f{font-size:2rem;line-height:1}
+.falle{border:2px dashed #C62828;border-radius:10px;padding:8px 12px;margin:10px 0;color:#7f1d1d;background:#fff6f6}
+svg text{font-family:Arial;font-weight:bold}
+.gruppe{transition:transform .6s}
+.ein{font:inherit;font-size:1.25rem;font-weight:bold;padding:6px 10px;border:2px solid var(--t);border-radius:9px;width:7em;text-align:center}
+.fb{margin-top:8px;padding:8px 12px;border-radius:9px;font-weight:bold}
+.fb.ok{background:#E6F4EA;color:var(--w)}.fb.tip{background:#FFF8E6;color:#7a5200}
+.waage{max-width:640px;margin:10px 0}
+.balken{height:8px;background:#444;border-radius:4px;margin:0 30px}
+.fuss{width:0;height:0;border-left:26px solid transparent;border-right:26px solid transparent;border-bottom:36px solid #666;margin:0 auto}
+.teller{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:end;min-height:80px}
+.schale{display:flex;flex-wrap:wrap;gap:4px;align-items:flex-end;justify-content:center;border-bottom:6px solid #444;border-radius:0 0 14px 14px;padding:6px;min-height:60px}
+.kq{width:46px;height:46px;background:var(--q);color:#fff;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;font-weight:bold}
+.km{width:16px;height:46px;background:var(--m);color:#fff;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-weight:bold;font-size:.8rem}
+.kg{min-width:40px;height:34px;padding:0 8px;background:var(--z);color:#fff;border-radius:6px 6px 3px 3px;display:inline-flex;align-items:center;justify-content:center;font-weight:bold}
+.paket{border:2.5px dashed var(--td);border-radius:10px;padding:8px 10px;background:#f2fbfa;font-weight:bold;font-size:1.1rem;color:var(--td)}
+.wahl{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.wahl button{font:inherit;font-weight:bold;padding:7px 12px;border-radius:9px;border:2px solid var(--t);background:#fff;color:var(--td);cursor:pointer}
+.wahl button.on{background:var(--td);color:#fff}
+.bald{color:#555;font-size:1.1rem}
+.sterne{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.sterne button{font:inherit;font-weight:bold;padding:7px 14px;border-radius:9px;border:2px solid var(--t);background:#fff;color:var(--td);cursor:pointer}
+.sterne button.on{background:var(--t);color:#fff}
+.stand{font-weight:bold;color:var(--td);margin:4px 0}
+.aufg{font-size:1.15rem;margin:8px 0}
+.ein.lang{width:13em}
+.fb.no{background:#FDECEA;color:#C62828}
+.rbau{display:grid;gap:0;align-items:start;justify-items:start;margin:6px 0}
+.rbau .lab{font-weight:bold;font-size:1.2rem;align-self:center;justify-self:center}
+.zone{display:flex;flex-wrap:wrap;align-content:flex-start;outline:2.5px dashed #9cc;outline-offset:-2px;background:#fafefe;touch-action:none}
+.zone.frei{min-width:24px;min-height:24px;width:100%;height:100%}
+.zone.ecke{outline:none;background:none}
+.zone.ueber{outline:3px solid #E9B72B;background:#FFF8E6}
+.bk{display:inline-flex;align-items:center;justify-content:center;font-weight:bold;border:1.5px solid;flex:none;font-size:.8rem;cursor:pointer;user-select:none;-webkit-user-select:none}
+.bq{background:#BBDEFB;border-color:var(--q);color:var(--q);font-size:1.2rem}
+.bm{background:#E1BEE7;border-color:var(--m);color:var(--m)}
+.bz{background:#FFCCBC;border-color:var(--z);color:var(--z);font-size:.7rem}
+.pal{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;padding:10px;border:2px solid #ddd;border-radius:12px;background:#fff}
+.pal .lab2{width:100%;font-size:.95rem;color:#444}
+.quelle{touch-action:none;cursor:grab;display:inline-flex}
+.zieh{pointer-events:none;opacity:.9;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.haufen{display:flex;flex-wrap:wrap;gap:2px;max-width:200px}
+.luecke{display:inline-block;border:2px dashed var(--m);border-radius:6px;padding:0 10px;color:var(--m)}
+body.ziehen,.rbau,.pal,.schale{-webkit-user-select:none;user-select:none}
+.tl{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 6px}
+.tk{font:inherit;font-weight:bold;font-size:1.2rem;min-width:46px;height:44px;border:0;border-radius:10px;background:#1F4E8C;color:#fff;cursor:pointer}
+.kq.tipp{cursor:pointer;box-shadow:0 0 0 3px #E9B72B}.kq.mark{opacity:.35}
+.km,.kg{cursor:default}
+.kg.neg{background:#fff;color:var(--z);border:3px dashed var(--z)}
+.wack{animation:wack .45s}@keyframes wack{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.br{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.15;margin:0 3px}
+.br>span:first-child{border-bottom:2.5px solid currentColor;padding:0 4px 1px}.br>span:last-child{padding:1px 4px 0}
+.langbr .br>span:first-child{border-bottom:4px solid var(--w)}
+.unter{font-size:1.05rem;color:var(--td);margin:14px 0 6px;border-top:1.5px solid #cfe9e6;padding-top:10px}
+.mtab{display:grid;grid-template-columns:60px 130px 100px;grid-template-rows:44px 130px 100px;gap:4px;margin:8px 0}
+.mh{display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:1.3rem}
+.mz{display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:1.4rem;border:2.5px solid;border-radius:6px;position:relative}
+.mz.zq{background:#BBDEFB;border-color:var(--q);color:var(--q)}.mz.zm{background:#E1BEE7;border-color:var(--m);color:var(--m)}.mz.zz{background:#FFCCBC;border-color:var(--z);color:var(--z)}
+.mz.neg{background:#fff;border-style:dashed}.leer2{border:2px dashed #ddd;border-radius:6px}
+.mz.weg::after{content:"";position:absolute;left:8%;right:8%;top:50%;border-top:4px solid #C62828;transform:rotate(-20deg)}
+.durch{text-decoration:line-through;text-decoration-color:#C62828;text-decoration-thickness:3px}
+.flow{display:flex;flex-direction:column;gap:6px;margin:8px 0}.fk{border:2px solid var(--t);border-radius:10px;padding:8px 12px;background:#f6fcfb;font-size:1.1rem;animation:rein .4s}
+@keyframes rein{from{opacity:0;transform:translateY(-6px)}}
+.pdet{margin-top:10px;border:2px solid #E9B72B;border-radius:10px;padding:8px 12px}.pdet summary{font-weight:bold;cursor:pointer;display:flex;gap:10px;align-items:center}
+.pdet .lhs{background:#fff;color:var(--td);border-radius:999px;padding:2px 10px;font-size:.8rem;border:1.5px solid var(--t)}
+.pascal{display:flex;flex-direction:column;gap:4px;margin-top:6px}.prow{display:flex;align-items:center;gap:18px;cursor:pointer;padding:2px 6px;border-radius:8px}
+.prow.on{background:#FFF8E6}.pz{display:flex;gap:6px;justify-content:center;min-width:260px}.pz span{width:34px;height:34px;border-radius:50%;background:#E3F6F4;display:inline-flex;align-items:center;justify-content:center;font-weight:bold}
+.pf{font-weight:bold;font-size:1.15rem;color:var(--td)}
+.ukarten{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.uk{font:inherit;border:3px solid var(--t);border-radius:14px;background:#fff;padding:14px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:120px;transition:transform .4s}
+.uk.um{background:var(--tl);transform:rotateY(360deg)}.ukop{font-size:2rem;font-weight:bold;color:var(--td)}.ukb{font-size:.9rem;color:#444;text-align:center}
+.tok{cursor:pointer;padding:0 3px;border-radius:999px}.tok.kreis,.kreis{border:2.5px solid #C62828;border-radius:999px;padding:0 6px}.tok.stoer{background:#FFF2BD;box-shadow:0 0 0 2px #E9B72B}
+.schale.schrift{font-size:1.3rem;font-weight:bold;min-height:64px;align-items:center}
+.teller.tausch .schale{animation:tausch .7s}@keyframes tausch{50%{transform:translateY(-14px);opacity:.3}}
+.schrittl{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.schrittl span{border:1.5px solid #bbb;border-radius:999px;padding:3px 10px;font-size:.9rem;color:#777}
+.schrittl span.on{border-color:var(--t);background:var(--t);color:#fff;font-weight:bold}.schrittl span.ok{border-color:var(--w);color:var(--w)}
+.stapel2{display:flex;gap:10px;flex-wrap:wrap;min-height:56px;padding:8px;border:2px dashed #ccc;border-radius:12px;margin:6px 0}
+.karte{display:inline-flex;align-items:center;padding:8px 14px;border:2.5px solid #333;border-radius:10px;background:#fff;font-weight:bold;font-size:1.2rem;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.karte.gross{font-size:1.6rem;padding:10px 20px}.karte.gut{border-color:var(--w);cursor:default}.karte.rot{border-color:#C62828;color:#C62828;cursor:default}
+.faecher{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:8px}
+.fach{min-height:110px;border:3px dashed;border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:6px}.fach h4{margin:0;font-size:1rem}.fach h4 span{font-weight:normal;color:#444}
+.fach .inh{display:flex;flex-wrap:wrap;gap:6px}.fach.f1{border-color:var(--q);background:#eef4fc}.fach.f2{border-color:var(--m);background:#f6eefa}.fach.f3{border-color:var(--z);background:#fdf1ea}.fach.f0{border-color:#777;background:#f4f4f4}
+.fach.ueber{outline:4px solid #E9B72B}
+.ein.kurz{width:4.5em}.spiegel{color:#555}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.chip,.wkarte{display:inline-flex;align-items:center;padding:8px 14px;border-radius:999px;background:#1F4E8C;color:#fff;font-weight:bold;font-size:1.15rem;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.wkarte{border-radius:10px;background:#C2410C}
+.slot2{display:inline-block;border:2.5px dashed var(--t);border-radius:8px;padding:2px 10px;color:var(--td);min-width:70px}
+.slot{display:inline-block;border:2.5px dashed var(--z);border-radius:8px;padding:0 8px;color:var(--z);min-width:40px;text-align:center}.slot.voll{border-style:solid;background:#fdf1ea}
+.slot.ueber,.slot2.ueber,.leer3.ueber{outline:3px solid #E9B72B;background:#FFF8E6}
+.cr{color:#C62828}
+.summe{font-size:1.2rem;line-height:2;margin:10px 0;padding:6px 12px;border:2px dashed var(--t);border-radius:10px;background:#f6fcfb}.summe .ein{width:5em}
+.luecke2{color:#999;font-weight:bold}.summe span{white-space:nowrap}
+.sach{background:#f6fcfb;border-left:5px solid var(--t);padding:8px 12px;border-radius:6px;font-size:1.1rem;margin:6px 0}
+.wahl.gross button{font-size:1.25rem;padding:10px 16px}
+.masch{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 0}
+.mbox{min-width:84px;min-height:64px;border:3px solid #555;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 8px;background:#fff}
+.mbox.klein{min-width:60px;min-height:44px}.mbox.an{border-color:var(--w);background:#E6F4EA}.mn{font-weight:bold;color:#555}.mv{font-weight:bold;font-size:1.2rem;color:var(--w)}
+.mop{min-width:90px;padding:10px 12px;border-radius:16px;background:#1F4E8C;color:#fff;font-weight:bold;text-align:center;font-size:1.1rem}
+.mop.inv{background:var(--td)}.mop.aktiv{box-shadow:0 0 0 4px #E9B72B;animation:wack .45s}.mop.rotr{background:#C62828}.mop.leer3{background:#fff;color:#999;border:3px dashed var(--t)}
+.mpf{font-size:1.4rem;color:#777}.masch.klein2 .mbox{min-height:44px}
+
+.zwei{grid-template-columns:minmax(300px,460px) 1fr}
+@media(max-width:900px){.zwei{grid-template-columns:1fr}.d3{max-width:460px}}
+.d3{width:100%;border:1.5px solid #cfe9e6;border-radius:12px;background:#fff;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;max-width:440px}
+.dreh{font-size:.85rem;color:#666;margin:3px 0 0 4px}
+.sterne .sthin{align-self:center;color:#666;font-size:.85rem;margin-left:6px}
+.pk{display:inline-flex;flex-direction:column;align-items:center;width:150px;border:2.5px solid #333;border-radius:12px;background:#fff;padding:4px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.pk svg{width:140px;height:auto}.pk span{font-weight:bold;font-size:.85rem;text-align:center;min-height:1.2em}
+.pk.gut{border-color:var(--w);cursor:default}.pk.rot{border-color:#C62828;cursor:default}
+.pkst{min-height:170px}
+.fach .inh .pk{width:120px}.fach .inh .pk svg{width:110px}
+.netzfeld{border:1.5px solid #cfe9e6;border-radius:12px;padding:8px;background:#fff;overflow-x:auto}
+.netzfeld rect[data-zone].ueber{fill:#FFF2BD;stroke:#E9B72B;stroke-width:3}
+.pal .quelle svg{display:block}
+.anz{font-size:1.1rem;margin:8px 0;line-height:1.7}
+.balken2{height:12px;background:#eee;border-radius:6px;overflow:hidden;max-width:320px}.balken2 span{display:block;height:100%}
+select.ein{font-size:1.05rem;text-align:left}
+.cr{color:#C62828}
+footer{text-align:right;font-size:.85rem;color:#444;padding:10px 16px}
+@media print{header,.lhbar,.wochen,.reiter{display:none}}
+
+.baumwrap{overflow-x:auto;margin:8px 0;-webkit-overflow-scrolling:touch}
+.baum{position:relative;font-weight:bold}
+.baum svg{position:absolute;left:0;top:0}
+.ast{stroke:#333;stroke-width:2}.ast.on{stroke:#E9B72B;stroke-width:5}
+.nl{position:absolute;transform:translate(-50%,-50%);font-size:1.25rem;background:#fff;padding:0 3px;border-radius:5px}
+.nl.on{background:#FFF2BD;box-shadow:0 0 0 2px #E9B72B}
+.pl{position:absolute;transform:translate(-50%,-50%);background:#fff;padding:1px 3px;border-radius:5px;color:var(--w);font-size:1.05rem}
+.pin{position:absolute;transform:translate(-50%,-50%);width:3.6em;font:inherit;font-size:1.05rem;font-weight:bold;text-align:center;padding:3px;border:2px solid var(--t);border-radius:7px;background:#fff}
+.pin.gut{border-color:var(--w);background:#E6F4EA}.pin.falsch{border-color:#C62828;background:#FDECEA}
+.res{position:absolute;transform:translateY(-50%);white-space:nowrap;padding:2px 8px;border-radius:8px;font-size:1.05rem}
+.res.kl{cursor:pointer;border:2px dashed #9cc}
+.res.sel{background:#FFF2BD;border:2px solid #E9B72B}
+.res .pp{color:var(--w);font-weight:bold}.res .hf{color:#6A1B9A;font-size:.95rem}
+.kopfz{position:absolute;top:2px;transform:translateX(-50%);color:#777;font-size:.85rem;font-weight:normal;white-space:nowrap}
+.frc{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;font-size:.92em;margin:0 1px}
+.frc>span:first-child{border-bottom:2px solid currentColor;padding:0 2px}
+.dz{white-space:nowrap}
+.bild{display:flex;gap:8px;align-items:center;min-height:90px}
+.urne{display:flex;flex-wrap:wrap;gap:5px;width:130px;padding:10px;border:3px solid #555;border-top:none;border-radius:0 0 30px 30px;justify-content:center}
+.kug{width:24px;height:24px;border-radius:50%;box-shadow:inset -3px -3px 0 rgba(0,0,0,.25)}
+.muenze{width:56px;height:56px;border-radius:50%;background:#E9B72B;color:#5a3d00;display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:bold;border:3px solid #b8860b}
+.muenze.z{background:#d9d9d9;color:#333;border-color:#999}
+.wue,.zw{font-size:3.4rem}
+.cbx{font-size:1rem;display:inline-flex;gap:6px;align-items:center;margin-left:10px}
+.cbx input{width:20px;height:20px;accent-color:var(--t)}
+.zaehl{font-size:1.2rem;margin:6px 0}.grau{color:#666;font-weight:normal;font-size:.95rem}
+.pfadinfo{background:#F4F9FF;border:1.5px solid #9EC3EA;border-radius:10px;padding:8px 12px;margin:8px 0;line-height:1.6}
+.sim{display:flex;gap:4px;align-items:center;flex-wrap:wrap;margin:10px 0;padding:8px;background:#F7F2FB;border-radius:10px}
+.erg{font-size:1.25rem;font-weight:bold;background:#F2FBFA;border:2px solid var(--t);border-radius:10px;padding:8px 12px;margin:8px 0;line-height:1.9}
+.erg.gegen{border-color:#6A1B9A;background:#F7F2FB}
+.hinw{color:#555;font-size:.95rem;margin:4px 0}
+.sthin{color:#666;font-size:.85rem;align-self:center}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.zchip{font:inherit;font-weight:bold;font-size:1.2rem;min-width:46px;padding:7px 10px;border-radius:9px;border:2px solid var(--t);background:#fff;cursor:pointer}
+.zchip.on{background:#E9B72B;border-color:#b8860b}
+.venn{max-width:100%;height:auto}.venn [data-z]{cursor:pointer}
+.vbox{margin:6px 0}
+select{font:inherit;font-size:1.05rem;padding:5px;border:2px solid var(--t);border-radius:8px;max-width:100%}
+</style>
+</head>
+<body>
+<header><h1>Wahrscheinlichkeitswerkstatt</h1><a class="lounge" href="../index.html">← Lern-Lounge</a></header>
+<div class="lhbar">Mein Lernhaus:
+ <button data-lh="1">LH 1</button><button data-lh="2">LH 2</button><button data-lh="3">LH 3</button><button data-lh="0">Alle zeigen</button>
+ <span class="hin" id="lhhin"></span></div>
+<nav class="wochen" id="wochen"></nav>
+<nav class="reiter"><button class="on" data-r="ent">Entdecken</button><button data-r="ueb">Üben</button></nav>
+<main id="main"></main>
+<footer>Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</footer>
+<script>(()=>{
+const $=s=>document.querySelector(s);
+const rand=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const fx=t=>`<div class="fuchs"><span class="f">🦊</span><div>${t}</div></div>`;
+const ZAHL=5;
+
+/* ---------- Brüche ---------- */
+const ggT=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};
+const B=(z,n=1)=>{const g=ggT(z,n);return [z/g,n/g]};
+const mal=(a,b)=>B(a[0]*b[0],a[1]*b[1]);
+const plus=(a,b)=>B(a[0]*b[1]+b[0]*a[1],a[1]*b[1]);
+const minus=(a,b)=>B(a[0]*b[1]-b[0]*a[1],a[1]*b[1]);
+const wert=a=>a[0]/a[1];
+const de=x=>String(Math.round(x*10000)/10000).replace(".",",");
+function frH(a,dez){if(dez)return `<span class="dz">${de(wert(a))}</span>`;if(a[1]===1)return `<span class="dz">${a[0]}</span>`;return `<span class="frc"><span>${a[0]}</span><span>${a[1]}</span></span>`}
+function frRoh(z,n){return `<span class="frc"><span>${z}</span><span>${n}</span></span>`}
+function lies(t){t=String(t).trim().replace(/\s/g,"");if(!t)return NaN;let pr=false;if(t.endsWith("%")){pr=true;t=t.slice(0,-1)}
+ t=t.replace(",",".");let v;if(t.includes("/")){const [a,b]=t.split("/");v=+a/+b}else v=+t;return pr?v/100:v}
+const gleich=(t,a)=>Math.abs(lies(t)-wert(a))<1e-6;
+
+/* ---------- Lernhaus ---------- */
+let LH=0;try{LH=+(localStorage.getItem("werkstatt-wkt-lh")||0)}catch(e){}
+const maxStern=()=>LH===3?1:LH===2?2:3;
+let ST={};
+function lhBar(){document.querySelectorAll(".lhbar button").forEach(b=>b.classList.toggle("on",+b.dataset.lh===LH));
+ $("#lhhin").textContent=LH===3?"Für dich reichen die Aufgaben mit ★.":LH===2?"Für dich: Aufgaben mit ★ und ★★.":LH===1?"Für dich: Aufgaben mit ★, ★★ und ★★★.":"Tippe auf dein Lernhaus, dann stellt sich die Werkstatt auf dich ein."}
+document.querySelectorAll(".lhbar button").forEach(b=>b.onclick=()=>{LH=+b.dataset.lh;try{localStorage.setItem("werkstatt-wkt-lh",LH)}catch(e){};ST={};lhBar();zeige()});
+const boxH=(titel,inner,schild="Für alle")=>`<div class="box"><h2>${titel} <span class="lhs">${schild}</span></h2><div class="inner">${inner}</div></div>`;
+function sterneHTML(akt,id){const n=["★","★★","★★★"];return `<div class="sterne">${n.slice(0,maxStern()).map((w,i)=>`<button data-st="${id}:${i+1}" class="${akt===i+1?"on":""}">${w}</button>`).join("")}<span class="sthin">★ alle · ★★ LH 1 und LH 2 · ★★★ LH 1</span></div>`}
+function sterneBinden(el,S,neu,r){el.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{S.st=+b.dataset.st.split(":")[1];S.nr=1;S.fertig=false;neu();r()})}
+const fertigBox=()=>`<div class="fb ok">Station geschafft: ${ZAHL} Beispiele gelöst!</div><button class="knopf voll" data-nochmal="1">Noch einmal</button>`;
+const stdSt=()=>LH===2?2:LH===1?3:1;
+function station(id,neu,zeichne){if(!ST[id])ST[id]={st:Math.min(stdSt(),maxStern()),nr:1,fertig:false};const S=ST[id];if(!S.a)neu(S);return S}
+
+/* ---------- Experimente ---------- */
+const NAME={K:"Kopf",Z:"Zahl",r:"rot",b:"blau",g:"gelb",gr:"grün",O:"Spitze oben",S:"Seite",T:"Treffer",D:"daneben","6":"Sechs","6̄":"keine Sechs"};
+const FARBE={r:"#C62828",b:"#1565C0",g:"#E0A000",gr:"#2E7D32"};
+function exp_muenze(){return {name:"Münze",stufe:"Wurf",kids:()=>[{l:"K",p:B(1,2)},{l:"Z",p:B(1,2)}]}}
+function exp_rad(p){/* p: {r:[z,n],...} */return {name:"Glücksrad",stufe:"Drehung",rad:p,kids:()=>Object.keys(p).map(k=>({l:k,p:p[k]}))}}
+function exp_zwecke(o){return {name:"Reißzwecke",stufe:"Wurf",dez:true,kids:()=>[{l:"O",p:B(o,10)},{l:"S",p:B(10-o,10)}]}}
+function exp_wuerfel(){return {name:"Würfel",stufe:"Wurf",kids:()=>[{l:"6",p:B(1,6)},{l:"6̄",p:B(5,6)}]}}
+function exp_urne(u,mit){/* u: {r:3,b:2} */return {name:"Urne",stufe:"Kugel",urne:u,mit,kids:(st)=>{const c=st||{...u};const n=Object.values(c).reduce((a,b)=>a+b,0);
+ return Object.keys(c).filter(k=>c[k]>0).map(k=>{const nc={...c};if(!mit)nc[k]--;return {l:k,p:mit?B(c[k],n):[c[k],n],st:nc}})}}}
+function baue(ex,stufen){
+ function rek(st,d,pfad,p){if(d===stufen)return [];return ex.kids(st).map(k=>{const pp=pfad.concat(k);const node={l:k.l,p:k.p,pfad:pp,prod:mal(p,B(k.p[0],k.p[1]))};node.k=rek(k.st,d+1,pp,node.prod);return node})}
+ return rek(ex.urne?{...ex.urne}:null,0,[],[1,1]);
+}
+const blaetter=t=>{const o=[];const r=n=>{if(!n.k.length)o.push(n);else n.k.forEach(r)};t.forEach(r);return o};
+const name=n=>n.pfad.map(k=>k.l).join("");
+
+/* Baum zeichnen: HTML-Etiketten über SVG-Linien
+   o: {dez, pMode:'zeigen'|'leer'|'ein'|'aus', sel:Set(namen), mark:Set, prod:bool, res:bool, klick:true, eingabe:Map(knotenId→wert)} */
+function baumHTML(t,ex,o){
+ const L=blaetter(t);const D=L[0].pfad.length;const frac=!ex.dez&&o.pMode!=="aus";
+ const lh=Math.max(o.lh||0,frac?68:46),cw=o.cw||(D>2?130:160),x0=18,top=26;
+ const W=x0+D*cw+(o.res?(o.prod?240:90):30),H=top+L.length*lh+8;
+ let i=0,id=0;const lines=[],labs=[];
+ function lay(n,d){n.id=id++;n.x=x0+(d+1)*cw;if(!n.k.length){n.y=top+lh*(i+.5);i++}else{const ys=n.k.map(c=>lay(c,d+1));n.y=(ys[0]+ys[ys.length-1])/2}return n.y}
+ const ys=t.map(n=>lay(n,0));const ry=(ys[0]+ys[ys.length-1])/2;
+ function dr(par,px,py){par.forEach(n=>{const on=o.mark&&[...o.mark].some(m=>m.startsWith(name(n)));
+  lines.push(`<line x1="${px+6}" y1="${py}" x2="${n.x-14}" y2="${n.y}" class="ast${on?" on":""}"/>`);
+  const mx=px+(n.x-px)*.6,my=py+(n.y-py)*.6;
+  if(o.pMode==="zeigen")labs.push(`<div class="pl" style="left:${mx}px;top:${my}px">${ex.urne&&!ex.mit?frRoh(n.p[0],n.p[1]):frH(B(n.p[0],n.p[1]),ex.dez)}</div>`);
+  else if(o.pMode==="ein")labs.push(`<input class="pin" data-k="${n.id}" style="left:${mx}px;top:${my}px" inputmode="text" autocomplete="off" value="${(o.werte&&o.werte[n.id])||""}">`);
+  const c=FARBE[n.l];labs.push(`<div class="nl${on?" on":""}" style="left:${n.x}px;top:${n.y}px;${c?`color:${c}`:""}">${n.l}</div>`);
+  if(n.k.length)dr(n.k,n.x,n.y)})}
+ dr(t,x0,ry);
+ if(o.res)L.forEach(n=>{const nm=name(n),s=o.sel&&o.sel.has(nm);
+  labs.push(`<div class="res${s?" sel":""}${o.klick?" kl":""}" data-blatt="${nm}" style="left:${n.x+22}px;top:${n.y}px">→ <b>${nm}</b>${o.prod&&(o.prodAlle||(o.mark&&o.mark.has(nm))||(o.sel&&o.sel.has(nm)))?` <span class="pp">P = ${n.pfad.map(k=>ex.urne&&!ex.mit?frRoh(k.p[0],k.p[1]):frH(B(k.p[0],k.p[1]),ex.dez)).join(" · ")} = ${frH(n.prod,ex.dez)}</span>`:""}${o.hf&&o.hf[nm]!==undefined?` <span class="hf">${o.hf[nm]}</span>`:""}</div>`)});
+ const heads=Array.from({length:D},(_,k)=>`<div class="kopfz" style="left:${x0+(k+1)*cw}px">${k+1}. ${ex.stufe}</div>`).join("");
+ return `<div class="baumwrap"><div class="baum" style="width:${W}px;height:${H}px"><svg width="${W}" height="${H}"><circle cx="${x0}" cy="${ry}" r="5" fill="#111"/>${lines.join("")}</svg>${heads}${labs.join("")}</div></div>`;
+}
+function bildEx(ex){ // kleines Bild des Experiments
+ if(ex.urne){const c=ex.urne;let k="";Object.keys(c).forEach(f=>{for(let i=0;i<c[f];i++)k+=`<span class="kug" style="background:${FARBE[f]}"></span>`});return `<div class="urne">${k}</div>`}
+ if(ex.rad){let a=0,s="";const R=38;Object.keys(ex.rad).forEach(f=>{const w=wert(ex.rad[f])*2*Math.PI;const x1=50+R*Math.sin(a),y1=50-R*Math.cos(a);a+=w;const x2=50+R*Math.sin(a),y2=50-R*Math.cos(a);
+  s+=`<path d="M50 50 L${x1} ${y1} A${R} ${R} 0 ${w>Math.PI?1:0} 1 ${x2} ${y2}Z" fill="${FARBE[f]}" stroke="#fff" stroke-width="2"/>`});return `<svg width="90" height="90" viewBox="0 0 100 100">${s}<polygon points="50,6 45,0 55,0" fill="#111"/></svg>`}
+ if(ex.name==="Münze")return `<div class="muenze">K</div><div class="muenze z">Z</div>`;
+ if(ex.name==="Würfel")return `<div class="wue">⚅</div>`;
+ return `<div class="zw">📌</div>`;
+}
+
+/* ---------- Experimente zur Auswahl ---------- */
+const AUSWAHL={
+ muenze:{t:"Münze",ex:()=>exp_muenze(),max:3},
+ rad:{t:"Glücksrad",ex:()=>exp_rad({r:B(1,2),b:B(1,4),g:B(1,4)}),max:3},
+ zwecke:{t:"Reißzwecke",ex:()=>exp_zwecke(6),max:3},
+ wuerfel:{t:"Würfel: Sechs oder nicht",ex:()=>exp_wuerfel(),max:3},
+ mit:{t:"Urne mit Zurücklegen",ex:()=>exp_urne({r:3,b:2},true),max:3,lh:"LH 1 und LH 2"},
+ ohne:{t:"Urne ohne Zurücklegen",ex:()=>exp_urne({r:3,b:2},false),max:3,lh:"LH 1 und LH 2"}};
+function wahlHTML(akt,id,keys){return `<div class="wahl">${keys.map(k=>`<button data-wahl="${id}:${k}" class="${akt===k?"on":""}">${AUSWAHL[k].t}${AUSWAHL[k].lh?" ★★":""}</button>`).join("")}</div>`}
+
+/* =========================== WOCHE 1 =========================== */
+const E1={exp:"muenze",stufen:2,zeigP:false,sel:new Set()};
+function w1e1(){const el=$("#w1e1");const A=AUSWAHL[E1.exp],ex=A.ex();const t=baue(ex,E1.stufen);const L=blaetter(t);
+ const mehr=E1.stufen<A.max,weniger=E1.stufen>1;
+ const sel=[...E1.sel][0];let info="";
+ if(sel){const n=L.find(x=>name(x)===sel);
+  if(ex.urne){let st={...ex.urne};info="<div class='pfadinfo'>"+n.pfad.map((k,i)=>{const vor=Object.keys(st).map(f=>`${st[f]} ${NAME[f]}`).join(", ");const z=`<div>${i+1}. Kugel: In der Urne sind ${vor}. Gezogen: <b style="color:${FARBE[k.l]}">${NAME[k.l]}</b>${E1.zeigP?` mit ${frRoh(k.p[0],k.p[1])}`:""}</div>`;if(!ex.mit)st[k.l]--;return z}).join("")+(ex.mit?"<div><i>Mit Zurücklegen: Die Kugel kommt zurück, die Urne bleibt gleich.</i></div>":"<div><i>Ohne Zurücklegen: Die Kugel bleibt draußen, es ist eine Kugel weniger in der Urne.</i></div>")+"</div>"}
+  else info=`<div class="pfadinfo">Dieser Pfad gehört zum Ergebnis <b>${sel}</b>: ${n.pfad.map((k,i)=>`${i+1}. ${ex.stufe}: ${NAME[k.l]||k.l}`).join(", ")}.</div>`}
+ el.innerHTML=boxH("1) Den Baum wachsen lassen",`${wahlHTML(E1.exp,"e1",Object.keys(AUSWAHL))}
+  <div class="zwei"><div class="bild">${bildEx(ex)}</div><div>
+  <div class="regler"><button class="knopf" id="e1m" ${weniger?"":"disabled"}>− Stufe</button><b>${E1.stufen} ${E1.stufen===1?"Stufe":"Stufen"}</b><button class="knopf voll" id="e1p" ${mehr?"":"disabled"}>+ Stufe</button>
+  <label class="cbx"><input type="checkbox" id="e1z" ${E1.zeigP?"checked":""}> Wahrscheinlichkeiten an die Äste</label></div>
+  <div class="zaehl">Pfade: <b>${L.length}</b> ${E1.stufen>1&&!ex.urne?`<span class="grau">(${Array(E1.stufen).fill(ex.kids().length).join(" · ")} = ${L.length})</span>`:""}</div></div></div>
+  ${baumHTML(t,ex,{pMode:E1.zeigP?"zeigen":"aus",res:true,klick:true,sel:E1.sel,mark:E1.sel})}
+  ${info||fx("Tippe rechts auf ein Ergebnis. Dann siehst du seinen Pfad. Am Ende jedes Pfades steht genau ein Ergebnis.")}
+  ${E1.zeigP?fx("Schau auf jede Verzweigung: Die Wahrscheinlichkeiten dort ergeben zusammen immer <b>1</b> – das ist die Probe!"+(ex.urne&&!ex.mit?" Bei <b>ohne Zurücklegen</b> wird der Nenner auf der nächsten Stufe um 1 kleiner.":"")):""}`,A.lh?"Urne ohne Zurücklegen: LH 1 und LH 2":"Für alle");
+ el.querySelectorAll("[data-wahl]").forEach(b=>b.onclick=()=>{E1.exp=b.dataset.wahl.split(":")[1];E1.stufen=Math.min(E1.stufen,AUSWAHL[E1.exp].max);E1.sel=new Set();w1e1()});
+ $("#e1m").onclick=()=>{E1.stufen--;E1.sel=new Set();w1e1()};$("#e1p").onclick=()=>{E1.stufen++;E1.sel=new Set();w1e1()};
+ $("#e1z").onchange=e=>{E1.zeigP=e.target.checked;w1e1()};
+ el.querySelectorAll("[data-blatt]").forEach(d=>d.onclick=()=>{const k=d.dataset.blatt;E1.sel=E1.sel.has(k)?new Set():new Set([k]);w1e1()});
+}
+
+/* Üben: Wahrscheinlichkeiten an die Äste */
+function w1aufg(st){
+ if(st===1){const v=rand(0,2);if(v===0)return {ex:exp_muenze(),s:2,txt:"Eine Münze wird zweimal geworfen."};
+  if(v===1){const o=pick([3,4,6,7,8]);return {ex:exp_zwecke(o),s:2,txt:`Eine Reißzwecke landet mit ${de(o/10)} auf O (Spitze oben), sonst auf S. Sie wird zweimal geworfen.`}}
+  const p=pick([[B(1,2),B(1,4),B(1,4)],[B(1,3),B(1,3),B(1,3)],[B(1,2),B(1,2)],[B(3,4),B(1,4)]]);const ks=["r","b","g"].slice(0,p.length);const o={};ks.forEach((k,i)=>o[k]=p[i]);
+  const beschr=ks.map((k,i)=>`${NAME[k]} ${p[i][0]===1&&p[i][1]===2?"die Hälfte":p[i][0]===1&&p[i][1]===4?"ein Viertel":p[i][0]===3&&p[i][1]===4?"drei Viertel":"ein Drittel"}`).join(", ");
+  return {ex:exp_rad(o),s:p.length===3?1:2,txt:`Bei einem Glücksrad ist ${beschr}. Es wird ${p.length===3?"einmal":"zweimal"} gedreht.`}}
+ if(st===2){const r=rand(2,5),b=rand(1,4),mit=Math.random()<.4;return {ex:exp_urne({r,b},mit),s:2,txt:`In einer Urne liegen ${r} rote und ${b} blaue Kugeln. Es werden zwei Kugeln <b>${mit?"mit":"ohne"} Zurücklegen</b> gezogen.`}}
+ if(Math.random()<.5){const r=rand(2,3),b=rand(1,2),g=1;return {ex:exp_urne({r,b,g},false),s:2,txt:`In einer Urne liegen ${r} rote, ${b} blaue und ${g} gelbe Kugel. Es werden zwei Kugeln <b>ohne Zurücklegen</b> gezogen. Achtung: Wo eine Farbe fehlt, gibt es weniger Äste.`}}
+ const r=rand(2,3),b=2;return {ex:exp_urne({r,b},false),s:3,txt:`In einer Urne liegen ${r} rote und ${b} blaue Kugeln. Es werden drei Kugeln <b>ohne Zurücklegen</b> gezogen.`};
+}
+function w1u1(){const el=$("#w1u1");const S=station("w1u1",S=>{S.a=w1aufg(S.st);S.w={};S.chk=false});
+ const neu=()=>{S.a=w1aufg(S.st);S.w={};S.chk=false};
+ const t=baue(S.a.ex,S.a.s);const alle=[];(function r(n){n.forEach(x=>{x.id=alle.length;alle.push(x);r(x.k)})})(t);
+ let fb="";
+ if(S.chk){const ok=alle.every(n=>gleich(S.w[n.id]||"",n.p));fb=ok?`<div class="fb ok">Richtig! Alle Äste stimmen.</div>`:`<div class="fb no">Noch nicht ganz. Die roten Felder stimmen noch nicht. Tipp: Rechne an jeder Verzweigung die Probe, die Summe muss 1 sein!</div>`;S.ok=ok}
+ el.innerHTML=boxH("1) Wahrscheinlichkeiten an die Äste",S.fertig?fertigBox():`${sterneHTML(S.st,"u1")}<div class="stand">Beispiel ${S.nr} von ${ZAHL}</div>
+  <div class="aufg">${S.a.txt} Schreibe an jeden Ast die Wahrscheinlichkeit.</div><div class="hinw">Brüche mit Schrägstrich eingeben (z. B. 2/5), Dezimalzahlen mit Komma (z. B. 0,4)</div>
+  ${baumHTML(t,S.a.ex,{pMode:"ein",werte:S.w,res:true,lh:62})}
+  <button class="knopf voll" id="u1c">Prüfen</button>${S.chk&&S.ok?`<button class="knopf" id="u1n">Nächstes Beispiel</button>`:""}${fb}`);
+ if(S.fertig){el.querySelector("[data-nochmal]").onclick=()=>{S.nr=1;S.fertig=false;neu();w1u1()};return}
+ sterneBinden(el,S,neu,w1u1);
+ el.querySelectorAll(".pin").forEach(i=>{i.oninput=()=>{S.w[i.dataset.k]=i.value};
+  if(S.chk){const n=alle.find(x=>String(x.id)===i.dataset.k);i.classList.add(gleich(i.value,n.p)?"gut":"falsch")}
+  i.onkeydown=e=>{if(e.key==="Enter"){const a=[...el.querySelectorAll(".pin")];const j=a.indexOf(i);if(j<a.length-1)a[j+1].focus();else $("#u1c").click()}}});
+ $("#u1c").onclick=()=>{S.chk=true;w1u1()};
+ const nb=$("#u1n");if(nb)nb.onclick=()=>{if(S.nr>=ZAHL)S.fertig=true;else{S.nr++;neu()}w1u1()};
+}
+
+/* =========================== WOCHE 2 =========================== */
+const E2={exp:"muenze",stufen:2,sel:new Set(),sim:{},n:0};
+function ziehe(ex,stufen){let st=ex.urne?{...ex.urne}:null;let nm="";for(let d=0;d<stufen;d++){const ks=ex.kids(st);let r=Math.random(),acc=0,k=ks[ks.length-1];for(const x of ks){acc+=x.p[0]/x.p[1];if(r<acc){k=x;break}}nm+=k.l;st=k.st}return nm}
+function w2e1(){const el=$("#w2e1");const A=AUSWAHL[E2.exp],ex=A.ex();const t=baue(ex,E2.stufen);const L=blaetter(t);
+ const hf={};if(E2.n)L.forEach(n=>{const c=E2.sim[name(n)]||0;hf[name(n)]=`${c}-mal (${de(Math.round(c/E2.n*1000)/1000)})`});
+ const sel=[...E2.sel][0];
+ el.innerHTML=boxH("1) Einen Pfad berechnen und die Zufallsmaschine",`${wahlHTML(E2.exp,"e2",Object.keys(AUSWAHL))}
+  <div class="regler"><button class="knopf" id="e2m" ${E2.stufen>1?"":"disabled"}>− Stufe</button><b>${E2.stufen} ${E2.stufen===1?"Stufe":"Stufen"}</b><button class="knopf voll" id="e2p" ${E2.stufen<3?"":"disabled"}>+ Stufe</button></div>
+  ${baumHTML(t,ex,{pMode:"zeigen",res:true,klick:true,sel:E2.sel,mark:E2.sel,prod:true,hf,lh:60})}
+  ${sel?fx(`Entlang des Pfades wird <b>multipliziert</b>: P(${sel}) = ${L.find(x=>name(x)===sel).pfad.map(k=>ex.urne&&!ex.mit?frRoh(k.p[0],k.p[1]):frH(B(k.p[0],k.p[1]),ex.dez)).join(" · ")} = ${frH(L.find(x=>name(x)===sel).prod,ex.dez)}${ex.dez?"":` ≈ ${de(Math.round(wert(L.find(x=>name(x)===sel).prod)*1000)/1000)}`}`):fx("Tippe rechts auf ein Ergebnis. Der Fuchs rechnet dann die Pfadwahrscheinlichkeit aus.")}
+  <div class="sim"><b>Zufallsmaschine:</b> <button class="knopf" data-sim="10">10-mal</button><button class="knopf" data-sim="100">100-mal</button><button class="knopf voll" data-sim="1000">1000-mal</button><button class="knopf" id="e2r">Zurücksetzen</button>
+  <span class="grau">${E2.n?`Schon ${E2.n} Versuche. In Klammern steht der Anteil.`:"Lass das Experiment ganz oft laufen."}</span></div>
+  ${E2.n>=500&&sel?fx(`Vergleiche: Der Anteil bei <b>${sel}</b> liegt nah an der Pfadwahrscheinlichkeit (${de(Math.round(wert(L.find(x=>name(x)===sel).prod)*1000)/1000)}). Je öfter, desto näher!`):""}
+  ${E2.n?`<div class="hinw">Probe: Alle Anteile zusammen ergeben 1, genau wie alle Pfadwahrscheinlichkeiten zusammen.</div>`:""}`);
+ el.querySelectorAll("[data-wahl]").forEach(b=>b.onclick=()=>{E2.exp=b.dataset.wahl.split(":")[1];E2.sel=new Set();E2.sim={};E2.n=0;w2e1()});
+ $("#e2m").onclick=()=>{E2.stufen--;E2.sel=new Set();E2.sim={};E2.n=0;w2e1()};$("#e2p").onclick=()=>{E2.stufen++;E2.sel=new Set();E2.sim={};E2.n=0;w2e1()};
+ el.querySelectorAll("[data-blatt]").forEach(d=>d.onclick=()=>{const k=d.dataset.blatt;E2.sel=E2.sel.has(k)?new Set():new Set([k]);w2e1()});
+ el.querySelectorAll("[data-sim]").forEach(b=>b.onclick=()=>{const m=+b.dataset.sim;for(let i=0;i<m;i++){const k=ziehe(ex,E2.stufen);E2.sim[k]=(E2.sim[k]||0)+1}E2.n+=m;w2e1()});
+ $("#e2r").onclick=()=>{E2.sim={};E2.n=0;w2e1()};
+}
+function w2aufg(st){
+ if(st===1){const v=rand(0,2);let ex,txt;if(v===0){ex=exp_muenze();txt="Eine Münze wird zweimal geworfen."}else if(v===1){const o=pick([3,4,6,7,8]);ex=exp_zwecke(o);txt=`Eine Reißzwecke landet mit ${de(o/10)} auf O, sonst auf S. Sie wird zweimal geworfen.`}
+  else{const p=pick([[3,4],[2,3],[1,3],[2,5],[3,5]]);ex=exp_rad({r:B(p[0],p[1]),b:B(p[1]-p[0],p[1])});txt=`Ein Glücksrad zeigt Rot mit ${p[0]}/${p[1]}, sonst Blau. Es wird zweimal gedreht.`}
+  const L=blaetter(baue(ex,2));return {ex,s:2,txt,ziel:pick(L),baum:true}}
+ if(st===2){if(Math.random()<.5){const ex=pick([exp_muenze(),exp_wuerfel()]);const L=blaetter(baue(ex,3));return {ex,s:3,txt:ex.name==="Münze"?"Eine Münze wird dreimal geworfen.":"Ein Würfel wird dreimal geworfen. 6̄ heißt: keine Sechs.",ziel:pick(L),baum:true}}
+  const r=rand(2,5),b=rand(2,4);const ex=exp_urne({r,b},false);const L=blaetter(baue(ex,2));return {ex,s:2,txt:`In einer Urne liegen ${r} rote und ${b} blaue Kugeln. Zwei Kugeln werden ohne Zurücklegen gezogen.`,ziel:pick(L),baum:true}}
+ // ★★★ verkürzter Pfad ohne Baum
+ const v=rand(0,2);
+ if(v===0){const f=Array.from({length:3},()=>pick(["6","6̄"]));const p=f.reduce((a,k)=>mal(a,k==="6"?B(1,6):B(5,6)),[1,1]);return {txt:`Ein Würfel wird dreimal geworfen. Berechne die Wahrscheinlichkeit für die Reihenfolge <b>${f.join(" – ")}</b> (6̄ heißt keine Sechs). Zeichne dir den verkürzten Pfad auf.`,erg:p}}
+ if(v===1){const t=pick([7,8,9]);const f=Array.from({length:3},()=>pick(["T","D"]));const p=f.reduce((a,k)=>mal(a,k==="T"?B(t,10):B(10-t,10)),[1,1]);return {txt:`Der Fuchs trifft beim Elfmeter mit ${de(t/10)} (T = Treffer). Er schießt dreimal. Berechne die Wahrscheinlichkeit für <b>${f.map(k=>k==="T"?"Treffer":"daneben").join(", ")}</b>.`,erg:p,dez:true}}
+ const g=rand(3,5),ni=rand(4,7);const n=g+ni;const p=B(g*(g-1)*(g-2),n*(n-1)*(n-2));return {txt:`In der Lostrommel sind ${g} Gewinne und ${ni} Nieten. Der Fuchs zieht drei Lose ohne Zurücklegen. Wie wahrscheinlich sind es drei Gewinne?`,erg:p};
+}
+function w2u1(){const el=$("#w2u1");const S=station("w2u1",S=>{S.a=w2aufg(S.st);S.e="";S.chk=false});const neu=()=>{S.a=w2aufg(S.st);S.e="";S.chk=false};
+ const a=S.a;const erg=a.baum?a.ziel.prod:a.erg;let fb="";
+ if(S.chk){S.ok=gleich(S.e,erg);fb=S.ok?`<div class="fb ok">Richtig! ${a.baum?`P(${name(a.ziel)}) = ${a.ziel.pfad.map(k=>a.ex.urne?frRoh(k.p[0],k.p[1]):frH(B(k.p[0],k.p[1]),a.ex.dez)).join(" · ")} = ${frH(erg,a.ex.dez)}`:`Ergebnis: ${frH(erg,a.dez)}`}</div>`:`<div class="fb no">Noch nicht. Tipp: Entlang des Pfades wird multipliziert.${a.ex&&a.ex.urne?" Ohne Zurücklegen: Auf der 2. Stufe ist eine Kugel weniger in der Urne.":""}</div>`}
+ el.innerHTML=boxH("1) Pfadwahrscheinlichkeit berechnen",S.fertig?fertigBox():`${sterneHTML(S.st,"u2")}<div class="stand">Beispiel ${S.nr} von ${ZAHL}</div>
+  <div class="aufg">${a.txt}${a.baum?` Berechne <b>P(${name(a.ziel)})</b>.`:""}</div>
+  ${a.baum?baumHTML(baue(a.ex,a.s),a.ex,{pMode:"zeigen",res:true,mark:new Set([name(a.ziel)]),sel:new Set([name(a.ziel)]),lh:58}):""}
+  <div class="regler">P = <input class="ein" id="u2e" value="${S.e}" autocomplete="off"><button class="knopf voll" id="u2c">Prüfen</button>${S.chk&&S.ok?`<button class="knopf" id="u2n">Nächstes Beispiel</button>`:""}</div>
+  <div class="hinw">Bruch mit Schrägstrich (z. B. 3/16), Dezimalzahl mit Komma (z. B. 0,128). Kürzen ist nicht nötig.</div>${fb}`);
+ if(S.fertig){el.querySelector("[data-nochmal]").onclick=()=>{S.nr=1;S.fertig=false;neu();w2u1()};return}
+ sterneBinden(el,S,neu,w2u1);const i=$("#u2e");i.oninput=()=>S.e=i.value;i.onkeydown=e=>{if(e.key==="Enter")$("#u2c").click()};
+ $("#u2c").onclick=()=>{S.chk=true;w2u1()};const nb=$("#u2n");if(nb)nb.onclick=()=>{if(S.nr>=ZAHL)S.fertig=true;else{S.nr++;neu()}w2u1()};
+}
+
+/* =========================== WOCHE 3 =========================== */
+const E3={exp:"muenze",stufen:2,sel:new Set(),gegen:false};
+const VORSCHLAG={muenze:[["genau einmal Kopf",n=>n.split("K").length-1===1],["zweimal dasselbe",n=>new Set(n).size===1],["mindestens einmal Kopf",n=>n.includes("K")]],
+ rad:[["dieselbe Farbe",n=>new Set(n).size===1],["mindestens einmal Rot",n=>n.includes("r")],["kein Gelb",n=>!n.includes("g")]],
+ zwecke:[["genau einmal O",n=>n.split("O").length-1===1],["mindestens einmal S",n=>n.includes("S")]],
+ wuerfel:[["mindestens eine Sechs",n=>n.includes("6")&&n.replace(/6̄/g,"").includes("6")],["genau eine Sechs",n=>n.replace(/6̄/g,"").split("6").length-1===1]],
+ mit:[["dieselbe Farbe",n=>new Set(n).size===1],["verschiedene Farben",n=>new Set(n).size>1]],
+ ohne:[["dieselbe Farbe",n=>new Set(n).size===1],["mindestens eine rote",n=>n.includes("r")]]};
+function w3e1(){const el=$("#w3e1");const A=AUSWAHL[E3.exp],ex=A.ex();const t=baue(ex,E3.stufen);const L=blaetter(t);
+ const gew=L.filter(n=>E3.sel.has(name(n)));let summe=[0,1];gew.forEach(n=>summe=plus(summe,n.prod));
+ const rest=L.filter(n=>!E3.sel.has(name(n)));let rs=[0,1];rest.forEach(n=>rs=plus(rs,n.prod));
+ const fh=a=>frH(a,ex.dez);
+ el.innerHTML=boxH("1) Ein Ereignis aus mehreren Pfaden",`${wahlHTML(E3.exp,"e3",Object.keys(AUSWAHL))}
+  <div class="regler"><button class="knopf" id="e3m" ${E3.stufen>1?"":"disabled"}>− Stufe</button><b>${E3.stufen} ${E3.stufen===1?"Stufe":"Stufen"}</b><button class="knopf voll" id="e3p" ${E3.stufen<3?"":"disabled"}>+ Stufe</button>
+  <span class="grau">Schnellauswahl:</span>${(VORSCHLAG[E3.exp]||[]).map((v,i)=>`<button class="knopf" data-vor="${i}">${v[0]}</button>`).join("")}</div>
+  ${baumHTML(t,ex,{pMode:"zeigen",res:true,klick:true,sel:E3.sel,mark:E3.sel,prod:true,lh:60})}
+  ${gew.length?`<div class="erg">E = {${gew.map(name).join("; ")}}<br>P(E) = ${gew.map(n=>fh(n.prod)).join(" + ")} = ${fh(summe)}</div>`:fx("Tippe rechts alle Ergebnisse an, die zu deinem Ereignis gehören. Oder nimm die Schnellauswahl.")}
+  ${gew.length>1?fx("Entlang eines Pfades wird <b>multipliziert</b>, mehrere Pfade werden <b>addiert</b>."):""}
+  ${gew.length&&rest.length?`<div class="regler"><label class="cbx"><input type="checkbox" id="e3g" ${E3.gegen?"checked":""}> Gegenereignis zeigen</label></div>`:""}
+  ${E3.gegen&&gew.length&&rest.length?`<div class="erg gegen">Ē = {${rest.map(name).join("; ")}}   P(Ē) = ${fh(rs)}<br>P(E) = 1 − P(Ē) = 1 − ${fh(rs)} = ${fh(minus([1,1],rs))}</div>${rest.length<gew.length?fx("Das Gegenereignis hat hier <b>weniger Pfade</b>. Darum ist 1 minus P(Ē) schneller, zum Beispiel bei „mindestens einmal“."):""}`:""}`);
+ el.querySelectorAll("[data-wahl]").forEach(b=>b.onclick=()=>{E3.exp=b.dataset.wahl.split(":")[1];E3.sel=new Set();w3e1()});
+ $("#e3m").onclick=()=>{E3.stufen--;E3.sel=new Set();w3e1()};$("#e3p").onclick=()=>{E3.stufen++;E3.sel=new Set();w3e1()};
+ el.querySelectorAll("[data-blatt]").forEach(d=>d.onclick=()=>{const k=d.dataset.blatt;E3.sel.has(k)?E3.sel.delete(k):E3.sel.add(k);w3e1()});
+ el.querySelectorAll("[data-vor]").forEach(b=>b.onclick=()=>{const f=VORSCHLAG[E3.exp][+b.dataset.vor][1];E3.sel=new Set(L.map(name).filter(f));w3e1()});
+ const g=$("#e3g");if(g)g.onchange=e=>{E3.gegen=e.target.checked;w3e1()};
+}
+function w3aufg(st){
+ const opts=[];
+ if(st===1){opts.push(()=>({ex:exp_muenze(),s:2,txt:"Eine Münze wird zweimal geworfen.",ev:"genau einmal Kopf",f:n=>n.split("K").length-1===1}));
+  opts.push(()=>({ex:exp_muenze(),s:2,txt:"Eine Münze wird zweimal geworfen.",ev:"zweimal dasselbe",f:n=>n[0]===n[1]}));
+  opts.push(()=>{const p=pick([[3,4],[2,3],[1,3],[2,5]]);return {ex:exp_rad({r:B(p[0],p[1]),b:B(p[1]-p[0],p[1])}),s:2,txt:`Ein Glücksrad zeigt Rot mit ${p[0]}/${p[1]}, sonst Blau. Es wird zweimal gedreht.`,ev:pick(["dieselbe Farbe","verschiedene Farben"]),f:null}});
+  opts.push(()=>{const o=pick([3,4,6,7]);return {ex:exp_zwecke(o),s:2,txt:`Eine Reißzwecke landet mit ${de(o/10)} auf O, sonst auf S. Sie wird zweimal geworfen.`,ev:"genau einmal O",f:n=>n.split("O").length-1===1}})}
+ else if(st===2){opts.push(()=>{const k=pick([1,2]);return {ex:exp_muenze(),s:3,txt:"Eine Münze wird dreimal geworfen.",ev:`genau ${k===1?"einmal":"zweimal"} Kopf`,f:n=>n.split("K").length-1===k}});
+  opts.push(()=>{const r=rand(2,4),b=rand(2,4);return {ex:exp_urne({r,b},false),s:2,txt:`In einer Urne liegen ${r} rote und ${b} blaue Kugeln. Zwei Kugeln werden ohne Zurücklegen gezogen.`,ev:pick(["dieselbe Farbe","verschiedene Farben"]),f:null}})}
+ else{opts.push(()=>({ex:exp_muenze(),s:3,txt:"Eine Münze wird dreimal geworfen.",ev:"mindestens einmal Kopf",f:n=>n.includes("K"),gegen:true}));
+  opts.push(()=>({ex:exp_wuerfel(),s:pick([2,3]),txt:"Ein Würfel wird mehrmals geworfen. 6̄ heißt keine Sechs.",ev:"mindestens eine Sechs",f:n=>n.replace(/6̄/g,"").includes("6"),gegen:true}));
+  opts.push(()=>{const o=pick([6,7,8]);return {ex:exp_zwecke(o),s:3,txt:`Eine Reißzwecke landet mit ${de(o/10)} auf O, sonst auf S. Sie wird dreimal geworfen.`,ev:"mindestens einmal S",f:n=>n.includes("S"),gegen:true}})}
+ const a=pick(opts)();
+ if(!a.f)a.f=a.ev==="dieselbe Farbe"?n=>n[0]===n[1]:n=>n[0]!==n[1];
+ if(a.ex.name==="Würfel")a.txt=`Ein Würfel wird ${a.s===2?"zweimal":"dreimal"} geworfen. 6̄ heißt keine Sechs.`;
+ const L=blaetter(baue(a.ex,a.s));a.richtig=new Set(L.map(name).filter(a.f));a.erg=L.filter(n=>a.richtig.has(name(n))).reduce((s,n)=>plus(s,n.prod),[0,1]);
+ return a;
+}
+function w3u1(){const el=$("#w3u1");const S=station("w3u1",S=>{S.a=w3aufg(S.st);S.sel=new Set();S.e="";S.chk=false;S.schritt=1});
+ const neu=()=>{S.a=w3aufg(S.st);S.sel=new Set();S.e="";S.chk=false;S.schritt=1};const a=S.a;
+ const L=blaetter(baue(a.ex,a.s));let fb="";
+ if(S.schritt===1&&S.chk){const ok=S.sel.size===a.richtig.size&&[...S.sel].every(x=>a.richtig.has(x));if(ok){S.schritt=2;S.chk=false}else fb=`<div class="fb no">Noch nicht. Prüfe jeden Pfad: Passt er zu „${a.ev}“?</div>`}
+ if(S.schritt===2&&S.chk){S.ok=gleich(S.e,a.erg);fb=S.ok?`<div class="fb ok">Richtig! P(E) = ${L.filter(n=>a.richtig.has(name(n))).map(n=>frH(n.prod,a.ex.dez)).join(" + ")} = ${frH(a.erg,a.ex.dez)}${a.gegen?` = 1 − ${frH(minus([1,1],a.erg),a.ex.dez)}`:""}</div>`:`<div class="fb no">Noch nicht. ${a.gegen?"Tipp: Rechne 1 minus „nie“. Das Gegenereignis ist nur ein Pfad.":"Tipp: Jeden Pfad malnehmen, dann die Pfade addieren."}</div>`}
+ el.innerHTML=boxH("1) Pfade finden und addieren",S.fertig?fertigBox():`${sterneHTML(S.st,"u3")}<div class="stand">Beispiel ${S.nr} von ${ZAHL}</div>
+  <div class="aufg">${a.txt} E := „${a.ev}“</div>
+  <div class="hinw">${S.schritt===1?"Schritt 1: Tippe alle Ergebnisse an, die zu E gehören. Dann auf Prüfen.":"Schritt 2: Berechne P(E)."}</div>
+  ${baumHTML(baue(a.ex,a.s),a.ex,{pMode:"zeigen",res:true,klick:S.schritt===1,sel:S.schritt===1?S.sel:a.richtig,mark:S.schritt===1?S.sel:a.richtig,lh:58})}
+  ${S.schritt===2?`<div class="erg">E = {${L.map(name).filter(x=>a.richtig.has(x)).join("; ")}}</div><div class="regler">P(E) = <input class="ein" id="u3e" value="${S.e}" autocomplete="off"><button class="knopf voll" id="u3c">Prüfen</button>${S.chk&&S.ok?`<button class="knopf" id="u3n">Nächstes Beispiel</button>`:""}</div>`:`<button class="knopf voll" id="u3c">Prüfen</button>`}${fb}`);
+ if(S.fertig){el.querySelector("[data-nochmal]").onclick=()=>{S.nr=1;S.fertig=false;neu();w3u1()};return}
+ sterneBinden(el,S,neu,w3u1);
+ if(S.schritt===1)el.querySelectorAll("[data-blatt]").forEach(d=>d.onclick=()=>{const k=d.dataset.blatt;S.sel.has(k)?S.sel.delete(k):S.sel.add(k);S.chk=false;w3u1()});
+ const i=$("#u3e");if(i){i.oninput=()=>S.e=i.value;i.onkeydown=e=>{if(e.key==="Enter")$("#u3c").click()}}
+ $("#u3c").onclick=()=>{S.chk=true;w3u1()};const nb=$("#u3n");if(nb)nb.onclick=()=>{if(S.nr>=ZAHL)S.fertig=true;else{S.nr++;neu()}w3u1()};
+}
+
+/* =========================== WOCHE 4: VENN =========================== */
+const EIG={gerade:["Die Zahl ist gerade.",x=>x%2===0],ungerade:["Die Zahl ist ungerade.",x=>x%2===1],prim:["Die Zahl ist eine Primzahl.",x=>[2,3,5,7,11].includes(x)],
+ g3:["Die Zahl ist größer als drei.",x=>x>3],g5:["Die Zahl ist größer als fünf.",x=>x>5],k4:["Die Zahl ist kleiner als vier.",x=>x<4],d3:["Die Zahl ist durch drei teilbar.",x=>x%3===0]};
+const E4={om:6,a:"gerade",b:"g3",op:"AuB"};
+const OPS={AnB:["A ∩ B","A und B",(a,b)=>a&&b],AuB:["A ∪ B","A oder B",(a,b)=>a||b],nA:["Ā","nicht A",(a,b)=>!a],nB:["B̄","nicht B",(a,b)=>!b],AnnB:["A ∩ B̄","A, aber nicht B",(a,b)=>a&&!b],weder:["Ā ∩ B̄","weder A noch B",(a,b)=>!a&&!b]};
+function vennSVG(om,fa,fb,op,klick,setz){
+ const W=420,H=240,c1=155,c2=265,cy=125,R=92;
+ const sh=op?OPS[op][2]:null;
+ const reg=x=>{const a=fa(x),b=fb(x);return a&&b?"AB":a?"A":b?"B":"O"};
+ const pos={A:[],B:[],AB:[],O:[]};om.forEach(x=>pos[setz?setz[x]||"":reg(x)]&&pos[setz?setz[x]:reg(x)].push(x));
+ const P={A:[c1-48,cy],AB:[(c1+c2)/2,cy],B:[c2+48,cy],O:[W-45,H-34]};
+ let fill="";if(sh){const grid=[];for(let x=4;x<W;x+=6)for(let y=4;y<H;y+=6){const ina=(x-c1)**2+(y-cy)**2<R*R,inb=(x-c2)**2+(y-cy)**2<R*R;if(sh(ina,inb))grid.push(`M${x-3} ${y-3}h6v6h-6z`)}fill=`<path d="${grid.join("")}" fill="#FFD54F" opacity=".55"/>`}
+ let txt="";Object.keys(pos).forEach(k=>{const n=pos[k].length;pos[k].forEach((x,i)=>{const [px,py]=P[k];const cols=k==="O"?3:2;const dx=((i%cols)-(Math.min(n,cols)-1)/2)*26,dy=(Math.floor(i/cols)-(Math.ceil(n/cols)-1)/2)*26;
+  txt+=`<text x="${px+dx}" y="${py+dy+6}" text-anchor="middle" font-size="19">${x}</text>`})});
+ const zonen=klick?`<rect data-z="O" x="2" y="2" width="${W-4}" height="${H-4}" fill="transparent"/><circle data-z="A" cx="${c1}" cy="${cy}" r="${R}" fill="transparent"/><circle data-z="B" cx="${c2}" cy="${cy}" r="${R}" fill="transparent"/><path data-z="AB" d="M${(c1+c2)/2} ${cy-Math.sqrt(R*R-((c2-c1)/2)**2)} A${R} ${R} 0 0 1 ${(c1+c2)/2} ${cy+Math.sqrt(R*R-((c2-c1)/2)**2)} A${R} ${R} 0 0 1 ${(c1+c2)/2} ${cy-Math.sqrt(R*R-((c2-c1)/2)**2)}Z" fill="transparent"/>`:"";
+ return `<svg class="venn" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${fill}<rect x="2" y="2" width="${W-4}" height="${H-4}" fill="none" stroke="#111" stroke-width="2"/><text x="14" y="28" font-size="20">Ω</text>
+  <circle cx="${c1}" cy="${cy}" r="${R}" fill="none" stroke="#1565C0" stroke-width="3"/><circle cx="${c2}" cy="${cy}" r="${R}" fill="none" stroke="#C2410C" stroke-width="3"/>
+  <text x="${c1-R+8}" y="${cy-R+14}" font-size="21" fill="#1565C0">A</text><text x="${c2+R-22}" y="${cy-R+14}" font-size="21" fill="#C2410C">B</text>${txt}${zonen}</svg>`}
+const menge=a=>a.length?`{${a.join("; ")}}`:"{ }";
+function w4e1(){const el=$("#w4e1");const om=Array.from({length:E4.om},(_,i)=>i+1);const fa=EIG[E4.a][1],fb=EIG[E4.b][1];
+ const f=OPS[E4.op][2];const m=om.filter(x=>f(fa(x),fb(x)));
+ const sel=(id,akt)=>`<select id="${id}">${Object.keys(EIG).map(k=>`<option value="${k}" ${k===akt?"selected":""}>${EIG[k][0]}</option>`).join("")}</select>`;
+ el.innerHTML=boxH("1) Venn-Diagramm",`<div class="wahl">${[6,8,12].map(n=>`<button data-om="${n}" class="${E4.om===n?"on":""}">${n===6?"Würfel (1 bis 6)":`Glücksrad (1 bis ${n})`}</button>`).join("")}</div>
+  <div class="regler"><b class="cq">A :=</b> ${sel("e4a",E4.a)}</div><div class="regler"><b class="cz">B :=</b> ${sel("e4b",E4.b)}</div>
+  <div class="zwei"><div>${vennSVG(om,fa,fb,E4.op)}</div><div>
+  <div class="wahl">${Object.keys(OPS).map(k=>`<button data-op="${k}" class="${E4.op===k?"on":""}">${OPS[k][0]}</button>`).join("")}</div>
+  <div class="erg">${OPS[E4.op][0]} („${OPS[E4.op][1]}“)<br>${OPS[E4.op][0]} = ${menge(m)}<br>P(${OPS[E4.op][0]}) = ${frRoh(m.length,om.length)}${m.length&&B(m.length,om.length)[1]!==om.length?` = ${frH(B(m.length,om.length))}`:""}</div>
+  ${E4.op==="AuB"?fx(`„oder“ heißt: das eine, das andere <b>oder beides</b>. Zähle die Zahlen in der Überlappung nur einmal! Für Superprofis: ${frRoh(om.filter(fa).length,om.length)} + ${frRoh(om.filter(fb).length,om.length)} − ${frRoh(om.filter(x=>fa(x)&&fb(x)).length,om.length)} = ${frRoh(m.length,om.length)}`):""}
+  ${E4.op==="AnB"?fx("A ∩ B ist die <b>Überlappung</b>: Die Zahl muss in A <b>und</b> in B liegen."):""}
+  ${E4.op==="nA"||E4.op==="nB"?fx("Das Gegenereignis ist alles in Ω, was <b>nicht</b> im Kreis liegt."):""}</div></div>`,"Für LH 1");
+ el.querySelectorAll("[data-om]").forEach(b=>b.onclick=()=>{E4.om=+b.dataset.om;w4e1()});
+ el.querySelectorAll("[data-op]").forEach(b=>b.onclick=()=>{E4.op=b.dataset.op;w4e1()});
+ $("#e4a").onchange=e=>{E4.a=e.target.value;w4e1()};$("#e4b").onchange=e=>{E4.b=e.target.value;w4e1()};
+}
+function w4aufg(st){const n=pick(st===1?[6]:[6,8,12]);let a,b;do{a=pick(Object.keys(EIG));b=pick(Object.keys(EIG))}while(a===b||(a==="gerade"&&b==="ungerade")||(b==="gerade"&&a==="ungerade"));
+ const op=pick(st===1?["AnB","AuB"]:st===2?["AnB","AuB","nA","nB"]:["AuB","AnnB","weder","nA"]);return {n,a,b,op,setz:{},mark:null,sel:new Set(),e:""}}
+function w4u1(){const el=$("#w4u1");const S=station("w4u1",S=>{S.a=w4aufg(S.st);S.schritt=1;S.chk=false});const neu=()=>{S.a=w4aufg(S.st);S.schritt=1;S.chk=false};
+ const a=S.a,om=Array.from({length:a.n},(_,i)=>i+1),fa=EIG[a.a][1],fb=EIG[a.b][1];
+ const reg=x=>{const p=fa(x),q=fb(x);return p&&q?"AB":p?"A":q?"B":"O"};
+ const m=om.filter(x=>OPS[a.op][2](fa(x),fb(x)));let fb_="";
+ if(S.schritt===1&&S.chk){const ok=om.every(x=>a.setz[x]===reg(x));if(ok){S.schritt=2;S.chk=false}else fb_=`<div class="fb no">Noch nicht. Die rot markierten Zahlen liegen im falschen Bereich.</div>`}
+ if(S.schritt===2&&S.chk){const okM=a.sel.size===m.length&&m.every(x=>a.sel.has(x));const okP=gleich(S.e||"",B(m.length,om.length)||[0,1])||(m.length===0&&lies(S.e)===0);S.ok=okM&&okP;
+  fb_=S.ok?`<div class="fb ok">Richtig! ${OPS[a.op][0]} = ${menge(m)} und P = ${frRoh(m.length,om.length)}</div>`:`<div class="fb no">${okM?"Die Menge stimmt. Prüfe P: Anzahl günstige durch Anzahl alle.":"Die Menge stimmt noch nicht. Schau in dein Venn-Diagramm."}</div>`}
+ const unten=om.filter(x=>!a.setz[x]);
+ el.innerHTML=boxH("1) Venn-Diagramm füllen und abzählen",S.fertig?fertigBox():`${sterneHTML(S.st,"u4")}<div class="stand">Beispiel ${S.nr} von ${ZAHL}</div>
+  <div class="aufg">${a.n===6?"Ein Würfel wird geworfen.":`Ein Glücksrad mit ${a.n} gleich großen Feldern wird gedreht.`} Ω = ${menge(om)}<br><b class="cq">A :=</b> „${EIG[a.a][0]}“   <b class="cz">B :=</b> „${EIG[a.b][0]}“</div>
+  ${S.schritt===1?`<div class="hinw">Schritt 1: Tippe eine Zahl an und dann den Bereich im Venn-Diagramm, in den sie gehört.</div>
+   <div class="chips">${unten.map(x=>`<button class="zchip${S.mark===x?" on":""}" data-x="${x}">${x}</button>`).join("")||"<i>Alle Zahlen liegen im Diagramm.</i>"}</div>
+   <div class="vbox">${vennSVG(om,fa,fb,null,true,a.setz)}</div>
+   <button class="knopf voll" id="u4c" ${unten.length?"disabled":""}>Prüfen</button><button class="knopf" id="u4z">Neu sortieren</button>`
+  :`<div class="vbox">${vennSVG(om,fa,fb,null,false,null)}</div><div class="aufg">Schritt 2: Tippe alle Zahlen von <b>${OPS[a.op][0]}</b> an und berechne P(${OPS[a.op][0]}) durch Abzählen.</div>
+   <div class="chips">${om.map(x=>`<button class="zchip${a.sel.has(x)?" on":""}" data-s="${x}">${x}</button>`).join("")}</div>
+   <div class="regler">P(${OPS[a.op][0]}) = <input class="ein" id="u4e" value="${S.e||""}" autocomplete="off"><button class="knopf voll" id="u4c">Prüfen</button>${S.chk&&S.ok?`<button class="knopf" id="u4n">Nächstes Beispiel</button>`:""}</div>`}${fb_}`,"Für LH 1");
+ if(S.fertig){el.querySelector("[data-nochmal]").onclick=()=>{S.nr=1;S.fertig=false;neu();w4u1()};return}
+ sterneBinden(el,S,neu,w4u1);
+ if(S.schritt===1){el.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{S.mark=+b.dataset.x;w4u1()});
+  el.querySelectorAll("[data-z]").forEach(z=>z.addEventListener("click",ev=>{ev.stopPropagation();if(S.mark==null)return;a.setz[S.mark]=z.dataset.z;S.mark=null;S.chk=false;w4u1()}));
+  // Klick-Priorität: Überlappung > Kreis > Rechteck (SVG-Reihenfolge erledigt das)
+  if(S.chk===false&&Object.keys(a.setz).length===om.length&&!om.every(x=>a.setz[x]===reg(x))){}
+  $("#u4z").onclick=()=>{a.setz={};S.chk=false;w4u1()};
+  if(S.chk)el.querySelectorAll(".venn text").forEach(t=>{const x=+t.textContent;if(x&&a.setz[x]&&a.setz[x]!==reg(x))t.setAttribute("fill","#C62828")});
+ }else{el.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{const x=+b.dataset.s;a.sel.has(x)?a.sel.delete(x):a.sel.add(x);S.chk=false;w4u1()});
+  const i=$("#u4e");i.oninput=()=>S.e=i.value;i.onkeydown=e=>{if(e.key==="Enter")$("#u4c").click()};}
+ $("#u4c").onclick=()=>{S.chk=true;w4u1()};const nb=$("#u4n");if(nb)nb.onclick=()=>{if(S.nr>=ZAHL)S.fertig=true;else{S.nr++;neu()}w4u1()};
+}
+
+/* ---------- Wochen und Anzeige ---------- */
+const WOCHEN=["Baumdiagramme","Pfadmultiplikationsregel","Pfadadditionsregel","Verknüpfte Ereignisse"];
+const ENT={1:[["w1e1",w1e1]],2:[["w2e1",w2e1]],3:[["w3e1",w3e1]],4:[["w4e1",w4e1]]};
+const UEB={1:[["w1u1",w1u1]],2:[["w2u1",w2u1]],3:[["w3u1",w3u1]],4:[["w4u1",w4u1]]};
+let woche=1;try{const h=location.hash.match(/woche([1-4])/);if(h)woche=+h[1]}catch(e){}
+let reiter="ent";
+function wochenNav(){$("#wochen").innerHTML=[1,2,3,4].map(n=>`<button data-w="${n}" class="${n===woche?"on":""}">Woche ${n}: ${WOCHEN[n-1]}${n===4?" (LH 1)":""}</button>`).join("");
+ document.querySelectorAll("#wochen button").forEach(b=>b.onclick=()=>{woche=+b.dataset.w;try{history.replaceState(null,"","#woche"+woche)}catch(e){}wochenNav();zeige();window.scrollTo(0,0)})}
+document.querySelectorAll(".reiter button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".reiter button").forEach(x=>x.classList.toggle("on",x===b));reiter=b.dataset.r;zeige()});
+function zeige(){const us=(reiter==="ueb"?UEB:ENT)[woche];$("#main").innerHTML=(woche===4&&LH>1?`<div class="fb tip">Woche 4 ist für LH 1 gedacht. Du darfst trotzdem gern ausprobieren!</div>`:"")+us.map(u=>`<div id="${u[0]}"></div>`).join("");us.forEach(u=>u[1]())}
+window.__W={setze:(w,r)=>{woche=w;reiter=r;document.querySelectorAll(".reiter button").forEach(x=>x.classList.toggle("on",x.dataset.r===r));wochenNav();zeige()},ST:()=>ST,baue,blaetter,name};
+lhBar();wochenNav();zeige();
+})();
+</script>
+</body>
+</html>
