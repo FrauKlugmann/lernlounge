@@ -133,6 +133,8 @@ body.ziehen,.rbau,.pal,.schale{-webkit-user-select:none;user-select:none}
 .slot{display:inline-block;border:2.5px dashed var(--z);border-radius:8px;padding:0 8px;color:var(--z);min-width:40px;text-align:center}.slot.voll{border-style:solid;background:#fdf1ea}
 .slot.ueber,.slot2.ueber,.leer3.ueber{outline:3px solid #E9B72B;background:#FFF8E6}
 .cr{color:#C62828}
+.summe{font-size:1.2rem;line-height:2;margin:10px 0;padding:6px 12px;border:2px dashed var(--t);border-radius:10px;background:#f6fcfb}.summe .ein{width:5em}
+.luecke2{color:#999;font-weight:bold}.summe span{white-space:nowrap}
 .sach{background:#f6fcfb;border-left:5px solid var(--t);padding:8px 12px;border-radius:6px;font-size:1.1rem;margin:6px 0}
 .wahl.gross button{font-size:1.25rem;padding:10px 16px}
 .masch{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 0}
@@ -442,7 +444,7 @@ function polySvg(p,U,fill,sk){const xs=p.map(q=>q[0]),ys=p.map(q=>q[1]),x0=Math.
 function w2u1(){const el=$("#w2u1");if(!el)return;const S=ST.w2u1??={st:stdStern(),nr:1,fertig:false};
  const neu=()=>{const L=NETZF[S.st];let form;do{form=L[rand(0,L.length-1)]}while(form===S.form&&L.length>1);
   const fa=misch(falsche(form)).slice(0,S.st-1);const teile=misch([{id:"g",p:FORMEN[form].p(),ok:true,name:"Grundfläche"},{id:"d",p:FORMEN[form].p(),ok:true,name:"Deckfläche"},...fa.map((p,i)=>({id:"x"+i,p,ok:false}))]);
-  Object.assign(S,{form,teile,unten:null,oben:null,fehl:0,fb:"",t:0,V:{yaw:-.4,pitch:.3},done:false})};
+  Object.assign(S,{form,teile,unten:null,oben:null,gPlatz:false,dPlatz:false,fehl:0,fb:"",t:0,V:{yaw:-.4,pitch:.3},done:false})};
  if(!S.form)neu();
  if(S.fertig){el.innerHTML=boxH("Ü1) Netz vervollständigen",fertigBox());el.querySelector("[data-nochmal]").onclick=()=>{S.fertig=false;S.nr=1;neu();w2u1()};return}
  const I=polyInfo(FORMEN[S.form].p()),n=I.n,h=FORMEN[S.form].h,U=Math.min(62,500/I.u);
@@ -512,7 +514,7 @@ function w3u1(){const el=$("#w3u1");if(!el)return;const S=ST.w3u1??={st:stdStern
   if(S.st===1){const a=rand(2,8),b=rand(2,7);h=rand(2,8);pts=[[0,0],[a,0],[a,b],[0,b]];lieg=false;ag=a*b;tipG=`Rechteck: ${a} cm · ${b} cm`}
   else if(S.st===2){const k=[[3,4],[6,8],[5,12]][rand(0,2)];if(Math.random()<.5)k.reverse();pts=[[0,0],[k[0],0],[0,k[1]]];h=rand(4,10);lieg=true;ag=k[0]*k[1]/2;tipG=`rechtwinkliges Dreieck: ${k[0]} cm · ${k[1]} cm : 2`}
   else{const t=[[8,2,4],[10,4,4],[12,6,4],[16,4,8]][rand(0,3)];const[a,c,g]=t,d=(a-c)/2;pts=[[0,0],[a,0],[a-d,g],[d,g]];h=rand(5,10);lieg=true;ag=(a+c)/2*g;hg=g;tipG=`Trapez: (${a} cm + ${c} cm) : 2 · ${g} cm`}
-  Object.assign(S,{pts:ccw(pts),h,lieg,ag,hg,tipG,kleb:{},wahl:null,ein:"",vers:0,fb:"",phase:"kleben",AO:"",V:{yaw:-.55,pitch:.38}})};
+  Object.assign(S,{pts:ccw(pts),h,lieg,ag,hg,tipG,kleb:{},reihe:[],wahl:null,ein:"",vers:0,fb:"",phase:"kleben",AO:"",V:{yaw:-.55,pitch:.38}})};
  if(!S.pts)neu();
  if(S.fertig){el.innerHTML=boxH("Ü1) Seiten bekleben",fertigBox(3));el.querySelector("[data-nochmal]").onclick=()=>{S.fertig=false;S.nr=1;neu();w3u1()};return}
  const I=polyInfo(S.pts),fl0=prismaFl(S.pts,S.h,{lieg:S.lieg,grau:true}),r=rahmen(fl0);
@@ -538,16 +540,17 @@ function w3u1(){const el=$("#w3u1");if(!el)return;const S=ST.w3u1??={st:stdStern
   ${grundSvg}
   ${!alle&&wf?`<div class="regler">Aufkleber für diese ${wf.typ==="m"?"Seitenfläche":wf.typ==="g"?"Grundfläche":"Deckfläche"}: <input class="ein kurz" id="w3e" value="${S.ein}"> cm² <button class="knopf voll" id="w3p">Aufkleben</button></div>`:""}
   ${S.fb}
-  ${alle?`<div class="aufg">Alle Flächen sind beklebt! Wie viel Aufkleber-Fläche ist das zusammen?</div><div class="regler">A<sub>O</sub> = <input class="ein" id="w3ao" value="${S.AO}" ${S.phase==="ok"?"disabled":""}> cm² ${S.phase==="ok"?"":'<button class="knopf voll" id="w3aop">Prüfen</button>'}</div>`:""}
+  <div class="summe"><b>A<sub>O</sub></b> = ${S.reihe.length?S.reihe.map(x=>`<span class="${x.t==="m"?"cz":"cq"}">${x.a} cm²</span>`).join(" + "):""}${alle?"":`${S.reihe.length?" + ":""}<span class="luecke2">…</span>`}${alle?` = <input class="ein" id="w3ao" value="${S.AO}" ${S.phase==="ok"?"disabled":""}> cm²`:""}</div>
+  ${alle&&S.phase!=="ok"?`<div class="aufg">Alle Flächen sind beklebt! Rechne die Summe aus. <button class="knopf voll" id="w3aop">Prüfen</button></div>`:""}
   ${S.phase==="ok"?`<button class="knopf voll" id="w3n">${S.nr<3?"Nächstes Prisma":"Fertig"}</button>`:""}</div></div>`);
  male();drehbar($("#w3u1v"),S.V,male,i=>{if(i==null||alle)return;if(S.kleb[i]){S.fb=`<div class="fb tip" style="font-weight:normal">Diese Fläche ist schon beklebt. Drehe das Prisma und suche eine graue Fläche.</div>`}else{S.wahl=i;S.ein="";S.vers=0;S.fb=""}w3u1();const e=$("#w3e");if(e)e.focus()});
  const p=$("#w3p");if(p){const go=()=>{S.ein=$("#w3e").value;const f=fl0[S.wahl],soll=flA(f);
   const tip=f.typ==="m"?`Diese Seitenfläche ist ein Rechteck: ${de(I.s[f.k])} cm lang und ${S.h} cm hoch.`:`Das ist eine Grund- bzw. Deckfläche: ${S.tipG}`;
-  if(Math.abs(zahl(S.ein)-soll)<1e-6){S.kleb[S.wahl]=true;S.fb=`<div class="fb ok">Passt! ${soll} cm² aufgeklebt.</div>`;S.wahl=null}
-  else{S.vers++;if(S.vers<2)S.fb=`<div class="fb tip">Noch nicht. ${tip}</div>`;else{S.kleb[S.wahl]=true;S.fb=`<div class="fb no">${tip} → ${soll} cm²</div>`;S.wahl=null}}w3u1()};
+  if(Math.abs(zahl(S.ein)-soll)<1e-6){S.kleb[S.wahl]=true;S.reihe.push({a:soll,t:f.typ});S.fb=`<div class="fb ok">Passt! ${soll} cm² aufgeklebt.</div>`;S.wahl=null}
+  else{S.vers++;if(S.vers<2)S.fb=`<div class="fb tip">Noch nicht. ${tip}</div>`;else{S.kleb[S.wahl]=true;S.reihe.push({a:soll,t:f.typ});S.fb=`<div class="fb no">${tip} → ${soll} cm²</div>`;S.wahl=null}}w3u1()};
   p.onclick=go;$("#w3e").onkeydown=e=>{if(e.key==="Enter")go()}}
  const ap=$("#w3aop");if(ap)ap.onclick=()=>{S.AO=$("#w3ao").value;const soll=fl0.reduce((s,f)=>s+flA(f),0);
-  const sum=fl0.map(flA).join(" + ");
+  const sum=S.reihe.map(x=>x.a).join(" + ");
   if(Math.abs(zahl(S.AO)-soll)<1e-6){S.phase="ok";S.fb=`<div class="fb ok">Richtig! ${sum} = ${soll} cm²</div>`+fx(`Kurz gerechnet: A<sub>O</sub> = 2 · A<sub>G</sub> + A<sub>M</sub> = 2 · ${S.ag} cm² + ${soll-2*S.ag} cm² = ${soll} cm²`)}
   else{S.vers++;if(S.vers<2)S.fb='<div class="fb tip">Addiere alle Aufkleber. Vergiss die Fläche hinten und unten nicht!</div>';else{S.phase="ok";S.fb=`<div class="fb no">Lösung: ${sum} = ${soll} cm²</div>`}}w3u1()};
  const nb=$("#w3n");if(nb)nb.onclick=()=>{if(S.nr>=3)S.fertig=true;else{S.nr++;neu()}w3u1()};
