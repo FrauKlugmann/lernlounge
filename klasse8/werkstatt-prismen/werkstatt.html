@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prismenwerkstatt</title>
+<meta name="claude:search" content="Prismenwerkstatt für die Lernhäuser Klasse 8 mit vier Wochen: Prismen drehen und Ecken, Kanten, Flächen zählen, Prisma oder Pyramidenstumpf, sortieren, Grundfläche finden, Netz auf- und zuklappen mit Kantenpaaren, Netz vervollständigen, Mantel abrollen, Seiten bekleben (Oberflächeninhalt), mit Würfeln füllen, halbe Würfel, Liter-Würfel, Verpackungs-Designer. Mit Lernhaus-Schalter, Entdecken und Üben.">
+<style>
+:root{--t:#0E9C94;--td:#0A6F69;--tl:#E3F6F4;--q:#1565C0;--m:#6A1B9A;--z:#C2410C;--w:#2E7D32}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#fff;color:#111}
+header{background:var(--t);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font-size:1.5rem;flex:1}
+.lounge{color:#fff;text-decoration:none;border:2px solid #fff;border-radius:10px;padding:6px 12px;font-weight:bold}
+.lhbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 16px;background:#fff;border-bottom:1px solid #cfe9e6;font-weight:bold;color:var(--td)}
+.lhbar button{font:inherit;font-weight:bold;padding:6px 14px;border-radius:999px;border:2px solid var(--t);background:#fff;color:var(--td);cursor:pointer}
+.lhbar button.on{background:var(--t);color:#fff}
+.lhbar .hin{font-weight:normal;color:#555;font-size:.9rem}
+.wochen{display:flex;gap:6px;padding:10px 16px;flex-wrap:wrap;background:var(--tl)}
+.wochen button{font:inherit;font-weight:bold;padding:8px 12px;border-radius:10px;border:2px solid var(--t);background:#fff;color:var(--td);cursor:pointer}
+.wochen button.on{background:var(--t);color:#fff}
+.wochen button:disabled{border-style:dashed;color:#999;border-color:#bbb;cursor:default}
+.reiter{display:flex;gap:6px;padding:12px 16px 0}
+.reiter button{font:inherit;font-weight:bold;padding:9px 18px;border:2px solid var(--t);border-bottom:none;border-radius:10px 10px 0 0;background:#fff;color:var(--td);cursor:pointer}
+.reiter button.on{background:var(--t);color:#fff}
+main{border-top:3px solid var(--t);padding:14px 16px 30px;max-width:1050px;margin:0 auto}
+.box{border:2px solid var(--t);border-radius:12px;margin:0 0 16px;overflow:hidden}
+.box h2{margin:0;background:var(--tl);font-size:1.1rem;padding:8px 12px;color:var(--td);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.box h2 .lhs{margin-left:auto;background:#fff;color:var(--td);border-radius:999px;padding:3px 12px;font-size:.85rem;border:1.5px solid var(--t)}
+.inner{padding:12px}
+.zwei{display:grid;grid-template-columns:minmax(260px,auto) 1fr;gap:18px;align-items:start}
+@media(max-width:760px){.zwei{grid-template-columns:1fr}}
+.knopf{font:inherit;font-weight:bold;padding:8px 14px;border-radius:9px;border:2px solid var(--t);background:#fff;color:var(--td);cursor:pointer;margin:3px}
+.knopf.voll{background:var(--t);color:#fff}
+.knopf:disabled{opacity:.4;cursor:default}
+.regler{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:1.1rem;margin:4px 0}
+.regler b{min-width:2.2em;display:inline-block}
+input[type=range]{width:180px;accent-color:var(--t)}
+.cq{color:var(--q)}.cm{color:var(--m)}.cz{color:var(--z)}.cw{color:var(--w)}
+.glz{border-collapse:collapse;font-size:1.4rem;font-weight:bold;margin:8px 0}
+.glz td{padding:4px 5px;vertical-align:middle}
+.glz .l{text-align:right}.glz .h{color:#777;font-size:1.05rem;font-weight:normal;padding-left:18px}
+.glz .leer{color:#bbb}
+.fuchs{display:flex;gap:10px;align-items:flex-start;background:#FFF8E6;border:1.5px solid #E9B72B;border-radius:10px;padding:8px 12px;margin:10px 0}
+.fuchs .f{font-size:2rem;line-height:1}
+.falle{border:2px dashed #C62828;border-radius:10px;padding:8px 12px;margin:10px 0;color:#7f1d1d;background:#fff6f6}
+svg text{font-family:Arial;font-weight:bold}
+.gruppe{transition:transform .6s}
+.ein{font:inherit;font-size:1.25rem;font-weight:bold;padding:6px 10px;border:2px solid var(--t);border-radius:9px;width:7em;text-align:center}
+.fb{margin-top:8px;padding:8px 12px;border-radius:9px;font-weight:bold}
+.fb.ok{background:#E6F4EA;color:var(--w)}.fb.tip{background:#FFF8E6;color:#7a5200}
+.waage{max-width:640px;margin:10px 0}
+.balken{height:8px;background:#444;border-radius:4px;margin:0 30px}
+.fuss{width:0;height:0;border-left:26px solid transparent;border-right:26px solid transparent;border-bottom:36px solid #666;margin:0 auto}
+.teller{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:end;min-height:80px}
+.schale{display:flex;flex-wrap:wrap;gap:4px;align-items:flex-end;justify-content:center;border-bottom:6px solid #444;border-radius:0 0 14px 14px;padding:6px;min-height:60px}
+.kq{width:46px;height:46px;background:var(--q);color:#fff;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;font-weight:bold}
+.km{width:16px;height:46px;background:var(--m);color:#fff;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-weight:bold;font-size:.8rem}
+.kg{min-width:40px;height:34px;padding:0 8px;background:var(--z);color:#fff;border-radius:6px 6px 3px 3px;display:inline-flex;align-items:center;justify-content:center;font-weight:bold}
+.paket{border:2.5px dashed var(--td);border-radius:10px;padding:8px 10px;background:#f2fbfa;font-weight:bold;font-size:1.1rem;color:var(--td)}
+.wahl{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.wahl button{font:inherit;font-weight:bold;padding:7px 12px;border-radius:9px;border:2px solid var(--t);background:#fff;color:var(--td);cursor:pointer}
+.wahl button.on{background:var(--td);color:#fff}
+.bald{color:#555;font-size:1.1rem}
+.sterne{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.sterne button{font:inherit;font-weight:bold;padding:7px 14px;border-radius:9px;border:2px solid var(--t);background:#fff;color:var(--td);cursor:pointer}
+.sterne button.on{background:var(--t);color:#fff}
+.stand{font-weight:bold;color:var(--td);margin:4px 0}
+.aufg{font-size:1.15rem;margin:8px 0}
+.ein.lang{width:13em}
+.fb.no{background:#FDECEA;color:#C62828}
+.rbau{display:grid;gap:0;align-items:start;justify-items:start;margin:6px 0}
+.rbau .lab{font-weight:bold;font-size:1.2rem;align-self:center;justify-self:center}
+.zone{display:flex;flex-wrap:wrap;align-content:flex-start;outline:2.5px dashed #9cc;outline-offset:-2px;background:#fafefe;touch-action:none}
+.zone.frei{min-width:24px;min-height:24px;width:100%;height:100%}
+.zone.ecke{outline:none;background:none}
+.zone.ueber{outline:3px solid #E9B72B;background:#FFF8E6}
+.bk{display:inline-flex;align-items:center;justify-content:center;font-weight:bold;border:1.5px solid;flex:none;font-size:.8rem;cursor:pointer;user-select:none;-webkit-user-select:none}
+.bq{background:#BBDEFB;border-color:var(--q);color:var(--q);font-size:1.2rem}
+.bm{background:#E1BEE7;border-color:var(--m);color:var(--m)}
+.bz{background:#FFCCBC;border-color:var(--z);color:var(--z);font-size:.7rem}
+.pal{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;padding:10px;border:2px solid #ddd;border-radius:12px;background:#fff}
+.pal .lab2{width:100%;font-size:.95rem;color:#444}
+.quelle{touch-action:none;cursor:grab;display:inline-flex}
+.zieh{pointer-events:none;opacity:.9;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.haufen{display:flex;flex-wrap:wrap;gap:2px;max-width:200px}
+.luecke{display:inline-block;border:2px dashed var(--m);border-radius:6px;padding:0 10px;color:var(--m)}
+body.ziehen,.rbau,.pal,.schale{-webkit-user-select:none;user-select:none}
+.tl{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 6px}
+.tk{font:inherit;font-weight:bold;font-size:1.2rem;min-width:46px;height:44px;border:0;border-radius:10px;background:#1F4E8C;color:#fff;cursor:pointer}
+.kq.tipp{cursor:pointer;box-shadow:0 0 0 3px #E9B72B}.kq.mark{opacity:.35}
+.km,.kg{cursor:default}
+.kg.neg{background:#fff;color:var(--z);border:3px dashed var(--z)}
+.wack{animation:wack .45s}@keyframes wack{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.br{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.15;margin:0 3px}
+.br>span:first-child{border-bottom:2.5px solid currentColor;padding:0 4px 1px}.br>span:last-child{padding:1px 4px 0}
+.langbr .br>span:first-child{border-bottom:4px solid var(--w)}
+.unter{font-size:1.05rem;color:var(--td);margin:14px 0 6px;border-top:1.5px solid #cfe9e6;padding-top:10px}
+.mtab{display:grid;grid-template-columns:60px 130px 100px;grid-template-rows:44px 130px 100px;gap:4px;margin:8px 0}
+.mh{display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:1.3rem}
+.mz{display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:1.4rem;border:2.5px solid;border-radius:6px;position:relative}
+.mz.zq{background:#BBDEFB;border-color:var(--q);color:var(--q)}.mz.zm{background:#E1BEE7;border-color:var(--m);color:var(--m)}.mz.zz{background:#FFCCBC;border-color:var(--z);color:var(--z)}
+.mz.neg{background:#fff;border-style:dashed}.leer2{border:2px dashed #ddd;border-radius:6px}
+.mz.weg::after{content:"";position:absolute;left:8%;right:8%;top:50%;border-top:4px solid #C62828;transform:rotate(-20deg)}
+.durch{text-decoration:line-through;text-decoration-color:#C62828;text-decoration-thickness:3px}
+.flow{display:flex;flex-direction:column;gap:6px;margin:8px 0}.fk{border:2px solid var(--t);border-radius:10px;padding:8px 12px;background:#f6fcfb;font-size:1.1rem;animation:rein .4s}
+@keyframes rein{from{opacity:0;transform:translateY(-6px)}}
+.pdet{margin-top:10px;border:2px solid #E9B72B;border-radius:10px;padding:8px 12px}.pdet summary{font-weight:bold;cursor:pointer;display:flex;gap:10px;align-items:center}
+.pdet .lhs{background:#fff;color:var(--td);border-radius:999px;padding:2px 10px;font-size:.8rem;border:1.5px solid var(--t)}
+.pascal{display:flex;flex-direction:column;gap:4px;margin-top:6px}.prow{display:flex;align-items:center;gap:18px;cursor:pointer;padding:2px 6px;border-radius:8px}
+.prow.on{background:#FFF8E6}.pz{display:flex;gap:6px;justify-content:center;min-width:260px}.pz span{width:34px;height:34px;border-radius:50%;background:#E3F6F4;display:inline-flex;align-items:center;justify-content:center;font-weight:bold}
+.pf{font-weight:bold;font-size:1.15rem;color:var(--td)}
+.ukarten{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.uk{font:inherit;border:3px solid var(--t);border-radius:14px;background:#fff;padding:14px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:120px;transition:transform .4s}
+.uk.um{background:var(--tl);transform:rotateY(360deg)}.ukop{font-size:2rem;font-weight:bold;color:var(--td)}.ukb{font-size:.9rem;color:#444;text-align:center}
+.tok{cursor:pointer;padding:0 3px;border-radius:999px}.tok.kreis,.kreis{border:2.5px solid #C62828;border-radius:999px;padding:0 6px}.tok.stoer{background:#FFF2BD;box-shadow:0 0 0 2px #E9B72B}
+.schale.schrift{font-size:1.3rem;font-weight:bold;min-height:64px;align-items:center}
+.teller.tausch .schale{animation:tausch .7s}@keyframes tausch{50%{transform:translateY(-14px);opacity:.3}}
+.schrittl{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.schrittl span{border:1.5px solid #bbb;border-radius:999px;padding:3px 10px;font-size:.9rem;color:#777}
+.schrittl span.on{border-color:var(--t);background:var(--t);color:#fff;font-weight:bold}.schrittl span.ok{border-color:var(--w);color:var(--w)}
+.stapel2{display:flex;gap:10px;flex-wrap:wrap;min-height:56px;padding:8px;border:2px dashed #ccc;border-radius:12px;margin:6px 0}
+.karte{display:inline-flex;align-items:center;padding:8px 14px;border:2.5px solid #333;border-radius:10px;background:#fff;font-weight:bold;font-size:1.2rem;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.karte.gross{font-size:1.6rem;padding:10px 20px}.karte.gut{border-color:var(--w);cursor:default}.karte.rot{border-color:#C62828;color:#C62828;cursor:default}
+.faecher{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:8px}
+.fach{min-height:110px;border:3px dashed;border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:6px}.fach h4{margin:0;font-size:1rem}.fach h4 span{font-weight:normal;color:#444}
+.fach .inh{display:flex;flex-wrap:wrap;gap:6px}.fach.f1{border-color:var(--q);background:#eef4fc}.fach.f2{border-color:var(--m);background:#f6eefa}.fach.f3{border-color:var(--z);background:#fdf1ea}.fach.f0{border-color:#777;background:#f4f4f4}
+.fach.ueber{outline:4px solid #E9B72B}
+.ein.kurz{width:4.5em}.spiegel{color:#555}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.chip,.wkarte{display:inline-flex;align-items:center;padding:8px 14px;border-radius:999px;background:#1F4E8C;color:#fff;font-weight:bold;font-size:1.15rem;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.wkarte{border-radius:10px;background:#C2410C}
+.slot2{display:inline-block;border:2.5px dashed var(--t);border-radius:8px;padding:2px 10px;color:var(--td);min-width:70px}
+.slot{display:inline-block;border:2.5px dashed var(--z);border-radius:8px;padding:0 8px;color:var(--z);min-width:40px;text-align:center}.slot.voll{border-style:solid;background:#fdf1ea}
+.slot.ueber,.slot2.ueber,.leer3.ueber{outline:3px solid #E9B72B;background:#FFF8E6}
+.cr{color:#C62828}
+.sach{background:#f6fcfb;border-left:5px solid var(--t);padding:8px 12px;border-radius:6px;font-size:1.1rem;margin:6px 0}
+.wahl.gross button{font-size:1.25rem;padding:10px 16px}
+.masch{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 0}
+.mbox{min-width:84px;min-height:64px;border:3px solid #555;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 8px;background:#fff}
+.mbox.klein{min-width:60px;min-height:44px}.mbox.an{border-color:var(--w);background:#E6F4EA}.mn{font-weight:bold;color:#555}.mv{font-weight:bold;font-size:1.2rem;color:var(--w)}
+.mop{min-width:90px;padding:10px 12px;border-radius:16px;background:#1F4E8C;color:#fff;font-weight:bold;text-align:center;font-size:1.1rem}
+.mop.inv{background:var(--td)}.mop.aktiv{box-shadow:0 0 0 4px #E9B72B;animation:wack .45s}.mop.rotr{background:#C62828}.mop.leer3{background:#fff;color:#999;border:3px dashed var(--t)}
+.mpf{font-size:1.4rem;color:#777}.masch.klein2 .mbox{min-height:44px}
+
+.zwei{grid-template-columns:minmax(300px,460px) 1fr}
+@media(max-width:900px){.zwei{grid-template-columns:1fr}.d3{max-width:460px}}
+.d3{width:100%;border:1.5px solid #cfe9e6;border-radius:12px;background:#fff;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;max-width:440px}
+.dreh{font-size:.85rem;color:#666;margin:3px 0 0 4px}
+.sterne .sthin{align-self:center;color:#666;font-size:.85rem;margin-left:6px}
+.pk{display:inline-flex;flex-direction:column;align-items:center;width:150px;border:2.5px solid #333;border-radius:12px;background:#fff;padding:4px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.pk svg{width:140px;height:auto}.pk span{font-weight:bold;font-size:.85rem;text-align:center;min-height:1.2em}
+.pk.gut{border-color:var(--w);cursor:default}.pk.rot{border-color:#C62828;cursor:default}
+.pkst{min-height:170px}
+.fach .inh .pk{width:120px}.fach .inh .pk svg{width:110px}
+.netzfeld{border:1.5px solid #cfe9e6;border-radius:12px;padding:8px;background:#fff;overflow-x:auto}
+.netzfeld rect[data-zone].ueber{fill:#FFF2BD;stroke:#E9B72B;stroke-width:3}
+.pal .quelle svg{display:block}
+.anz{font-size:1.1rem;margin:8px 0;line-height:1.7}
+.balken2{height:12px;background:#eee;border-radius:6px;overflow:hidden;max-width:320px}.balken2 span{display:block;height:100%}
+select.ein{font-size:1.05rem;text-align:left}
+.cr{color:#C62828}
+footer{text-align:right;font-size:.85rem;color:#444;padding:10px 16px}
+@media print{header,.lhbar,.wochen,.reiter{display:none}}
+</style>
+</head>
+<body>
+<header><h1>Prismenwerkstatt</h1><a class="lounge" href="../index.html">← Lern-Lounge</a></header>
+<div class="lhbar">Mein Lernhaus:
+ <button data-lh="1">LH 1</button><button data-lh="2">LH 2</button><button data-lh="3">LH 3</button><button data-lh="0">Alle zeigen</button>
+ <span class="hin" id="lhhin"></span></div>
+<nav class="wochen" id="wochen"></nav>
+<nav class="reiter"><button class="on" data-r="ent">Entdecken</button><button data-r="ueb">Üben</button></nav>
+<main id="main"></main>
+<footer>Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</footer>
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+const de=(n,d=2)=>{const r=Math.round(n*10**d)/10**d;return (r<0?"−":"")+String(Math.abs(r)).replace(".",",")};
+const rand=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const misch=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
+const zahl=s=>{const t=String(s).replace(/\s/g,"").replace(/cm.*$|l$|ml$/,"").replace(",",".");return t===""?NaN:+t};
+const fx=t=>`<div class="fuchs"><span class="f">🦊</span><div>${t}</div></div>`;
+const BLAU="#1565C0",ORANGE="#C2410C",GRUEN="#2E7D32";
+const FB="rgba(21,101,192,.30)",FM="rgba(194,65,12,.16)",GRAU="rgba(120,132,148,.16)";
+const FBo="#C9DBF0",FMo="#F7DCCF";
+const PAAR=["#8E24AA","#E0A000","#00838F","#D81B60","#6D4C41","#5E35B1","#7CB342","#3949AB","#F4511E","#00ACC1","#C0CA33","#8D6E63","#EC407A","#26A69A"];
+const NAME=["","","","dreiseitiges","vierseitiges","fünfseitiges","sechsseitiges","siebenseitiges","achtseitiges"];
+const ZAHL=5;
+
+/* ---------- Lernhaus ---------- */
+let LH=0;try{LH=+(localStorage.getItem("werkstatt-prismen-lh")||0)}catch(e){}
+const maxStern=()=>LH===3?1:LH===2?2:3;
+const stdStern=()=>LH===2?2:LH===1?3:1;
+let ST={};
+function lhBar(){document.querySelectorAll(".lhbar button").forEach(b=>b.classList.toggle("on",+b.dataset.lh===LH));
+ $("#lhhin").textContent=LH===3?"Für dich reichen die Aufgaben mit ★.":LH===2?"Für dich: Aufgaben mit ★ und ★★.":LH===1?"Für dich: Aufgaben mit ★, ★★ und ★★★.":"Tippe auf dein Lernhaus, dann stellt sich die Werkstatt auf dich ein."}
+document.querySelectorAll(".lhbar button").forEach(b=>b.onclick=()=>{LH=+b.dataset.lh;try{localStorage.setItem("werkstatt-prismen-lh",LH)}catch(e){};ST={};lhBar();zeige()});
+const schild=()=>'<span class="lhs">Für alle</span>';
+const boxH=(titel,inner)=>`<div class="box"><h2>${titel} ${schild()}</h2><div class="inner">${inner}</div></div>`;
+function sterneHTML(akt,id){const n=["★","★★","★★★"];return `<div class="sterne">${n.slice(0,maxStern()).map((w,i)=>`<button data-st="${id}:${i+1}" class="${akt===i+1?"on":""}">${w}</button>`).join("")}<span class="sthin">★ alle · ★★ LH 1 und LH 2 · ★★★ LH 1</span></div>`}
+function sterneBinden(el,S,neu,r){el.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{S.st=+b.dataset.st.split(":")[1];S.nr=1;S.fertig=false;neu();r()})}
+const fertigBox=(n)=>`<div class="fb ok">Station geschafft: ${n||ZAHL} Beispiele gelöst!</div><button class="knopf voll" data-nochmal="1">Noch einmal</button>`;
+const wackeln=el=>{if(!el)return;el.classList.remove("wack");void el.offsetWidth;el.classList.add("wack")};
+
+/* ---------- Ziehen ---------- */
+function ziehbar(el,onDrop){el.addEventListener("pointerdown",e=>{e.preventDefault();document.body.classList.add("ziehen");const r=el.getBoundingClientRect(),c=el.cloneNode(true);c.classList.add("zieh");
+ Object.assign(c.style,{position:"fixed",left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px",zIndex:99,margin:0});document.body.appendChild(c);
+ const dx=e.clientX-r.left,dy=e.clientY-r.top;let alt=null;
+ const finde=(x,y)=>{c.style.display="none";const t=document.elementFromPoint(x,y);c.style.display="";return t&&t.closest("[data-zone]")};
+ const mv=ev=>{c.style.left=(ev.clientX-dx)+"px";c.style.top=(ev.clientY-dy)+"px";const z=finde(ev.clientX,ev.clientY);if(alt&&alt!==z)alt.classList.remove("ueber");if(z)z.classList.add("ueber");alt=z};
+ const up=ev=>{document.removeEventListener("pointermove",mv);document.removeEventListener("pointerup",up);document.body.classList.remove("ziehen");try{getSelection().removeAllRanges()}catch(x){};const z=finde(ev.clientX,ev.clientY);c.remove();if(alt)alt.classList.remove("ueber");
+  onDrop(z?z.getAttribute("data-zone"):null,z)};
+ document.addEventListener("pointermove",mv);document.addEventListener("pointerup",up)})}
+
+/* =====================================================
+   3D-MOTOR
+   ===================================================== */
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],mul=(a,k)=>[a[0]*k,a[1]*k,a[2]*k];
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const len=a=>Math.hypot(a[0],a[1],a[2]),norm=a=>mul(a,1/len(a));
+const mittel=ps=>mul(ps.reduce((s,p)=>add(s,p),[0,0,0]),1/ps.length);
+function rot(p,V){const c=Math.cos(V.yaw),s=Math.sin(V.yaw);const x=c*p[0]+s*p[2],z=-s*p[0]+c*p[2],y=p[1];
+ const c2=Math.cos(V.pitch),s2=Math.sin(V.pitch);return [x,c2*y-s2*z,s2*y+c2*z]}
+function normale(p){for(let i=1;i<p.length-1;i++){const n=cross(sub(p[i],p[0]),sub(p[i+1],p[0]));if(len(n)>1e-7)return norm(n)}return null}
+function koerper(fl,ordnen){const all=fl.flatMap(f=>f.p),C=mittel(all);
+ return fl.map(f=>{let p=f.p.filter((q,i,a)=>len(sub(q,a[(i+a.length-1)%a.length]))>1e-7);if(p.length<3)return null;let n=normale(p);if(!n)return null;const c=mittel(p);if(dot(n,sub(c,C))<0)n=mul(n,-1);
+  if(ordnen){const u=norm(sub(p[0],c)),w=cross(n,u);p=[...p].sort((a,b)=>Math.atan2(dot(sub(a,c),w),dot(sub(a,c),u))-Math.atan2(dot(sub(b,c),w),dot(sub(b,c),u)))}
+  return {...f,p,n,c}}).filter(Boolean)}
+function rahmen(...listen){const all=listen.flat().flatMap(f=>f.p);const lo=[0,1,2].map(i=>Math.min(...all.map(p=>p[i]))),hi=[0,1,2].map(i=>Math.max(...all.map(p=>p[i])));
+ const M=mul(add(lo,hi),.5);return {M,R:Math.max(...all.map(p=>len(sub(p,M))))}}
+function zeichne3D(fl,V,o){
+ const W=o.W||440,H=o.H||320,S=Math.min(W,H)*.47/o.R*(o.zoom||1),M=o.M;
+ const P=p=>{const r=rot(sub(p,M),V);return [W/2+S*r[0],H/2-S*r[1],r[2]]};
+ const pts=a=>a.map(p=>{const q=P(p);return q[0].toFixed(1)+","+q[1].toFixed(1)}).join(" ");
+ const lin=(l)=>{const a=P(l.a),b=P(l.b);return `<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${l.c}" stroke-width="${l.w||2}" ${l.d?`stroke-dasharray="${l.d}"`:""} stroke-linecap="round" pointer-events="none"/>`};
+ let hid="",vis=[],sicht={};
+ fl.forEach((f,i)=>{const pp=f.p.map(P),z=pp.reduce((s,q)=>s+q[2],0)/pp.length;let ok=true;
+  if(o.konvex)ok=rot(f.n,V)[2]>1e-6;sicht[i]=ok;
+  if(!ok){if(o.versteckt!==false)hid+=`<polygon points="${pts(f.p)}" fill="none" stroke="${f.skv||"#555"}" stroke-width="1.5" stroke-dasharray="6 5" stroke-linejoin="round" pointer-events="none"/>`;(f.linienV||[]).forEach(l=>hid+=lin({...l,d:"5 5",w:1.6}))}
+  else vis.push({f,i,z})});
+ vis.sort((a,b)=>a.z-b.z);
+ let s=(o.vorher||"")+hid;
+ vis.forEach(({f,i})=>{s+=`<polygon data-f="${i}" points="${pts(f.p)}" fill="${f.fill}" stroke="${f.sk||"#222"}" stroke-width="${f.sw||2}" stroke-linejoin="round"${f.cls?` class="${f.cls}"`:""}/>`;(f.linien||[]).forEach(l=>s+=lin(l));(f.linienV||[]).forEach(l=>s+=lin(l))});
+ (o.linien||[]).forEach(l=>s+=lin(l));
+ (o.punkte||[]).forEach(p=>{const q=P(p.p);s+=`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="${p.r||6}" fill="${p.c||"#C62828"}" stroke="#fff" stroke-width="1.5" pointer-events="none"/>`});
+ (o.texte||[]).forEach(t=>{if(t.f!=null&&!sicht[t.f])return;const q=P(t.p);s+=`<text x="${q[0].toFixed(1)}" y="${q[1].toFixed(1)}" fill="${t.c||"#111"}" font-size="${t.fs||17}" text-anchor="middle" dominant-baseline="central" paint-order="stroke" stroke="#fff" stroke-width="4" pointer-events="none">${t.t}</text>`});
+ return {svg:`<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px;display:block" xmlns="http://www.w3.org/2000/svg">${s}</svg>`,sicht,P}}
+function drehbar(el,V,male,tap){let st=null;el.style.touchAction="none";
+ el.onpointerdown=e=>{st={x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,moved:false};try{el.setPointerCapture(e.pointerId)}catch(x){};e.preventDefault()};
+ el.onpointermove=e=>{if(!st)return;const dx=e.clientX-st.lx,dy=e.clientY-st.ly;st.lx=e.clientX;st.ly=e.clientY;if(Math.abs(e.clientX-st.x)+Math.abs(e.clientY-st.y)>7)st.moved=true;if(st.moved){V.yaw+=dx*.012;V.pitch=Math.max(-1.35,Math.min(1.35,V.pitch+dy*.012));male()}};
+ el.onpointerup=e=>{const s=st;st=null;try{el.releasePointerCapture(e.pointerId)}catch(x){};if(s&&!s.moved&&tap){const t=document.elementFromPoint(e.clientX,e.clientY),f=t&&t.closest("[data-f]");tap(f?+f.getAttribute("data-f"):null)}};
+ el.onpointercancel=()=>{st=null}}
+const drehHin='<div class="dreh">↻ Zum Drehen mit dem Finger ziehen</div>';
+
+/* ---------- Grundflächen ---------- */
+const regelm=(n,r)=>{const a0=-Math.PI/2-Math.PI/n;return Array.from({length:n},(_,k)=>[r*Math.cos(a0+2*Math.PI*k/n),r*Math.sin(a0+2*Math.PI*k/n)])};
+const flaeche2=p=>p.reduce((s,q,i)=>{const r=p[(i+1)%p.length];return s+q[0]*r[1]-r[0]*q[1]},0)/2;
+const ccw=p=>flaeche2(p)<0?[...p].reverse():p;
+const mittel2=p=>[p.reduce((s,q)=>s+q[0],0)/p.length,p.reduce((s,q)=>s+q[1],0)/p.length];
+function prismaFl(pts,h,o={}){pts=ccw(pts);const n=pts.length,s=o.s??1,c=mittel2(pts);
+ const B=pts.map(q=>[q[0],0,q[1]]),T=pts.map(q=>[c[0]+(q[0]-c[0])*s,h,c[1]+(q[1]-c[1])*s]);
+ let fl=[{p:[...B],typ:"g"},{p:[...T],typ:"d"}];
+ for(let i=0;i<n;i++){const j=(i+1)%n;fl.push({p:[B[i],B[j],T[j],T[i]],typ:"m",k:i})}
+ if(o.lieg)fl.forEach(f=>f.p=f.p.map(q=>[q[0],q[2],-q[1]]));
+ fl=koerper(fl);
+ fl.forEach(f=>{f.fill=o.grau?GRAU:(f.typ==="m"?FM:FB)});return fl}
+/* Kennwerte eines Polygons für Netze */
+function polyInfo(pts){pts=ccw(pts);const n=pts.length,s=[],e=[],eps=[],loc=[];
+ for(let k=0;k<n;k++){const a=pts[k],b=pts[(k+1)%n],d=[b[0]-a[0],b[1]-a[1]],l=Math.hypot(d[0],d[1]);s.push(l);e.push([d[0]/l,d[1]/l])}
+ for(let k=0;k<n;k++){const a=e[k],b=e[(k+1)%n];eps.push(Math.atan2(a[0]*b[1]-a[1]*b[0],a[0]*b[0]+a[1]*b[1]))}
+ for(let k=0;k<n;k++){const u=[-e[k][1],e[k][0]];loc.push(pts.map(V=>{const d=[V[0]-pts[k][0],V[1]-pts[k][1]];return [d[0]*e[k][0]+d[1]*e[k][1],d[0]*u[0]+d[1]*u[1]]}))}
+ return {pts,n,s,e,eps,loc,u:s.reduce((a,b)=>a+b,0),A:flaeche2(pts)}}
+/* Netz falten: f=1 zu, f=0 offen; j = Rechteck mit Grundfläche, jt = Rechteck mit Deckfläche */
+function netzFl(I,h,f,j,jt,o={}){const n=I.n,P=new Array(n+1);P[j]=[0,0];let th=0;
+ for(let k=j;k<n;k++){P[k+1]=[P[k][0]+I.s[k]*Math.cos(th),P[k][1]+I.s[k]*Math.sin(th)];th+=I.eps[k]*f}
+ th=Math.PI;for(let k=j-1;k>=0;k--){th-=I.eps[k]*f;P[k]=[P[k+1][0]+I.s[k]*Math.cos(th),P[k+1][1]+I.s[k]*Math.sin(th)]}
+ const A=k=>[P[k][0],0,P[k][1]],fl=[],ex=[],ux=[];
+ for(let k=0;k<n;k++){const a=A(k),b=A(k+1),e=norm(sub(b,a));ex.push(e);ux.push([-e[2],0,e[0]]);
+  fl.push({p:[a,b,add(b,[0,h,0]),add(a,[0,h,0])],typ:"m",k,fill:o.fm||FMo,linien:[]})}
+ const phi=o.phi!=null?o.phi:(1-f)*Math.PI/2,cp=Math.cos(phi),sp=Math.sin(phi);
+ const gp=I.loc[j].map(([a,d])=>add(add(A(j),mul(ex[j],a)),add(mul(ux[j],d*cp),[0,-d*sp,0])));
+ const dp=I.loc[jt].map(([a,d])=>add(add(add(A(jt),[0,h,0]),mul(ex[jt],a)),add(mul(ux[jt],d*cp),[0,d*sp,0])));
+ const G={p:gp,typ:"g",fill:o.fb||FBo,linien:[]},D={p:dp,typ:"d",fill:o.fb||FBo,linien:[]};
+ if(o.paare){let c=0;fl[0].linien.push({a:fl[0].p[0],b:fl[0].p[3],c:GRUEN,w:6});fl[n-1].linien.push({a:fl[n-1].p[1],b:fl[n-1].p[2],c:GRUEN,w:6});
+  for(let m=0;m<n;m++){if(m===j)continue;const col=PAAR[c++%PAAR.length];G.linien.push({a:gp[m],b:gp[(m+1)%n],c:col,w:6});fl[m].linien.push({a:fl[m].p[0],b:fl[m].p[1],c:col,w:6})}
+  for(let m=0;m<n;m++){if(m===jt)continue;const col=PAAR[c++%PAAR.length];D.linien.push({a:dp[m],b:dp[(m+1)%n],c:col,w:6});fl[m].linien.push({a:fl[m].p[3],b:fl[m].p[2],c:col,w:6})}}
+ return [...fl,G,D]}
+function netzRahmen(I,h,j,jt){return rahmen(netzFl(I,h,0,j,jt),netzFl(I,h,1,j,jt))}
+
+/* ---------- Formen ---------- */
+const FORMEN={
+ dreieck:{name:"Dreieck",p:()=>regelm(3,1.25),h:2.3},
+ quader:{name:"Rechteck",p:()=>[[0,0],[2.2,0],[2.2,1.4],[0,1.4]],h:2},
+ rw:{name:"rechtwinkliges Dreieck",p:()=>[[0,0],[2,0],[0,1.5]],h:2.2},
+ trapez:{name:"Trapez",p:()=>[[0,0],[3,0],[2.1,1.2],[0.9,1.2]],h:2},
+ fuenf:{name:"Fünfeck",p:()=>regelm(5,1.15),h:2},
+ sechs:{name:"Sechseck",p:()=>regelm(6,1.1),h:2}};
+
+/* =====================================================
+   WOCHE 1 · ENTDECKEN
+   ===================================================== */
+function w1e1(){const el=$("#w1e1");if(!el)return;const S=ST.w1e1??={n:3,h:2.2,lieg:false,V:{yaw:-.3,pitch:.5},tap:null,ecken:false,E:"",K:"",F:"",fb:"",ok:false};
+ const fl=()=>{const f=prismaFl(regelm(S.n,1.3),S.h,{lieg:S.lieg});f.forEach((x,i)=>{if(i===S.tap){x.sk="#E9B72B";x.sw=5}});return f};
+ const male=()=>{const f=fl(),r=rahmen(prismaFl(regelm(8,1.3),3,{}));const pk=S.ecken?f.filter(x=>x.typ!=="m").flatMap(x=>x.p).map(p=>({p})):[];
+  $("#w1e1v").innerHTML=zeichne3D(f,S.V,{...r,konvex:true,punkte:pk}).svg};
+ const info=S.tap==null?"Tippe eine Fläche an.":(()=>{const t=fl()[S.tap].typ;return t==="m"?"Das ist eine <b class='cz'>Seitenfläche</b>: ein Rechteck. Alle Seitenflächen zusammen bilden den <b class='cz'>Mantel</b>.":`Das ist eine <b class='cq'>${t==="g"?"Grundfläche":"Deckfläche"}</b>: ein ${S.n}-Eck. Grund- und Deckfläche sind gleich groß und liegen parallel zueinander.`})();
+ el.innerHTML=boxH("1) Prisma drehen und zählen",`<div class="zwei"><div><div id="w1e1v" class="d3"></div>${drehHin}</div><div>
+  <div class="regler">Ecken der Grundfläche n: <input type="range" id="w1n" min="3" max="8" value="${S.n}"><b>${S.n}</b></div>
+  <div class="regler">Höhe h: <input type="range" id="w1h" min="1" max="3" step=".1" value="${S.h}"></div>
+  <button class="knopf" id="w1l">${S.lieg?"Prisma aufstellen":"Prisma hinlegen"}</button><button class="knopf ${S.ecken?"voll":""}" id="w1ek">Ecken zeigen</button>
+  <p class="aufg"><b>${NAME[S.n]} Prisma</b></p><div class="fb tip" style="font-weight:normal">${info}</div>
+  <p class="aufg">Zähle selbst:</p>
+  <div class="regler">Ecken E = <input class="ein kurz" id="w1E" value="${S.E}" ${S.ok?"disabled":""}> Kanten K = <input class="ein kurz" id="w1K" value="${S.K}" ${S.ok?"disabled":""}> Flächen F = <input class="ein kurz" id="w1F" value="${S.F}" ${S.ok?"disabled":""}></div>
+  ${S.ok?"":'<button class="knopf voll" id="w1p">Prüfen</button>'}${S.fb}
+  ${S.ok?fx(`Für jedes Prisma mit n Ecken in der Grundfläche gilt:<br><b>E = 2 · n</b> (oben n, unten n) &nbsp; <b>K = 3 · n</b> (unten n, oben n, ${S.lieg?"nach hinten":"senkrecht"} n) &nbsp; <b>F = n + 2</b> (n Rechtecke und 2 Grundflächen)<br>Stelle ein anderes n ein und prüfe die Regel!`):""}
+ </div></div>`);
+ male();drehbar($("#w1e1v"),S.V,male,i=>{S.tap=i;w1e1()});
+ $("#w1n").oninput=e=>{S.n=+e.target.value;S.tap=null;S.E=S.K=S.F="";S.fb="";S.ok=false;w1e1();$("#w1n").focus()};
+ $("#w1h").oninput=e=>{S.h=+e.target.value;male()};
+ $("#w1l").onclick=()=>{S.lieg=!S.lieg;S.tap=null;w1e1()};$("#w1ek").onclick=()=>{S.ecken=!S.ecken;w1e1()};
+ const p=$("#w1p");if(p)p.onclick=()=>{S.E=$("#w1E").value;S.K=$("#w1K").value;S.F=$("#w1F").value;const f=[zahl(S.E)===2*S.n,zahl(S.K)===3*S.n,zahl(S.F)===S.n+2];
+  if(f.every(Boolean)){S.ok=true;S.fb='<div class="fb ok">Richtig gezählt!</div>'}else S.fb=`<div class="fb tip">Noch nicht ganz: ${["Ecken","Kanten","Flächen"].filter((x,i)=>!f[i]).join(", ")}. Tipp: Tippe auf „Ecken zeigen“ und drehe das Prisma.</div>`;w1e1()}}
+
+function w1e2(){const el=$("#w1e2");if(!el)return;const S=ST.w1e2??={n:4,s:100,V:{yaw:-.55,pitch:.35}};
+ const male=()=>{const f=prismaFl(regelm(S.n,1.3),2.4,{s:S.s/100});const r=rahmen(prismaFl(regelm(S.n,1.3),2.4));$("#w1e2v").innerHTML=zeichne3D(f,S.V,{...r,konvex:true}).svg};
+ const txt=S.s===100?"<b class='cw'>Prisma ✔</b> Deckfläche und Grundfläche sind gleich groß und parallel. Alle Seitenflächen sind Rechtecke.":S.s===0?"<b class='cr'>Kein Prisma ✘</b> Das ist eine <b>Pyramide</b>: oben bleibt nur eine Spitze. Die Seitenflächen sind Dreiecke.":"<b class='cr'>Kein Prisma ✘</b> Das ist ein <b>Pyramidenstumpf</b>: Die Deckfläche ist kleiner als die Grundfläche. Die Seitenflächen sind keine Rechtecke.";
+ el.innerHTML=boxH("2) Prisma oder nicht?",`<div class="zwei"><div><div id="w1e2v" class="d3"></div>${drehHin}</div><div>
+  <div class="regler">Größe der Deckfläche: <input type="range" id="w2s" min="0" max="100" step="5" value="${S.s}"><b>${S.s} %</b></div>
+  <div class="wahl">${[3,4,5,6].map(n=>`<button data-n="${n}" class="${S.n===n?"on":""}">${n}-Eck</button>`).join("")}</div>
+  <div class="fb tip" style="font-weight:normal;font-size:1.1rem">${txt}</div>
+  ${fx("Schiebe den Regler langsam nach links. Ab wann ist es kein Prisma mehr?")}</div></div>`);
+ male();drehbar($("#w1e2v"),S.V,male);
+ $("#w2s").oninput=e=>{S.s=+e.target.value;w1e2();$("#w2s").focus()};
+ el.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{S.n=+b.dataset.n;w1e2()})}
+
+/* =====================================================
+   WOCHE 1 · ÜBEN
+   ===================================================== */
+const KARTE={W:170,H:135};
+function karteSvg(fl,V){V=V||{yaw:-.35,pitch:.45};const r=rahmen(fl);fl.forEach(f=>{f.fill=GRAU});return zeichne3D(fl,V,{...r,konvex:true,W:KARTE.W,H:KARTE.H,zoom:1.05}).svg}
+function rundSvg(art){const W=KARTE.W,H=KARTE.H,st='stroke="#222" stroke-width="2" fill="rgba(120,132,148,.16)"',da='stroke="#555" stroke-width="1.5" stroke-dasharray="6 5" fill="none"';
+ let s="";if(art==="zyl")s=`<path d="M45 32 V108 A40 12 0 0 0 125 108 V32" ${st}/><ellipse cx="85" cy="32" rx="40" ry="12" ${st}/><path d="M45 108 A40 12 0 0 1 125 108" ${da}/>`;
+ if(art==="kegel")s=`<path d="M85 18 L42 108 A43 13 0 0 0 128 108 Z" ${st}/><path d="M42 108 A43 13 0 0 1 128 108" ${da}/>`;
+ if(art==="kugel")s=`<circle cx="85" cy="68" r="50" ${st}/><path d="M35 68 A50 14 0 0 0 135 68" stroke="#222" stroke-width="2" fill="none"/><path d="M35 68 A50 14 0 0 1 135 68" ${da}/>`;
+ return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px;display:block">${s}</svg>`}
+function eckeAb(){const a=2,b=1.4,c=1.4,A=[1.3,b,c],B=[a,.8,c],C=[a,b,.8];const P=(x,y,z)=>[x,y,z];
+ return koerper([{p:[P(0,0,0),P(a,0,0),P(a,0,c),P(0,0,c)]},{p:[P(0,0,0),P(a,0,0),P(a,b,0),P(0,b,0)]},{p:[P(0,0,0),P(0,b,0),P(0,b,c),P(0,0,c)]},
+ {p:[P(0,b,0),P(a,b,0),C,A,P(0,b,c)]},{p:[P(0,0,c),P(a,0,c),B,A,P(0,b,c)]},{p:[P(a,0,0),P(a,b,0),C,B,P(a,0,c)]},{p:[A,B,C]}],true)}
+const POOL=[
+ [{t:"Quader",ja:1,f:()=>prismaFl([[0,0],[2,0],[2,1.3],[0,1.3]],1.6)},{t:"Würfel",ja:1,f:()=>prismaFl([[0,0],[1.6,0],[1.6,1.6],[0,1.6]],1.6)},
+  {t:"Dreiecksprisma",ja:1,f:()=>prismaFl(regelm(3,1.2),2.2)},{t:"Sechseckprisma",ja:1,f:()=>prismaFl(regelm(6,1.1),1.8)},
+  {t:"Pyramide",ja:0,w:"Oben ist nur eine Spitze, keine Deckfläche.",f:()=>prismaFl(regelm(4,1.3),2,{s:0})},{t:"Dreieckspyramide",ja:0,w:"Oben ist nur eine Spitze, keine Deckfläche.",f:()=>prismaFl(regelm(3,1.3),2,{s:0})},
+  {t:"Zylinder",ja:0,w:"Grund- und Deckfläche sind Kreise. Ein Prisma hat Vielecke und nur ebene Flächen.",r:"zyl"},{t:"Kegel",ja:0,w:"Ein Kegel hat eine Spitze und eine gekrümmte Fläche.",r:"kegel"},{t:"Kugel",ja:0,w:"Eine Kugel hat nur eine gekrümmte Fläche.",r:"kugel"}],
+ [{t:"liegendes Dreiecksprisma",ja:1,f:()=>prismaFl([[0,0],[2,0],[1,1.2]],2.4,{lieg:true})},{t:"Haus-Prisma",ja:1,f:()=>prismaFl([[0,0],[1.8,0],[1.8,1.1],[.9,1.8],[0,1.1]],2.2,{lieg:true})},
+  {t:"Trapezprisma",ja:1,f:()=>prismaFl([[0,0],[2.6,0],[1.9,1.1],[.7,1.1]],2.2,{lieg:true})},{t:"Achteckprisma",ja:1,f:()=>prismaFl(regelm(8,1.1),1.4,{lieg:true})},
+  {t:"Pyramidenstumpf",ja:0,w:"Die Deckfläche ist kleiner als die Grundfläche.",f:()=>prismaFl(regelm(4,1.3),1.5,{s:.5})},{t:"Pyramidenstumpf",ja:0,w:"Die Deckfläche ist kleiner als die Grundfläche.",f:()=>prismaFl(regelm(6,1.2),1.4,{s:.55})},
+  {t:"liegende Pyramide",ja:0,w:"Eine Spitze statt einer Deckfläche.",f:()=>prismaFl(regelm(4,1.2),2.2,{s:0,lieg:true})}],
+ [{t:"Quader mit abgeschrägter Kante",ja:1,w:"Vorn und hinten ist dasselbe Fünfeck. Es ist ein liegendes fünfseitiges Prisma!",f:()=>prismaFl([[0,0],[2,0],[2,.9],[1.4,1.4],[0,1.4]],1.6,{lieg:true})},
+  {t:"Keil",ja:1,w:"Vorn und hinten ist dasselbe rechtwinklige Dreieck.",f:()=>prismaFl([[0,0],[2.4,0],[0,1.2]],1.6,{lieg:true})},
+  {t:"Quader mit abgeschnittener Ecke",ja:0,w:"Durch die abgeschnittene Ecke sind keine zwei gegenüberliegenden Flächen mehr gleich.",f:eckeAb},
+  {t:"Pyramidenstumpf liegend",ja:0,w:"Die Deckfläche ist kleiner als die Grundfläche.",f:()=>prismaFl(regelm(5,1.2),1.5,{s:.55,lieg:true})},
+  {t:"schmaler Pyramidenstumpf",ja:0,w:"Die Deckfläche ist nur ein kleines bisschen kleiner als die Grundfläche. Genau hinsehen!",f:()=>prismaFl(regelm(4,1.2),2.2,{s:.8})}]];
+function w1u1(){const el=$("#w1u1");if(!el)return;const S=ST.w1u1??={st:stdStern(),nr:1,fertig:false};
+ const neu=()=>{const p=S.st===1?POOL[0]:S.st===2?[...POOL[1],...misch(POOL[0]).slice(0,3)]:[...POOL[2],...misch(POOL[1]).slice(0,3)];let k;
+  do{k=misch(p).slice(0,6)}while(k.filter(x=>x.ja).length<2||k.filter(x=>!x.ja).length<2);S.karten=k.map(x=>({...x,svg:x.r?rundSvg(x.r):karteSvg(x.f()),platz:null,versuch:0}));S.fb=""};
+ if(!S.karten)neu();
+ if(S.fertig){el.innerHTML=boxH("Ü1) Prisma oder kein Prisma? Sortiere!",fertigBox(3));el.querySelector("[data-nochmal]").onclick=()=>{S.fertig=false;S.nr=1;neu();w1u1()};return}
+ const karte=(c,i)=>`<div class="pk ${c.platz?(c.rot?"rot":"gut"):"frei"}" data-k="${i}">${c.svg}<span>${c.platz?c.t:"?"}</span></div>`;
+ const fertig=S.karten.every(c=>c.platz);
+ el.innerHTML=boxH("Ü1) Prisma oder kein Prisma? Sortiere!",`${sterneHTML(S.st,"w1u1")}<div class="stand">Runde ${S.nr} von 3</div>
+  <div class="aufg">Ziehe jeden Körper in das richtige Fach.</div>
+  <div class="stapel2 pkst">${S.karten.map((c,i)=>c.platz?"":karte(c,i)).join("")||"<span class='bald'>Alle Körper sind sortiert.</span>"}</div>
+  <div class="faecher"><div class="fach f1" data-zone="ja"><h4>Prisma</h4><div class="inh">${S.karten.map((c,i)=>c.platz==="ja"?karte(c,i):"").join("")}</div></div>
+  <div class="fach f3" data-zone="nein"><h4>kein Prisma</h4><div class="inh">${S.karten.map((c,i)=>c.platz==="nein"?karte(c,i):"").join("")}</div></div></div>
+  ${S.fb}${fertig?`<button class="knopf voll" id="w1un">${S.nr<3?"Nächste Runde":"Fertig"}</button>`:""}`);
+ el.querySelectorAll(".pk.frei").forEach(k=>ziehbar(k,z=>{if(!z)return;const c=S.karten[+k.dataset.k],soll=c.ja?"ja":"nein";
+  if(z===soll){c.platz=z;S.fb=`<div class="fb ok">Richtig: ${c.t}.${c.w&&c.ja?" "+c.w:""}</div>`}
+  else{c.versuch++;if(c.versuch<2){S.fb=`<div class="fb tip">Schau noch einmal genau hin. ${c.ja?"Gibt es zwei gleiche, parallele Flächen und sonst nur Rechtecke?":"Sind wirklich alle Seitenflächen Rechtecke und ist die Deckfläche genauso groß?"}</div>`;w1u1();wackeln($(`#w1u1 [data-k="${k.dataset.k}"]`));return}
+   c.platz=soll;c.rot=true;S.fb=`<div class="fb no">${c.t}: ${c.ja?"Das ist ein Prisma. "+(c.w||""):"Kein Prisma. "+c.w}</div>`}
+  w1u1()}));
+ const n=$("#w1un");if(n)n.onclick=()=>{if(S.nr>=3)S.fertig=true;else{S.nr++;neu()}w1u1()};
+ sterneBinden(el,S,neu,w1u1)}
+
+function w1u2(){const el=$("#w1u2");if(!el)return;const S=ST.w1u2??={st:stdStern(),nr:1,fertig:false};
+ const neu=()=>{const st=S.st;let n,pts,lieg;
+  if(st===1){n=rand(3,4);pts=n===3?regelm(3,1.3):[[0,0],[2.2,0],[2.2,1.4],[0,1.4]];lieg=false}
+  else{n=st===2?rand(3,6):rand(5,8);lieg=true;pts=n===3?[[0,0],[2.2,0],[1.1,1.3]]:n===4?[[0,0],[2.8,0],[2,1.2],[.8,1.2]]:regelm(n,1.2)}
+  Object.assign(S,{n,pts,lieg,h:st===1?2:2.3,V:{yaw:rand(-12,12)/10||-.6,pitch:rand(2,6)/10},phase:"tap",gefunden:false,rot:null,E:"",K:"",F:"",N:"",vers:0,fb:""})};
+ if(S.n==null)neu();
+ if(S.fertig){el.innerHTML=boxH("Ü2) Grundfläche finden und zählen",fertigBox());el.querySelector("[data-nochmal]").onclick=()=>{S.fertig=false;S.nr=1;neu();w1u2()};return}
+ const fl=()=>{const f=prismaFl(S.pts,S.h,{lieg:S.lieg,grau:!S.gefunden});f.forEach((x,i)=>{if(i===S.rot){x.fill="rgba(198,40,40,.35)";x.sk="#C62828";x.sw=4}});return f};
+ const r=rahmen(prismaFl(S.pts,S.h,{lieg:S.lieg}));
+ const male=()=>{$("#w1u2v").innerHTML=zeichne3D(fl(),S.V,{...r,konvex:true}).svg};
+ const zaehl=S.phase!=="tap";
+ el.innerHTML=boxH("Ü2) Grundfläche finden und zählen",`${sterneHTML(S.st,"w1u2")}<div class="stand">Beispiel ${S.nr} von ${ZAHL}</div>
+  <div class="zwei"><div><div id="w1u2v" class="d3"></div>${drehHin}</div><div>
+  <div class="aufg">${zaehl?"Super, das ist die Grundfläche! Jetzt zähle:":"Tippe eine <b>Grundfläche</b> an. Tipp: Drehe das Prisma von allen Seiten."}</div>
+  ${zaehl?`${S.st===3?`<div class="regler">Name: <select id="w1uN" class="ein lang" ${S.phase==="ok"?"disabled":""}><option value="">bitte wählen</option>${[3,4,5,6,7,8].map(n=>`<option value="${n}" ${+S.N===n?"selected":""}>${NAME[n]} Prisma</option>`).join("")}</select></div>`:""}
+   <div class="regler">E = <input class="ein kurz" id="w1uE" value="${S.E}" ${S.phase==="ok"?"disabled":""}> K = <input class="ein kurz" id="w1uK" value="${S.K}" ${S.phase==="ok"?"disabled":""}> F = <input class="ein kurz" id="w1uF" value="${S.F}" ${S.phase==="ok"?"disabled":""}></div>
+   ${S.phase==="ok"?"":'<button class="knopf voll" id="w1up">Prüfen</button>'}`:""}
+  ${S.fb}${S.phase==="ok"?`<button class="knopf voll" id="w1un2">${S.nr<ZAHL?"Nächstes Beispiel":"Fertig"}</button>`:""}</div></div>`);
+ male();drehbar($("#w1u2v"),S.V,male,i=>{if(S.phase!=="tap"||i==null)return;const t=fl()[i].typ;
+  if(t==="m"){S.rot=i;S.fb='<div class="fb tip">Das ist ein Rechteck aus dem Mantel. Suche die zwei Flächen, die gleich sind und parallel liegen.</div>'}
+  else{S.rot=null;S.gefunden=true;S.phase="zahl";S.fb=""}w1u2()});
+ const p=$("#w1up");if(p)p.onclick=()=>{S.E=$("#w1uE").value;S.K=$("#w1uK").value;S.F=$("#w1uF").value;if($("#w1uN"))S.N=$("#w1uN").value;
+  const n=S.n,ok=zahl(S.E)===2*n&&zahl(S.K)===3*n&&zahl(S.F)===n+2&&(S.st<3||+S.N===n);
+  if(ok){S.phase="ok";S.fb='<div class="fb ok">Richtig!</div>'}else{S.vers++;if(S.vers<2)S.fb=`<div class="fb tip">Prüfe noch einmal. Wie viele Ecken hat die Grundfläche? Dann: E = 2 · n, K = 3 · n, F = n + 2</div>`;
+   else{S.phase="ok";S.fb=`<div class="fb no">Lösung: ${NAME[n]} Prisma, n = ${n} → E = ${2*n}, K = ${3*n}, F = ${n+2}</div>`}}w1u2()};
+ const nb=$("#w1un2");if(nb)nb.onclick=()=>{if(S.nr>=ZAHL)S.fertig=true;else{S.nr++;neu()}w1u2()};
+ sterneBinden(el,S,neu,w1u2)}
+
+/* =====================================================
+   WOCHE 2 · ENTDECKEN: Netz auf- und zuklappen
+   ===================================================== */
+function w2e1(){const el=$("#w2e1");if(!el)return;const S=ST.w2e1??={form:"dreieck",t:0,paare:true,jt:0,V:{yaw:-.5,pitch:.35},lauf:null};
+ const F=FORMEN[S.form],I=polyInfo(F.p()),n=I.n;if(S.jt>=n)S.jt=0;
+ const r=netzRahmen(I,F.h,0,S.jt);
+ const male=()=>{const f=netzFl(I,F.h,1-S.t/100,0,S.jt,{paare:S.paare});$("#w2e1v").innerHTML=zeichne3D(f,S.V,{...rahmen(f),konvex:false,zoom:.95}).svg;const b=$("#w2t");if(b){b.value=S.t;$("#w2tb").textContent=S.t<5?"zugeklappt":S.t>95?"aufgeklappt":""}};
+ el.innerHTML=boxH("1) Netz auf- und zuklappen",`<div class="zwei"><div><div id="w2e1v" class="d3"></div>${drehHin}</div><div>
+  <div class="wahl">${Object.entries(FORMEN).map(([k,v])=>`<button data-fo="${k}" class="${S.form===k?"on":""}">${v.name}</button>`).join("")}</div>
+  <div class="regler">zu <input type="range" id="w2t" min="0" max="100" value="${S.t}"> auf &nbsp;<b id="w2tb" style="min-width:7em"></b></div>
+  <button class="knopf voll" id="w2an">▶ Abspielen</button><button class="knopf" id="w2vo">Von vorn ansehen</button><button class="knopf ${S.paare?"voll":""}" id="w2pa">Kantenpaare ${S.paare?"an":"aus"}</button>
+  <div class="regler" style="font-size:1rem">Deckfläche an Rechteck: ${Array.from({length:n},(_,k)=>`<button class="knopf ${S.jt===k?"voll":""}" data-jt="${k}" style="padding:4px 10px">${k+1}</button>`).join("")}</div>
+  ${fx(`Der <b class="cz">Mantel</b> wird zu einem Streifen aus ${n} Rechtecken. Die <b class="cq">Grundfläche</b> hängt unten, die <b class="cq">Deckfläche</b> oben am Streifen.<br>Kanten mit <b>gleicher Farbe</b> treffen beim Zuklappen aufeinander. Dort wird geklebt.`)}
+  <p style="color:#555">Probiere aus: Hänge die Deckfläche an ein anderes Rechteck. Klappt es trotzdem zu?</p></div></div>`);
+ male();drehbar($("#w2e1v"),S.V,male);
+ $("#w2t").oninput=e=>{S.t=+e.target.value;male()};
+ $("#w2an").onclick=()=>{clearInterval(S.lauf);const ziel=S.t>50?0:100,d=ziel>S.t?2:-2;S.lauf=setInterval(()=>{S.t=Math.max(0,Math.min(100,S.t+d));if(!$("#w2e1v")){clearInterval(S.lauf);return}male();if(S.t===ziel)clearInterval(S.lauf)},30)};
+ $("#w2vo").onclick=()=>{S.V.yaw=0;S.V.pitch=0;male()};$("#w2pa").onclick=()=>{S.paare=!S.paare;w2e1()};
+ el.querySelectorAll("[data-fo]").forEach(b=>b.onclick=()=>{S.form=b.dataset.fo;S.jt=0;w2e1()});
+ el.querySelectorAll("[data-jt]").forEach(b=>b.onclick=()=>{S.jt=+b.dataset.jt;S.t=100;w2e1()})}
+
+/* =====================================================
+   WOCHE 2 · ÜBEN: Flächen an den Mantelstreifen ziehen
+   ===================================================== */
+const NETZF={1:["dreieck","quader"],2:["rw","trapez","fuenf","dreieck"],3:["rw","trapez","sechs","fuenf"]};
+function falsche(form){const p=FORMEN[form].p(),c=mittel2(p);const gross=p.map(q=>[c[0]+(q[0]-c[0])*1.35,c[1]+(q[1]-c[1])*1.35]);
+ const andere=form==="dreieck"||form==="rw"?[[0,0],[1.4,0],[1.4,1.4],[0,1.4]]:form==="quader"?regelm(3,1.2):regelm(form==="sechs"?5:form==="fuenf"?6:3,1.1);
+ const schief=form==="quader"?[[0,0],[2.2,0],[2.2,1.4],[0,.9]]:p.map((q,i)=>i===0?[q[0]-.5,q[1]]:q);return [gross,andere,schief]}
+function polySvg(p,U,fill,sk){const xs=p.map(q=>q[0]),ys=p.map(q=>q[1]),x0=Math.min(...xs),y0=Math.max(...ys),w=(Math.max(...xs)-x0)*U+8,h=(y0-Math.min(...ys))*U+8;
+ return `<svg width="${w.toFixed(0)}" height="${h.toFixed(0)}" viewBox="0 0 ${w.toFixed(0)} ${h.toFixed(0)}"><polygon points="${p.map(q=>((q[0]-x0)*U+4).toFixed(1)+","+((y0-q[1])*U+4).toFixed(1)).join(" ")}" fill="${fill}" stroke="${sk}" stroke-width="2.5" stroke-linejoin="round"/></svg>`}
+function w2u1(){const el=$("#w2u1");if(!el)return;const S=ST.w2u1??={st:stdStern(),nr:1,fertig:false};
+ const neu=()=>{const L=NETZF[S.st];let form;do{form=L[rand(0,L.length-1)]}while(form===S.form&&L.length>1);
+  const fa=misch(falsche(form)).slice(0,S.st-1);const teile=misch([{id:"g",p:FORMEN[form].p(),ok:true,name:"Grundfläche"},{id:"d",p:FORMEN[form].p(),ok:true,name:"Deckfläche"},...fa.map((p,i)=>({id:"x"+i,p,ok:false}))]);
+  Object.assign(S,{form,teile,unten:null,oben:null,fehl:0,fb:"",t:0,V:{yaw:-.4,pitch:.3},done:false})};
+ if(!S.form)neu();
+ if(S.fertig){el.innerHTML=boxH("Ü1) Netz vervollständigen",fertigBox());el.querySelector("[data-nochmal]").onclick=()=>{S.fertig=false;S.nr=1;neu();w2u1()};return}
+ const I=polyInfo(FORMEN[S.form].p()),n=I.n,h=FORMEN[S.form].h,U=Math.min(62,500/I.u);
+ const tief=Math.max(...I.loc.flatMap(l=>l.map(q=>q[1])));const x0=20,Yt=tief*U+22,Yb=Yt+h*U,W=I.u*U+40,H=Yb+tief*U+22;
+ const xs=[x0];for(let k=0;k<n;k++)xs.push(xs[k]+I.s[k]*U);
+ const anh=(k,oben,fill)=>`<polygon points="${I.loc[k].map(([a,d])=>(xs[k]+a*U).toFixed(1)+","+(oben?Yt-d*U:Yb+d*U).toFixed(1)).join(" ")}" fill="${fill}" stroke="${BLAU}" stroke-width="2.5" stroke-linejoin="round" ${S.done?"":`data-weg="${oben?"o":"u"}"`} style="cursor:pointer"/>`;
+ let svg=`<svg viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" width="100%" style="max-width:${W.toFixed(0)}px;display:block">`;
+ for(let k=0;k<n;k++){svg+=`<rect x="${xs[k]}" y="${Yt}" width="${(I.s[k]*U).toFixed(1)}" height="${(h*U).toFixed(1)}" fill="${FMo}" stroke="${ORANGE}" stroke-width="2.5"/>`;
+  if(!S.done){if(S.oben==null)svg+=`<rect data-zone="o:${k}" x="${xs[k]+3}" y="${(Yt-Math.max(30,tief*U*.8)).toFixed(1)}" width="${(I.s[k]*U-6).toFixed(1)}" height="${Math.max(30,tief*U*.8).toFixed(1)}" fill="rgba(14,156,148,.06)" stroke="#0E9C94" stroke-dasharray="5 4" rx="5"/>`;
+   if(S.unten==null)svg+=`<rect data-zone="u:${k}" x="${xs[k]+3}" y="${Yb}" width="${(I.s[k]*U-6).toFixed(1)}" height="${Math.max(30,tief*U*.8).toFixed(1)}" fill="rgba(14,156,148,.06)" stroke="#0E9C94" stroke-dasharray="5 4" rx="5"/>`}}
+ if(S.oben!=null)svg+=anh(S.oben,true,FBo);if(S.unten!=null)svg+=anh(S.unten,false,FBo);svg+="</svg>";
+ const frei=S.teile.filter(t=>!(t.id==="g"&&S.gPlatz)&&!(t.id==="d"&&S.dPlatz)&&!t.weg);
+ el.innerHTML=boxH("Ü1) Netz vervollständigen",`${sterneHTML(S.st,"w2u1")}<div class="stand">Beispiel ${S.nr} von ${ZAHL}</div>
+  <div class="aufg">Hier fehlen Grund- und Deckfläche. Ziehe sie an den Mantelstreifen, so dass ein Netz entsteht.${S.st>1?" Achtung: Nicht jede Fläche passt!":""}</div>
+  <div class="netzfeld">${svg}</div>
+  ${S.done?"":`<div class="pal">${frei.map(t=>`<span class="quelle" data-t="${t.id}">${polySvg(t.p,U,FBo,BLAU)}</span>`).join("")}<span class="lab2">Tippe eine angehängte Fläche an, um sie zurückzunehmen.</span></div>`}
+  ${S.fb}
+  ${S.done?`<div class="zwei" style="margin-top:8px"><div><div id="w2u1v" class="d3"></div>${drehHin}</div><div><div class="regler">zu <input type="range" id="w2ut" min="0" max="100" value="${S.t}"> auf</div><button class="knopf voll" id="w2uz">▶ Zuklappen</button><br><button class="knopf voll" id="w2un">${S.nr<ZAHL?"Nächstes Beispiel":"Fertig"}</button></div></div>`:""}`);
+ if(S.done){const r=netzRahmen(I,h,S.unten,S.oben);const male=()=>{const f=netzFl(I,h,1-S.t/100,S.unten,S.oben,{paare:true});$("#w2u1v").innerHTML=zeichne3D(f,S.V,{...rahmen(f),zoom:.95}).svg};male();drehbar($("#w2u1v"),S.V,male);
+  $("#w2ut").oninput=e=>{S.t=+e.target.value;male()};
+  $("#w2uz").onclick=()=>{const ziel=S.t>50?0:100,d=ziel>S.t?2:-2;const iv=setInterval(()=>{S.t=Math.max(0,Math.min(100,S.t+d));if(!$("#w2u1v")){clearInterval(iv);return}male();$("#w2ut").value=S.t;if(S.t===ziel)clearInterval(iv)},30)};
+  $("#w2un").onclick=()=>{if(S.nr>=ZAHL)S.fertig=true;else{S.nr++;neu()}w2u1()}}
+ el.querySelectorAll(".quelle").forEach(q=>ziehbar(q,(z)=>{if(!z)return;const t=S.teile.find(x=>x.id===q.dataset.t),[seite,k]=z.split(":");
+  if(!t.ok){S.fehl++;S.fb='<div class="fb tip">Diese Fläche passt nicht zum Mantel: Ihre Seiten sind nicht so lang wie die Rechtecke. Grund- und Deckfläche sind gleich groß.</div>';if(S.fehl>=2){t.weg=true;S.fb='<div class="fb no">Diese Fläche gehört nicht dazu. Ich lege sie weg.</div>'}w2u1();return}
+  if(seite==="o")S.oben=+k;else S.unten=+k;t.platz=seite;if(t.id==="g")S.gPlatz=true;else S.dPlatz=true;S.fb="";
+  if(S.oben!=null&&S.unten!=null){S.done=true;S.fb='<div class="fb ok">Das Netz ist fertig! Klappe es zu.</div>'}
+  else S.fb='<div class="fb tip" style="font-weight:normal">Und wohin gehört die zweite Fläche? Die Felder auf dieser Seite sind schon zu.</div>';
+  w2u1()}));
+ el.querySelectorAll("[data-weg]").forEach(p=>p.onclick=()=>{const s=p.getAttribute("data-weg");if(s==="o")S.oben=null;else S.unten=null;
+  const t=S.teile.find(x=>x.platz===s);if(t){t.platz=null;if(t.id==="g")S.gPlatz=false;else S.dPlatz=false}S.fb="";w2u1()});
+ sterneBinden(el,S,()=>{S.gPlatz=S.dPlatz=false;neu()},w2u1)}
+
+/* =====================================================
+   WOCHE 3 · ENTDECKEN: Mantel abrollen
+   ===================================================== */
+const OF={quader:{name:"Quader",p:[[0,0],[5,0],[5,3],[0,3]],h:4,ag:"5 cm · 3 cm = 15 cm²",A:15},
+ rw:{name:"Dreiecksprisma",p:[[0,0],[4,0],[0,3]],h:6,ag:"4 cm · 3 cm : 2 = 6 cm²",A:6},
+ trapez:{name:"Trapezprisma",p:[[0,0],[8,0],[5,4],[3,4]],h:5,ag:"(8 cm + 2 cm) : 2 · 4 cm = 20 cm²",A:20}};
+function w3e1(){const el=$("#w3e1");if(!el)return;const S=ST.w3e1??={form:"rw",t:0,V:{yaw:-.45,pitch:.4},schritt:0};
+ const F=OF[S.form],I=polyInfo(F.p),n=I.n,h=F.h;
+ const r=rahmen(netzFl(I,h,0,0,0,{phi:0}),netzFl(I,h,1,0,0,{phi:0}));
+ const male=()=>{const f=netzFl(I,h,1-S.t/100,0,0,{phi:0,fm:"rgba(194,65,12,.22)",fb:"rgba(21,101,192,.22)"});const tx=[];
+  for(let k=0;k<n;k++){const m=f[k],a=m.p[0],b=m.p[1];tx.push({p:add(mul(add(a,b),.5),[0,-.55,0]),t:de(I.s[k])+" cm",c:ORANGE,fs:16})}
+  const a0=f[0].p[0],e=norm(sub(f[0].p[1],a0));tx.push({p:add(add(a0,[0,h/2,0]),mul(e,-1.6)),t:"h = "+h+" cm",c:GRUEN,fs:16});
+  $("#w3e1v").innerHTML=zeichne3D(f,S.V,{...rahmen(f),zoom:.95,konvex:false,texte:tx,linien:[{a:a0,b:add(a0,[0,h,0]),c:GRUEN,w:5}]}).svg};
+ const u=I.s.map(x=>de(x)).join(" cm + ")+" cm",AM=I.u*h;
+ const zeilen=[`u = ${u} = <b>${de(I.u)} cm</b>`,`A<sub>M</sub> = u · h = ${de(I.u)} cm · ${h} cm = <b>${de(AM)} cm²</b>`,`A<sub>G</sub> = ${F.ag}`,`A<sub>O</sub> = 2 · A<sub>G</sub> + A<sub>M</sub> = 2 · ${F.A} cm² + ${de(AM)} cm² = <b>${de(2*F.A+AM)} cm²</b>`];
+ el.innerHTML=boxH("1) Den Mantel abrollen",`<div class="zwei"><div><div id="w3e1v" class="d3"></div>${drehHin}</div><div>
+  <div class="wahl">${Object.entries(OF).map(([k,v])=>`<button data-fo="${k}" class="${S.form===k?"on":""}">${v.name}</button>`).join("")}</div>
+  <div class="regler">aufgerollt <input type="range" id="w3t" min="0" max="100" value="${S.t}"> abgerollt</div>
+  <button class="knopf voll" id="w3an">▶ Abrollen</button><button class="knopf" id="w3vo">Von vorn ansehen</button>
+  ${fx("Rolle den <b class='cz'>Mantel</b> ab. Er wird ein großes Rechteck: so lang wie der <b>Umfang u</b> der Grundfläche und so hoch wie das Prisma <b class='cw'>(h)</b>.")}
+  <div class="flow">${zeilen.slice(0,S.schritt).map(z=>`<div class="fk">${z}</div>`).join("")}</div>
+  ${S.schritt<4?`<button class="knopf voll" id="w3sch">${["Umfang u","Mantel A_M","Grundfläche A_G","Oberfläche A_O"][S.schritt].replace(/_(\w)/,"<sub>$1</sub>")} zeigen</button>`:`<button class="knopf" id="w3sch0">Neu starten</button>`}</div></div>`);
+ male();drehbar($("#w3e1v"),S.V,male);
+ $("#w3t").oninput=e=>{S.t=+e.target.value;male()};
+ $("#w3an").onclick=()=>{const ziel=S.t>50?0:100,d=ziel>S.t?2:-2;const iv=setInterval(()=>{S.t=Math.max(0,Math.min(100,S.t+d));if(!$("#w3e1v")){clearInterval(iv);return}male();$("#w3t").value=S.t;if(S.t===ziel)clearInterval(iv)},30)};
+ $("#w3vo").onclick=()=>{S.V.yaw=0;S.V.pitch=.15;male()};
+ const sb=$("#w3sch");if(sb)sb.onclick=()=>{S.schritt++;if(S.t<100)S.t=100;w3e1()};const s0=$("#w3sch0");if(s0)s0.onclick=()=>{S.schritt=0;S.t=0;w3e1()};
+ el.querySelectorAll("[data-fo]").forEach(b=>b.onclick=()=>{S.form=b.dataset.fo;S.schritt=0;S.t=0;w3e1()})}
+
+/* =====================================================
+   WOCHE 3 · ÜBEN: Seiten bekleben
+   ===================================================== */
+function w3u1(){const el=$("#w3u1");if(!el)return;const S=ST.w3u1??={st:stdStern(),nr:1,fertig:false};
+ const neu=()=>{let pts,h,ag,lieg,hg=null,tipG;
+  if(S.st===1){const a=rand(2,8),b=rand(2,7);h=rand(2,8);pts=[[0,0],[a,0],[a,b],[0,b]];lieg=false;ag=a*b;tipG=`Rechteck: ${a} cm · ${b} cm`}
+  else if(S.st===2){const k=[[3,4],[6,8],[5,12]][rand(0,2)];if(Math.random()<.5)k.reverse();pts=[[0,0],[k[0],0],[0,k[1]]];h=rand(4,10);lieg=true;ag=k[0]*k[1]/2;tipG=`rechtwinkliges Dreieck: ${k[0]} cm · ${k[1]} cm : 2`}
+  else{const t=[[8,2,4],[10,4,4],[12,6,4],[16,4,8]][rand(0,3)];const[a,c,g]=t,d=(a-c)/2;pts=[[0,0],[a,0],[a-d,g],[d,g]];h=rand(5,10);lieg=true;ag=(a+c)/2*g;hg=g;tipG=`Trapez: (${a} cm + ${c} cm) : 2 · ${g} cm`}
+  Object.assign(S,{pts:ccw(pts),h,lieg,ag,hg,tipG,kleb:{},wahl:null,ein:"",vers:0,fb:"",phase:"kleben",AO:"",V:{yaw:-.55,pitch:.38}})};
+ if(!S.pts)neu();
+ if(S.fertig){el.innerHTML=boxH("Ü1) Seiten bekleben",fertigBox(3));el.querySelector("[data-nochmal]").onclick=()=>{S.fertig=false;S.nr=1;neu();w3u1()};return}
+ const I=polyInfo(S.pts),fl0=prismaFl(S.pts,S.h,{lieg:S.lieg,grau:true}),r=rahmen(fl0);
+ const flA=f=>f.typ==="m"?I.s[f.k]*S.h:S.ag;
+ const fl=()=>fl0.map((f,i)=>{const g={...f};if(S.kleb[i]){g.fill=f.typ==="m"?"rgba(194,65,12,.32)":"rgba(21,101,192,.38)"}if(i===S.wahl){g.sk="#E9B72B";g.sw=5}return g});
+ const male=()=>{const f=fl(),tx=[];const base=f.find(x=>x.typ==="g"),c=base.c;
+  const tief=p=>rot(sub(p,r.M),S.V)[2];
+  base.p.forEach((p,k)=>{const q=base.p[(k+1)%base.p.length],m=mul(add(p,q),.5),o=norm(sub(m,c));const mf=f.findIndex(x=>x.typ==="m"&&x.p.some(z=>len(sub(z,p))<1e-6)&&x.p.some(z=>len(sub(z,q))<1e-6));tx.push({p:add(m,mul(o,.09*r.R)),t:de(I.s[k])+" cm",c:"#111",fs:15,f:mf})});
+  const top=f.find(x=>x.typ==="d");let bi=0;base.p.forEach((p,k)=>{if(tief(p)>tief(base.p[bi]))bi=k});const a0=base.p[bi],a1=top.p.reduce((b,z)=>len(sub(z,a0))<len(sub(b,a0))?z:b,top.p[0]);tx.push({p:add(mul(add(a0,a1),.5),mul(norm(sub(a0,c)),.13*r.R)),t:"h = "+S.h+" cm",c:GRUEN,fs:15});
+  f.forEach((x,i)=>{if(S.kleb[i])tx.push({p:x.c,t:flA(x)+" cm²",f:i,c:x.typ==="m"?ORANGE:BLAU,fs:16})});
+  $("#w3u1v").innerHTML=zeichne3D(f,S.V,{...r,konvex:true,texte:tx,linien:[{a:a0,b:a1,c:GRUEN,w:5}]}).svg};
+ const anz=Object.keys(S.kleb).length,alle=anz===fl0.length;
+ const grundSvg=(()=>{const p=S.pts,xs=p.map(q=>q[0]),ys=p.map(q=>q[1]),U=150/Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys)),X=q=>30+(q[0]-Math.min(...xs))*U,Y=q=>20+(Math.max(...ys)-q[1])*U;
+  let s=`<svg viewBox="0 0 ${(Math.max(...xs)-Math.min(...xs))*U+60} ${(Math.max(...ys)-Math.min(...ys))*U+46}" width="${(Math.max(...xs)-Math.min(...xs))*U+60}"><polygon points="${p.map(q=>X(q)+","+Y(q)).join(" ")}" fill="${FB}" stroke="${BLAU}" stroke-width="2.5"/>`;
+  p.forEach((q,k)=>{const w=p[(k+1)%p.length],mx=(X(q)+X(w))/2,my=(Y(q)+Y(w))/2,cx=p.reduce((s,z)=>s+X(z),0)/p.length,cy=p.reduce((s,z)=>s+Y(z),0)/p.length,d=Math.hypot(mx-cx,my-cy)||1;s+=`<text x="${mx+(mx-cx)/d*15}" y="${my+(my-cy)/d*13}" font-size="14" text-anchor="middle" dominant-baseline="central">${de(I.s[k])}</text>`});
+  if(S.hg){const m=(p[2][0]+p[3][0])/2;s+=`<line x1="${X([m,0])}" y1="${Y(p[0])}" x2="${X([m,0])}" y2="${Y(p[2])}" stroke="${BLAU}" stroke-width="2" stroke-dasharray="5 4"/><text x="${X([m,0])+6}" y="${(Y(p[0])+Y(p[2]))/2}" font-size="14" fill="${BLAU}" dominant-baseline="central">h<tspan font-size="10" dy="3">g</tspan><tspan dy="-3"> = ${S.hg}</tspan></text>`}
+  if(S.st===2){s+=`<path d="M${X(p[0])+14} ${Y(p[0])} V${Y(p[0])-14} H${X(p[0])}" fill="none" stroke="#111" stroke-width="1.5"/><circle cx="${X(p[0])+7}" cy="${Y(p[0])-7}" r="1.8"/>`}
+  return s+`</svg><div style="font-size:.85rem;color:#555">Grundfläche (Maße in cm)</div>`})();
+ const wf=S.wahl!=null?fl0[S.wahl]:null;
+ el.innerHTML=boxH("Ü1) Seiten bekleben",`${sterneHTML(S.st,"w3u1")}<div class="stand">Prisma ${S.nr} von 3 · beklebt: ${anz} von ${fl0.length} Flächen</div>
+  <div class="zwei"><div><div id="w3u1v" class="d3"></div>${drehHin}</div><div>
+  <div class="aufg">Jede Fläche bekommt einen <b>Aufkleber</b>, genau so groß wie die Fläche. Tippe eine Fläche an und berechne ihren Flächeninhalt.</div>
+  ${grundSvg}
+  ${!alle&&wf?`<div class="regler">Aufkleber für diese ${wf.typ==="m"?"Seitenfläche":wf.typ==="g"?"Grundfläche":"Deckfläche"}: <input class="ein kurz" id="w3e" value="${S.ein}"> cm² <button class="knopf voll" id="w3p">Aufkleben</button></div>`:""}
+  ${S.fb}
+  ${alle?`<div class="aufg">Alle Flächen sind beklebt! Wie viel Aufkleber-Fläche ist das zusammen?</div><div class="regler">A<sub>O</sub> = <input class="ein" id="w3ao" value="${S.AO}" ${S.phase==="ok"?"disabled":""}> cm² ${S.phase==="ok"?"":'<button class="knopf voll" id="w3aop">Prüfen</button>'}</div>`:""}
+  ${S.phase==="ok"?`<button class="knopf voll" id="w3n">${S.nr<3?"Nächstes Prisma":"Fertig"}</button>`:""}</div></div>`);
+ male();drehbar($("#w3u1v"),S.V,male,i=>{if(i==null||alle)return;if(S.kleb[i]){S.fb=`<div class="fb tip" style="font-weight:normal">Diese Fläche ist schon beklebt. Drehe das Prisma und suche eine graue Fläche.</div>`}else{S.wahl=i;S.ein="";S.vers=0;S.fb=""}w3u1();const e=$("#w3e");if(e)e.focus()});
+ const p=$("#w3p");if(p){const go=()=>{S.ein=$("#w3e").value;const f=fl0[S.wahl],soll=flA(f);
+  const tip=f.typ==="m"?`Diese Seitenfläche ist ein Rechteck: ${de(I.s[f.k])} cm lang und ${S.h} cm hoch.`:`Das ist eine Grund- bzw. Deckfläche: ${S.tipG}`;
+  if(Math.abs(zahl(S.ein)-soll)<1e-6){S.kleb[S.wahl]=true;S.fb=`<div class="fb ok">Passt! ${soll} cm² aufgeklebt.</div>`;S.wahl=null}
+  else{S.vers++;if(S.vers<2)S.fb=`<div class="fb tip">Noch nicht. ${tip}</div>`;else{S.kleb[S.wahl]=true;S.fb=`<div class="fb no">${tip} → ${soll} cm²</div>`;S.wahl=null}}w3u1()};
+  p.onclick=go;$("#w3e").onkeydown=e=>{if(e.key==="Enter")go()}}
+ const ap=$("#w3aop");if(ap)ap.onclick=()=>{S.AO=$("#w3ao").value;const soll=fl0.reduce((s,f)=>s+flA(f),0);
+  const sum=fl0.map(flA).join(" + ");
+  if(Math.abs(zahl(S.AO)-soll)<1e-6){S.phase="ok";S.fb=`<div class="fb ok">Richtig! ${sum} = ${soll} cm²</div>`+fx(`Kurz gerechnet: A<sub>O</sub> = 2 · A<sub>G</sub> + A<sub>M</sub> = 2 · ${S.ag} cm² + ${soll-2*S.ag} cm² = ${soll} cm²`)}
+  else{S.vers++;if(S.vers<2)S.fb='<div class="fb tip">Addiere alle Aufkleber. Vergiss die Fläche hinten und unten nicht!</div>';else{S.phase="ok";S.fb=`<div class="fb no">Lösung: ${sum} = ${soll} cm²</div>`}}w3u1()};
+ const nb=$("#w3n");if(nb)nb.onclick=()=>{if(S.nr>=3)S.fertig=true;else{S.nr++;neu()}w3u1()};
+ sterneBinden(el,S,neu,w3u1)}
+
+/* =====================================================
+   WOCHE 4 · ENTDECKEN
+   ===================================================== */
+function quaderFl(a,b,c,o={}){const P=(x,y,z)=>[x,y,z];
+ let fl=koerper([{p:[P(0,0,0),P(a,0,0),P(a,0,b),P(0,0,b)],typ:"g"},{p:[P(0,c,0),P(a,c,0),P(a,c,b),P(0,c,b)],typ:"d"},
+  {p:[P(0,0,0),P(a,0,0),P(a,c,0),P(0,c,0)],typ:"m"},{p:[P(0,0,b),P(a,0,b),P(a,c,b),P(0,c,b)],typ:"m"},
+  {p:[P(0,0,0),P(0,0,b),P(0,c,b),P(0,c,0)],typ:"m"},{p:[P(a,0,0),P(a,0,b),P(a,c,b),P(a,c,0)],typ:"m"}]);
+ fl.forEach(f=>{f.fill=o.fill||(f.typ==="m"?FM:FB);if(o.gitter){const L=[],xs=f.p.map(p=>p[0]),ys=f.p.map(p=>p[1]),zs=f.p.map(p=>p[2]);const g=o.gitter,col={c:o.gc||"#1565C0",w:1.2};
+  const lo=[Math.min(...xs),Math.min(...ys),Math.min(...zs)],hi=[Math.max(...xs),Math.max(...ys),Math.max(...zs)];
+  for(let ax=0;ax<3;ax++){if(hi[ax]-lo[ax]<1e-9)continue;for(let v=lo[ax]+g;v<hi[ax]-1e-9;v+=g){const a=[...lo],b=[...hi];a[ax]=b[ax]=v;L.push({...col,a,b})}}
+  f.linien=L}});return fl}
+function geist(a,b,c){return quaderFl(a,b,c,{fill:"none"}).map(f=>({...f,sk:"#9aa",sw:1.4,skv:"#bbb"}))}
+function w4e1(){const el=$("#w4e1");if(!el)return;const S=ST.w4e1??={a:4,b:3,h:2,H:6,V:{yaw:-.6,pitch:.45}};
+ const r=rahmen(quaderFl(6,6,6));
+ const male=()=>{const g=zeichne3D(geist(S.a,S.b,S.H),S.V,{...r,zoom:1.1,konvex:true}).svg.replace(/^<svg[^>]*>|<\/svg>$/g,"");
+    $("#w4e1v").innerHTML=zeichne3D(S.h>0?quaderFl(S.a,S.b,S.h,{gitter:1}):[],S.V,{...r,zoom:1.1,konvex:true,vorher:g}).svg};
+ const AG=S.a*S.b;
+ el.innerHTML=boxH("1) Mit Würfeln füllen: Schicht für Schicht",`<div class="zwei"><div><div id="w4e1v" class="d3"></div>${drehHin}</div><div>
+  <div class="regler">Länge a: <input type="range" id="w4a" min="1" max="6" value="${S.a}"><b>${S.a} cm</b></div>
+  <div class="regler">Breite b: <input type="range" id="w4b" min="1" max="6" value="${S.b}"><b>${S.b} cm</b></div>
+  <div class="regler">Schichten (Höhe h): <input type="range" id="w4h" min="0" max="${S.H}" value="${S.h}"><b class="cw">${S.h} cm</b></div>
+  <button class="knopf voll" id="w4f">▶ Füllen</button>
+  <div class="flow"><div class="fk">1 Schicht: <b class="cq">${S.a} · ${S.b} = ${AG}</b> Würfel → so groß wie die Grundfläche: A<sub>G</sub> = ${AG} cm²</div>
+  <div class="fk">${S.h} Schicht${S.h===1?"":"en"}: ${AG} · <b class="cw">${S.h}</b> = <b>${AG*S.h}</b> Würfel → V = ${AG*S.h} cm³</div></div>
+  ${fx("Jeder Würfel ist 1 cm × 1 cm × 1 cm groß: <b>1 cm³</b>. Die Grundfläche sagt dir, wie viele Würfel in eine Schicht passen. Die Höhe sagt dir, wie viele Schichten es sind: <b>V = A<sub>G</sub> · h</b>")}</div></div>`);
+ male();drehbar($("#w4e1v"),S.V,male);
+ [["#w4a","a"],["#w4b","b"],["#w4h","h"]].forEach(([id,k])=>$(id).oninput=e=>{S[k]=+e.target.value;w4e1();$(id).focus()});
+ $("#w4f").onclick=()=>{S.h=0;w4e1();const iv=setInterval(()=>{if(!$("#w4e1v")||S.h>=S.H){clearInterval(iv);return}S.h++;w4e1()},450)}}
+
+function w4e2(){const el=$("#w4e2");if(!el)return;const S=ST.w4e2??={a:4,h:3,V:{yaw:-.5,pitch:.45}};
+ const a=S.a,U=Math.min(40,200/a),X0=56,Y0=20;let s=`<svg viewBox="0 0 ${a*U+80} ${a*U+50}" width="${a*U+80}">`;
+ let ganz=0,halb=0;for(let i=0;i<a;i++)for(let j=0;j<a;j++){const x=X0+i*U,y=Y0+j*U;// Zelle (i,j): j von oben
+  const unten=a-1-j;if(i+unten<a-1){ganz++;s+=`<rect x="${x}" y="${y}" width="${U}" height="${U}" fill="${FB}"/>`}else if(i+unten===a-1){halb++;s+=`<polygon points="${x},${y+U} ${x},${y} ${x+U},${y+U}" fill="rgba(21,101,192,.16)"/>`}}
+ for(let i=0;i<=a;i++)s+=`<line x1="${X0+i*U}" y1="${Y0}" x2="${X0+i*U}" y2="${Y0+a*U}" stroke="#9bb5d8"/><line x1="${X0}" y1="${Y0+i*U}" x2="${X0+a*U}" y2="${Y0+i*U}" stroke="#9bb5d8"/>`;
+ s+=`<polygon points="${X0},${Y0} ${X0},${Y0+a*U} ${X0+a*U},${Y0+a*U}" fill="none" stroke="${BLAU}" stroke-width="3"/><text x="${X0+a*U/2}" y="${Y0+a*U+18}" font-size="14" text-anchor="middle">${a} cm</text><text x="${X0-8}" y="${Y0+a*U/2}" font-size="14" text-anchor="end" dominant-baseline="central">${a} cm</text></svg>`;
+ const AG=a*a/2;
+ const male=()=>{const f=prismaFl([[0,0],[a,0],[0,a]],S.h);const r=rahmen(prismaFl([[0,0],[6,0],[0,6]],6));
+  f.forEach(x=>{if(x.typ==="m"){x.linien=[];for(let y=1;y<S.h;y++){const p=x.p,b0=p[0],b1=p[1];x.linien.push({a:[b0[0],y,b0[2]],b:[b1[0],y,b1[2]],c:BLAU,w:1.3})}}});
+  $("#w4e2v").innerHTML=zeichne3D(f,S.V,{...r,konvex:true}).svg};
+ el.innerHTML=boxH("2) Halbe Würfel im Dreiecksprisma",`<div class="zwei"><div>${s}<div id="w4e2v" class="d3" style="margin-top:6px"></div>${drehHin}</div><div>
+  <div class="regler">Kathete a: <input type="range" id="w4ea" min="2" max="6" value="${a}"><b>${a} cm</b></div>
+  <div class="regler">Schichten h: <input type="range" id="w4eh" min="1" max="6" value="${S.h}"><b class="cw">${S.h} cm</b></div>
+  <div class="flow"><div class="fk">Von oben: <b>${ganz}</b> ganze Würfel und <b>${halb}</b> halbe Würfel</div>
+  <div class="fk">${halb} halbe = ${de(halb/2)} ganze → zusammen ${ganz} + ${de(halb/2)} = <b class="cq">${de(AG)}</b> Würfel pro Schicht</div>
+  <div class="fk">Kürzer: A<sub>G</sub> = ${a} cm · ${a} cm : 2 = <b class="cq">${de(AG)} cm²</b></div>
+  <div class="fk">V = A<sub>G</sub> · h = ${de(AG)} cm² · <b class="cw">${S.h} cm</b> = <b>${de(AG*S.h)} cm³</b></div></div>
+  ${fx("Das Dreieck ist ein halbes Quadrat. Zwei halbe Würfel ergeben zusammen einen ganzen Würfel.")}</div></div>`);
+ male();drehbar($("#w4e2v"),S.V,male);
+ $("#w4ea").oninput=e=>{S.a=+e.target.value;w4e2();$("#w4ea").focus()};$("#w4eh").oninput=e=>{S.h=+e.target.value;w4e2();$("#w4eh").focus()}}
+
+function w4e3(){const el=$("#w4e3");if(!el)return;const S=ST.w4e3??={s:0,V:{yaw:-.6,pitch:.42}};
+ const D=[[1,1,1],[10,1,1],[10,1,10],[10,10,10]][S.s];const r=rahmen(quaderFl(10,10,10));
+ const male=()=>{const g=S.s<3?zeichne3D(geist(10,10,10),S.V,{...r,konvex:true}).svg.replace(/^<svg[^>]*>|<\/svg>$/g,""):"";
+  $("#w4e3v").innerHTML=zeichne3D(quaderFl(D[0],D[2],D[1],{gitter:1,fill:S.s===3?"rgba(21,101,192,.14)":FB}),S.V,{...r,konvex:true,vorher:g}).svg};
+ const T=["<b>1 cm³</b>: ein Würfel mit 1 cm Kantenlänge. Er ist so groß wie ein Zuckerwürfel.","10 Würfel in einer Reihe: eine Stange mit <b>10 cm³</b>","10 Stangen nebeneinander: eine Platte mit <b>100 cm³</b>","10 Platten übereinander: ein großer Würfel mit 10 cm Kantenlänge.<br><b>1000 cm³ = 1 dm³ = 1 l</b>"];
+ el.innerHTML=boxH("3) Der Liter-Würfel",`<div class="zwei"><div><div id="w4e3v" class="d3"></div>${drehHin}</div><div>
+  <div class="schrittl">${["1 cm³","10 cm³","100 cm³","1000 cm³"].map((t,i)=>`<span class="${i===S.s?"on":i<S.s?"ok":""}">${t}</span>`).join("")}</div>
+  <div class="fb tip" style="font-weight:normal;font-size:1.15rem">${T[S.s]}</div>
+  <button class="knopf" id="w4z" ${S.s===0?"disabled":""}>◀ Zurück</button><button class="knopf voll" id="w4w" ${S.s===3?"disabled":""}>Weiter ▶</button>
+  ${S.s===3?fx("In einen Liter-Würfel passt genau 1 Liter Wasser, also eine Milchtüte voll. Darum gilt: <b>1 l = 1 dm³ = 1000 cm³</b> und <b>1 ml = 1 cm³</b>. Volumeneinheiten haben die Umrechnungszahl <b>1000</b>."):""}</div></div>`);
+ male();drehbar($("#w4e3v"),S.V,male);
+ $("#w4z").onclick=()=>{S.s--;w4e3()};$("#w4w").onclick=()=>{S.s++;w4e3()}}
+
+/* =====================================================
+   WOCHE 4 · ÜBEN: Verpackungs-Designer
+   ===================================================== */
+const AUFG4={1:[{V:1000,n:2},{V:500,n:2},{V:2000,n:2}],2:[{V:1000,max:700},{V:500,max:450},{V:2000,max:1200}],3:[{V:1000},{V:500},{V:2000}]};
+const AO=(a,b,h)=>2*(a*b+a*h+b*h);
+function minAO(V){let m=1e9;for(let a=1;a<=25;a++)for(let b=1;b<=25;b++){const h=V/(a*b);if(Number.isInteger(h)&&h<=25)m=Math.min(m,AO(a,b,h))}return m}
+const lit=V=>de(V/1000)+" l";
+function w4u1(){const el=$("#w4u1");if(!el)return;const S=ST.w4u1??={st:stdStern(),nr:1,fertig:false};
+ const neu=()=>Object.assign(S,{a:5,b:4,h:6,liste:[],fb:"",AOein:"",phase:"bau",vers:0,V:{yaw:-.6,pitch:.4}});
+ if(S.a==null)neu();
+ if(S.fertig){el.innerHTML=boxH("Ü1) Verpackungs-Designer",fertigBox(3));el.querySelector("[data-nochmal]").onclick=()=>{S.fertig=false;S.nr=1;neu();w4u1()};return}
+ const A=AUFG4[S.st][S.nr-1],vol=S.a*S.b*S.h,ao=AO(S.a,S.b,S.h);
+ const male=()=>{const q=quaderFl(S.a,S.b,S.h),r0=rahmen(q),r={M:r0.M,R:Math.max(r0.R,9)};$("#w4u1v").innerHTML=zeichne3D(q,S.V,{...r,konvex:true,zoom:.85,texte:[{p:[S.a/2,-1.6,S.b],t:"a = "+S.a+" cm",c:"#111",fs:15},{p:[S.a+2.6,-.8,S.b/2],t:"b = "+S.b+" cm",c:"#111",fs:15},{p:[-3,S.h/2,S.b],t:"h = "+S.h+" cm",c:GRUEN,fs:15}]}).svg};
+ const auftrag=S.st===1?`Baue <b>${A.n} verschiedene</b> Packungen mit genau <b>${lit(A.V)} = ${A.V} cm³</b>.`:S.st===2?`Baue eine Packung mit genau <b>${lit(A.V)}</b>, für die du höchstens <b>${A.max} cm² Pappe</b> brauchst.`:`Baue eine Packung mit genau <b>${lit(A.V)}</b>, die <b>möglichst wenig Pappe</b> braucht. Die Pappe musst du selbst ausrechnen!`;
+ el.innerHTML=boxH("Ü1) Verpackungs-Designer",`${sterneHTML(S.st,"w4u1")}<div class="stand">Auftrag ${S.nr} von 3</div>
+  <div class="sach">🦊 Der Fuchs eröffnet einen Saftladen im Kletter-Café. ${auftrag}</div>
+  <div class="zwei"><div><div id="w4u1v" class="d3"></div>${drehHin}</div><div>
+  ${[["a","Länge a"],["b","Breite b"],["h","Höhe h"]].map(([k,t])=>`<div class="regler">${t}: <input type="range" data-k="${k}" min="1" max="25" value="${S[k]}" ${S.phase==="ok"?"disabled":""}><b>${S[k]} cm</b></div>`).join("")}
+  <div class="anz"><div>Volumen: <b>V = ${S.a} cm · ${S.b} cm · ${S.h} cm = ${vol} cm³${vol%1000===0||vol%100===0?" = "+lit(vol):""}</b> ${vol===A.V?"✔":""}</div>
+  ${S.st===2?`<div>Pappe: <b>A<sub>O</sub> = ${ao} cm²</b> ${ao<=A.max?"✔":""}</div><div class="balken2"><span style="width:${Math.min(100,ao/30)}%;background:${ao<=A.max?"#2E7D32":"#C2410C"}"></span></div>`:""}</div>
+  ${S.st===3&&vol===A.V&&S.phase!=="ok"?`<div class="regler">Pappe: A<sub>O</sub> = <input class="ein" id="w4ao" value="${S.AOein}"> cm²</div>`:""}
+  ${S.phase==="ok"?"":`<button class="knopf voll" id="w4p">${S.st===1?"Packung speichern":"Prüfen"}</button>`}
+  ${S.st===1&&S.liste.length?`<div class="aufg">Deine Packungen: ${S.liste.map(x=>x.join(" cm × ")+" cm").join(" &nbsp;|&nbsp; ")}</div>`:""}
+  ${S.fb}${S.phase==="ok"?`<button class="knopf voll" id="w4n">${S.nr<3?"Nächster Auftrag":"Fertig"}</button>`:""}</div></div>`);
+ male();drehbar($("#w4u1v"),S.V,male);
+ el.querySelectorAll("input[type=range]").forEach(i=>i.oninput=e=>{S[i.dataset.k]=+e.target.value;S.fb="";w4u1();$(`#w4u1 [data-k="${i.dataset.k}"]`).focus()});
+ const p=$("#w4p");if(p)p.onclick=()=>{
+  if(vol!==A.V){S.fb=`<div class="fb tip">Deine Packung hat ${vol} cm³. Gesucht sind ${A.V} cm³. ${vol<A.V?"Mache sie größer.":"Mache sie kleiner."} Tipp: Probiere Zahlen, die gut in ${A.V} passen, zum Beispiel 10, 5 oder 20.</div>`;w4u1();return}
+  if(S.st===1){const k=[S.a,S.b,S.h].sort((x,y)=>x-y).join("|");if(S.liste.some(x=>[...x].sort((p,q)=>p-q).join("|")===k)){S.fb='<div class="fb tip">Diese Packung hast du schon (vielleicht nur gedreht). Baue eine andere Form!</div>'}
+   else{S.liste.push([S.a,S.b,S.h]);if(S.liste.length>=A.n){S.phase="ok";S.fb=`<div class="fb ok">Super! Alle Packungen haben dasselbe Volumen, sehen aber ganz verschieden aus.</div>`}else S.fb='<div class="fb ok">Gespeichert! Baue noch eine andere Packung.</div>'}}
+  else if(S.st===2){if(ao<=A.max){S.phase="ok";S.fb=`<div class="fb ok">Passt: ${ao} cm² Pappe. ${ao===minAO(A.V)?"Das ist sogar die sparsamste Packung!":"Weniger geht übrigens auch noch."}</div>`}
+   else S.fb=`<div class="fb tip">${ao} cm² Pappe sind zu viel. Tipp: Lange, dünne Packungen brauchen viel Pappe. Probiere eine Form, die mehr wie ein Würfel aussieht.</div>`}
+  else{S.AOein=$("#w4ao").value;if(zahl(S.AOein)!==ao){S.vers++;S.fb=S.vers<2?`<div class="fb tip">Rechne nach: A<sub>O</sub> = 2 · (a · b + a · h + b · h)</div>`:`<div class="fb no">A<sub>O</sub> = 2 · (${S.a} · ${S.b} + ${S.a} · ${S.h} + ${S.b} · ${S.h}) = ${ao} cm²</div>`;if(S.vers>=2)S.AOein=String(ao);w4u1();return}
+   S.vers=0;if(ao===minAO(A.V)){S.phase="ok";S.fb=`<div class="fb ok">Richtig gerechnet: ${ao} cm². Und weniger Pappe geht nicht! ${S.a===S.b&&S.b===S.h?"Der Würfel ist die sparsamste Packung.":"Diese Form ist am sparsamsten."}</div>`}
+   else S.fb=`<div class="fb tip">Richtig gerechnet: ${ao} cm². Aber es geht mit weniger Pappe! Tipp: Je mehr die Packung einem Würfel ähnelt, desto weniger Pappe brauchst du.</div>`}
+  w4u1()};
+ const nb=$("#w4n");if(nb)nb.onclick=()=>{if(S.nr>=3)S.fertig=true;else{S.nr++;neu()}w4u1()};
+ sterneBinden(el,S,neu,w4u1)}
+
+/* ---------- Wochen und Anzeige ---------- */
+const WOCHEN=["Prismen erkennen","Netz und Schrägbild","Oberflächeninhalt","Volumen"];
+const ENT={1:[["w1e1",w1e1],["w1e2",w1e2]],2:[["w2e1",w2e1]],3:[["w3e1",w3e1]],4:[["w4e1",w4e1],["w4e2",w4e2],["w4e3",w4e3]]};
+const UEB={1:[["w1u1",w1u1],["w1u2",w1u2]],2:[["w2u1",w2u1]],3:[["w3u1",w3u1]],4:[["w4u1",w4u1]]};
+let woche=1;try{const h=location.hash.match(/woche([1-4])/);if(h)woche=+h[1]}catch(e){}
+let reiter="ent";
+function wochenNav(){$("#wochen").innerHTML=[1,2,3,4].map(n=>`<button data-w="${n}" class="${n===woche?"on":""}">Woche ${n}: ${WOCHEN[n-1]}</button>`).join("");
+ document.querySelectorAll("#wochen button").forEach(b=>b.onclick=()=>{woche=+b.dataset.w;try{history.replaceState(null,"","#woche"+woche)}catch(e){}wochenNav();zeige();window.scrollTo(0,0)})}
+document.querySelectorAll(".reiter button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".reiter button").forEach(x=>x.classList.toggle("on",x===b));reiter=b.dataset.r;zeige()});
+function zeige(){const us=(reiter==="ueb"?UEB:ENT)[woche];$("#main").innerHTML=us.map(u=>`<div id="${u[0]}"></div>`).join("");us.forEach(u=>u[1]())}
+window.__W={setze:(w,r)=>{woche=w;reiter=r;document.querySelectorAll(".reiter button").forEach(x=>x.classList.toggle("on",x.dataset.r===r));wochenNav();zeige()},ST:()=>ST};
+lhBar();wochenNav();zeige();
+})();
+
+</script>
+</body>
+</html>
