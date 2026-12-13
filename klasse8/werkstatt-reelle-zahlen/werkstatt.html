@@ -235,6 +235,18 @@ select{font:inherit;font-size:1.05rem;padding:5px;border:2px solid var(--t);bord
 .vlk{font-size:1.1rem;border:1.5px solid var(--t);border-radius:8px;background:#fff;cursor:pointer;margin-left:6px}
 .ov{text-decoration:overline}
 .ausgebl{margin-top:4px}
+.stat{font-size:1.15rem;margin:6px 0;min-height:1.5em}
+.qfeld{width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none;display:block}
+.qfeld .qh{cursor:grab}
+.kstapel,.kreihe{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0;min-height:52px;padding:8px;border:2px dashed #ccc;border-radius:12px}
+.zkarte,.rkarte{display:inline-flex;align-items:center;justify-content:center;min-width:54px;padding:8px 14px;border:2.5px solid #333;border-radius:10px;background:#fff;font-weight:bold;font-size:1.35rem;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;box-shadow:0 3px 0 #999}
+.rkarte{border-color:var(--q);color:var(--q);background:#E3F2FD}.rkarte.neg{border-color:var(--z);color:var(--z);background:#FFF3E0}
+.geist{box-shadow:0 10px 24px rgba(0,0,0,.3)!important;opacity:.95}
+.rlog{font-size:1.2rem;font-weight:bold;color:var(--td);line-height:1.8}
+.balken3{position:relative;height:14px;background:#eee;border-radius:7px;margin:8px 0;max-width:360px;overflow:hidden}.balken3 .bz{display:block;height:100%}.balken3 i{position:absolute;top:0;bottom:0;width:3px;background:#2E7D32}
+.zgl.gruen{color:#2E7D32}.zgwrap{overflow-x:auto}
+.menge .minh .zk{font-size:1.05rem}
+.flbar{position:relative;height:22px;background:#eee;border-radius:6px;margin:22px 0 8px;max-width:380px}.flbar .bz{display:block;height:100%;border-radius:6px;transition:width .15s}.flbar i{position:absolute;top:-4px;bottom:-4px;width:4px;background:#2E7D32;margin-left:-2px}.flbar .zl{position:absolute;top:-20px;transform:translateX(-50%);color:#2E7D32;font-size:.85rem;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -303,43 +315,6 @@ function stBinden(el,S,neu,r){el.querySelectorAll("[data-st]").forEach(b=>b.oncl
  const n=el.querySelector("[data-nochmal]");if(n)n.onclick=()=>{S.nr=1;S.fertig=false;neu();r()}}
 const fertigBox=()=>`<div class="fb ok">Station geschafft: ${ZAHL} Beispiele gelöst!</div><button class="knopf voll" data-nochmal="1">Noch einmal</button>`;
 function getS(id,gen){if(!ST[id])ST[id]={st:Math.min(stdSt(),maxStern()),nr:1,fertig:false};const S=ST[id];if(!S.a){S.a=gen(S.st);S.v=[];S.chk=0;S.ok=false}return S}
-/* Zahl-Eingaben: a={q, f:[{pre,post,ans,tol}], menge:bool, tip, loes} */
-function numStation(id,titel,req,gen){const r=()=>{const el=$("#"+id);if(!el)return;const S=getS(id,gen),a=S.a;
- const neu=()=>{S.a=gen(S.st);S.v=[];S.chk=0;S.ok=false};
- if(S.fertig){el.innerHTML=boxH(titel,sterneHTML(S.st,id)+fertigBox(),req);stBinden(el,S,neu,r);return}
- const fz=a.f.map((f,i)=>`<span class="nw">${f.pre||""}<input class="ein kurz" data-i="${i}" inputmode="decimal" autocomplete="off" value="${S.v[i]??""}" ${S.ok||S.chk>=2?"disabled":""}>${f.post||""}</span>`).join(" ");
- let fb="";if(S.ok)fb=`<div class="fb ok">${pick(["Richtig!","Super!","Genau so!","Stark!"])}</div>`;else if(S.chk===1)fb=`<div class="fb tip">Noch nicht ganz. Tipp: ${a.tip}</div>`;else if(S.chk>=2)fb=`<div class="fb no">Lösung: ${a.loes}</div>`;
- el.innerHTML=boxH(titel,`${stKopf(S,id)}<div class="aufg">${a.q}</div><div class="regler">${fz} ${!S.ok&&S.chk<2?`<button class="knopf voll" data-pr="1">Prüfen</button>`:""}</div>${fb}${S.ok||S.chk>=2?`<button class="knopf voll" data-wei="1">${S.nr<ZAHL?"Nächstes Beispiel":"Fertig"}</button>`:""}`,req);
- stBinden(el,S,neu,r);
- el.querySelectorAll("input[data-i]").forEach(i=>{i.oninput=()=>S.v[+i.dataset.i]=i.value;i.onkeydown=e=>{if(e.key==="Enter"){const p=el.querySelector("[data-pr]");if(p)p.click()}}});
- const p=el.querySelector("[data-pr]");if(p)p.onclick=()=>{const v=a.f.map((f,i)=>lies(S.v[i]));let ok;
-  if(a.menge){const an=a.f.map(f=>f.ans),rest=an.slice();ok=v.every(x=>{const j=rest.findIndex(y=>nah(x,y));if(j<0)return false;rest.splice(j,1);return true})}
-  else ok=a.f.every((f,i)=>nah(v[i],f.ans,f.tol));
-  if(ok)S.ok=true;else S.chk++;r()};
- const w=el.querySelector("[data-wei]");if(w)w.onclick=()=>{if(S.nr>=ZAHL)S.fertig=true;else{S.nr++;neu()}r()}};return r}
-/* Auswahl: a={q, opts:[html], ans, tip, loes} */
-function wahlStation(id,titel,req,gen){const r=()=>{const el=$("#"+id);if(!el)return;const S=getS(id,gen),a=S.a;
- const neu=()=>{S.a=gen(S.st);S.chk=0;S.ok=false;S.falsch=[]};S.falsch=S.falsch||[];
- if(S.fertig){el.innerHTML=boxH(titel,sterneHTML(S.st,id)+fertigBox(),req);stBinden(el,S,neu,r);return}
- let fb="";if(S.ok)fb=`<div class="fb ok">${pick(["Richtig!","Super!","Genau so!"])} ${a.loes}</div>`;else if(S.chk===1)fb=`<div class="fb tip">Noch nicht ganz. Tipp: ${a.tip}</div>`;else if(S.chk>=2)fb=`<div class="fb no">Lösung: ${a.opts[a.ans]} – ${a.loes}</div>`;
- const fertig=S.ok||S.chk>=2;
- el.innerHTML=boxH(titel,`${stKopf(S,id)}<div class="aufg">${a.q}</div><div class="wahl gross">${a.opts.map((o,i)=>`<button data-o="${i}" class="${fertig&&i===a.ans?"on":""} ${S.falsch.includes(i)?"weg":""}" ${fertig?"disabled":""}>${o}</button>`).join("")}</div>${fb}${fertig?`<button class="knopf voll" data-wei="1">${S.nr<ZAHL?"Nächstes Beispiel":"Fertig"}</button>`:""}`,req);
- stBinden(el,S,neu,r);
- el.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{const i=+b.dataset.o;if(i===a.ans)S.ok=true;else{S.chk++;S.falsch.push(i)}r()});
- const w=el.querySelector("[data-wei]");if(w)w.onclick=()=>{if(S.nr>=ZAHL)S.fertig=true;else{S.nr++;neu()}r()}};return r}
-/* Ordnen: a={q, items:[{h,v}]} */
-function ordnenStation(id,titel,req,gen){const r=()=>{const el=$("#"+id);if(!el)return;const S=getS(id,gen),a=S.a;
- const neu=()=>{S.a=gen(S.st);S.chk=0;S.ok=false;S.fol=[]};S.fol=S.fol||[];
- if(S.fertig){el.innerHTML=boxH(titel,sterneHTML(S.st,id)+fertigBox(),req);stBinden(el,S,neu,r);return}
- const sorted=a.items.map((x,i)=>i).sort((x,y)=>a.items[x].v-a.items[y].v),fertig=S.ok||S.chk>=2;
- let fb="";if(S.ok)fb=`<div class="fb ok">Richtig geordnet!</div>`;else if(S.chk===1)fb=`<div class="fb tip">Die Reihenfolge stimmt noch nicht. Tipp: Rechne jede Zahl ungefähr als Kommazahl aus.</div>`;else if(S.chk>=2)fb=`<div class="fb no">Richtig ist: ${sorted.map(i=>a.items[i].h).join(" &lt; ")}</div>`;
- el.innerHTML=boxH(titel,`${stKopf(S,id)}<div class="aufg">${a.q}</div><div class="wahl gross">${a.items.map((o,i)=>`<button data-o="${i}" class="${S.fol.includes(i)?"on":""}" ${fertig?"disabled":""}>${o.h}</button>`).join("")}</div>
-  <div class="reihe">${S.fol.length?S.fol.map(i=>a.items[i].h).join(" &lt; "):"<span class='grau'>Tippe die Zahlen von der kleinsten zur größten an.</span>"}</div>
-  ${!fertig?`<button class="knopf" data-zu="1">Neu anfangen</button>`:""}${fb}${fertig?`<button class="knopf voll" data-wei="1">${S.nr<ZAHL?"Nächstes Beispiel":"Fertig"}</button>`:""}${fertig?zahlengerade(a.items,sorted):""}`,req);
- stBinden(el,S,neu,r);
- el.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{const i=+b.dataset.o;if(S.fol.includes(i))return;S.fol.push(i);if(S.fol.length===a.items.length){if(S.fol.every((x,k)=>a.items[x].v===a.items[sorted[k]].v))S.ok=true;else{S.chk++;if(S.chk<2)S.fol=[]}}r()});
- const z=el.querySelector("[data-zu]");if(z)z.onclick=()=>{S.fol=[];r()};
- const w=el.querySelector("[data-wei]");if(w)w.onclick=()=>{if(S.nr>=ZAHL)S.fertig=true;else{S.nr++;neu()}r()}};return r}
 function zahlengerade(items,sorted){const vs=items.map(x=>x.v),lo=Math.floor(Math.min(...vs)*10)/10-.1,hi=Math.ceil(Math.max(...vs)*10)/10+.1,W=600,Y=110,X=v=>30+(v-lo)/(hi-lo)*(W-60);let g=`<line x1="20" y1="${Y}" x2="${W-10}" y2="${Y}" stroke="#333" stroke-width="2"/><polygon points="${W-10},${Y} ${W-20},${Y-5} ${W-20},${Y+5}" fill="#333"/>`;
  const st=(hi-lo)>3?1:.1;for(let t=Math.ceil(lo/st)*st;t<=hi+1e-9;t+=st){const x=X(t),gz=Math.abs(t-Math.round(t))<1e-9;g+=`<line x1="${x}" y1="${gz?Y-10:Y-6}" x2="${x}" y2="${gz?Y+10:Y+6}" stroke="#333"/>`+(gz||st===1||Math.round(t*10)%5===0?`<text x="${x}" y="${Y+28}" font-size="13" text-anchor="middle">${de(Math.round(t*10)/10)}</text>`:"")}
  const lev=[-1e9,-1e9,-1e9,-1e9],LY=[76,42,8,-26];
@@ -392,19 +367,6 @@ function w1e3(){const el=$("#w1e3");const k=E3.k,m=E3.m;
  el.querySelectorAll("input[data-r]").forEach(i=>i.oninput=()=>E3.tip[i.dataset.r]=i.value);
  el.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{E3.auf[b.dataset.g]=1;w1e3()})}
 
-function g1u1(st){if(st===1){const k=rand(1,20);return{q:`Die Wurzel-Maschine bekommt ${k*k}. Was kommt heraus?`,f:[{pre:WZ(k*k)+" = ",ans:k}],tip:`Welche Zahl mal sich selbst ergibt ${k*k}?`,loes:`${WZ(k*k)} = ${k}, denn ${k}² = ${k*k}`}}
- if(st===2){const t=rand(1,3),k=rand(2,9),m=pick([3,5,7,9,10,11].filter(x=>x!==k));
-  if(t===1)return{q:"Was gibt die Maschine aus?",f:[{pre:WZ(k*k*100)+" = ",ans:k*10}],tip:"Zwei Nullen unter der Wurzel → eine Null im Ergebnis.",loes:`${WZ(k*k*100)} = ${k*10}`};
-  if(t===2)return{q:"Was gibt die Maschine aus?",f:[{pre:WZ(de(k*k/100))+" = ",ans:k/10}],tip:"Zwei Stellen nach dem Komma unter der Wurzel → eine Stelle im Ergebnis.",loes:`${WZ(de(k*k/100))} = ${de(k/10)}`};
-  return{q:"Was gibt die Maschine aus? (Bruch so eingeben: 2/3)",f:[{pre:WZ(FR(k*k,m*m))+" = ",ans:k/m}],tip:"Zieh die Wurzel aus dem Zähler und aus dem Nenner.",loes:`${WZ(FR(k*k,m*m))} = ${FR(k,m)}`}}
- const n=rand(4,20);return{q:`Welche Zahlen kann man in die Quadrier-Maschine stecken, damit ${n*n} herauskommt? Löse x² = ${n*n}`,menge:true,f:[{pre:"x₁ = ",ans:n},{pre:"x₂ = ",ans:-n}],tip:"Auch eine negative Zahl ergibt quadriert eine positive Zahl.",loes:`x₁ = ${n} und x₂ = −${n}`}}
-function g1u2(st){const k=rand(4,15);
- if(st===1){const t=`Das quadratische Beet vom Fuchs hat einen Flächeninhalt von ${k*k} m². Wie lang ist eine Seite?`;return{q:`<div class="sach">${t}${vl(t)}</div>`,f:[{pre:"a = ",post:" m",ans:k}],tip:"A = a · a, also a = √A",loes:`a = ${WZ(k*k)} m = ${k} m`}}
- if(st===2){const t=`Ein quadratisches Grundstück ist ${k*k*100} m² groß. Rundherum soll ein Zaun. Wie lang wird der Zaun?`;return{q:`<div class="sach">${t}</div>`,f:[{pre:"Zaun: ",post:" m",ans:40*k}],tip:"Berechne zuerst die Seitenlänge, dann den Umfang u = 4 · a",loes:`a = ${WZ(k*k*100)} m = ${10*k} m, u = 4 · ${10*k} m = ${40*k} m`}}
- const n=rand(6,20),s=pick([20,25,30,40,50]);const t=`Ein quadratischer Boden ist mit ${n*n} quadratischen Fliesen belegt. Jede Fliese ist ${s} cm lang. Wie lang ist eine Seite des Bodens in Metern?`;
- return{q:`<div class="sach">${t}</div>`,f:[{pre:"a = ",post:" m",ans:n*s/100}],tip:`An einer Seite liegen ${WZ(n*n)} Fliesen.`,loes:`${WZ(n*n)} = ${n} Fliesen, ${n} · ${s} cm = ${n*s} cm = ${de(n*s/100)} m`}}
-const w1u1=numStation("w1u1","Ü1) Füttere die Wurzel-Maschine","alle",g1u1);
-const w1u2=numStation("w1u2","Ü2) Die Maschine im Alltag","alle",g1u2);
 
 /* =================== WOCHE 2: Kubikwurzeln, Abschätzen, TR =================== */
 const K1={modus:"vor",a:3,ein:"",erg:null,err:"",gef:new Set(),neg:false};
@@ -465,22 +427,6 @@ function w2e4(){const el=$("#w2e4");const p=K4.art,k=K4.k;
  ${fx(p===2?"Bei der <b>Quadratwurzel</b> halbiert sich die Anzahl der Stellen nach dem Komma: 4 Stellen unter der Wurzel → 2 Stellen im Ergebnis. Zum Beispiel "+WZ("0,0016")+" = 0,04":"Bei der <b>Kubikwurzel</b> drittelt sich die Anzahl der Stellen nach dem Komma: 3 Stellen unter der Wurzel → 1 Stelle im Ergebnis. Zum Beispiel "+WZ("0,027",3)+" = 0,3")}`,"1");
  el.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{K4.art=+b.dataset.p;w2e4()});el.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{K4.k=+b.dataset.k;w2e4()})}
 
-function g2u1(st){if(st===1){const k=rand(1,10);return{q:"Was gibt die Kubikwurzel-Maschine aus?",f:[{pre:WZ(k**3,3)+" = ",ans:k}],tip:`Welche Zahl hoch drei ergibt ${k**3}?`,loes:`${WZ(k**3,3)} = ${k}, denn ${k}³ = ${k**3}`}}
- if(st===2){const d=rand(1,5);if(Math.random()<.5)return{q:"Was gibt die Maschine aus?",f:[{pre:WZ(de(d**3/1000),3)+" = ",ans:d/10}],tip:"3 Stellen nach dem Komma unter der Kubikwurzel → 1 Stelle im Ergebnis.",loes:`${WZ(de(d**3/1000),3)} = ${de(d/10)}`};
-  const k=rand(2,6);return{q:"Was gibt die Maschine aus?",f:[{pre:WZ("−"+k**3,3)+" = ",ans:-k}],tip:"Eine negative Zahl hoch drei ist negativ.",loes:`${WZ("−"+k**3,3)} = −${k}, denn (−${k})³ = −${k**3}`}}
- const t=rand(1,3),k=rand(2,9);
- if(t===1)return{q:"Ohne Taschenrechner!",f:[{pre:WZ(de(k*k/10000))+" = ",ans:k/100}],tip:"4 Stellen nach dem Komma unter der Wurzel → 2 Stellen im Ergebnis.",loes:`${WZ(de(k*k/10000))} = ${de(k/100)}`};
- if(t===2){const d=rand(2,5);return{q:"Ohne Taschenrechner!",f:[{pre:WZ(de(d**3/1000),3)+" = ",ans:d/10}],tip:"3 Stellen unter der Kubikwurzel → 1 Stelle im Ergebnis.",loes:`${WZ(de(d**3/1000),3)} = ${de(d/10)}`}}
- const m=pick([6,7,9,11,12].filter(x=>x!==k));return{q:"Ohne Taschenrechner! (Bruch so eingeben: 5/6)",f:[{pre:WZ(FR(k*k,m*m))+" = ",ans:k/m}],tip:"Zieh die Wurzel aus Zähler und Nenner.",loes:`${WZ(FR(k*k,m*m))} = ${FR(k,m)}`}}
-function g2u2(st){const p=st===1?2:st===2?pick([2,3]):3;let n;const lim=p===2?(st===1?150:400):(st===2?200:1000);do{n=rand(3,lim)}while(nah(Math.pow(n,1/p),Math.round(Math.pow(n,1/p)),1e-9));const a=Math.floor(Math.pow(n,1/p)+1e-9);
- return{q:`Zwischen welchen ganzen Zahlen liegt ${WZ(n,p===3?3:0)}?`,f:[{ans:a,post:" &lt; "+WZ(n,p===3?3:0)+" &lt; "},{ans:a+1}],tip:`Suche die ${p===2?"Quadratzahlen":"Kubikzahlen"} direkt unter und über ${n}.`,loes:`${a**p} &lt; ${n} &lt; ${(a+1)**p}, also ${a} &lt; ${WZ(n,p===3?3:0)} &lt; ${a+1}`}}
-function g2u3(st){let n;do{n=rand(2,150)}while(Number.isInteger(Math.sqrt(n)));const w=Math.sqrt(n);
- if(st===1)return{q:`Der Taschenrechner zeigt: ${WZ(n)} ≈ ${w.toFixed(8).replace(".",",")}. Runde auf eine Stelle nach dem Komma.`,f:[{pre:WZ(n)+" ≈ ",ans:Math.round(w*10)/10}],tip:"Schau auf die zweite Stelle nach dem Komma.",loes:`${WZ(n)} ≈ ${de(Math.round(w*10)/10)}`};
- if(st===2)return{q:`Der Taschenrechner zeigt: ${WZ(n)} ≈ ${w.toFixed(8).replace(".",",")}. Runde auf zwei Stellen nach dem Komma.`,f:[{pre:WZ(n)+" ≈ ",ans:Math.round(w*100)/100}],tip:"Schau auf die dritte Stelle nach dem Komma.",loes:`${WZ(n)} ≈ ${de(Math.round(w*100)/100)}`};
- const c=rand(10,99),wc=Math.cbrt(c);if(Number.isInteger(Math.round(wc*1e9)/1e9))return g2u3(st);return{q:`Rechne mit dem Taschenrechner und runde auf zwei Stellen nach dem Komma.`,f:[{pre:WZ(n)+" ≈ ",ans:Math.round(w*100)/100},{pre:"&nbsp;&nbsp;"+WZ(c,3)+" ≈ ",ans:Math.round(wc*100)/100}],tip:"Probe: Quadriere bzw. rechne hoch drei – kommt ungefähr die Zahl heraus?",loes:`${WZ(n)} ≈ ${de(Math.round(w*100)/100)} und ${WZ(c,3)} ≈ ${de(Math.round(wc*100)/100)}`}}
-const w2u1=numStation("w2u1","Ü1) Füttere die Würfel-Maschine","alle",g2u1);
-const w2u2=numStation("w2u2","Ü2) Wurzeln einordnen","alle",g2u2);
-const w2u3=numStation("w2u3","Ü3) Taschenrechner und Runden","alle",g2u3);
 
 /* =================== WOCHE 3: Irrationale Zahlen, Zahlbereiche =================== */
 const I1={z:2,ein:"",vers:[],u:null,o:null,auto:false};
@@ -533,15 +479,192 @@ function w3e3(){const el=$("#w3e3");if(!I3.a)I3.a={items:mix([{h:WZ(5),v:Math.sq
  el.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{const i=+b.dataset.o;if(I3.fol.includes(i)||fertig)return;I3.fol.push(i);w3e3()});
  const n=$("#i3n");if(n)n.onclick=()=>{I3.a=ordnenGen(2);I3.fol=[];w3e3()}}
 
-function g3u1(st){const p=zahlPool(st),z=st===1?pick(p):pick(p.slice(st===2?6:10).concat(p.slice(0,6)));return{q:`In welchen <b>kleinsten</b> Zahlbereich gehört <span class="grz">${z[0]}</span>?`,opts:BER.map(b=>b+" <small>"+BERN[b]+"</small>"),ans:BER.indexOf(z[1]),tip:"Ist die Zahl negativ? Ein Bruch? Geht die Wurzel auf? Hat sie unendlich viele Stellen ohne Periode?",loes:`${z[0]} gehört zu ${z[1]}.`}}
-function g3u3(st){const t=st===1?pick([1,2]):st===2?pick([2,3]):pick([3,4]);
- if(t===1){const k=pick([2,3,5,7]),a=rand(11,49)/10;return{q:`Rechne geschickt: ${WZ(k)} + ${de(a)} − ${WZ(k)}`,f:[{pre:"= ",ans:a}],tip:`${WZ(k)} und − ${WZ(k)} heben sich auf.`,loes:`${WZ(k)} − ${WZ(k)} = 0, bleibt ${de(a)}`}}
- if(t===2){const x=rand(13,99)/10;return{q:`Rechne geschickt im Kopf: 25 · ${de(x)} · 4`,f:[{pre:"= ",ans:Math.round(x*1000)/10}],tip:"Tausche die Faktoren: 25 · 4 = 100",loes:`25 · 4 · ${de(x)} = 100 · ${de(x)} = ${de(Math.round(x*1000)/10)}`}}
- if(t===3){const a=rand(12,48);return{q:`Rechne geschickt: ${a} · 99 + ${a}`,f:[{pre:"= ",ans:100*a}],tip:`${a} · 99 + ${a} · 1 = ${a} · (99 + 1)`,loes:`${a} · 100 = ${100*a}`}}
- const k=pick([2,3,5]),a=rand(2,9),b=rand(2,9);return{q:`Rechne geschickt: ${a} · ${WZ(k)} + ${b} − ${a} · ${WZ(k)} + ${WZ(16)}`,f:[{pre:"= ",ans:b+4}],tip:`${a} · ${WZ(k)} − ${a} · ${WZ(k)} = 0 und ${WZ(16)} = 4`,loes:`${b} + 4 = ${b+4}`}}
-const w3u1=wahlStation("w3u1","Ü1) Die Sortier-Maschine","alle",g3u1);
-const w3u2=ordnenStation("w3u2","Ü2) Reelle Zahlen ordnen","12",ordnenGen);
-const w3u3=numStation("w3u3","Ü3) Geschickt rechnen","alle",g3u3);
+
+/* =================== Üben zum Anfassen =================== */
+window.__T={};
+/* Rahmen: build(box,a,st,api) – api.ok(text), api.tip(text) */
+function handsStation(id,titel,req,gen,build){const r=()=>{const el=$("#"+id);if(!el)return;
+ if(!ST[id])ST[id]={st:Math.min(stdSt(),maxStern()),nr:1,fertig:false};const S=ST[id];
+ const neu=()=>{S.a=gen(S.st)};if(!S.a)neu();
+ if(S.fertig){el.innerHTML=boxH(titel,sterneHTML(S.st,id)+fertigBox(),req);stBinden(el,S,neu,r);return}
+ el.innerHTML=boxH(titel,`${stKopf(S,id)}<div class="hb"></div><div class="hfb" aria-live="polite"></div>`,req);stBinden(el,S,neu,r);
+ const fb=el.querySelector(".hfb");S.ok=false;
+ const api={ok:t=>{S.ok=true;fb.innerHTML=`<div class="fb ok">${pick(["Richtig!","Super!","Genau so!","Stark!"])} ${t}</div><button class="knopf voll" data-wei="1">${S.nr<ZAHL?"Nächstes Beispiel":"Fertig"}</button>`;
+   fb.querySelector("[data-wei]").onclick=()=>{if(S.nr>=ZAHL)S.fertig=true;else{S.nr++;neu()}r()}},
+  tip:t=>{fb.innerHTML=`<div class="fb tip">${t}</div>`},leer:()=>{if(!S.ok)fb.innerHTML=""}};
+ build(el.querySelector(".hb"),S.a,S.st,api,id)};return r}
+
+/* Ziehen in SVG: ruft f(x,y) in SVG-Koordinaten auf */
+function svgZiehen(svg,f,ende){svg.style.touchAction="none";
+ const pt=e=>{const r=svg.getBoundingClientRect(),vb=svg.viewBox.baseVal;return[(e.clientX-r.left)/r.width*vb.width+vb.x,(e.clientY-r.top)/r.height*vb.height+vb.y]};
+ svg.addEventListener("pointerdown",e=>{if(svg.dataset.aus)return;e.preventDefault();try{svg.setPointerCapture(e.pointerId)}catch(x){}f(...pt(e));
+  const mv=ev=>f(...pt(ev)),up=()=>{svg.removeEventListener("pointermove",mv);svg.removeEventListener("pointerup",up);svg.removeEventListener("pointercancel",up);ende&&ende()};
+  svg.addEventListener("pointermove",mv);svg.addEventListener("pointerup",up);svg.addEventListener("pointercancel",up)})}
+/* Karte ziehen (HTML) */
+function ziehKarte(card,onDrop){card.style.touchAction="none";card.addEventListener("pointerdown",e=>{if(card.dataset.aus)return;e.preventDefault();const r=card.getBoundingClientRect(),gh=card.cloneNode(true);
+ gh.classList.add("geist");gh.style.cssText=`position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;z-index:99;pointer-events:none;margin:0`;document.body.appendChild(gh);card.style.opacity=".3";
+ const ox=e.clientX-r.left,oy=e.clientY-r.top,mv=ev=>{gh.style.left=(ev.clientX-ox)+"px";gh.style.top=(ev.clientY-oy)+"px"};
+ const up=ev=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);removeEventListener("pointercancel",up);gh.remove();card.style.opacity="";onDrop(ev.clientX,ev.clientY)};
+ addEventListener("pointermove",mv);addEventListener("pointerup",up);addEventListener("pointercancel",up)})}
+const wackel=el=>{el.classList.remove("wack");void el.offsetWidth;el.classList.add("wack")};
+
+/* Quadrat auf Karopapier aufziehen. o:{N,cell,start,lab(s),flaeche(s),tiles(n),onChange(s)} */
+function quadFeld(box,o){const N=o.N,c=o.cell,P=34,W=P+N*c+60,H=P+N*c+44;let grid="";
+ for(let i=0;i<=N;i++)grid+=`<line x1="${P+i*c}" y1="${P}" x2="${P+i*c}" y2="${P+N*c}" stroke="#cfd8dc"/><line x1="${P}" y1="${P+i*c}" x2="${P+N*c}" y2="${P+i*c}" stroke="#cfd8dc"/>`;
+ box.insertAdjacentHTML("beforeend",`<svg viewBox="0 0 ${W} ${H}" class="qfeld" style="max-width:${Math.min(W,560)}px">${grid}${o.rahmen||""}<g class="tl"></g>
+  <rect class="qq" x="${P}" y="${P}" fill="none" stroke="#1565C0" stroke-width="3"/><text class="qla" font-size="16" fill="#C2410C" text-anchor="middle"></text><text class="qlb" font-size="16" fill="#C2410C"></text><text class="qlm" font-size="${Math.max(14,Math.min(22,c*.8))}" fill="#0D47A1" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke"></text>
+  <g class="zaun"></g><circle class="qh" r="14" fill="#E9B72B" stroke="#7a5200" stroke-width="2.5"/><text class="qhp" font-size="14" text-anchor="middle" fill="#5a3d00">⤡</text></svg>`);
+ const svg=box.lastElementChild,q=svg.querySelector(".qq"),h=svg.querySelector(".qh"),hp=svg.querySelector(".qhp"),tl=svg.querySelector(".tl");let s=-1;
+ function set(v){v=Math.max(1,Math.min(N,Math.round(v)));if(v===s)return;s=v;const L=s*c;q.setAttribute("width",L);q.setAttribute("height",L);h.setAttribute("cx",P+L);h.setAttribute("cy",P+L);hp.setAttribute("x",P+L);hp.setAttribute("y",P+L+5);
+  let t="";const n=o.tiles==null?s*s:o.tiles;for(let i=0;i<s*s;i++){const x=P+(i%s)*c,y=P+Math.floor(i/s)*c;t+=i<n?`<rect x="${x+1}" y="${y+1}" width="${c-2}" height="${c-2}" rx="2" fill="${o.fill||"#BBDEFB"}" stroke="${o.stroke||"#64B5F6"}"/>`:`<rect x="${x+2}" y="${y+2}" width="${c-4}" height="${c-4}" rx="2" fill="#fff" stroke="#C62828" stroke-dasharray="3 2"/>`}tl.innerHTML=t;
+  const a=svg.querySelector(".qla"),b=svg.querySelector(".qlb"),m=svg.querySelector(".qlm");a.setAttribute("x",P+L/2);a.setAttribute("y",P+L+22);a.textContent=o.lab(s);b.setAttribute("x",P+L+20);b.setAttribute("y",P+L/2+5);b.textContent=o.lab(s);
+  m.setAttribute("x",P+L/2);m.setAttribute("y",P+L/2+6);m.textContent=o.flaeche?o.flaeche(s):"";o.onChange&&o.onChange(s)}
+ svgZiehen(svg,(x,y)=>set(Math.max((x-P)/c,(y-P)/c)));set(o.start||2);
+ return{get:()=>s,set,svg,P,c,aus:()=>{svg.dataset.aus=1;h.style.display="none";hp.style.display="none"}}}
+
+/* ---------- Woche 1, Ü1: Quadrat legen ---------- */
+function gQ1(st){if(st===1)return{k:rand(3,12)};if(st===2)return{k:rand(2,9)};return{k:rand(3,10)}}
+function bQ1(box,a,st,api,id){const k=a.k;
+ if(st===1){const n=k*k;box.innerHTML=`<p class="aufg">Der Fuchs hat <b>${n} Fliesen</b>. Zieh am gelben Punkt, bis daraus ein Quadrat wird – ohne Rest!</p><div class="stat"></div>`;
+  const F=quadFeld(box,{N:13,cell:28,start:2,lab:s=>s,flaeche:s=>s*s,onChange:s=>{const d=n-s*s;box.querySelector(".stat").innerHTML=`Im Quadrat liegen ${s} · ${s} = <b>${s*s}</b> Fliesen. ${d>0?`<span class="cq">Noch ${d} übrig.</span>`:d<0?`<span class="cr">Es fehlen ${-d}.</span>`:`<span class="cw">Alle verbraucht!</span>`}`;api.leer()}});
+  box.insertAdjacentHTML("beforeend",`<button class="knopf voll fert">Fertig – das Quadrat geht auf</button>`);
+  const fert=()=>{if(F.get()===k){F.aus();api.ok(`Das Quadrat hat ${k} Fliesen an jeder Seite. Also ${WZ(n)} = ${k}, denn ${k}² = ${n}`)}else api.tip(F.get()*F.get()<n?"Da bleiben noch Fliesen übrig – mach das Quadrat größer.":"Dafür reichen die Fliesen nicht – mach das Quadrat kleiner.")};
+  box.querySelector(".fert").onclick=fert;__T[id]=()=>{F.set(k);fert()};return}
+ if(st===2){const n=k*k/100;box.innerHTML=`<p class="aufg">Lege ein Quadrat mit <b>${de(n)} m²</b>. Das große Quadrat ist 1 m × 1 m, jedes Kästchen ist 0,1 m × 0,1 m = 0,01 m².</p><div class="stat"></div>`;
+  const F=quadFeld(box,{N:10,cell:36,start:2,rahmen:`<rect x="34" y="34" width="360" height="360" fill="none" stroke="#333" stroke-width="2.5"/><text x="214" y="26" text-anchor="middle" font-size="14">1 m</text>`,lab:s=>de(s/10)+" m",flaeche:s=>de(s*s/100)+" m²",onChange:s=>{box.querySelector(".stat").innerHTML=`${s*s} Kästchen = <b>${de(s*s/100)} m²</b> (Ziel: ${de(n)} m²)`;api.leer()}});
+  box.insertAdjacentHTML("beforeend",`<button class="knopf voll fert">Fertig</button>`);
+  const fert=()=>{if(F.get()===k){F.aus();api.ok(`Seitenlänge ${de(k/10)} m. Also ${WZ(de(n))} = ${de(k/10)}, denn ${de(k/10)}² = ${de(n)}`)}else api.tip(`${de(n)} m² sind ${k*k} Kästchen. Wie viele Kästchen liegen dann an einer Seite?`)};
+  box.querySelector(".fert").onclick=fert;__T[id]=()=>{F.set(k);fert()};return}
+ /* ★★★ x² = n auf der Zahlengeraden */
+ const n=k*k,c=22,R=11,P0=40+R*c,Y=280,W=P0+R*c+40;let x=1;const gef=new Set();
+ box.innerHTML=`<p class="aufg">Löse <b>x² = ${n}</b>: Zieh den Punkt auf der Zahlengeraden. Über der Strecke von 0 bis x entsteht das Quadrat x². Finde <b>alle</b> Zahlen, bei denen ${n} herauskommt, und merke sie dir.</p>
+ <svg viewBox="0 0 ${W} 320" class="qfeld" style="max-width:${W}px"><rect class="nq" fill="#BBDEFB" stroke="#1565C0" stroke-width="2.5"/><text class="nqt" font-size="18" text-anchor="middle" fill="#0D47A1"></text>
+ <line x1="20" y1="${Y}" x2="${W-15}" y2="${Y}" stroke="#333" stroke-width="2"/>${Array.from({length:2*R+1},(_,i)=>i-R).map(v=>`<line x1="${P0+v*c}" y1="${Y-6}" x2="${P0+v*c}" y2="${Y+6}" stroke="#333"/>${v%2===0||Math.abs(v)===1?`<text x="${P0+v*c}" y="${Y+24}" font-size="13" text-anchor="middle">${String(v).replace("-","−")}</text>`:""}`).join("")}
+ <g class="mk"></g><circle class="nh" cy="${Y}" r="13" fill="#E9B72B" stroke="#7a5200" stroke-width="2.5"/></svg>
+ <div class="stat"></div><button class="knopf voll merk">Diese Zahl merken</button><div class="versl gefl"></div>`;
+ const svg=box.querySelector("svg"),nq=svg.querySelector(".nq"),nh=svg.querySelector(".nh");
+ const set=v=>{x=Math.max(-R,Math.min(R,Math.round(v)))||(v<0?-1:1);const L=Math.abs(x)*c;nq.setAttribute("x",x<0?P0-L:P0);nq.setAttribute("y",Y-L);nq.setAttribute("width",L);nq.setAttribute("height",L);nq.setAttribute("fill",x<0?"#FFE0B2":"#BBDEFB");nq.setAttribute("stroke",x<0?"#C2410C":"#1565C0");
+  const t=svg.querySelector(".nqt");t.setAttribute("x",P0+(x<0?-L/2:L/2));t.setAttribute("y",Y-L/2+6);t.textContent=x*x;nh.setAttribute("cx",P0+x*c);
+  box.querySelector(".stat").innerHTML=`x = <b>${de(x)}</b> → x² = ${x<0?"("+de(x)+")":de(x)}² = <b>${x*x}</b>`;api.leer()};
+ svgZiehen(svg,(px)=>set((px-P0)/c));set(1);
+ const merk=()=>{if(x*x!==n){api.tip(`${x<0?"("+de(x)+")":de(x)}² = ${x*x} – das ist nicht ${n}.`);return}gef.add(x);box.querySelector(".gefl").innerHTML=[...gef].map(v=>`<span class="tr">x = ${de(v)}</span>`).join("");
+  if(gef.size===2){svg.dataset.aus=1;api.ok(`x² = ${n} hat zwei Lösungen: x = ${k} und x = −${k}. Die Wurzel ist aber nur die positive Zahl: ${WZ(n)} = ${k}`)}else api.tip("Gemerkt! Gibt es noch eine zweite Zahl? Schau auch auf die andere Seite der Null.")};
+ box.querySelector(".merk").onclick=merk;__T[id]=()=>{set(k);merk();set(-k);merk()}}
+const w1u1=handsStation("w1u1","Ü1) Quadrat legen","alle",gQ1,bQ1);
+
+/* ---------- Woche 1, Ü2: Beet abstecken ---------- */
+const BEET=[{m:1,N:12,k:[3,10],u:"m"},{m:10,N:10,k:[2,9],u:"m"},{m:.5,N:14,k:[4,14],u:"m"}];
+function gQ2(st){const B=BEET[st-1];return{k:rand(B.k[0],B.k[1])}}
+function bQ2(box,a,st,api,id){const B=BEET[st-1],k=a.k,A=Math.round(k*k*B.m*B.m*100)/100,cell=Math.floor(420/B.N);
+ const t=st===3?`Der Fuchs fliest eine quadratische Terrasse mit ${A} m². Jede Fliese ist 0,5 m lang. Zieh die Terrasse auf und setze dann ringsherum eine Kante.`:`Der Fuchs steckt ein quadratisches Beet mit ${A} m² ab.${st===2?" Ein Kästchen ist hier 10 m lang.":" Ein Kästchen ist 1 m lang."} Zieh das Beet auf, dann setze den Zaun.`;
+ box.innerHTML=`<div class="sach">${t}${st===1?vl(t):""}</div><div class="stat"></div>`;let phase=1,seiten=0;
+ const F=quadFeld(box,{N:B.N,cell,start:2,fill:"#C8E6C9",stroke:"#81C784",lab:s=>de(s*B.m)+" m",flaeche:s=>de(Math.round(s*s*B.m*B.m*100)/100)+" m²",onChange:s=>{if(phase===1){box.querySelector(".stat").innerHTML=`Fläche: <b>${de(Math.round(s*s*B.m*B.m*100)/100)} m²</b> (Ziel: ${de(A)} m²)`;api.leer()}}});
+ box.insertAdjacentHTML("beforeend",`<button class="knopf voll fert">Beet passt</button>`);
+ const zaun=()=>{const P=F.P,L=F.get()*F.c,z=F.svg.querySelector(".zaun");const S=[[P,P,P+L,P],[P+L,P,P+L,P+L],[P+L,P+L,P,P+L],[P,P+L,P,P]];
+  z.innerHTML=S.map((s,i)=>`<line data-z="${i}" x1="${s[0]}" y1="${s[1]}" x2="${s[2]}" y2="${s[3]}" stroke="#bbb" stroke-width="14" stroke-dasharray="6 6" stroke-linecap="round" style="cursor:pointer"/>`).join("");
+  const sum=[];z.querySelectorAll("[data-z]").forEach(l=>l.addEventListener("click",ev=>{ev.stopPropagation();if(l.dataset.on)return;l.dataset.on=1;l.setAttribute("stroke","#795548");l.setAttribute("stroke-dasharray","2 6");sum.push(de(k*B.m));seiten++;
+   box.querySelector(".stat").innerHTML=`${st===3?"Kante":"Zaun"}: ${sum.join(" m + ")} m = <b>${de(Math.round(seiten*k*B.m*100)/100)} m</b>`;
+   if(seiten===4)api.ok(`Seitenlänge ${WZ(de(A))} m = ${de(k*B.m)} m, ${st===3?"Kante":"Zaun"} rundherum: 4 · ${de(k*B.m)} m = ${de(Math.round(4*k*B.m*100)/100)} m`)}));
+  box.querySelector(".stat").innerHTML=`Tippe die vier Seiten an, um den ${st===3?"Rand":"Zaun"} zu setzen.`};
+ const fert=()=>{if(phase!==1)return;if(F.get()===k){phase=2;F.aus();box.querySelector(".fert").remove();zaun()}else api.tip(F.get()<k?"Das Beet ist noch zu klein.":"Das Beet ist zu groß.")};
+ box.querySelector(".fert").onclick=fert;__T[id]=()=>{F.set(k);fert();F.svg.querySelectorAll("[data-z]").forEach(l=>l.dispatchEvent(new MouseEvent("click",{bubbles:true})))}}
+const w1u2=handsStation("w1u2","Ü2) Beet abstecken","alle",gQ2,bQ2);
+
+/* ---------- Woche 2, Ü1: Würfel bauen ---------- */
+function gW1(st){return{k:st===1?rand(2,5):st===2?rand(5,10):rand(2,9)}}
+function bW1(box,a,st,api,id){const k=a.k,dez=st===3,V=k**3;let s=1;
+ box.innerHTML=`<p class="aufg">${dez?`Eine würfelförmige Kiste soll <b>${de(V/1000)} m³</b> fassen. Baue sie aus kleinen Würfeln mit 0,1 m Kante (jeder hat 0,001 m³).`:`Der Fuchs hat <b>${V} kleine Würfel</b>. Baue daraus einen großen Würfel – ohne Rest!`}</p>
+ <div class="zwei"><div class="wbild"></div><div><div class="regler"><button class="knopf" data-d="-1">Kante kürzer</button><button class="knopf voll" data-d="1">Kante länger</button></div><div class="stat"></div><button class="knopf voll fert">Fertig – der Würfel geht auf</button></div></div>`;
+ const zeig=()=>{box.querySelector(".wbild").innerHTML=wuerfelSVG(s).replace(/a = [^<]*/,"a = "+(dez?de(s/10)+" m":s));const d=V-s**3;
+  box.querySelector(".stat").innerHTML=`${s} · ${s} · ${s} = <b>${s**3}</b> Würfelchen${dez?` = ${de(s**3/1000)} m³`:""}<br>${d>0?`<span class="cq">Noch ${d} übrig.</span>`:d<0?`<span class="cr">Es fehlen ${-d}.</span>`:`<span class="cw">Alle verbaut!</span>`}`;api.leer()};
+ box.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{s=Math.max(1,Math.min(10,s+ +b.dataset.d));zeig()});zeig();
+ const fert=()=>{if(s===k){box.querySelectorAll("[data-d]").forEach(b=>b.disabled=true);api.ok(dez?`Kante ${de(k/10)} m. Also ${WZ(de(V/1000),3)} = ${de(k/10)}`:`Kante ${k}. Also ${WZ(V,3)} = ${k}, denn ${k}³ = ${V}`)}else api.tip(s**3<V?"Da bleiben Würfel übrig – länger bauen.":"Dafür reichen die Würfel nicht.")};
+ box.querySelector(".fert").onclick=fert;__T[id]=()=>{s=k;zeig();fert()}}
+const w2u1=handsStation("w2u1","Ü1) Würfel bauen","alle",gW1,bW1);
+
+/* ---------- Woche 2, Ü2: Passt nicht ganz ---------- */
+function gW2(st){const[lo,hi]=st===1?[10,80]:st===2?[80,200]:[200,399];let n;do{n=rand(lo,hi)}while(Number.isInteger(Math.sqrt(n)));return{n}}
+function bW2(box,a,st,api,id){const n=a.n,A=Math.floor(Math.sqrt(n)),N=Math.min(20,A+3),cell=Math.floor(440/N);let lo=null,hi=null;
+ box.innerHTML=`<p class="aufg">Aus <b>${n} Fliesen</b> soll ein Quadrat werden. Das geht nicht genau! Finde das <b>größte Quadrat, das noch passt</b>, und das <b>kleinste, das zu groß ist</b>.</p><div class="stat"></div>`;
+ const F=quadFeld(box,{N,cell,start:2,tiles:n,lab:s=>s,onChange:s=>{const d=n-s*s;box.querySelector(".stat").innerHTML=`${s} · ${s} = <b>${s*s}</b> ${d>=0?`<span class="cq">– passt, ${d} Fliesen übrig</span>`:`<span class="cr">– zu groß, es fehlen ${-d} (rot gestrichelt)</span>`}`;api.leer()}});
+ box.insertAdjacentHTML("beforeend",`<div><button class="knopf voll bl">Größtes, das passt</button><button class="knopf voll bh">Kleinstes, das zu groß ist</button></div><div class="versl mrk"></div>`);
+ const zeig=()=>{box.querySelector(".mrk").innerHTML=(lo?`<span class="kl">passt: ${lo} · ${lo} = ${lo*lo}</span>`:"")+(hi?`<span class="gr">zu groß: ${hi} · ${hi} = ${hi*hi}</span>`:"");
+  if(lo&&hi){F.aus();api.ok(`${lo*lo} &lt; ${n} &lt; ${hi*hi}, also liegt ${WZ(n)} zwischen <b>${lo} und ${hi}</b>.`);box.insertAdjacentHTML("beforeend",linieSVG(lo,n,2))}};
+ const bl=()=>{const s=F.get();if(s===A){lo=s;zeig()}else api.tip(s*s>n?"Dieses Quadrat ist schon zu groß.":"Es passt, aber es geht noch größer.")};
+ const bh=()=>{const s=F.get();if(s===A+1){hi=s;zeig()}else api.tip(s*s<=n?"Dieses Quadrat passt noch – es ist nicht zu groß.":"Zu groß ja – aber es gibt ein kleineres, das auch schon zu groß ist.")};
+ box.querySelector(".bl").onclick=bl;box.querySelector(".bh").onclick=bh;__T[id]=()=>{F.set(A);bl();F.set(A+1);bh()}}
+const w2u2=handsStation("w2u2","Ü2) Passt nicht ganz","alle",gW2,bW2);
+
+/* ---------- Woche 2, Ü3: Mit der Lupe annähern ---------- */
+function gW3(st){const p=st===3?3:2;let n;do{n=rand(st===3?2:2,st===3?60:60)}while(nah(Math.pow(n,1/p),Math.round(Math.pow(n,1/p)),1e-9));return{n,p,step:st===1?.1:.01}}
+function bW3(box,a,st,api,id){const{n,p,step}=a,w=Math.pow(n,1/p),a0=Math.floor(w),ziel=Math.round(w/step)*step,dez=step===.1?1:2;let v=a0;
+ box.innerHTML=`<p class="aufg">${p===2?`Welche Seitenlänge hat ein Quadrat mit <b>${n} cm²</b>?`:`Welche Kante hat ein Würfel mit <b>${n} cm³</b>?`} Schieb die Seitenlänge, bis die ${p===2?"Fläche":"Zahl"} so nah wie möglich an ${n} ist – auf ${dez} Stelle${dez>1?"n":""} nach dem Komma.</p>
+ <div class="zwei"><div class="lbild"></div><div><input type="range" class="lr" min="${a0}" max="${a0+1}" step="${step}" value="${a0}" style="width:100%"><div class="lupe"></div><div class="stat"></div>
+ <div class="flbar"><span class="bz"></span><i></i><b class="zl"></b></div><button class="knopf voll fert">Näher geht es nicht</button></div></div>`;
+ const zeig=()=>{const L=Math.round(v*100)/100,vv=Math.round(L**p*1e6)/1e6;const sc=180/(a0+1);
+  box.querySelector(".lbild").innerHTML=p===2?`<svg viewBox="0 0 230 230" width="220"><rect x="20" y="${20+180-L*sc}" width="${L*sc}" height="${L*sc}" fill="#BBDEFB" stroke="#1565C0" stroke-width="2.5"/><text x="${20+L*sc/2}" y="222" text-anchor="middle" font-size="15" fill="#C2410C">${de(L)} cm</text></svg>`:wuerfelSVG(0).replace(/a = [^<]*/,"a = "+de(L)+" cm");
+  const t=(v-a0);box.querySelector(".lupe").innerHTML=`<svg viewBox="0 0 400 54" class="zg"><text x="6" y="14" font-size="12" fill="#666">🔍 Lupe</text><line x1="20" y1="30" x2="380" y2="30" stroke="#333" stroke-width="2"/>${Array.from({length:11},(_,i)=>`<line x1="${20+i*36}" y1="${i%5?24:20}" x2="${20+i*36}" y2="${i%5?36:40}" stroke="#333"/>${i%5===0?`<text x="${20+i*36}" y="52" font-size="12" text-anchor="middle">${de(a0+i/10)}</text>`:""}`).join("")}<polygon points="${20+t*360},30 ${14+t*360},16 ${26+t*360},16" fill="#C2410C"/></svg>`;
+  const d=vv-n;box.querySelector(".stat").innerHTML=`a = <b>${L.toFixed(dez).replace(".",",")}</b> → a${p===2?"²":"³"} = <b>${de(vv)}</b> &nbsp; ${Math.abs(d)<1e-9?"":d<0?`<span class="cq">zu klein</span>`:`<span class="cr">zu groß</span>`}`;
+  const mx=(a0+1)**p,lo0=a0**p,sk=x=>Math.max(0,Math.min(100,(x-lo0)/(mx-lo0)*100)),bz=box.querySelector(".bz");bz.style.width=sk(vv)+"%";bz.style.background=d<0?"#1565C0":"#C2410C";const i=box.querySelector(".flbar i");i.style.left=sk(n)+"%";box.querySelector(".zl").style.left=sk(n)+"%";box.querySelector(".zl").textContent="Ziel "+n;api.leer()};
+ const r=box.querySelector(".lr");r.oninput=()=>{v=+r.value;zeig()};zeig();
+ const fert=()=>{if(Math.abs(v-ziel)<step/2){r.disabled=true;api.ok(`Der Taschenrechner sagt ${WZ(n,p===3?3:0)} ≈ ${w.toFixed(6).replace(".",",")}… – gerundet ${ziel.toFixed(dez).replace(".",",")}. Genau so!`)}else{const a2=Math.round(v/step)*step;api.tip(`Probier die Nachbarn: Ist ${(a2+step).toFixed(dez).replace(".",",")} oder ${(a2-step).toFixed(dez).replace(".",",")} noch näher an ${n}?`)}};
+ box.querySelector(".fert").onclick=fert;__T[id]=()=>{v=ziel;r.value=ziel;zeig();fert()}}
+const w2u3=handsStation("w2u3","Ü3) Mit der Lupe annähern","alle",gW3,bW3);
+
+/* ---------- Woche 3, Ü1: Zahlkarten einsortieren ---------- */
+function gI1(st){const p=mix(zahlPool(st)),L=[];for(const z of p){if(!L.some(y=>y[0]===z[0]))L.push(z);if(L.length===5)break}return{L}}
+function mengeHTML(){return `<div class="menge m4" data-b="ℝ"><span class="ml">ℝ <small>reelle Zahlen</small></span><div class="minh"></div>
+  <div class="menge m3" data-b="ℚ"><span class="ml">ℚ <small>rationale Zahlen</small></span><div class="minh"></div>
+   <div class="menge m2" data-b="ℤ"><span class="ml">ℤ <small>ganze Zahlen</small></span><div class="minh"></div>
+    <div class="menge m1" data-b="ℕ"><span class="ml">ℕ <small>natürliche Zahlen</small></span><div class="minh"></div></div></div></div></div>`}
+function bI1(box,a,st,api,id){let rest=a.L.length;
+ box.innerHTML=`<p class="aufg">Zieh jede Karte in den <b>kleinsten</b> Zahlbereich, in den sie passt.</p><div class="kstapel">${a.L.map((z,i)=>`<span class="zkarte" data-i="${i}">${z[0]}</span>`).join("")}</div>${mengeHTML()}`;
+ const drop=(i,b,card)=>{const z=a.L[i];if(!b){return}if(b===z[1]){box.querySelector(`.menge[data-b="${b}"]>.minh`).insertAdjacentHTML("beforeend",`<span class="zk">${z[0]}</span>`);card.remove();rest--;api.leer();if(!rest)api.ok("Alle Karten sind richtig einsortiert.")}
+  else{wackel(card);api.tip(BER.indexOf(b)>BER.indexOf(z[1])?`${z[0]} passt da hinein – aber es gibt einen kleineren Bereich.`:`${z[0]} passt nicht in ${b}. Ist die Zahl negativ? Ein Bruch? Geht die Wurzel auf?`)}};
+ box.querySelectorAll(".zkarte").forEach(c=>ziehKarte(c,(x,y)=>{const m=document.elementsFromPoint(x,y).find(e=>e.classList&&e.classList.contains("menge"));drop(+c.dataset.i,m&&m.dataset.b,c)}));
+ __T[id]=()=>{box.querySelectorAll(".zkarte").forEach(c=>drop(+c.dataset.i,a.L[+c.dataset.i][1],c))}}
+const w3u1=handsStation("w3u1","Ü1) Zahlkarten einsortieren","alle",gI1,bI1);
+
+/* ---------- Woche 3, Ü2: Karten auf die Zahlengerade ---------- */
+function bI2(box,a,st,api,id){const it=a.items,vs=it.map(x=>x.v),lo=Math.floor(Math.min(...vs)*2)/2-.5,hi=Math.ceil(Math.max(...vs)*2)/2+.5,W=620,Y=70,X=v=>30+(v-lo)/(hi-lo)*(W-60),tol=(hi-lo)*.05;let rest=it.length;
+ let g=`<line x1="20" y1="${Y}" x2="${W-10}" y2="${Y}" stroke="#333" stroke-width="2.5"/><polygon points="${W-10},${Y} ${W-20},${Y-5} ${W-20},${Y+5}" fill="#333"/>`;
+ for(let t=Math.ceil(lo*10)/10;t<=hi+1e-9;t=Math.round((t+.1)*10)/10){const gz=Math.abs(t-Math.round(t))<1e-9,h=Math.abs(t*2-Math.round(t*2))<1e-9;g+=`<line x1="${X(t)}" y1="${Y-(gz?12:h?9:5)}" x2="${X(t)}" y2="${Y+(gz?12:h?9:5)}" stroke="#333"/>`+(h?`<text x="${X(t)}" y="${Y+30}" font-size="14" text-anchor="middle">${de(t)}</text>`:"")}
+ box.innerHTML=`<p class="aufg">Zieh jede Karte an ihren Platz auf der Zahlengeraden.</p><div class="kstapel">${it.map((z,i)=>`<span class="zkarte" data-i="${i}">${z.h}</span>`).join("")}</div>
+ <div class="zgwrap"><svg viewBox="0 0 ${W} 110" class="zg zgd">${g}<g class="pl"></g></svg></div>`;const svg=box.querySelector("svg"),fehl={};let ebene=[];
+ const setz=(i,card)=>{const x=X(it[i].v);let l=0;while(ebene.some(e=>e[1]===l&&Math.abs(e[0]-x)<54))l++;ebene.push([x,l]);const y=Y-22-l*26;
+  svg.querySelector(".pl").insertAdjacentHTML("beforeend",`<circle cx="${x}" cy="${Y}" r="6" fill="#2E7D32"/><line x1="${x}" y1="${y+10}" x2="${x}" y2="${Y-6}" stroke="#2E7D32" stroke-dasharray="3 2"/><foreignObject x="${x-30}" y="${y-14}" width="60" height="26"><div xmlns="http://www.w3.org/1999/xhtml" class="zgl gruen">${it[i].h}</div></foreignObject>`);
+  card.remove();rest--;api.leer();if(!rest)api.ok("Alle Zahlen sitzen an ihrem Platz.")};
+ const drop=(i,x,y,card)=>{const r=svg.getBoundingClientRect();if(y<r.top-30||y>r.bottom+30){return}const v=lo+((x-r.left)/r.width*W-30)/(W-60)*(hi-lo);
+  if(Math.abs(v-it[i].v)<=tol)setz(i,card);else{fehl[i]=(fehl[i]||0)+1;wackel(card);api.tip(fehl[i]>1?`${it[i].h} ≈ ${de(Math.round(it[i].v*100)/100)}`:`${it[i].h} liegt ${v<it[i].v?"weiter rechts":"weiter links"}. Rechne die Zahl ungefähr als Kommazahl aus.`)}};
+ box.querySelectorAll(".zkarte").forEach(c=>ziehKarte(c,(x,y)=>drop(+c.dataset.i,x,y,c)));
+ __T[id]=()=>{box.querySelectorAll(".zkarte").forEach(c=>setz(+c.dataset.i,c))}}
+const w3u2=handsStation("w3u2","Ü2) Karten auf die Zahlengerade","12",ordnenGen,bI2);
+
+/* ---------- Woche 3, Ü3: Geschickt rechnen mit Karten ---------- */
+const istGanz=v=>Math.abs(v-Math.round(v))<1e-9;
+function gI3(st){const t=st===1?pick(["wk","pr"]):st===2?pick(["dz","pr2"]):pick(["mix","pr3"]);
+ const W=k=>({t:WZ(k),v:Math.sqrt(k),w:k}),Z=v=>({t:de(v),v});
+ if(t==="wk"){const k=pick([2,3,5,7]),x=rand(11,49)/10;return{m:"sum",K:[W(k),Z(x),{...W(k),v:-Math.sqrt(k),t:WZ(k),neg:1}]}}
+ if(t==="pr"){const x=rand(13,99)/10;return{m:"prod",K:mix([Z(25),Z(x),Z(4)])}}
+ if(t==="dz"){const p=rand(1,9),q=rand(1,9),u=rand(2,6)+p/10,v=rand(1,5)+(10-p)/10,w=rand(2,6)+q/10,z=rand(1,4)+(10-q)/10;return{m:"sum",K:[Z(u),Z(w),Z(v),Z(z)]}}
+ if(t==="pr2"){const x=rand(13,99)/10;return{m:"prod",K:mix([Z(4),Z(x),Z(25),Z(2)]).concat([])}}
+ if(t==="mix"){const k=pick([2,3,5]),p=rand(1,9),u=rand(2,6)+p/10,v=rand(1,5)+(10-p)/10;return{m:"sum",K:[W(k),Z(u),{...W(k),v:-Math.sqrt(k),neg:1},Z(v)]}}
+ const x=rand(3,9);return{m:"prod",K:mix([Z(2),Z(25),Z(x),Z(5),Z(4)])}}
+function bI3(box,a,st,api,id){const K=a.K.map((c,i)=>({...c,id:i,neg:c.neg||(a.m==="sum"&&c.v<0)}));const log=[];const op=a.m==="sum"?"+":"·";
+ const txt=(c,i)=>a.m==="sum"?(i===0?(c.neg?"− ":""):(c.neg?"− ":"+ "))+c.t:(i===0?"":"· ")+c.t;
+ const partner=(x,y)=>a.m==="sum"?(Math.abs(x.v+y.v)<1e-9||(!istGanz(x.v)&&!istGanz(y.v)&&istGanz(x.v+y.v))):[10,100,1000].some(z=>nah(x.v*y.v,z,1e-9));
+ const hatPartner=()=>K.some((x,i)=>K.some((y,j)=>i<j&&partner(x,y)));
+ const zeig=()=>{box.innerHTML=`<p class="aufg">Zieh zwei Karten aufeinander, die gut zusammenpassen. Die Maschine rechnet sie dann zusammen. Finde die <b>Partner</b> zuerst!</p>
+  <div class="kreihe">${K.map((c,i)=>`<span class="rkarte ${c.neg?"neg":""}" data-i="${i}">${txt(c,i)}</span>`).join("")}</div><div class="rlog">${log.map(l=>`<div>${l}</div>`).join("")}</div>`;
+  box.querySelectorAll(".rkarte").forEach(c=>ziehKarte(c,(x,y)=>{const t=document.elementsFromPoint(x,y).find(e=>e.classList&&e.classList.contains("rkarte")&&e!==c);if(t)misch(+c.dataset.i,+t.dataset.i)}))};
+ const misch=(i,j)=>{if(i===j)return;const x=K[i],y=K[j];
+  if(!partner(x,y)&&hatPartner()){wackel(box.querySelector(`[data-i="${i}"]`));api.tip(a.m==="sum"?"Diese beiden geben keine runde Zahl. Such Karten, die zusammen 0 oder eine ganze Zahl ergeben.":"Diese beiden geben keine runde Zahl. Such Karten, die zusammen 10, 100 oder 1000 ergeben.");return}
+  const v=Math.round((a.m==="sum"?x.v+y.v:x.v*y.v)*1e9)/1e9;
+  log.push(a.m==="sum"?`${x.neg?"−":""}${x.t} ${y.neg?"−":"+"} ${y.t} = ${de(v)}`:`${x.t} · ${y.t} = ${de(v)}`);
+  const lo=Math.min(i,j);K.splice(Math.max(i,j),1);K.splice(lo,1);if(!(a.m==="sum"&&Math.abs(v)<1e-9))K.splice(lo,0,{t:de(Math.abs(v)),v,neg:v<0});
+  api.leer();if(K.length<=1){const e=K.length?K[0].v:0;zeig();api.ok(`Ergebnis: <b>${de(e)}</b>`);box.querySelectorAll(".rkarte").forEach(c=>c.dataset.aus=1);return}zeig()};
+ zeig();__T[id]=()=>{while(K.length>1){let p=null;K.forEach((x,i)=>K.forEach((y,j)=>{if(!p&&i<j&&partner(x,y))p=[i,j]}));misch(...(p||[0,1]))}}}
+const w3u3=handsStation("w3u3","Ü3) Geschickt rechnen mit Karten","alle",gI3,bI3);
 
 /* ---------- Wochen und Anzeige ---------- */
 const WOCHEN=["Quadratwurzeln","Kubikwurzeln und Abschätzen","Irrationale Zahlen"];
