@@ -556,17 +556,17 @@ const w1u1=handsStation("w1u1","Ü1) Quadrat legen","alle",gQ1,bQ1);
 const BEET=[{m:1,N:12,k:[3,10],u:"m"},{m:10,N:10,k:[2,9],u:"m"},{m:.5,N:14,k:[4,14],u:"m"}];
 function gQ2(st){const B=BEET[st-1];return{k:rand(B.k[0],B.k[1])}}
 function bQ2(box,a,st,api,id){const B=BEET[st-1],k=a.k,A=Math.round(k*k*B.m*B.m*100)/100,cell=Math.floor(420/B.N);
- const t=st===3?`Der Fuchs fliest eine quadratische Terrasse mit ${A} m². Jede Fliese ist 0,5 m lang. Zieh die Terrasse auf und setze dann ringsherum eine Kante.`:`Der Fuchs steckt ein quadratisches Beet mit ${A} m² ab.${st===2?" Ein Kästchen ist hier 10 m lang.":" Ein Kästchen ist 1 m lang."} Zieh das Beet auf, dann setze den Zaun.`;
+ const ding=st===3?"Terrasse":"Beet",t=st===3?`Der Fuchs fliest eine quadratische Terrasse mit ${de(A)} m². Jede Fliese ist 0,5 m lang. Zieh die Terrasse auf und setze dann ringsherum eine Kante.`:`Der Fuchs steckt ein quadratisches Beet mit ${de(A)} m² ab.${st===2?" Ein Kästchen ist hier 10 m lang.":" Ein Kästchen ist 1 m lang."} Zieh das Beet auf, dann setze den Zaun.`;
  box.innerHTML=`<div class="sach">${t}${st===1?vl(t):""}</div><div class="stat"></div>`;let phase=1,seiten=0;
  const F=quadFeld(box,{N:B.N,cell,start:2,fill:"#C8E6C9",stroke:"#81C784",lab:s=>de(s*B.m)+" m",flaeche:s=>de(Math.round(s*s*B.m*B.m*100)/100)+" m²",onChange:s=>{if(phase===1){box.querySelector(".stat").innerHTML=`Fläche: <b>${de(Math.round(s*s*B.m*B.m*100)/100)} m²</b> (Ziel: ${de(A)} m²)`;api.leer()}}});
- box.insertAdjacentHTML("beforeend",`<button class="knopf voll fert">Beet passt</button>`);
+ box.insertAdjacentHTML("beforeend",`<button class="knopf voll fert">${ding} passt</button>`);
  const zaun=()=>{const P=F.P,L=F.get()*F.c,z=F.svg.querySelector(".zaun");const S=[[P,P,P+L,P],[P+L,P,P+L,P+L],[P+L,P+L,P,P+L],[P,P+L,P,P]];
   z.innerHTML=S.map((s,i)=>`<line data-z="${i}" x1="${s[0]}" y1="${s[1]}" x2="${s[2]}" y2="${s[3]}" stroke="#bbb" stroke-width="14" stroke-dasharray="6 6" stroke-linecap="round" style="cursor:pointer"/>`).join("");
   const sum=[];z.querySelectorAll("[data-z]").forEach(l=>l.addEventListener("click",ev=>{ev.stopPropagation();if(l.dataset.on)return;l.dataset.on=1;l.setAttribute("stroke","#795548");l.setAttribute("stroke-dasharray","2 6");sum.push(de(k*B.m));seiten++;
    box.querySelector(".stat").innerHTML=`${st===3?"Kante":"Zaun"}: ${sum.join(" m + ")} m = <b>${de(Math.round(seiten*k*B.m*100)/100)} m</b>`;
    if(seiten===4)api.ok(`Seitenlänge ${WZ(de(A))} m = ${de(k*B.m)} m, ${st===3?"Kante":"Zaun"} rundherum: 4 · ${de(k*B.m)} m = ${de(Math.round(4*k*B.m*100)/100)} m`)}));
   box.querySelector(".stat").innerHTML=`Tippe die vier Seiten an, um den ${st===3?"Rand":"Zaun"} zu setzen.`};
- const fert=()=>{if(phase!==1)return;if(F.get()===k){phase=2;F.aus();box.querySelector(".fert").remove();zaun()}else api.tip(F.get()<k?"Das Beet ist noch zu klein.":"Das Beet ist zu groß.")};
+ const fert=()=>{if(phase!==1)return;if(F.get()===k){phase=2;F.aus();box.querySelector(".fert").remove();zaun()}else api.tip(F.get()<k?`${st===3?"Die":"Das"} ${ding} ist noch zu klein.`:`${st===3?"Die":"Das"} ${ding} ist zu groß.`)};
  box.querySelector(".fert").onclick=fert;__T[id]=()=>{F.set(k);fert();F.svg.querySelectorAll("[data-z]").forEach(l=>l.dispatchEvent(new MouseEvent("click",{bubbles:true})))}}
 const w1u2=handsStation("w1u2","Ü2) Beet abstecken","alle",gQ2,bQ2);
 
@@ -641,24 +641,36 @@ function bI2(box,a,st,api,id){const it=a.items,vs=it.map(x=>x.v),lo=Math.floor(M
 const w3u2=handsStation("w3u2","Ü2) Karten auf die Zahlengerade","12",ordnenGen,bI2);
 
 /* ---------- Woche 3, Ü3: Geschickt rechnen mit Karten ---------- */
+const ggT=(a,b)=>{while(b){[a,b]=[b,a%b]}return a};
 const istGanz=v=>Math.abs(v-Math.round(v))<1e-9;
-function gI3(st){const t=st===1?pick(["wk","pr"]):st===2?pick(["dz","pr2"]):pick(["mix","pr3"]);
- const W=k=>({t:WZ(k),v:Math.sqrt(k),w:k}),Z=v=>({t:de(v),v});
- if(t==="wk"){const k=pick([2,3,5,7]),x=rand(11,49)/10;return{m:"sum",K:[W(k),Z(x),{...W(k),v:-Math.sqrt(k),t:WZ(k),neg:1}]}}
- if(t==="pr"){const x=rand(13,99)/10;return{m:"prod",K:mix([Z(25),Z(x),Z(4)])}}
- if(t==="dz"){const p=rand(1,9),q=rand(1,9),u=rand(2,6)+p/10,v=rand(1,5)+(10-p)/10,w=rand(2,6)+q/10,z=rand(1,4)+(10-q)/10;return{m:"sum",K:[Z(u),Z(w),Z(v),Z(z)]}}
- if(t==="pr2"){const x=rand(13,99)/10;return{m:"prod",K:mix([Z(4),Z(x),Z(25),Z(2)]).concat([])}}
- if(t==="mix"){const k=pick([2,3,5]),p=rand(1,9),u=rand(2,6)+p/10,v=rand(1,5)+(10-p)/10;return{m:"sum",K:[W(k),Z(u),{...W(k),v:-Math.sqrt(k),neg:1},Z(v)]}}
- const x=rand(3,9);return{m:"prod",K:mix([Z(2),Z(25),Z(x),Z(5),Z(4)])}}
+function gI3(st){
+ const Z=(v,t)=>({t:t||de(Math.abs(v)),v}),wur=k=>({t:WZ(k),v:Math.sqrt(k)});
+ const SP={dz:()=>{const p=rand(1,9),a=rand(1,8)+p/10,b=rand(1,8)+(10-p)/10;return[Z(a),Z(Math.round(b*10)/10)]},
+  dz2:()=>{let p;do{p=rand(11,99)}while(p%10===0);return[Z(rand(1,6)+p/100),Z(Math.round((rand(1,6)+(100-p)/100)*100)/100)]},
+  fr:()=>{const n=pick([4,5,8,10]);let z;do{z=rand(1,n-1)}while(ggT(z,n)>1&&n!==10);return[Z(z/n,FR(z,n)),Z((n-z)/n,FR(n-z,n))]},
+  op:()=>{const x=pick([()=>wur(pick([2,3,5,7,10])),()=>Z(Math.PI,"π"),()=>Z(rand(12,98)/10),()=>Z(rand(3,40))])();return[x,{...x,v:-x.v}]},
+  neg:()=>{const p=rand(1,9);return[Z(-(rand(1,7)+p/10)),Z(-Math.round((rand(1,7)+(10-p)/10)*10)/10)]}};
+ const PP={leicht:[[25,4],[2,5],[20,5],[50,2]],schwer:[[125,8],[2.5,4],[0.5,2],[0.25,4],[0.2,5],[250,4],[1/3,3],[1/4,4]]};
+ const ZP=v=>v===1/3?Z(v,FR(1,3)):v===1/4?Z(v,FR(1,4)):Z(v);
+ const sumTyp=st===1?["dz","op"]:st===2?["dz","dz2","fr","op","neg"]:["dz2","fr","op","neg","dz"],prodPool=st===1?PP.leicht:PP.leicht.concat(PP.schwer);
+ const nP=st===1?1:2,nF=st===3?2:1;
+ for(let g=0;g<200;g++){const m=Math.random()<.5?"sum":"prod";let K=[];
+  if(m==="sum"){mix(sumTyp).slice(0,nP).forEach(t=>K.push(...SP[t]()));for(let f=0;f<nF;f++)K.push(Math.random()<.6?Z(rand(2,19)):Z(-rand(2,19)))}
+  else{const pp=mix(prodPool).slice(0,nP);if(pp.reduce((q,p)=>q*p[0]*p[1],1)>10000)continue;pp.forEach(p=>K.push(ZP(p[0]),ZP(p[1])));for(let f=0;f<1;f++)K.push(Z(st===1?rand(3,19):pick([3,7,11,13,17,19,23,1.3,3.7,4.9,6.1])))}
+  K=K.map(c=>({...c,neg:m==="sum"&&c.v<0}));
+  const part=(x,y)=>m==="sum"?(Math.abs(x.v+y.v)<1e-9||(!istGanz(x.v)&&!istGanz(y.v)&&istGanz(Math.round((x.v+y.v)*1e9)/1e9))):[1,10,100,1000].some(z=>nah(x.v*y.v,z,1e-9));
+  const deg=K.map((x,i)=>K.filter((y,j)=>i!==j&&part(x,y)).length);
+  if(deg.filter(d=>d===1).length===2*nP&&deg.filter(d=>d===0).length===(m==="prod"?1:nF)){if(m==="sum"&&!K[0].neg||m==="prod"){K=mix(K);if(m==="sum"&&K[0].neg&&Math.random()<.7){const i=K.findIndex(c=>!c.neg);if(i>0)[K[0],K[i]]=[K[i],K[0]]}return{m,K}}}}
+ return{m:"prod",K:mix([Z(25),Z(3.8),Z(4)])}}
 function bI3(box,a,st,api,id){const K=a.K.map((c,i)=>({...c,id:i,neg:c.neg||(a.m==="sum"&&c.v<0)}));const log=[];const op=a.m==="sum"?"+":"·";
  const txt=(c,i)=>a.m==="sum"?(i===0?(c.neg?"− ":""):(c.neg?"− ":"+ "))+c.t:(i===0?"":"· ")+c.t;
- const partner=(x,y)=>a.m==="sum"?(Math.abs(x.v+y.v)<1e-9||(!istGanz(x.v)&&!istGanz(y.v)&&istGanz(x.v+y.v))):[10,100,1000].some(z=>nah(x.v*y.v,z,1e-9));
+ const partner=(x,y)=>a.m==="sum"?(Math.abs(x.v+y.v)<1e-9||(!istGanz(x.v)&&!istGanz(y.v)&&istGanz(x.v+y.v))):[1,10,100,1000].some(z=>nah(x.v*y.v,z,1e-9));
  const hatPartner=()=>K.some((x,i)=>K.some((y,j)=>i<j&&partner(x,y)));
  const zeig=()=>{box.innerHTML=`<p class="aufg">Zieh zwei Karten aufeinander, die gut zusammenpassen. Die Maschine rechnet sie dann zusammen. Finde die <b>Partner</b> zuerst!</p>
   <div class="kreihe">${K.map((c,i)=>`<span class="rkarte ${c.neg?"neg":""}" data-i="${i}">${txt(c,i)}</span>`).join("")}</div><div class="rlog">${log.map(l=>`<div>${l}</div>`).join("")}</div>`;
   box.querySelectorAll(".rkarte").forEach(c=>ziehKarte(c,(x,y)=>{const t=document.elementsFromPoint(x,y).find(e=>e.classList&&e.classList.contains("rkarte")&&e!==c);if(t)misch(+c.dataset.i,+t.dataset.i)}))};
  const misch=(i,j)=>{if(i===j)return;const x=K[i],y=K[j];
-  if(!partner(x,y)&&hatPartner()){wackel(box.querySelector(`[data-i="${i}"]`));api.tip(a.m==="sum"?"Diese beiden geben keine runde Zahl. Such Karten, die zusammen 0 oder eine ganze Zahl ergeben.":"Diese beiden geben keine runde Zahl. Such Karten, die zusammen 10, 100 oder 1000 ergeben.");return}
+  if(!partner(x,y)&&hatPartner()){wackel(box.querySelector(`[data-i="${i}"]`));api.tip(a.m==="sum"?"Diese beiden geben keine runde Zahl. Such Karten, die zusammen 0 oder eine ganze Zahl ergeben.":"Diese beiden geben keine runde Zahl. Such Karten, die zusammen 1, 10, 100 oder 1000 ergeben.");return}
   const v=Math.round((a.m==="sum"?x.v+y.v:x.v*y.v)*1e9)/1e9;
   log.push(a.m==="sum"?`${x.neg?"−":""}${x.t} ${y.neg?"−":"+"} ${y.t} = ${de(v)}`:`${x.t} · ${y.t} = ${de(v)}`);
   const lo=Math.min(i,j);K.splice(Math.max(i,j),1);K.splice(lo,1);if(!(a.m==="sum"&&Math.abs(v)<1e-9))K.splice(lo,0,{t:de(Math.abs(v)),v,neg:v<0});
