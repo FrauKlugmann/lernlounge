@@ -203,6 +203,7 @@ footer{text-align:right;font-size:.85rem;color:#444;padding:10px 16px}
 .vbox{margin:6px 0}
 select{font:inherit;font-size:1.05rem;padding:5px;border:2px solid var(--t);border-radius:8px;max-width:100%}
 .ov{text-decoration:overline;text-decoration-thickness:2px}.zwb{position:absolute;transform:translateX(-50%);background:#6A1B9A;color:#fff;border-radius:8px;padding:1px 6px;font-size:.95rem;white-space:nowrap}.zwb .frc>span:first-child{border-color:#fff}
+.venn .vz{cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 </style>
 </head>
 <body>
@@ -482,11 +483,11 @@ function vennSVG(om,fa,fb,op,klick,setz){
  const P={A:[c1-48,cy],AB:[(c1+c2)/2,cy],B:[c2+48,cy],O:[W-45,H-34]};
  let fill="";if(sh){const grid=[];for(let x=4;x<W;x+=6)for(let y=4;y<H;y+=6){const ina=(x-c1)**2+(y-cy)**2<R*R,inb=(x-c2)**2+(y-cy)**2<R*R;if(sh(ina,inb))grid.push(`M${x-3} ${y-3}h6v6h-6z`)}fill=`<path d="${grid.join("")}" fill="#FFD54F" opacity=".55"/>`}
  let txt="";Object.keys(pos).forEach(k=>{const n=pos[k].length;pos[k].forEach((x,i)=>{const [px,py]=P[k];const cols=k==="O"?3:2;const dx=((i%cols)-(Math.min(n,cols)-1)/2)*26,dy=(Math.floor(i/cols)-(Math.ceil(n/cols)-1)/2)*26;
-  txt+=`<text x="${px+dx}" y="${py+dy+6}" text-anchor="middle" font-size="19">${x}</text>`})});
+  txt+=`<text x="${px+dx}" y="${py+dy+6}" text-anchor="middle" font-size="19"${klick?` data-zahl="${x}" class="vz"`:""}>${x}</text>`})});
  const zonen=klick?`<rect data-z="O" x="2" y="2" width="${W-4}" height="${H-4}" fill="transparent"/><circle data-z="A" cx="${c1}" cy="${cy}" r="${R}" fill="transparent"/><circle data-z="B" cx="${c2}" cy="${cy}" r="${R}" fill="transparent"/><path data-z="AB" d="M${(c1+c2)/2} ${cy-Math.sqrt(R*R-((c2-c1)/2)**2)} A${R} ${R} 0 0 1 ${(c1+c2)/2} ${cy+Math.sqrt(R*R-((c2-c1)/2)**2)} A${R} ${R} 0 0 1 ${(c1+c2)/2} ${cy-Math.sqrt(R*R-((c2-c1)/2)**2)}Z" fill="transparent"/>`:"";
  return `<svg class="venn" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${fill}<rect x="2" y="2" width="${W-4}" height="${H-4}" fill="none" stroke="#111" stroke-width="2"/><text x="14" y="28" font-size="20">Ω</text>
   <circle cx="${c1}" cy="${cy}" r="${R}" fill="none" stroke="#1565C0" stroke-width="3"/><circle cx="${c2}" cy="${cy}" r="${R}" fill="none" stroke="#C2410C" stroke-width="3"/>
-  <text x="${c1-R+8}" y="${cy-R+14}" font-size="21" fill="#1565C0">A</text><text x="${c2+R-22}" y="${cy-R+14}" font-size="21" fill="#C2410C">B</text>${txt}${zonen}</svg>`}
+  <text x="${c1-R+8}" y="${cy-R+14}" font-size="21" fill="#1565C0">A</text><text x="${c2+R-22}" y="${cy-R+14}" font-size="21" fill="#C2410C">B</text>${klick?zonen+txt:txt}</svg>`}
 const menge=a=>a.length?`{${a.join("; ")}}`:"{ }";
 function w4e1(){const el=$("#w4e1");const om=Array.from({length:E4.om},(_,i)=>i+1);const fa=EIG[E4.a][1],fb=EIG[E4.b][1];
  const f=OPS[E4.op][2];const m=om.filter(x=>f(fa(x),fb(x)));
@@ -515,7 +516,7 @@ function w4u1(){const el=$("#w4u1");const S=station("w4u1",S=>{S.a=w4aufg(S.st);
  const unten=om.filter(x=>!a.setz[x]);
  el.innerHTML=boxH("1) Venn-Diagramm füllen und abzählen",S.fertig?fertigBox():`${sterneHTML(S.st,"u4")}<div class="stand">Beispiel ${S.nr} von ${ZAHL}</div>
   <div class="aufg">${a.n===6?"Ein Würfel wird geworfen.":`Ein Glücksrad mit ${a.n} gleich großen Feldern wird gedreht.`} Ω = ${menge(om)}<br><b class="cq">A :=</b> „${EIG[a.a][0]}“   <b class="cz">B :=</b> „${EIG[a.b][0]}“</div>
-  ${S.schritt===1?`<div class="hinw">Schritt 1: Tippe eine Zahl an und dann den Bereich im Venn-Diagramm, in den sie gehört.</div>
+  ${S.schritt===1?`<div class="hinw">Schritt 1: Tippe eine Zahl an und dann den Bereich im Venn-Diagramm, in den sie gehört. Falsch einsortiert? Doppelt auf die Zahl tippen, dann springt sie wieder nach oben.</div>
    <div class="chips">${unten.map(x=>`<button class="zchip${S.mark===x?" on":""}" data-x="${x}">${x}</button>`).join("")||"<i>Alle Zahlen liegen im Diagramm.</i>"}</div>
    <div class="vbox">${vennSVG(om,fa,fb,null,true,a.setz)}</div>
    <button class="knopf voll" id="u4c" ${unten.length?"disabled":""}>Prüfen</button><button class="knopf" id="u4z">Neu sortieren</button>`
@@ -528,6 +529,12 @@ function w4u1(){const el=$("#w4u1");const S=station("w4u1",S=>{S.a=w4aufg(S.st);
   el.querySelectorAll("[data-z]").forEach(z=>z.addEventListener("click",ev=>{ev.stopPropagation();if(S.mark==null)return;a.setz[S.mark]=z.dataset.z;S.mark=null;S.chk=false;w4u1()}));
   // Klick-Priorität: Überlappung > Kreis > Rechteck (SVG-Reihenfolge erledigt das)
   if(S.chk===false&&Object.keys(a.setz).length===om.length&&!om.every(x=>a.setz[x]===reg(x))){}
+  let letzt={x:null,t:0};
+  const zurueck=x=>{delete a.setz[x];S.mark=null;S.chk=false;w4u1()};
+  el.querySelectorAll("[data-zahl]").forEach(z=>{const x=+z.dataset.zahl;
+   z.addEventListener("pointerup",ev=>{ev.stopPropagation();if(S.mark!=null&&a.setz[x]){a.setz[S.mark]=a.setz[x];S.mark=null;S.chk=false;w4u1();return}const jetzt=Date.now();if(letzt.x===x&&jetzt-letzt.t<450){zurueck(x)}else letzt={x,t:jetzt}});
+   z.addEventListener("click",ev=>ev.stopPropagation());
+   z.addEventListener("dblclick",ev=>{ev.stopPropagation();if(a.setz[x])zurueck(x)})});
   $("#u4z").onclick=()=>{a.setz={};S.chk=false;w4u1()};
   if(S.chk)el.querySelectorAll(".venn text").forEach(t=>{const x=+t.textContent;if(x&&a.setz[x]&&a.setz[x]!==reg(x))t.setAttribute("fill","#C62828")});
  }else{el.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{const x=+b.dataset.s;a.sel.has(x)?a.sel.delete(x):a.sel.add(x);S.chk=false;w4u1()});
