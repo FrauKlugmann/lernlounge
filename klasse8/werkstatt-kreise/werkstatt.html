@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Die Kreis-Werkstatt zum Abrollen</title>
+<meta name="claude:search" content="Werkstatt Kreise Klasse 8: Radius und π mit Regler und Wertetabelle, Rad abrollen, Tortenstücke zum Rechteck legen, Figuren aus Rechteck und Kreisteilen bauen. Entdecken und Üben mit Sternen.">
+<style>
+:root{--t:#0E9C94;--td:#0A6F69;--tl:#E3F6F4;--r:#C62828;--d:#1565C0;--u:#C2410C;--w:#2E7D32}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#fff;color:#111}
+header{background:var(--t);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font-size:1.5rem;flex:1}
+.lounge{color:#fff;text-decoration:none;border:2px solid #fff;border-radius:10px;padding:6px 12px;font-weight:bold}
+.lhbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 16px;border-bottom:1px solid #cfe9e6;font-weight:bold;color:var(--td)}
+.lhbar button,.wochen button,.reiter button,.knopf,.sterne button{font:inherit;font-weight:bold;cursor:pointer;border:2px solid var(--t);background:#fff;color:var(--td)}
+.lhbar button{padding:6px 14px;border-radius:999px}.lhbar button.on,.wochen button.on,.reiter button.on,.sterne button.on,.knopf.voll{background:var(--t);color:#fff}
+.lhbar .hin{font-weight:normal;color:#555;font-size:.9rem}
+.wochen{display:flex;gap:6px;padding:10px 16px;flex-wrap:wrap;background:var(--tl)}
+.wochen button{padding:8px 12px;border-radius:10px}
+.reiter{display:flex;gap:6px;padding:12px 16px 0}
+.reiter button{padding:9px 18px;border-bottom:none;border-radius:10px 10px 0 0}
+main{border-top:3px solid var(--t);padding:14px 16px 30px;max-width:1080px;margin:0 auto}
+.box{border:2px solid var(--t);border-radius:12px;margin:0 0 16px;overflow:hidden}
+.box h2{margin:0;background:var(--tl);font-size:1.1rem;padding:8px 12px;color:var(--td);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.box h2 .lhs{margin-left:auto;background:#fff;border-radius:999px;padding:3px 12px;font-size:.85rem;border:1.5px solid var(--t)}
+.inner{padding:12px}
+.zwei{display:grid;grid-template-columns:minmax(300px,480px) 1fr;gap:18px;align-items:start}
+@media(max-width:900px){.zwei{grid-template-columns:1fr}}
+.knopf{padding:8px 14px;border-radius:9px;margin:3px}.knopf:disabled{opacity:.4;cursor:default}
+.regler{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:1.15rem;margin:6px 0}
+.regler b{min-width:3.5em;display:inline-block}
+input[type=range]{width:200px;accent-color:var(--t)}
+.cr{color:var(--r)}.cd{color:var(--d)}.cu{color:var(--u)}.cw{color:var(--w)}
+.fuchs{display:flex;gap:10px;align-items:flex-start;background:#FFF8E6;border:1.5px solid #E9B72B;border-radius:10px;padding:8px 12px;margin:10px 0}
+.fuchs .f{font-size:2rem;line-height:1}
+.falle{border:2px dashed #C62828;border-radius:10px;padding:8px 12px;margin:10px 0;color:#7f1d1d;background:#fff6f6}
+svg text{font-family:Arial;font-weight:bold}
+.flaeche{width:100%;height:auto;border:1.5px solid #cfe9e6;border-radius:12px;background:#fff;display:block;touch-action:none}
+.wtab{border-collapse:collapse;font-size:1.15rem;margin:8px 0}.wtab th,.wtab td{border:1.5px solid #000;padding:5px 10px;text-align:center;min-width:64px}.wtab th{background:#ddd;white-space:nowrap}
+.erg{font-size:1.2rem;font-weight:bold;background:#F2FBFA;border:2px solid var(--t);border-radius:10px;padding:8px 12px;margin:8px 0;line-height:1.8}
+.sterne{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;align-items:center}.sterne button{padding:7px 14px;border-radius:9px}
+.sthin{color:#666;font-size:.85rem}
+.aufg{font-size:1.2rem;margin:10px 0;line-height:1.6}
+.ein{font:inherit;font-size:1.2rem;font-weight:bold;padding:6px 10px;border:2px solid var(--t);border-radius:9px;width:7em;text-align:center}
+.fb{margin-top:8px;padding:8px 12px;border-radius:9px;font-weight:bold}.fb.ok{background:#E6F4EA;color:var(--w)}.fb.no{background:#FDECEA;color:#C62828}.fb.tip{background:#FFF8E6;color:#7a5200}
+.stand{font-weight:bold;color:var(--td);margin:4px 0}
+.teile{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.teile button{font:inherit;font-weight:bold;padding:7px 12px;border-radius:9px;border:2px solid var(--t);background:#fff;color:var(--td);cursor:pointer}.teile button.on{background:var(--td);color:#fff}
+.stueck{transition:transform 1.4s ease-in-out;transform-box:view-box;transform-origin:0 0}
+footer{text-align:right;font-size:.85rem;color:#444;padding:10px 16px}
+@media print{header,.lhbar,.wochen,.reiter{display:none}}
+</style>
+</head>
+<body>
+<header><h1>Die Kreis-Werkstatt zum Abrollen</h1><a class="lounge" href="../index.html">← Lern-Lounge</a></header>
+<div class="lhbar">Mein Lernhaus:
+ <button data-lh="1">LH 1</button><button data-lh="2">LH 2</button><button data-lh="3">LH 3</button><button data-lh="0">Alle zeigen</button>
+ <span class="hin" id="lhhin"></span></div>
+<nav class="wochen" id="wochen"></nav>
+<nav class="reiter"><button class="on" data-r="ent">Entdecken</button><button data-r="ueb">Üben</button></nav>
+<main id="main"></main>
+<footer>Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</footer>
+<script>(()=>{
+const $=s=>document.querySelector(s), PI=Math.PI;
+const rand=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const de=(x,n)=>(n==null?String(Math.round(x*1e6)/1e6):x.toFixed(n)).replace(".",",");
+const fx=t=>`<div class="fuchs"><span class="f">🦊</span><div>${t}</div></div>`;
+const lies=t=>{t=String(t).trim().replace(/\s/g,"").replace(",",".").replace(/[a-zA-Z²€]+$/,"");return t===""?NaN:+t};
+const WOCHEN=[["Woche 1","r, d und π"],["Woche 2","Rad abrollen"],["Woche 3","Tortenstücke"],["Woche 4","Figuren bauen"]];
+let W=1,R="ent",LH=0;
+try{LH=+(localStorage.getItem("werkstatt-kreise-lh")||0)}catch(e){}
+const m=location.hash.match(/woche([1-4])/);if(m)W=+m[1];
+const maxStern=()=>LH===3?1:LH===2?2:3;
+const SCH={alle:"Für alle","12":"Für LH 1 und LH 2","1":"Nur für LH 1"};
+const sichtbar=r=>LH===0||r==="alle"||(r==="12"&&LH<=2)||(r==="1"&&LH===1);
+const box=(t,inner,req)=>sichtbar(req)?`<div class="box"><h2>${t} <span class="lhs">${SCH[req]}</span></h2><div class="inner">${inner}</div></div>`:"";
+function lhBar(){document.querySelectorAll(".lhbar button").forEach(b=>b.classList.toggle("on",+b.dataset.lh===LH));
+ $("#lhhin").textContent=LH===3?"Für dich reichen die Aufgaben mit ★.":LH===2?"Für dich: Aufgaben mit ★ und ★★.":LH===1?"Für dich: Aufgaben mit ★, ★★ und ★★★.":"Tippe auf dein Lernhaus, dann stellt sich die Werkstatt auf dich ein."}
+document.querySelectorAll(".lhbar button").forEach(b=>b.onclick=()=>{LH=+b.dataset.lh;try{localStorage.setItem("werkstatt-kreise-lh",LH)}catch(e){};lhBar();zeige()});
+$("#wochen").innerHTML=WOCHEN.map((w,i)=>`<button data-w="${i+1}">${w[0]}: ${w[1]}</button>`).join("");
+document.querySelectorAll("#wochen button").forEach(b=>b.onclick=()=>{W=+b.dataset.w;history.replaceState(null,"","#woche"+W);zeige()});
+document.querySelectorAll(".reiter button").forEach(b=>b.onclick=()=>{R=b.dataset.r;zeige()});
+window.addEventListener("hashchange",()=>{const m=location.hash.match(/woche([1-4])/);if(m){W=+m[1];zeige()}});
+
+/* ================= WOCHE 1: r, d, π ================= */
+let w1={r:3,mess:[]};
+function w1ent(){
+ return box("1 · Stell den Radius ein",`<div class="zwei"><div><svg id="w1svg" class="flaeche" viewBox="0 0 460 330"></svg></div><div>
+  <div class="regler">Radius r: <input type="range" id="w1r" min="1" max="6" step="0.5" value="${w1.r}"> <b class="cr" id="w1rv"></b></div>
+  <div class="erg" id="w1erg"></div>
+  <button class="knopf voll" id="w1add">In die Tabelle übernehmen</button> <button class="knopf" id="w1leer">Tabelle leeren</button>
+  ${fx("Der orange Faden ist der abgewickelte Umfang. Wie oft passt der blaue Durchmesser hinein?")}</div></div>`,"alle")+
+ box("2 · Die Wertetabelle",`<div style="overflow-x:auto"><table class="wtab" id="w1tab"></table></div><div id="w1info"></div>`,"alle")+
+ box("3 · Der Graph",`<svg id="w1g" class="flaeche" viewBox="0 0 520 330" style="max-width:560px"></svg><button class="knopf" id="w1ger">Ursprungsgerade zeigen</button><div id="w1gi"></div>`,"alle")}
+function w1mal(){const r=w1.r,s=19,cx=160,cy=140,u=2*PI*r,d=2*r;
+ $("#w1rv").textContent=de(r)+" cm";
+ const fl=Math.min(u*s,420);
+ $("#w1svg").innerHTML=`<circle cx="${cx}" cy="${cy}" r="${r*s}" fill="#E3F6F4" stroke="#C2410C" stroke-width="4"/>
+ <line x1="${cx-r*s}" y1="${cy}" x2="${cx+r*s}" y2="${cy}" stroke="#1565C0" stroke-width="4"/>
+ <line x1="${cx}" y1="${cy}" x2="${cx+r*s*Math.cos(-.9)}" y2="${cy+r*s*Math.sin(-.9)}" stroke="#C62828" stroke-width="4"/><circle cx="${cx}" cy="${cy}" r="4"/>
+ <text x="${cx+6}" y="${cy+20}" font-size="15">M</text><text x="${cx+r*s*.3}" y="${cy-r*s*.45}" font-size="16" fill="#C62828">r</text><text x="${cx-r*s+8}" y="${cy-6}" font-size="16" fill="#1565C0">d</text>
+ <g transform="translate(20,${318})"><line x1="0" y1="0" x2="${u*s*420/Math.max(u*s,420)}" y2="0" stroke="#C2410C" stroke-width="6"/>
+ ${[0,1,2,3].map(i=>{const x=i*d*s*420/Math.max(u*s,420),w=d*s*420/Math.max(u*s,420);return x<420?`<line x1="${x}" y1="-12" x2="${Math.min(x+w,430)}" y2="-12" stroke="${i%2?"#64B5F6":"#1565C0"}" stroke-width="6"/>`:""}).join("")}
+ <text x="440" y="-20" font-size="13" fill="#1565C0" text-anchor="end">d passt gut 3-mal hinein</text></g>`;
+ $("#w1erg").innerHTML=`<span class="cr">r = ${de(r)} cm</span> → <span class="cd">d = ${de(d)} cm</span><br><span class="cu">u ≈ ${de(u,1)} cm</span> (gemessen am Faden)`;
+}
+function w1tab(){const M=w1.mess;
+ $("#w1tab").innerHTML=`<tr><th class="cd">d in cm</th>${M.map(x=>`<td>${de(x.d)}</td>`).join("")||"<td>–</td>"}</tr><tr><th class="cu">u in cm</th>${M.map(x=>`<td>${de(x.u,1)}</td>`).join("")||"<td>–</td>"}</tr><tr><th>u : d</th>${M.map(x=>`<td><b>${de(x.u/x.d,2)}</b></td>`).join("")||"<td>–</td>"}</tr>`;
+ $("#w1info").innerHTML=M.length>=3?fx("Alle Quotienten sind etwa <b>3,14</b>. Also sind u und d <b>proportional</b>. Der Proportionalitätsfaktor heißt <b>π</b>: u = π · d"):`<p class="sthin">Übernimm mindestens drei verschiedene Kreise in die Tabelle.</p>`;
+ w1graph()}
+let w1ger=false;
+function w1graph(){const ox=50,oy=290,sx=36,sy=11.5;let g=`<line x1="${ox}" y1="${oy}" x2="510" y2="${oy}" stroke="#000" stroke-width="2"/><line x1="${ox}" y1="${oy}" x2="${ox}" y2="10" stroke="#000" stroke-width="2"/>`;
+ for(let i=1;i<=12;i++)g+=`<line x1="${ox+i*sx}" y1="${oy}" x2="${ox+i*sx}" y2="${oy+5}" stroke="#000"/>${i%2?"":`<text x="${ox+i*sx}" y="${oy+20}" font-size="12" text-anchor="middle">${i}</text>`}`;
+ for(let i=5;i<=40;i+=5)g+=`<line x1="${ox-5}" y1="${oy-i*sy*.6}" x2="${ox}" y2="${oy-i*sy*.6}" stroke="#000"/><text x="${ox-8}" y="${oy-i*sy*.6+4}" font-size="12" text-anchor="end">${i}</text>`;
+ g+=`<text x="505" y="${oy-8}" font-size="14" fill="#1565C0" text-anchor="end">d in cm</text><text x="${ox+6}" y="22" font-size="14" fill="#C2410C">u in cm</text>`;
+ if(w1ger)g+=`<line x1="${ox}" y1="${oy}" x2="${ox+12*sx}" y2="${oy-12*PI*sy*.6}" stroke="#0E9C94" stroke-width="3"/><text x="${ox+9*sx}" y="${oy-12*PI*sy*.6+70}" font-size="15" fill="#0A6F69">u = π · d</text>`;
+ g+=w1.mess.map(x=>`<circle cx="${ox+x.d*sx}" cy="${oy-x.u*sy*.6}" r="6" fill="#C2410C"/>`).join("");
+ $("#w1g").innerHTML=g;$("#w1gi").innerHTML=w1ger?fx("Alle Punkte liegen auf einer <b>Ursprungsgeraden</b> – wie bei jeder proportionalen Zuordnung."):""}
+function w1bind(){$("#w1r").oninput=e=>{w1.r=+e.target.value;w1mal()};
+ $("#w1add").onclick=()=>{if(!w1.mess.some(x=>x.d===2*w1.r)&&w1.mess.length<7){w1.mess.push({d:2*w1.r,u:Math.round(2*PI*w1.r*10)/10});w1.mess.sort((a,b)=>a.d-b.d)}w1tab()};
+ $("#w1leer").onclick=()=>{w1.mess=[];w1tab()};$("#w1ger").onclick=()=>{w1ger=!w1ger;w1graph()};w1mal();w1tab()}
+
+/* ================= WOCHE 2: Rad abrollen ================= */
+let w2={d:2,n:1,lauf:false};
+function w2ent(){return box("1 · Lass das Rad abrollen",`<svg id="w2svg" class="flaeche" viewBox="0 0 900 280"></svg>
+ <div class="regler">Durchmesser d: <input type="range" id="w2d" min="1" max="3" step="0.25" value="${w2.d}"> <b class="cd" id="w2dv"></b>
+ Umdrehungen: <input type="range" id="w2n" min="1" max="3" step="1" value="${w2.n}" style="width:110px"> <b id="w2nv"></b></div>
+ <button class="knopf voll" id="w2go">▶ Abrollen</button> <button class="knopf" id="w2zur">↺ Zurück</button>
+ <div class="erg" id="w2erg"></div>${fx("Bei einer Umdrehung rollt das Rad genau seinen <b>Umfang</b> ab. Die Spur ist gut 3-mal so lang wie der Durchmesser.")}`,"alle")+
+ box("2 · Warum u = 2 · π · r?",`<div class="erg">u = π · d &nbsp;und&nbsp; d = 2 · r &nbsp;→&nbsp; u = π · 2 · r = 2 · π · r</div>${fx("Wer r kennt, verdoppelt zuerst: Der Durchmesser ist zweimal der Radius.")}`,"12")}
+function w2mal(t){const s=40,d=w2.d,r=d/2,x0=30,y0=220,dist=t*PI*d*s,cx=x0+r*s+dist,ang=dist/(r*s);
+ const sp=Math.min(dist,860-x0);
+ $("#w2svg").innerHTML=`<line x1="10" y1="${y0}" x2="890" y2="${y0}" stroke="#555" stroke-width="3"/>
+ <line x1="${x0+r*s}" y1="${y0+6}" x2="${x0+r*s+sp}" y2="${y0+6}" stroke="#C2410C" stroke-width="8"/>
+ ${[...Array(Math.floor(t*PI+0.001)+1)].map((_,i)=>{const a=x0+r*s+i*d*s,b=Math.min(a+d*s,x0+r*s+sp);return b>a?`<line x1="${a}" y1="${y0+20}" x2="${b}" y2="${y0+20}" stroke="${i%2?"#64B5F6":"#1565C0"}" stroke-width="7"/>`:""}).join("")}
+ <g transform="translate(${cx},${y0-r*s}) rotate(${ang*180/PI})"><circle r="${r*s}" fill="#E3F6F4" stroke="#333" stroke-width="5"/>
+ ${[0,60,120].map(a=>`<line x1="${-r*s*Math.cos(a*PI/180)}" y1="${-r*s*Math.sin(a*PI/180)}" x2="${r*s*Math.cos(a*PI/180)}" y2="${r*s*Math.sin(a*PI/180)}" stroke="#999" stroke-width="2"/>`).join("")}
+ <line x1="0" y1="0" x2="0" y2="${r*s}" stroke="#C62828" stroke-width="4"/><circle cx="0" cy="${r*s}" r="7" fill="#C62828"/><circle r="5"/></g>
+ <text x="${x0+r*s}" y="${y0+44}" font-size="14" fill="#1565C0">blau: d, d, d, …</text>`;
+ $("#w2dv").textContent=de(d)+" m";$("#w2nv").textContent=w2.n;
+ $("#w2erg").innerHTML=`<span class="cd">d = ${de(d)} m</span> → <span class="cu">u = π · ${de(d)} m ≈ ${de(PI*d,2)} m</span>`+(t>=w2.n-1e-6?`<br>Spur nach ${w2.n} Umdrehung${w2.n>1?"en":""}: ${w2.n} · ${de(PI*d,2)} m ≈ <b class="cu">${de(w2.n*PI*d,2)} m</b>`:"")}
+function w2bind(){w2mal(0);$("#w2d").oninput=e=>{w2.d=+e.target.value;w2mal(0)};$("#w2n").oninput=e=>{w2.n=+e.target.value;w2mal(0)};$("#w2zur").onclick=()=>w2mal(0);
+ $("#w2go").onclick=()=>{if(w2.lauf)return;w2.lauf=true;const T=1800*w2.n,t0=performance.now();const f=now=>{const p=Math.min(1,(now-t0)/T);w2mal(p*w2.n);if(p<1&&document.getElementById("w2svg"))requestAnimationFrame(f);else w2.lauf=false};requestAnimationFrame(f)}}
+
+/* ================= WOCHE 3: Tortenstücke ================= */
+let w3={n:8,rechteck:false};
+function w3ent(){return box("1 · Schneide die Torte und lege um",`<svg id="w3svg" class="flaeche" viewBox="0 0 760 320"></svg>
+ <div class="teile">Stücke: ${[4,8,16,32,64].map(n=>`<button data-n="${n}" class="${n===w3.n?"on":""}">${n}</button>`).join("")}</div>
+ <button class="knopf voll" id="w3um">↔ Umlegen</button>
+ <div class="erg" id="w3erg"></div>${fx("Je mehr Stücke, desto mehr sieht es aus wie ein <b>Rechteck</b>. Unten und oben liegt je der halbe Umfang: π · r. Die Höhe ist r.")}`,"alle")+
+ box("2 · Die Formel",`<div class="erg">A = Länge · Höhe = <span class="cu">π · r</span> · <span class="cr">r</span> = π · r²</div>
+ <div class="falle">Achtung: Nur r wird quadriert. Und nie d einsetzen – dann wird die Fläche 4-mal zu groß!</div>`,"12")}
+function w3mal(){const n=w3.n,r=110,w=2*PI/n,cx=180,cy=160;
+ const pfad=`M0 0 L${(r*Math.sin(-w/2)).toFixed(2)} ${(-r*Math.cos(w/2)).toFixed(2)} A${r} ${r} 0 0 1 ${(r*Math.sin(w/2)).toFixed(2)} ${(-r*Math.cos(w/2)).toFixed(2)} Z`;
+ const x0=330+(r*Math.sin(w/2)),top=50;
+ let g="";for(let i=0;i<n;i++){const t=w3.rechteck?(i%2===0?`translate(${x0+i*PI*r/n}px,${top}px) rotate(180deg)`:`translate(${x0+i*PI*r/n}px,${top+r*Math.cos(w/2)}px) rotate(0deg)`):`translate(${cx}px,${cy}px) rotate(${i*360/n}deg)`;
+  g+=`<path class="stueck" d="${pfad}" fill="${i%2?"#F4C27A":"#E9A35A"}" stroke="#7a4a12" stroke-width="1.2" style="transform:${t}"/>`}
+ const rl=w3.rechteck?`<line x1="${x0-r*Math.sin(w/2)}" y1="${top+r+28}" x2="${x0-r*Math.sin(w/2)+PI*r}" y2="${top+r+28}" stroke="#C2410C" stroke-width="4"/><text x="${x0-r*Math.sin(w/2)+PI*r/2}" y="${top+r+50}" font-size="17" fill="#C2410C" text-anchor="middle">π · r (halber Umfang)</text>
+ <line x1="${x0+PI*r+12}" y1="${top}" x2="${x0+PI*r+12}" y2="${top+r}" stroke="#C62828" stroke-width="4"/><text x="${x0+PI*r+20}" y="${top+r/2+6}" font-size="17" fill="#C62828">r</text>`:"";
+ $("#w3svg").innerHTML=g+`<g style="opacity:${w3.rechteck?1:0};transition:opacity .6s 1.2s">${rl}</g>`;
+ $("#w3erg").innerHTML=w3.rechteck?`Fast-Rechteck aus ${n} Stücken: Länge ≈ <span class="cu">π · r</span>, Höhe = <span class="cr">r</span> → A ≈ π · r · r = <b>π · r²</b>`:`Ein Kreis, geschnitten in ${n} Tortenstücke. Tippe auf „Umlegen“.`}
+function w3bind(){w3mal();document.querySelectorAll(".teile button").forEach(b=>b.onclick=()=>{w3.n=+b.dataset.n;w3.rechteck=false;document.querySelectorAll(".teile button").forEach(x=>x.classList.toggle("on",x===b));w3mal()});
+ $("#w3um").onclick=()=>{w3.rechteck=!w3.rechteck;w3mal()}}
+
+/* ================= WOCHE 4: Figuren bauen ================= */
+let w4={a:8,b:4,teile:{rect:true,hl:true,hr:true,ho:false,loch:false}};
+function w4ent(){return box("1 · Bau eine Figur aus Rechteck und Kreisteilen",`<div class="zwei"><div><svg id="w4svg" class="flaeche" viewBox="0 0 460 340"></svg></div><div>
+ <div class="teile" id="w4t">${[["rect","Rechteck"],["hl","Halbkreis links"],["hr","Halbkreis rechts"],["ho","Halbkreis oben"],["loch","Loch (Kreis) innen"]].map(([k,t])=>`<button data-k="${k}">${t}</button>`).join("")}</div>
+ <div class="regler">Breite a: <input type="range" id="w4a" min="4" max="10" step="1" value="${w4.a}"> <b id="w4av"></b></div>
+ <div class="regler">Höhe b: <input type="range" id="w4b" min="2" max="6" step="1" value="${w4.b}"> <b id="w4bv"></b></div>
+ <div class="erg" id="w4erg"></div></div></div>
+ ${fx("Zerlegen – jedes Teil einzeln berechnen – addieren (ein Loch wird abgezogen). Beim Umfang zählt nur der Rand!")}`,"alle")+
+ box("2 · Rechne selbst nach",`<div class="aufg" id="w4frage"></div><input class="ein" id="w4ein" inputmode="decimal"> m² <button class="knopf voll" id="w4pr">Prüfen</button><div id="w4fb"></div>`,"alle")}
+function w4mal(){const T=w4.teile,a=w4.a,b=w4.b,s=26,x0=230-a*s/2,y0=200-b*s/2;
+ if(!T.rect){T.hl=T.hr=T.ho=T.loch=false}
+ let g="";if(T.rect)g+=`<rect x="${x0}" y="${y0}" width="${a*s}" height="${b*s}" fill="#BBDEFB" stroke="#1565C0" stroke-width="2" stroke-dasharray="${T.hl||T.hr||T.ho?"0":"0"}"/>`;
+ const rb=b/2,ra=a/2;
+ if(T.hl)g+=`<path d="M${x0} ${y0} A${rb*s} ${rb*s} 0 0 0 ${x0} ${y0+b*s} Z" fill="#C8E6C9" stroke="#2E7D32" stroke-width="2"/>`;
+ if(T.hr)g+=`<path d="M${x0+a*s} ${y0} A${rb*s} ${rb*s} 0 0 1 ${x0+a*s} ${y0+b*s} Z" fill="#C8E6C9" stroke="#2E7D32" stroke-width="2"/>`;
+ if(T.ho)g+=`<path d="M${x0} ${y0} A${ra*s} ${ra*s} 0 0 1 ${x0+a*s} ${y0} Z" fill="#FFE0B2" stroke="#C2410C" stroke-width="2"/>`;
+ const rl=Math.min(a,b)/4;if(T.loch)g+=`<circle cx="${x0+a*s/2}" cy="${y0+b*s/2}" r="${rl*s}" fill="#fff" stroke="#C62828" stroke-width="2" stroke-dasharray="5 3"/>`;
+ g+=T.rect?`<text x="${x0+a*s/2}" y="${y0+b*s+22}" font-size="15" text-anchor="middle" fill="#1565C0">a = ${a} m</text><text x="${x0+a*s+(T.hr?rb*s+8:8)}" y="${y0+b*s/2+5}" font-size="15" fill="#1565C0">b = ${b} m</text>`:"";
+ $("#w4svg").innerHTML=g;$("#w4av").textContent=a+" m";$("#w4bv").textContent=b+" m";
+ let A=0,u=0,z=[],zu=[];
+ if(T.rect){A+=a*b;z.push(`Rechteck ${a} · ${b} = ${a*b} m²`);
+  u+=(T.ho?0:a)+a+(T.hl?0:b)+(T.hr?0:b);zu.push(`gerade Kanten ${de((T.ho?0:a)+a+(T.hl?0:b)+(T.hr?0:b))} m`)}
+ if(T.hl){A+=PI*rb*rb/2;z.push(`Halbkreis π · ${de(rb)}² : 2 ≈ ${de(PI*rb*rb/2,2)} m²`);u+=PI*rb;zu.push(`Bogen π · ${de(rb)} ≈ ${de(PI*rb,2)} m`)}
+ if(T.hr){A+=PI*rb*rb/2;z.push(`Halbkreis ≈ ${de(PI*rb*rb/2,2)} m²`);u+=PI*rb;zu.push(`Bogen ≈ ${de(PI*rb,2)} m`)}
+ if(T.ho){A+=PI*ra*ra/2;z.push(`Halbkreis oben π · ${de(ra)}² : 2 ≈ ${de(PI*ra*ra/2,2)} m²`);u+=PI*ra;zu.push(`Bogen oben ≈ ${de(PI*ra,2)} m`)}
+ if(T.loch){A-=PI*rl*rl;z.push(`<span class="cr">− Loch π · ${de(rl)}² ≈ ${de(PI*rl*rl,2)} m²</span>`);u+=2*PI*rl;zu.push(`Rand des Lochs ≈ ${de(2*PI*rl,2)} m`)}
+ w4.A=A;
+ $("#w4erg").innerHTML=T.rect?`<div><b>A</b> = ${z.join(" + ").replace("+ <span","<span")}</div><div>A ≈ <b>${de(A,2)} m²</b></div><div style="font-size:1rem;font-weight:normal">u = ${zu.join(" + ")} ≈ <b>${de(u,2)} m</b></div>`:"Tippe auf „Rechteck“.";
+ document.querySelectorAll("#w4t button").forEach(x=>x.classList.toggle("on",!!T[x.dataset.k]));
+ $("#w4frage").innerHTML=T.rect?`Rechne den Flächeninhalt deiner Figur mit dem Taschenrechner aus (zwei Nachkommastellen). Die Werte oben kannst du vorher mit der Hand abdecken!`:"";$("#w4fb").innerHTML=""}
+function w4bind(){document.querySelectorAll("#w4t button").forEach(b=>b.onclick=()=>{const k=b.dataset.k;w4.teile[k]=!w4.teile[k];if(k!=="rect")w4.teile.rect=true;w4mal()});
+ $("#w4a").oninput=e=>{w4.a=+e.target.value;w4mal()};$("#w4b").oninput=e=>{w4.b=+e.target.value;w4mal()};
+ $("#w4pr").onclick=()=>{const x=lies($("#w4ein").value);$("#w4fb").innerHTML=isNaN(x)?`<div class="fb tip">Gib eine Zahl ein.</div>`:Math.abs(x-w4.A)<=0.02?`<div class="fb ok">Richtig! A ≈ ${de(w4.A,2)} m²</div>`:`<div class="fb no">Noch nicht. Hast du jedes Teil einzeln berechnet und richtig addiert?</div>`};w4mal()}
+
+/* ================= ÜBEN (alle Wochen) ================= */
+const ueb={};
+const T=(q,a,tol,unit,tipp)=>({q,a,tol:tol==null?0.01:tol,unit:unit||"",tipp});
+const GEN={
+1:{1:()=>{const r=rand(2,20)/2;return pick([T(`Ein Kreis hat <span class="cr">r = ${de(r)} cm</span>. Wie groß ist <span class="cd">d</span>?`,2*r,0.001,"cm","d = 2 · r"),T(`Ein Kreis hat <span class="cd">d = ${de(2*r)} cm</span>. Wie groß ist <span class="cr">r</span>?`,r,0.001,"cm","r = d : 2")])},
+   2:()=>{const d=rand(8,60),u=Math.round(PI*d*10)/10;return T(`Gemessen: <span class="cd">d = ${d} cm</span>, <span class="cu">u = ${de(u)} cm</span>. Berechne u : d (zwei Nachkommastellen).`,Math.round(u/d*100)/100,0.011,"","u : d – nicht d : u!")},
+   3:()=>{const a=rand(3,12)*2;return pick([T(`Ein Kreis passt genau in ein Quadrat mit ${a} cm Seitenlänge. Wie groß ist r?`,a/2,0.001,"cm","Der Durchmesser ist so lang wie die Quadratseite."),T(`Zwei gleich große Kreise liegen genau nebeneinander in einem Rechteck (${2*a} cm × ${a} cm). Wie groß ist r?`,a/2,0.001,"cm","d = Höhe des Rechtecks")])}},
+2:{1:()=>{const d=rand(5,80);return pick([T(`Berechne den Umfang: <span class="cd">d = ${d} cm</span> (eine Nachkommastelle).`,Math.round(PI*d*10)/10,0.051,"cm","u = π · d"),T(`Berechne den Umfang: <span class="cr">r = ${d} cm</span> (eine Nachkommastelle).`,Math.round(2*PI*d*10)/10,0.051,"cm","u = 2 · π · r")])},
+   2:()=>{const u=rand(20,300);return T(`Ein Kreis hat <span class="cu">u = ${u} cm</span>. Berechne d (eine Nachkommastelle).`,Math.round(u/PI*10)/10,0.051,"cm","d = u : π")},
+   3:()=>{const d=rand(40,75),n=rand(2,9)*100;return T(`Ein Rad hat d = ${d} cm. Wie weit rollt es bei ${n} Umdrehungen? (in m, eine Nachkommastelle)`,Math.round(PI*d*n/100*10)/10,0.051,"m","Strecke = Anzahl · u, dann in m umrechnen")}},
+3:{1:()=>{const r=rand(2,15);return T(`Berechne den Flächeninhalt: <span class="cr">r = ${r} cm</span> (eine Nachkommastelle).`,Math.round(PI*r*r*10)/10,0.051,"cm²","A = π · r²")},
+   2:()=>{const d=rand(3,20)*2;return T(`Berechne den Flächeninhalt: <span class="cd">d = ${d} cm</span> (eine Nachkommastelle).`,Math.round(PI*d*d/4*10)/10,0.051,"cm²","Erst r = d : 2!")},
+   3:()=>{if(Math.random()<.5){const r=rand(2,12);return T(`<b>Ohne Taschenrechner:</b> r = ${r} cm. A = ? · π cm². Gib die Zahl vor π an.`,r*r,0.001,"π cm²","r · r rechnen, π bleibt stehen")}const A=rand(50,900);return T(`Ein Kreis hat A = ${A} cm². Berechne r (zwei Nachkommastellen).`,Math.round(Math.sqrt(A/PI)*100)/100,0.011,"cm","r = √(A : π)")}},
+4:{1:()=>{const r=rand(2,12);return pick([T(`Halbkreis mit r = ${r} cm: Flächeninhalt? (eine Nachkommastelle)`,Math.round(PI*r*r/2*10)/10,0.051,"cm²","π · r² : 2"),T(`Halbkreis mit r = ${r} cm: Umfang? (eine Nachkommastelle)`,Math.round((PI*r+2*r)*10)/10,0.051,"cm","Bogen π · r plus gerade Kante d")])},
+   2:()=>{const R=rand(4,12),r=rand(1,R-2);return T(`Kreisring: R = ${R} cm, r = ${r} cm. Flächeninhalt? (eine Nachkommastelle)`,Math.round(PI*(R*R-r*r)*10)/10,0.051,"cm²","π · R² − π · r²")},
+   3:()=>{const a=rand(6,12)*10,b=rand(4,8)*10;return pick([T(`Sportplatz: Rechteck ${a} m × ${b} m, an beiden Seiten ein Halbkreis. Fläche? (ganze m²)`,Math.round(a*b+PI*b*b/4),0.6,"m²","Rechteck + ganzer Kreis mit r = b : 2"),T(`Sportplatz: Rechteck ${a} m × ${b} m mit zwei Halbkreisen. Länge einer Runde? (eine Nachkommastelle)`,Math.round((2*a+PI*b)*10)/10,0.051,"m","2 · a + π · b")])}}};
+function uebHTML(){const k=ueb[W]||(ueb[W]={st:Math.min(maxStern(),LH===0?1:maxStern()),ok:0,t:null});
+ if(k.st>maxStern())k.st=maxStern();if(!k.t)k.t=GEN[W][k.st]();
+ const st=["★","★★","★★★"];
+ return box("Üben – "+WOCHEN[W-1][1],`<div class="sterne">${st.slice(0,maxStern()).map((w,i)=>`<button data-st="${i+1}" class="${k.st===i+1?"on":""}">${w}</button>`).join("")}<span class="sthin">★ alle · ★★ LH 1 und LH 2 · ★★★ LH 1</span></div>
+ <div class="stand">Richtig gelöst: ${k.ok}</div><div class="aufg">${k.t.q}</div>
+ <input class="ein" id="uein" inputmode="decimal" autocomplete="off"> ${k.t.unit} <button class="knopf voll" id="upr">Prüfen</button> <button class="knopf" id="uneu">Neue Aufgabe</button><div id="ufb"></div>`,"alle")}
+function uebBind(){const k=ueb[W];
+ document.querySelectorAll(".sterne button").forEach(b=>b.onclick=()=>{k.st=+b.dataset.st;k.t=GEN[W][k.st]();zeige()});
+ $("#uneu").onclick=()=>{k.t=GEN[W][k.st]();zeige()};
+ const pr=()=>{const x=lies($("#uein").value);if(isNaN(x)){$("#ufb").innerHTML=`<div class="fb tip">Gib eine Zahl ein.</div>`;return}
+  if(Math.abs(x-k.t.a)<=k.t.tol){k.ok++;$("#ufb").innerHTML=`<div class="fb ok">Richtig! ${de(k.t.a)} ${k.t.unit} 🦊👍</div>`;setTimeout(()=>{k.t=GEN[W][k.st]();zeige()},1300)}
+  else $("#ufb").innerHTML=`<div class="fb no">Noch nicht. Tipp: ${k.t.tipp}</div>`};
+ $("#upr").onclick=pr;$("#uein").onkeydown=e=>{if(e.key==="Enter")pr()}}
+
+function zeige(){document.querySelectorAll("#wochen button").forEach(b=>b.classList.toggle("on",+b.dataset.w===W));
+ document.querySelectorAll(".reiter button").forEach(b=>b.classList.toggle("on",b.dataset.r===R));
+ const M=$("#main");
+ if(R==="ueb"){M.innerHTML=uebHTML();uebBind();return}
+ M.innerHTML=[w1ent,w2ent,w3ent,w4ent][W-1]();[w1bind,w2bind,w3bind,w4bind][W-1]()}
+lhBar();zeige();
+})();</script>
+</body>
+</html>
