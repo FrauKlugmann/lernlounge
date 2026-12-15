@@ -110,9 +110,11 @@ input.f,.box{scroll-margin-top:150px}
 .ll-oben.ll-fix{position:fixed;left:12px;bottom:12px;z-index:2147483000;padding:0;margin:0;max-width:none;width:auto}.ll-fix .ll-leiste{margin:0}.ll-fix .ll-zurueck{box-shadow:0 3px 12px rgba(0,0,0,.3)}
 @media print{.ll-oben{display:none!important}}
 </style>
-</head><body class="mbh-an"><div class="ll-oben ll-fix"><div class="ll-leiste"><a class="ll-zurueck" id="ll-zurueck" href="../">← Lern-Lounge</a></div></div>
+<style>/* Zurück-Knopf überall gleich: links oben (Dez. 2026) */.ll-oben{max-width:none!important;margin:0!important;padding:10px 16px 0!important;position:static!important}</style>
+<style>.bar .ll-inbar{min-height:38px;padding:6px 14px;margin-right:6px;flex:none}</style>
+</head><body class="mbh-an">
 
-<div class="bar"><button class="tab" data-p="z1">Z1 · Trapez</button><button class="tab" data-p="z2">Z2 · Fläche</button><button class="tab" data-p="z3">Z3 · Nur fürs LH 1</button>
+<div class="bar"><a class="ll-zurueck ll-inbar" id="ll-zurueck" href="../">← Lern-Lounge</a><button class="tab" data-p="z1">Z1 · Trapez</button><button class="tab" data-p="z2">Z2 · Fläche</button><button class="tab" data-p="z3">Z3 · Nur fürs LH 1</button>
 <span class="pens" title="Stifte zum Zeichnen auf der Seite"><button data-pen="#000" style="color:#000">✎</button><button data-pen="#1565C0" style="color:#1565C0">✎</button><button data-pen="#C2410C" style="color:#C2410C">✎</button><button data-pen="#2E7D32" style="color:#2E7D32">✎</button><button id="lineal" title="Gerade Linien (rasten waagerecht/senkrecht ein)">📏</button><button id="radier" title="Radierer">⌫</button><button id="penoff" title="Stift aus">✋</button></span>
 <span class="sp"></span><button id="clr1">Seite leeren</button><button id="clrA">Alles löschen</button></div>
 <div class="wrap">
@@ -582,4 +584,8 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAlle(nu
 })();
 </script>
 <script src="../../fortschritt.js"></script>
+<script>/* Klebende Leisten unter die (evtl. zweizeilige) Werkzeugleiste setzen */
+(function(){function f(){var b=document.querySelector('.bar');if(!b)return;var h=b.offsetHeight;
+document.querySelectorAll('body *').forEach(function(e){var c=getComputedStyle(e);if(c.position==='sticky'&&e!==b&&!b.contains(e)){if(e.dataset.t0===undefined)e.dataset.t0=c.top;if(e.dataset.t0==='60px')e.style.top=h+'px';}});}
+addEventListener('load',f);addEventListener('resize',f);setTimeout(f,300);})();</script>
 </body></html>
