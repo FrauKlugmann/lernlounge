@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Die Kreis-Werkstatt zum Abrollen</title>
-<meta name="claude:search" content="Werkstatt Kreise Klasse 8: Radius und π mit Regler und Wertetabelle, Rad abrollen, Tortenstücke zum Parallelogramm legen, Figuren aus Rechteck und Kreisteilen bauen. Entdecken und Üben mit Sternen.">
+<meta name="claude:search" content="Werkstatt Kreise Klasse 8: Radius und π mit Regler und Wertetabelle, Rad abrollen, Tortenstücke zum Parallelogramm legen, Figuren aus Rechteck und Kreisteilen bauen. Üben zum Selbermachen: Zirkel einstellen, Faden abwickeln, Rad abrollen, Ziel erreichen, Tortenstücke legen, Kästchen zählen, Figuren zerlegen, Rand nachfahren. Entdecken und Üben mit Sternen.">
 <style>
 :root{--t:#0E9C94;--td:#0A6F69;--tl:#E3F6F4;--r:#C62828;--d:#1565C0;--u:#C2410C;--w:#2E7D32}
 *{box-sizing:border-box}
@@ -47,6 +47,8 @@ svg text{font-family:Arial;font-weight:bold}
 .stand{font-weight:bold;color:var(--td);margin:4px 0}
 .teile{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.teile button{font:inherit;font-weight:bold;padding:7px 12px;border-radius:9px;border:2px solid var(--t);background:#fff;color:var(--td);cursor:pointer}.teile button.on{background:var(--td);color:#fff}
 .stueck{transition:transform 1.4s ease-in-out;transform-box:view-box;transform-origin:0 0}
+@keyframes ein{to{opacity:1}}
+select.ein{width:auto}
 footer{text-align:right;font-size:.85rem;color:#444;padding:10px 16px}
 @media print{header,.lhbar,.wochen,.reiter{display:none}}
 </style>
@@ -197,35 +199,271 @@ function w4bind(){document.querySelectorAll("#w4t button").forEach(b=>b.onclick=
  $("#w4a").oninput=e=>{w4.a=+e.target.value;w4mal()};$("#w4b").oninput=e=>{w4.b=+e.target.value;w4mal()};
  $("#w4pr").onclick=()=>{const x=lies($("#w4ein").value);$("#w4fb").innerHTML=isNaN(x)?`<div class="fb tip">Gib eine Zahl ein.</div>`:Math.abs(x-w4.A)<=0.02?`<div class="fb ok">Richtig! A ≈ ${de(w4.A,2)} m²</div>`:`<div class="fb no">Noch nicht. Hast du jedes Teil einzeln berechnet und richtig addiert?</div>`};w4mal()}
 
-/* ================= ÜBEN (alle Wochen) ================= */
+/* ================= ÜBEN (alle Wochen): selbst tun statt nur rechnen ================= */
 const ueb={};
-const T=(q,a,tol,unit,tipp)=>({q,a,tol:tol==null?0.01:tol,unit:unit||"",tipp});
-const GEN={
-1:{1:()=>{const r=rand(2,20)/2;return pick([T(`Ein Kreis hat <span class="cr">r = ${de(r)} cm</span>. Wie groß ist <span class="cd">d</span>?`,2*r,0.001,"cm","d = 2 · r"),T(`Ein Kreis hat <span class="cd">d = ${de(2*r)} cm</span>. Wie groß ist <span class="cr">r</span>?`,r,0.001,"cm","r = d : 2")])},
-   2:()=>{const d=rand(8,60),u=Math.round(PI*d*10)/10;return T(`Gemessen: <span class="cd">d = ${d} cm</span>, <span class="cu">u = ${de(u)} cm</span>. Berechne u : d (zwei Nachkommastellen).`,Math.round(u/d*100)/100,0.011,"","u : d – nicht d : u!")},
-   3:()=>{const a=rand(3,12)*2;return pick([T(`Ein Kreis passt genau in ein Quadrat mit ${a} cm Seitenlänge. Wie groß ist r?`,a/2,0.001,"cm","Der Durchmesser ist so lang wie die Quadratseite."),T(`Zwei gleich große Kreise liegen genau nebeneinander in einem Rechteck (${2*a} cm × ${a} cm). Wie groß ist r?`,a/2,0.001,"cm","d = Höhe des Rechtecks")])}},
-2:{1:()=>{const d=rand(5,80);return pick([T(`Berechne den Umfang: <span class="cd">d = ${d} cm</span> (eine Nachkommastelle).`,Math.round(PI*d*10)/10,0.051,"cm","u = π · d"),T(`Berechne den Umfang: <span class="cr">r = ${d} cm</span> (eine Nachkommastelle).`,Math.round(2*PI*d*10)/10,0.051,"cm","u = 2 · π · r")])},
-   2:()=>{const u=rand(20,300);return T(`Ein Kreis hat <span class="cu">u = ${u} cm</span>. Berechne d (eine Nachkommastelle).`,Math.round(u/PI*10)/10,0.051,"cm","d = u : π")},
-   3:()=>{const d=rand(40,75),n=rand(2,9)*100;return T(`Ein Rad hat d = ${d} cm. Wie weit rollt es bei ${n} Umdrehungen? (in m, eine Nachkommastelle)`,Math.round(PI*d*n/100*10)/10,0.051,"m","Strecke = Anzahl · u, dann in m umrechnen")}},
-3:{1:()=>{const r=rand(2,15);return T(`Berechne den Flächeninhalt: <span class="cr">r = ${r} cm</span> (eine Nachkommastelle).`,Math.round(PI*r*r*10)/10,0.051,"cm²","A = π · r²")},
-   2:()=>{const d=rand(3,20)*2;return T(`Berechne den Flächeninhalt: <span class="cd">d = ${d} cm</span> (eine Nachkommastelle).`,Math.round(PI*d*d/4*10)/10,0.051,"cm²","Erst r = d : 2!")},
-   3:()=>{if(Math.random()<.5){const r=rand(2,12);return T(`<b>Ohne Taschenrechner:</b> r = ${r} cm. A = ? · π cm². Gib die Zahl vor π an.`,r*r,0.001,"π cm²","r · r rechnen, π bleibt stehen")}const A=rand(50,900);return T(`Ein Kreis hat A = ${A} cm². Berechne r (zwei Nachkommastellen).`,Math.round(Math.sqrt(A/PI)*100)/100,0.011,"cm","r = √(A : π)")}},
-4:{1:()=>{const r=rand(2,12);return pick([T(`Halbkreis mit r = ${r} cm: Flächeninhalt? (eine Nachkommastelle)`,Math.round(PI*r*r/2*10)/10,0.051,"cm²","π · r² : 2"),T(`Halbkreis mit r = ${r} cm: Umfang? (eine Nachkommastelle)`,Math.round((PI*r+2*r)*10)/10,0.051,"cm","Bogen π · r plus gerade Kante d")])},
-   2:()=>{const R=rand(4,12),r=rand(1,R-2);return T(`Kreisring: R = ${R} cm, r = ${r} cm. Flächeninhalt? (eine Nachkommastelle)`,Math.round(PI*(R*R-r*r)*10)/10,0.051,"cm²","π · R² − π · r²")},
-   3:()=>{const a=rand(6,12)*10,b=rand(4,8)*10;return pick([T(`Sportplatz: Rechteck ${a} m × ${b} m, an beiden Seiten ein Halbkreis. Fläche? (ganze m²)`,Math.round(a*b+PI*b*b/4),0.6,"m²","Rechteck + ganzer Kreis mit r = b : 2"),T(`Sportplatz: Rechteck ${a} m × ${b} m mit zwei Halbkreisen. Länge einer Runde? (eine Nachkommastelle)`,Math.round((2*a+PI*b)*10)/10,0.051,"m","2 · a + π · b")])}}};
-function uebHTML(){const k=ueb[W]||(ueb[W]={st:Math.min(maxStern(),LH===0?1:maxStern()),ok:0,t:null});
- if(k.st>maxStern())k.st=maxStern();if(!k.t)k.t=GEN[W][k.st]();
+const svgP=(svg,e)=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())};
+const inp=(c,w)=>`<input class="ein ${c}" inputmode="decimal" autocomplete="off" style="width:${w||6}em">`;
+const meld=(el,cls,t)=>{el.querySelector(".fbx").innerHTML=`<div class="fb ${cls}">${t}</div>`};
+const nah=(x,a,t)=>!isNaN(x)&&Math.abs(x-a)<=t;
+const mischen=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const drag=(svg,f)=>{let an=false;svg.addEventListener("pointerdown",e=>{an=true;svg.setPointerCapture(e.pointerId);f(svgP(svg,e),"down")});
+ svg.addEventListener("pointermove",e=>{if(an)f(svgP(svg,e),"move")});["pointerup","pointercancel"].forEach(t=>svg.addEventListener(t,()=>an=false))};
+const lineal=(x0,y0,S,bis,schritt,lab)=>{let g=`<line x1="${x0}" y1="${y0}" x2="${x0+bis*S}" y2="${y0}" stroke="#000" stroke-width="2"/>`;
+ for(let v=0;v<=bis+1e-9;v+=schritt){const lang=Math.abs(v/lab-Math.round(v/lab))<1e-6;g+=`<line x1="${x0+v*S}" y1="${y0}" x2="${x0+v*S}" y2="${y0+(lang?12:6)}" stroke="#000" stroke-width="${lang?1.6:1}"/>`;
+  if(lang)g+=`<text x="${x0+v*S}" y="${y0+26}" font-size="12" text-anchor="middle">${de(v)}</text>`}return g};
+
+/* ---------- Woche 1 A: Zirkel einstellen ---------- */
+const W1A={titel:"Stell den Zirkel ein",
+ neu(st){if(st<3){const d=st===1?rand(2,5)*2:rand(2,5)*2+1;return{st,d,r:d/2,cur:1}}const r=rand(20,55)/10;return{st,r,u:Math.round(2*PI*r*100)/100,cur:1}},
+ html(s){return `<div class="aufg">${s.st<3?`Zeichne einen Kreis mit dem Durchmesser <b class="cd">d = ${de(s.d)} cm</b>.`:`Zeichne einen Kreis mit dem Umfang <b class="cu">u = ${de(s.u,2)} cm</b>. Stelle den Zirkel auf 0,1 cm genau ein.`}
+  Zieh den gelben Stift am Zirkel.</div><svg class="flaeche zs" viewBox="0 0 560 330" style="max-width:620px"></svg>
+  <div class="regler">Zirkelspanne: <b class="cr zv"></b></div><button class="knopf voll pr">Prüfen</button><div class="fbx"></div>`},
+ mal(s,el,fertig){const S=26,mx=200,my=165,c=s.cur*S;let g=`<circle cx="${mx}" cy="${my}" r="${c}" fill="#E3F6F4" stroke="#1565C0" stroke-width="3"/>`;
+  if(fertig)g+=`<line x1="${mx-c}" y1="${my}" x2="${mx+c}" y2="${my}" stroke="#1565C0" stroke-width="5"/><text x="${mx-c/2}" y="${my+20}" font-size="15" fill="#1565C0" text-anchor="middle">d</text>`;
+  g+=lineal(mx,my+40,S,13,0.5,1)+`<text x="${mx+13*S+10}" y="${my+66}" font-size="11">cm</text>`;
+  g+=`<line x1="${mx}" y1="${my}" x2="${mx+c}" y2="${my}" stroke="#C62828" stroke-width="4"/><line x1="${mx+c}" y1="${my}" x2="${mx+c}" y2="${my+40}" stroke="#C62828" stroke-dasharray="4 3"/>
+  <circle cx="${mx}" cy="${my}" r="5"/><text x="${mx-14}" y="${my-6}" font-size="15">M</text><circle cx="${mx+c}" cy="${my}" r="13" fill="#FFC107" stroke="#7a5200" stroke-width="2"/><text x="${mx+c}" y="${my+5}" font-size="13" text-anchor="middle">✎</text>`;
+  el.querySelector(".zs").innerHTML=g;el.querySelector(".zv").textContent=de(s.cur)+" cm"},
+ bind(s,el,gut){this.mal(s,el);drag(el.querySelector(".zs"),p=>{if(s.fertig)return;s.cur=Math.max(0.5,Math.min(12.5,Math.round((p.x-200)/26*10)/10));this.mal(s,el)});
+  el.querySelector(".pr").onclick=()=>{if(s.fertig)return;
+   if(Math.abs(s.cur-s.r)<0.051){s.fertig=true;this.mal(s,el,true);meld(el,"ok",s.st<3?`Richtig! Der Zirkel steht auf r = d : 2 = ${de(s.d)} cm : 2 = ${de(s.r)} cm. Blau siehst du den Durchmesser.`:`Richtig! u = 2 · π · r → r = u : (2 · π) = ${de(s.u,2)} cm : (2 · π) ≈ ${de(s.r)} cm`);gut()}
+   else if(s.d&&Math.abs(s.cur-s.d)<0.051)meld(el,"no","Du hast den Zirkel auf d gestellt. Der Kreis wird doppelt so groß! Der Zirkel braucht den Radius.");
+   else meld(el,"no",s.st<3?"Noch nicht. Tipp: Der Zirkel wird auf den Radius gestellt. r = d : 2":"Noch nicht. Tipp: u = 2 · π · r. Teile u durch 2 · π.")}}};
+
+/* ---------- Woche 1 B: Faden abwickeln ---------- */
+const DINGE=[["Dose","🥫",6,10],["Becher","☕",7,9],["Glas","🥛",6,8],["Wanduhr","🕰️",10,12],["Klebeband","🎞️",8,11],["Teelicht","🕯️",4,5],["Konservendose","🥫",7,10]];
+const W1B={titel:"Wickle den Faden ab",
+ neu(st){const o=pick(DINGE),d=rand(o[2]*2,o[3]*2)/2;return{st,o,d,u:PI*d,step:0}},
+ html(s){const k=ueb[1];return `<div class="aufg">${s.o[1]} ${s.o[0]}: Der Durchmesser ist <b class="cd">d = ${de(s.d)} cm</b>. Wickle den Faden ab und lies den Umfang am Lineal ab.</div>
+  <svg class="flaeche fs" viewBox="0 0 580 240" style="max-width:640px"></svg><div class="schritte"></div><div class="fbx"></div>
+  <div style="overflow-x:auto"><table class="wtab mt"></table></div>${s.st>=2?`<svg class="flaeche gr" viewBox="0 0 420 300" style="max-width:440px;margin-top:6px"></svg>`:""}`},
+ mal(s,el,t){const S=13,x0=20,y0=200,r=s.d/2*S,cx=110,cy=90;let g=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#F4E3C3" stroke="#7a4a12" stroke-width="3"/><text x="${cx}" y="${cy-r-8}" font-size="22" text-anchor="middle">${s.o[1]}</text>
+  <line x1="${cx-r}" y1="${cy}" x2="${cx+r}" y2="${cy}" stroke="#1565C0" stroke-width="3"/><text x="${cx}" y="${cy-6}" font-size="13" fill="#1565C0" text-anchor="middle">d</text>`;
+  g+=lineal(x0,y0,S,42,1,5)+`<text x="${x0+42*S}" y="${y0-8}" font-size="11" text-anchor="end">cm</text>`;
+  const L=(t==null?(s.step>0?1:0):t)*s.u*S;
+  if(L>0)g+=`<line x1="${x0}" y1="${y0-5}" x2="${x0+L}" y2="${y0-5}" stroke="#C2410C" stroke-width="6" stroke-linecap="butt"/><line x1="${x0+L}" y1="${y0-22}" x2="${x0+L}" y2="${y0+4}" stroke="#C2410C" stroke-width="2"/>`;
+  if(t!=null&&t<1)g+=`<path d="M${cx} ${cy+r} Q ${cx} ${y0-5} ${x0+L} ${y0-5}" fill="none" stroke="#C2410C" stroke-width="3"/>`;
+  el.querySelector(".fs").innerHTML=g},
+ tab(el){const M=ueb[1].mess||[];el.querySelector(".mt").innerHTML=M.length?`<tr><th>Messung</th>${M.map(m=>`<td>${m.o}</td>`).join("")}</tr><tr><th class="cd">d in cm</th>${M.map(m=>`<td>${de(m.d)}</td>`).join("")}</tr><tr><th class="cu">u in cm</th>${M.map(m=>`<td>${de(m.u)}</td>`).join("")}</tr><tr><th>u : d</th>${M.map(m=>`<td>${de(m.q,2)}</td>`).join("")}</tr>`:"<tr><th>Deine Messungen erscheinen hier.</th></tr>"},
+ graph(s,el){const G=el.querySelector(".gr");if(!G)return;const ox=40,oy=260,sx=26,sy=5.5,M=ueb[1].mess||[];
+  let g=`<line x1="${ox}" y1="${oy}" x2="410" y2="${oy}" stroke="#000" stroke-width="2"/><line x1="${ox}" y1="${oy}" x2="${ox}" y2="10" stroke="#000" stroke-width="2"/><text x="412" y="${oy+34}" font-size="13" fill="#1565C0" text-anchor="end">d in cm</text><text x="${ox+6}" y="18" font-size="13" fill="#C2410C">u in cm</text>`;
+  for(let v=2;v<=14;v+=2)g+=`<line x1="${ox+v*sx}" y1="${oy}" x2="${ox+v*sx}" y2="${oy+5}" stroke="#000"/><text x="${ox+v*sx}" y="${oy+18}" font-size="11" text-anchor="middle">${v}</text>`;
+  for(let v=10;v<=40;v+=10)g+=`<line x1="${ox-5}" y1="${oy-v*sy}" x2="${ox}" y2="${oy-v*sy}" stroke="#000"/><text x="${ox-8}" y="${oy-v*sy+4}" font-size="11" text-anchor="end">${v}</text>`;
+  if(M.filter(m=>m.p).length>=2)g+=`<line x1="${ox}" y1="${oy}" x2="${ox+14*sx}" y2="${oy-14*PI*sy}" stroke="#0E9C94" stroke-width="2" stroke-dasharray="6 4"/>`;
+  M.filter(m=>m.p).forEach(m=>g+=`<circle cx="${ox+m.d*sx}" cy="${oy-m.u*sy}" r="6" fill="#C2410C"/>`);
+  G.innerHTML=g;G.dataset.ox=ox},
+ schritte(s,el,gut){const Z=el.querySelector(".schritte"),self=this;
+  if(s.step===0){Z.innerHTML=`<button class="knopf voll go">▶ Faden abwickeln</button>`;Z.querySelector(".go").onclick=()=>{const t0=performance.now();const f=now=>{const p=Math.min(1,(now-t0)/1500);self.mal(s,el,p);if(p<1)requestAnimationFrame(f);else{s.step=1;self.schritte(s,el,gut)}};requestAnimationFrame(f)};return}
+  if(s.step===1){Z.innerHTML=`<div class="aufg">Lies ab: <span class="cu">u ≈</span> ${inp("e")} cm <button class="knopf voll pr">Prüfen</button></div>`;
+   const pr=()=>{const x=lies(Z.querySelector(".e").value);if(nah(x,s.u,0.5)){s.ul=x;s.step=2;el.querySelector(".fbx").innerHTML="";self.schritte(s,el,gut)}else meld(el,"no",isNaN(x)?"Gib eine Zahl ein.":"Schau noch einmal genau, wo der orange Faden endet. Jeder kleine Strich ist 1 cm.")};
+   Z.querySelector(".pr").onclick=pr;Z.querySelector(".e").onkeydown=e=>{if(e.key==="Enter")pr()};return}
+  if(s.step===2){Z.innerHTML=`<div class="aufg">Du hast u ≈ ${de(s.ul)} cm abgelesen. Rechne: <span class="cu">u</span> : <span class="cd">d</span> = ${de(s.ul)} cm : ${de(s.d)} cm ≈ ${inp("e")} <button class="knopf voll pr">Prüfen</button></div>`;
+   const pr=()=>{const x=lies(Z.querySelector(".e").value),q=s.ul/s.d;if(nah(x,q,0.021)){const M=ueb[1].mess=ueb[1].mess||[];M.push({o:s.o[0],d:s.d,u:s.ul,q,p:false});if(M.length>6)M.shift();self.tab(el);
+     if(s.st===1){s.step=9;meld(el,"ok",`Richtig! u : d ≈ ${de(q,2)}. Schau in die Tabelle: Es kommt immer etwa 3,14 heraus. Das ist die Zahl π.`);Z.innerHTML="";gut()}else{s.step=3;el.querySelector(".fbx").innerHTML="";self.schritte(s,el,gut)}}
+    else meld(el,"no",isNaN(x)?"Gib eine Zahl ein.":"Noch nicht. Teile u durch d – nicht d durch u. Runde auf zwei Nachkommastellen.")};
+   Z.querySelector(".pr").onclick=pr;Z.querySelector(".e").onkeydown=e=>{if(e.key==="Enter")pr()};return}
+  if(s.step===3){Z.innerHTML=`<div class="aufg">Tippe in den Graphen: Setze den Punkt (<span class="cd">${de(s.d)}</span> | <span class="cu">${de(s.ul)}</span>).</div>`;
+   const G=el.querySelector(".gr");G.onclick=e=>{const p=svgP(G,e),dd=(p.x-40)/26,uu=(260-p.y)/5.5;
+    if(Math.abs(dd-s.d)<0.6&&Math.abs(uu-s.ul)<2.5){const M=ueb[1].mess;M[M.length-1].p=true;self.graph(s,el);G.onclick=null;
+     if(s.st===2){s.step=9;Z.innerHTML="";meld(el,"ok","Richtig! Alle Punkte liegen auf einer Ursprungsgeraden: u und d sind proportional. Der Faktor ist π.");gut()}else{s.step=4;el.querySelector(".fbx").innerHTML="";self.schritte(s,el,gut)}}
+    else meld(el,"no",`Noch nicht. Gehe nach rechts bis d = ${de(s.d)} und dann nach oben bis u = ${de(s.ul)}.`)};return}
+  if(s.step===4){const D=pick([20,30,40,50]);Z.innerHTML=`<div class="aufg">Ein Rad hat d = ${D} cm. Sage mit deinem Faktor voraus: u ≈ ${inp("e")} cm <button class="knopf voll pr">Prüfen</button></div>`;
+   const pr=()=>{const x=lies(Z.querySelector(".e").value);if(!isNaN(x)&&x>=3.1*D-0.5&&x<=3.2*D+0.5){s.step=9;Z.innerHTML="";meld(el,"ok",`Richtig! u = π · d = π · ${D} cm ≈ ${de(PI*D,1)} cm`);gut()}else meld(el,"no","Noch nicht. Der Umfang ist gut 3-mal so lang wie d: u = π · d.")};
+   Z.querySelector(".pr").onclick=pr;Z.querySelector(".e").onkeydown=e=>{if(e.key==="Enter")pr()}}},
+ bind(s,el,gut){this.mal(s,el);this.tab(el);this.graph(s,el);this.schritte(s,el,gut)}};
+
+/* ---------- Woche 2: Rad rollen ---------- */
+function radSvg(s,el,dist,flagge){const d=s.d,r=d/2,S=s.S,x0=12+r*S,y0=170,cx=x0+dist*S,cy=y0-r*S,ang=dist/r*180/PI;
+ const bis=s.lin,schr=S*5>=7?5:10,lab=S*20>=40?20:50;
+ let g=lineal(x0,y0+14,S,bis,schr,lab)+`<text x="${x0+bis*S+8}" y="${y0+40}" font-size="11">cm</text><line x1="0" y1="${y0}" x2="900" y2="${y0}" stroke="#555" stroke-width="3"/>`;
+ if(dist>0)g+=`<line x1="${x0}" y1="${y0+5}" x2="${cx}" y2="${y0+5}" stroke="#C2410C" stroke-width="6"/>`;
+ if(flagge!=null)g+=`<line x1="${x0+flagge*S}" y1="${y0}" x2="${x0+flagge*S}" y2="${y0-90}" stroke="#333" stroke-width="3"/><path d="M${x0+flagge*S} ${y0-90} l34 10 l-34 10z" fill="#C62828"/><text x="${x0+flagge*S}" y="${y0-96}" font-size="13" text-anchor="middle">Ziel</text>`;
+ g+=`<line x1="${cx}" y1="${y0}" x2="${cx}" y2="${y0+14}" stroke="#C2410C" stroke-width="2" stroke-dasharray="3 2"/>
+ <g transform="translate(${cx},${cy}) rotate(${ang})"><circle r="${r*S}" fill="#E3F6F4" stroke="#333" stroke-width="4"/>${[0,60,120].map(a=>`<line x1="${-r*S*Math.cos(a*PI/180)}" y1="${-r*S*Math.sin(a*PI/180)}" x2="${r*S*Math.cos(a*PI/180)}" y2="${r*S*Math.sin(a*PI/180)}" stroke="#999" stroke-width="2"/>`).join("")}
+ <circle cx="0" cy="${r*S-5}" r="6" fill="#C62828"/><circle r="4"/></g>`;
+ el.querySelector(".rs").innerHTML=g}
+const W2A={titel:"Rolle das Rad genau ab",
+ neu(st){let d,n=1,rG=false;if(st===1)d=rand(2,6)*5;else if(st===2){d=rand(5,15)*2;rG=true}else{d=rand(2,5)*5;n=rand(2,3)}
+  const lin=Math.ceil((PI*d*n+d/2)/10)*10+10;return{st,d,n,rG,dist:0,step:0,lin,S:Math.min(140/d,860/(lin+d/2))}},
+ html(s){return `<div class="aufg">Ein Rad hat ${s.rG?`den Radius <b class="cr">r = ${s.d/2} cm</b>`:`den Durchmesser <b class="cd">d = ${s.d} cm</b>`}. Rolle es genau <b>${s.n===1?"eine Umdrehung":s.n+" Umdrehungen"}</b> weit: Das rote Ventil muss wieder ganz unten sein. Zieh das Rad mit dem Finger.</div>
+  <svg class="flaeche rs" viewBox="0 0 900 220"></svg><div class="regler">Feiner: <button class="knopf m">◀</button><button class="knopf p">▶</button></div><div class="schritte"></div><div class="fbx"></div>`},
+ bind(s,el,gut){const svg=el.querySelector(".rs"),self=this,max=s.lin-s.d;let start=0,sx=0;radSvg(s,el,s.dist);
+  drag(svg,(p,t)=>{if(s.step)return;if(t==="down"){start=s.dist;sx=p.x}else{s.dist=Math.max(0,Math.min(max,start+(p.x-sx)/s.S));radSvg(s,el,s.dist)}});
+  el.querySelector(".m").onclick=()=>{if(!s.step){s.dist=Math.max(0,s.dist-0.5);radSvg(s,el,s.dist)}};el.querySelector(".p").onclick=()=>{if(!s.step){s.dist=Math.min(max,s.dist+0.5);radSvg(s,el,s.dist)}};
+  const Z=el.querySelector(".schritte"),u=PI*s.d;
+  const z0=()=>{Z.innerHTML=`<button class="knopf voll pr">Prüfen</button>`;Z.querySelector(".pr").onclick=()=>{const t=s.dist/u;
+   if(Math.abs(t-s.n)<0.02){s.step=1;el.querySelector(".fbx").innerHTML="";z1()}else meld(el,"no",t<s.n?"Das Ventil ist noch nicht wieder unten. Rolle weiter.":"Zu weit! Rolle ein Stück zurück.")}};
+  const z1=()=>{Z.innerHTML=`<div class="aufg">Lies am Lineal ab: Strecke ≈ ${inp("e")} cm <button class="knopf voll pr">Prüfen</button></div>`;
+   const pr=()=>{const x=lies(Z.querySelector(".e").value);if(nah(x,s.dist,Math.max(1.5,3/s.S))){const rech=s.rG?`d = 2 · r = ${s.d} cm → u = π · d = π · ${s.d} cm ≈ ${de(u,1)} cm`:`u = π · d = π · ${s.d} cm ≈ ${de(u,1)} cm`;
+     if(s.st<3){s.step=9;Z.innerHTML="";meld(el,"ok",`Richtig! Vergleiche mit der Formel: ${rech}. Bei einer Umdrehung rollt das Rad genau seinen Umfang ab.`);gut()}
+     else{s.step=2;Z.innerHTML=`<div class="aufg">${s.n} Umdrehungen: ${s.n} · ${de(u,1)} cm ≈ ${de(s.n*u,1)} cm ✓<br>Wie weit rollt das Rad bei 100 Umdrehungen? ${inp("e2")} m (eine Nachkommastelle) <button class="knopf voll pr2">Prüfen</button></div>`;el.querySelector(".fbx").innerHTML="";
+      const p2=()=>{const y=lies(Z.querySelector(".e2").value);if(nah(y,100*u/100,0.051)){s.step=9;Z.innerHTML="";meld(el,"ok",`Richtig! 100 · ${de(u,1)} cm ≈ ${de(100*u,0)} cm ≈ ${de(u,1)} m`);gut()}else meld(el,"no","Noch nicht. Strecke = 100 · u, dann von cm in m umrechnen (durch 100).")};
+      Z.querySelector(".pr2").onclick=p2;Z.querySelector(".e2").onkeydown=e=>{if(e.key==="Enter")p2()}}}
+    else meld(el,"no",isNaN(x)?"Gib eine Zahl ein.":"Schau genau, wo die orange Spur endet (gestrichelte Linie).")};
+   Z.querySelector(".pr").onclick=pr;Z.querySelector(".e").onkeydown=e=>{if(e.key==="Enter")pr()}};
+  s.step?z1():z0()}};
+const W2B={titel:"Erreiche das Ziel",
+ neu(st){const d=st===3?rand(3,8)*5:rand(2,6)*10,n=st===2?rand(15,45)/10:rand(2,4);const z=Math.round(PI*d*n*10)/10;const lin=Math.ceil(z*1.1/10)*10;
+  return{st,d,n,z,lin,S:Math.min(140/d,860/(lin+d/2)),dist:0,lauf:false}},
+ html(s){return `<div class="aufg">Das Ziel ist <b class="cu">${de(s.z)} cm</b> entfernt. ${s.st<3?`Das Rad hat <b class="cd">d = ${s.d} cm</b>. Wie viele Umdrehungen braucht es bis zum Ziel? Schätze zuerst, dann rechne.`:`Das Rad soll das Ziel nach genau <b>${s.n} Umdrehungen</b> erreichen. Welchen Durchmesser muss es haben?`}</div>
+  <svg class="flaeche rs" viewBox="0 0 900 220"></svg>
+  <div class="aufg">${s.st<3?`Umdrehungen n = ${inp("e")} ${s.st===2?"(eine Nachkommastelle)":""}`:`d = ${inp("e")} cm (eine Nachkommastelle)`} <button class="knopf voll go">▶ Losrollen</button></div><div class="fbx"></div>`},
+ bind(s,el,gut){const self=this;const S0={...s};s.d0=s.d;
+  const zeig=(dist,d)=>{const t={...s,d};radSvg(t,el,dist,s.z)};zeig(0,s.st<3?s.d:20);
+  el.querySelector(".go").onclick=()=>{if(s.lauf||s.fertig)return;const x=lies(el.querySelector(".e").value);if(isNaN(x)||x<=0){meld(el,"tip","Gib zuerst eine Zahl ein.");return}
+   const d=s.st<3?s.d:Math.min(80,x),n=s.st<3?Math.min(x,s.lin/(PI*d)):s.n,ziel=Math.min(PI*d*n,s.lin-d/2);s.lauf=true;const t0=performance.now(),T=1200+600*Math.min(n,4);
+   const f=now=>{const p=Math.min(1,(now-t0)/T);zeig(p*ziel,d);if(p<1)requestAnimationFrame(f);else{s.lauf=false;
+    const ok=s.st<3?nah(x,s.n,s.st===1?0.001:0.051):nah(x,s.d,0.31);
+    if(ok){s.fertig=true;meld(el,"ok",s.st<3?`Genau im Ziel! n = Strecke : u = ${de(s.z)} cm : (π · ${s.d} cm) ≈ ${de(s.n)}`:`Genau im Ziel! u = Strecke : n = ${de(s.z)} cm : ${s.n} ≈ ${de(s.z/s.n,1)} cm → d = u : π ≈ ${de(s.d)} cm`);gut()}
+    else meld(el,"no",(ziel<s.z-1?"Das Rad bleibt vor dem Ziel stehen. ":"Das Rad rollt über das Ziel hinaus. ")+(s.st<3?"Tipp: Rechne erst u = π · d, dann n = Strecke : u.":"Tipp: Erst u = Strecke : n, dann d = u : π."))}};requestAnimationFrame(f)}}};
+
+/* ---------- Woche 3 A: Stücke selbst legen ---------- */
+const KARTEN=["π · r","r","2 · π · r","d","r²","π · d"];
+const W3A={titel:"Lege die Tortenstücke selbst um",
+ neu(st){const n=[8,12,16][st-1];let r,dG=false;if(st===2){r=rand(2,9);dG=true}else r=rand(2,9);return{st,n,r,dG,k:0,slot:[null,null],step:0,karten:mischen(KARTEN)}},
+ html(s){return `<div class="aufg">Tippe die Tortenstücke nacheinander an. Sie legen sich abwechselnd nebeneinander, einmal mit der Spitze nach oben, einmal nach unten.</div>
+  <svg class="flaeche ts" viewBox="0 0 760 330"></svg><div class="schritte"></div><div class="fbx"></div>`},
+ mal(s,el){const n=s.n,R=105,w=2*PI/n,cx=150,cy=165,x0=320+R*Math.sin(w/2),top=70;
+  const pfad=`M0 0 L${(R*Math.sin(-w/2)).toFixed(2)} ${(-R*Math.cos(w/2)).toFixed(2)} A${R} ${R} 0 0 1 ${(R*Math.sin(w/2)).toFixed(2)} ${(-R*Math.cos(w/2)).toFixed(2)} Z`;
+  let g="";
+  for(let i=0;i<n;i++){const t=i<s.k?(i%2===0?`translate(${x0+i*PI*R/n}px,${top}px) rotate(180deg)`:`translate(${x0+i*PI*R/n}px,${top+R*Math.cos(w/2)}px) rotate(0deg)`):`translate(${cx}px,${cy}px) rotate(${i*360/n}deg)`;
+   g+=`<path class="stueck" data-i="${i}" d="${pfad}" fill="${i%2?"#F4C27A":"#E9A35A"}" stroke="#7a4a12" stroke-width="1.2" style="transform:${t};cursor:${i<s.k?"default":"pointer"}"/>`}
+  if(s.k===n){const gx0=x0-R*Math.sin(w/2),gy=top+R*Math.cos(w/2)+24,hx=x0+PI*R+18;
+   g+=`<g style="${s.labZ?"":"opacity:0;animation:ein .5s 1.3s forwards"}"><line x1="${gx0}" y1="${gy}" x2="${gx0+PI*R}" y2="${gy}" stroke="#C2410C" stroke-width="4"/><text x="${gx0+PI*R/2}" y="${gy+22}" font-size="17" fill="#C2410C" text-anchor="middle">g = ${s.slot[0]&&s.step>0?s.slot[0]:"?"}</text>
+   <line x1="${hx}" y1="${top}" x2="${hx}" y2="${top+R*Math.cos(w/2)}" stroke="#C62828" stroke-width="4"/><text x="${hx+8}" y="${top+R/2+6}" font-size="17" fill="#C62828">h = ${s.slot[1]&&s.step>0?s.slot[1]:"?"}</text></g>`}
+  el.querySelector(".ts").innerHTML=g;if(s.k===n)setTimeout(()=>s.labZ=true,1900)},
+ bind(s,el,gut){const self=this;this.mal(s,el);
+  const leg=()=>{if(s.k<s.n){s.k++;self.mal(s,el);if(s.k===s.n)stufe()}};
+  el.querySelector(".ts").onclick=e=>{const t=e.target.closest(".stueck");if(t&&+t.dataset.i>=s.k)leg()};
+  const Z=el.querySelector(".schritte");
+  const stufe=()=>{if(s.k<s.n){Z.innerHTML=`<button class="knopf nx">Nächstes Stück legen</button> <span class="sthin">noch ${s.n-s.k} Stücke</span>`;Z.querySelector(".nx").onclick=leg;return}
+   if(s.step===0){Z.innerHTML=`<div class="aufg">Es ist fast ein <b>Parallelogramm</b>. Tippe die richtigen Kärtchen für g und h an:</div>
+    <div class="teile">${s.karten.map(k=>`<button class="ka" data-k="${k}">${k}</button>`).join("")}</div>
+    <div class="aufg">Grundseite <span class="cu">g =</span> <button class="knopf sl" data-s="0">${s.slot[0]||"…"}</button> &nbsp; Höhe <span class="cr">h =</span> <button class="knopf sl" data-s="1">${s.slot[1]||"…"}</button> <button class="knopf voll pr">Prüfen</button></div>`;
+    Z.querySelectorAll(".ka").forEach(b=>b.onclick=()=>{const i=s.slot[0]==null?0:s.slot[1]==null?1:-1;if(i>=0){s.slot[i]=b.dataset.k;stufe()}});
+    Z.querySelectorAll(".sl").forEach(b=>b.onclick=()=>{s.slot[+b.dataset.s]=null;stufe()});
+    Z.querySelector(".pr").onclick=()=>{if(s.slot[0]==="π · r"&&s.slot[1]==="r"){s.step=1;self.mal(s,el);el.querySelector(".fbx").innerHTML="";stufe()}
+     else meld(el,"no",s.slot[0]==="2 · π · r"?"Unten liegt nur die Hälfte des Kreisrandes, oben die andere Hälfte. g ist der halbe Umfang.":"Noch nicht. g ist der halbe Umfang, h ist so lang wie ein Tortenstück.")};return}
+   if(s.step===1){const r=s.r,o=s.st===3;Z.innerHTML=`<div class="erg">A = <span class="cu">g</span> · <span class="cr">h</span> = <span class="cu">π · r</span> · <span class="cr">r</span> = π · r²</div>
+    <div class="aufg">${s.dG?`Die Torte hat <b class="cd">d = ${2*r} cm</b>. Rechne zuerst r aus: r = ${inp("er",4)} cm<br>`:`Die Torte hat <b class="cr">r = ${r} cm</b>${o?" (ohne Taschenrechner, π bleibt stehen)":""}.<br>`}
+    <span class="cu">g</span> ${o?`= ${inp("eg",4)} π cm`:`≈ ${inp("eg")} cm`} &nbsp; <span class="cr">h</span> = ${inp("eh",4)} cm<br>A ${o?`= ${inp("ea",4)} π cm²`:`≈ ${inp("ea")} cm²`} (eine Nachkommastelle) <button class="knopf voll pr">Prüfen</button></div>`;
+    Z.querySelector(".pr").onclick=()=>{const v=c=>lies((Z.querySelector("."+c)||{value:""}).value);
+     if(s.dG&&!nah(v("er"),r,0.001))return meld(el,"no","r = d : 2 – der Radius ist halb so lang wie der Durchmesser.");
+     if(!(o?nah(v("eg"),r,0.001):nah(v("eg"),PI*r,0.06)))return meld(el,"no",o?"g = π · r. Welche Zahl steht vor π?":"g = π · r. Rechne mit der π-Taste und runde auf eine Nachkommastelle.");
+     if(!nah(v("eh"),r,0.001))return meld(el,"no","Die Höhe h ist so lang wie ein Tortenstück, also r.");
+     if(!(o?nah(v("ea"),r*r,0.001):nah(v("ea"),PI*r*r,0.15)))return meld(el,"no",o?"A = π · r · r. Rechne r · r, π bleibt stehen.":"A = g · h = π · r · r. Rechne mit der π-Taste.");
+     s.step=2;Z.innerHTML="";meld(el,"ok",o?`Richtig! A = π · ${r} cm · ${r} cm = ${r*r}π cm²  (mit π ≈ 3 etwa ${3*r*r} cm²)`:`Richtig! A = π · (${r} cm)² ≈ ${de(PI*r*r,1)} cm²`);gut()}}};
+  stufe()}};
+
+/* ---------- Woche 3 B: Kästchen zählen ---------- */
+const W3B={titel:"Zähle die Kästchen",
+ neu(st){const r=st+2,N=2*r+2,c=Array(N*N).fill(0),fr=[];
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){let a=0;for(let i=0;i<12;i++)for(let j=0;j<12;j++){const px=x+(i+.5)/12-N/2,py=y+(j+.5)/12-N/2;if(px*px+py*py<=r*r)a++}fr.push(a/144)}
+  return{st,r,N,c,fr,wz:1,step:0}},
+ html(s){return `<div class="aufg">Der Kreis hat <b class="cr">r = ${s.r} cm</b>. Jedes Kästchen ist 1 cm². Markiere die Kästchen, die <b>ganz drin</b> liegen, und die, die vom Kreisrand <b>angeschnitten</b> sind. Du kannst mit dem Finger malen.</div>
+  <div class="zwei"><div><svg class="flaeche ks" viewBox="0 0 ${s.N*34} ${s.N*34}" style="max-width:460px"></svg></div><div>
+  <div class="teile wz"><button data-w="1" class="on">■ ganz drin</button><button data-w="2">◩ angeschnitten</button><button data-w="0">⌫ wegradieren</button></div>
+  <div class="erg zae"></div><div class="schritte"></div><div class="fbx"></div></div></div>`},
+ mal(s,el,fehler){const C=34,N=s.N,m=N*C/2;let g="";
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const v=s.c[y*N+x],i=y*N+x;g+=`<rect x="${x*C}" y="${y*C}" width="${C}" height="${C}" fill="${v===1?"#80CBC4":v===2?"#FFE082":"#fff"}" stroke="${fehler&&fehler.has(i)?"#C62828":"#B0BEC5"}" stroke-width="${fehler&&fehler.has(i)?3:1}"/>`}
+  g+=`<circle cx="${m}" cy="${m}" r="${s.r*C}" fill="none" stroke="#1565C0" stroke-width="3"/><circle cx="${m}" cy="${m}" r="3"/><line x1="${m}" y1="${m}" x2="${m+s.r*C}" y2="${m}" stroke="#C62828" stroke-width="3"/><text x="${m+s.r*C/2}" y="${m-6}" font-size="14" fill="#C62828" text-anchor="middle">r</text>`;
+  el.querySelector(".ks").innerHTML=g;const V=s.c.filter(v=>v===1).length,H=s.c.filter(v=>v===2).length;s.E=V+H/2;
+  s.V=V;s.H=H;el.querySelector(".zae").innerHTML=`ganz drin: ${V} &nbsp; angeschnitten: ${H}<br>Mindestens: ${V} cm² &nbsp; Höchstens: ${V} + ${H} = ${V+H} cm²<br>Mittelwert: ${V} + ${H} : 2 = <span class="cw">${de(s.E)} cm²</span>`},
+ bind(s,el,gut){const self=this,svg=el.querySelector(".ks");this.mal(s,el);
+  el.querySelectorAll(".wz button").forEach(b=>b.onclick=()=>{s.wz=+b.dataset.w;el.querySelectorAll(".wz button").forEach(x=>x.classList.toggle("on",x===b))});
+  drag(svg,p=>{if(s.step)return;const x=Math.floor(p.x/34),y=Math.floor(p.y/34);if(x<0||y<0||x>=s.N||y>=s.N)return;const i=y*s.N+x;if(s.c[i]!==s.wz){s.c[i]=s.wz;self.mal(s,el)}});
+  const Z=el.querySelector(".schritte");
+  const z0=()=>{Z.innerHTML=`<button class="knopf voll pr">Fertig markiert – prüfen</button>`;Z.querySelector(".pr").onclick=()=>{const f=new Set();s.fr.forEach((a,i)=>{const v=s.c[i];if(a>=0.97&&v!==1)f.add(i);else if(a<=0.03&&v)f.add(i);else if(a>0.15&&a<0.85&&!v)f.add(i)});
+   if(f.size){self.mal(s,el,f);meld(el,"no",`${f.size} Kästchen ${f.size===1?"ist":"sind"} noch nicht richtig (rot umrandet). Ganz im Kreis = ganz drin, vom Kreisrand geschnitten = angeschnitten, draußen = leer.`)}
+   else{s.step=1;self.mal(s,el);el.querySelector(".fbx").innerHTML="";z1()}}};
+  const z1=()=>{Z.innerHTML=`<div class="aufg">Sehr gut gezählt: A liegt zwischen ${s.V} cm² und ${s.V+s.H} cm². Jetzt mit der Formel:<br>A = π · r² = π · (${s.r} cm)² ≈ ${inp("e")} cm² <button class="knopf voll pr">Prüfen</button></div>`;
+   const pr=()=>{const x=lies(Z.querySelector(".e").value),A=PI*s.r*s.r;if(nah(x,A,0.06)){const ab=Math.abs(s.E-A)/A*100;
+     if(s.st<3){s.step=9;Z.innerHTML="";meld(el,"ok",`Richtig! A ≈ ${de(A,1)} cm² liegt zwischen ${s.V} cm² und ${s.V+s.H} cm², ganz wie beim Zählen. Die Formel ist genau und viel schneller!`);gut()}
+     else{s.step=2;el.querySelector(".fbx").innerHTML="";Z.innerHTML=`<div class="aufg">A ≈ ${de(A,1)} cm² ✓<br>Wie oft passt das Quadrat r · r = ${s.r*s.r} cm² in deinen Mittelwert? π ≈ ${de(s.E)} : ${s.r*s.r} ≈ ${inp("e2")} (zwei Nachkommastellen) <button class="knopf voll pr2">Prüfen</button></div>`;
+      const p2=()=>{const y=lies(Z.querySelector(".e2").value);if(nah(y,s.E/(s.r*s.r),0.011)){s.step=9;Z.innerHTML="";meld(el,"ok",`Richtig! Mit Kästchen kommst du auf π ≈ ${de(s.E/(s.r*s.r),2)}. Archimedes hat π ähnlich eingegrenzt – nur viel genauer.`);gut()}else meld(el,"no","Teile deinen Mittelwert durch r · r.")};
+      Z.querySelector(".pr2").onclick=p2;Z.querySelector(".e2").onkeydown=e=>{if(e.key==="Enter")p2()}}}
+    else meld(el,"no",isNaN(x)?"Gib eine Zahl ein.":"Noch nicht. Nur r wird quadriert, dann mal π. Eine Nachkommastelle.")};
+   Z.querySelector(".pr").onclick=pr;Z.querySelector(".e").onkeydown=e=>{if(e.key==="Enter")pr()}};
+  s.step?z1():z0()}};
+
+/* ---------- Woche 4: Figuren ---------- */
+function figur(st){let a,b,F;
+ if(st===1){a=pick([1,1.2,1.4,1.6,2]);b=pick([1.2,1.5,1.8,2]);const r=a/2;
+  F={name:"Ein Fenster: Rechteck mit einem Halbkreis oben.",a,b,u:"m",B:[0,0,a,b+r],teile:[{n:"Rechteck",f:"a · b",A:a*b,k:"r"},{n:"Halbkreis",f:"π · r² : 2",A:PI*r*r/2,k:"h"}],r,
+   seg:[{t:"l",p:[0,0,a,0],U:1},{t:"l",p:[0,0,0,b],U:1},{t:"l",p:[a,0,a,b],U:1},{t:"l",p:[0,b,a,b],U:0},{t:"a",c:[a/2,b],r,w:[0,180],U:1}],
+   schnitt:[{p:[0,b,a,b],ok:1},{p:[a/2-r*0.6,b+r*0.8,a/2+r*0.6,b+r*0.8],ok:0}]}}
+ else if(st===2){a=rand(6,10)*10;b=rand(4,7)*10;const r=b/2;
+  F={name:"Ein Sportplatz: Rechteck mit einem Halbkreis links und rechts.",a,b,u:"m",B:[-r,0,a+r,b],teile:[{n:"Rechteck",f:"a · b",A:a*b,k:"r"},{n:"Halbkreis links",f:"π · r² : 2",A:PI*r*r/2,k:"h"},{n:"Halbkreis rechts",f:"π · r² : 2",A:PI*r*r/2,k:"h"}],r,
+   seg:[{t:"l",p:[0,0,a,0],U:1},{t:"l",p:[0,b,a,b],U:1},{t:"l",p:[0,0,0,b],U:0},{t:"l",p:[a,0,a,b],U:0},{t:"a",c:[0,b/2],r,w:[90,270],U:1},{t:"a",c:[a,b/2],r,w:[-90,90],U:1}],
+   schnitt:[{p:[0,0,0,b],ok:1},{p:[a,0,a,b],ok:1},{p:[a/2,0,a/2,b],ok:0}]}}
+ else{a=pick([2,2.4,2.8]);b=pick([1.5,1.8,2]);const r=a/4;
+  F={name:"Ein Doppelbogenfenster: Rechteck mit zwei Halbkreisen oben.",a,b,u:"m",B:[0,0,a,b+r],teile:[{n:"Rechteck",f:"a · b",A:a*b,k:"r"},{n:"Halbkreis links",f:"π · r² : 2",A:PI*r*r/2,k:"h"},{n:"Halbkreis rechts",f:"π · r² : 2",A:PI*r*r/2,k:"h"}],r,
+   seg:[{t:"l",p:[0,0,a,0],U:1},{t:"l",p:[0,0,0,b],U:1},{t:"l",p:[a,0,a,b],U:1},{t:"l",p:[0,b,a,b],U:0},{t:"a",c:[a/4,b],r,w:[0,180],U:1},{t:"a",c:[3*a/4,b],r,w:[0,180],U:1}],
+   schnitt:[{p:[0,b,a,b],ok:1},{p:[a/2,0,a/2,b],ok:0},{p:[a/4-r*0.6,b+r*0.8,a/4+r*0.6,b+r*0.8],ok:0}]}}
+ F.A=F.teile.reduce((x,t)=>x+t.A,0);F.U=F.seg.filter(z=>z.U).reduce((x,z)=>x+(z.t==="l"?Math.hypot(z.p[2]-z.p[0],z.p[3]-z.p[1]):PI*z.r),0);return F}
+function figTrafo(F){const W=F.B[2]-F.B[0],H=F.B[3]-F.B[1],S=Math.min(440/W,250/H),ox=280-(F.B[0]+W/2)*S,oy=158+H*S/2+F.B[1]*S;return{S,X:x=>ox+x*S,Y:y=>oy-y*S}}
+function segPfad(z,T){if(z.t==="l")return `M${T.X(z.p[0])} ${T.Y(z.p[1])} L${T.X(z.p[2])} ${T.Y(z.p[3])}`;
+ const p=w=>[T.X(z.c[0]+z.r*Math.cos(w*PI/180)),T.Y(z.c[1]+z.r*Math.sin(w*PI/180))];const [x1,y1]=p(z.w[0]),[x2,y2]=p(z.w[1]);return `M${x1} ${y1} A${z.r*T.S} ${z.r*T.S} 0 0 0 ${x2} ${y2}`}
+function figFlaeche(F,T,farbe){const rr=`<rect x="${T.X(0)}" y="${T.Y(F.b)}" width="${F.a*T.S}" height="${F.b*T.S}" fill="${farbe?"#BBDEFB":"#E3F6F4"}"/>`;
+ return rr+F.seg.filter(z=>z.t==="a").map(z=>`<path d="${segPfad(z,T)} Z" fill="${farbe?"#FFE0B2":"#E3F6F4"}"/>`).join("")}
+function figMasse(F,T){const r=F.r,u=F.u;let g=`<text x="${T.X(F.a/2)}" y="${T.Y(0)+22}" font-size="15" text-anchor="middle">a = ${de(F.a)} ${u}</text>`;
+ g+=F.B[2]>F.a?`<text x="${T.X(F.a)-8}" y="${T.Y(F.b/2)+5}" font-size="15" text-anchor="end">b = ${de(F.b)} ${u}</text>`:`<text x="${T.X(F.a)+10}" y="${T.Y(F.b/2)+5}" font-size="15">b = ${de(F.b)} ${u}</text>`;return g}
+const W4A={titel:"Zerlege die Figur",
+ neu(st){return{st,F:figur(st),cut:new Set(),step:0,wahl:{}}},
+ html(s){return `<div class="aufg">${s.F.name} Wo muss man schneiden, damit nur bekannte Figuren übrig bleiben? Tippe die richtigen Schnittlinien an.</div>
+  <svg class="flaeche zf" viewBox="0 0 560 330" style="max-width:620px"></svg><div class="schritte"></div><div class="fbx"></div>`},
+ mal(s,el){const F=s.F,T=figTrafo(F);let g=figFlaeche(F,T,s.step>0)+F.seg.filter(z=>z.U||s.step>0).map(z=>`<path d="${segPfad(z,T)}" fill="none" stroke="#333" stroke-width="3"/>`).join("");
+  if(s.step===0)F.schnitt.forEach((c,i)=>{const on=s.cut.has(i);g+=`<line x1="${T.X(c.p[0])}" y1="${T.Y(c.p[1])}" x2="${T.X(c.p[2])}" y2="${T.Y(c.p[3])}" stroke="${on?"#C62828":"#9E9E9E"}" stroke-width="${on?5:3}" stroke-dasharray="${on?"":"8 6"}"/><line class="ct" data-i="${i}" x1="${T.X(c.p[0])}" y1="${T.Y(c.p[1])}" x2="${T.X(c.p[2])}" y2="${T.Y(c.p[3])}" stroke="transparent" stroke-width="24" style="cursor:pointer"/>`});
+  else{const pos=[[F.a/2,F.b/2]].concat(F.seg.filter(z=>z.t==="a").map(z=>[z.c[0]+(z.w[0]===90?-z.r*0.45:z.w[0]===-90?z.r*0.45:0),z.c[1]+(z.w[0]===0?z.r*0.45:0)]));
+   pos.forEach((p,i)=>g+=`<circle cx="${T.X(p[0])}" cy="${T.Y(p[1])}" r="13" fill="#fff" stroke="#333"/><text x="${T.X(p[0])}" y="${T.Y(p[1])+5}" font-size="14" text-anchor="middle">${i+1}</text>`)}
+  g+=figMasse(F,T);el.querySelector(".zf").innerHTML=g},
+ bind(s,el,gut){const self=this,F=s.F,Z=el.querySelector(".schritte");this.mal(s,el);
+  el.querySelector(".zf").onclick=e=>{const t=e.target.closest(".ct");if(!t||s.step)return;const i=+t.dataset.i;s.cut.has(i)?s.cut.delete(i):s.cut.add(i);self.mal(s,el)};
+  const FO=["a · b","π · r² : 2","π · r²","π · r² : 4","2 · π · r"];
+  const z0=()=>{Z.innerHTML=`<button class="knopf voll pr">Schnitte prüfen</button>`;Z.querySelector(".pr").onclick=()=>{const soll=F.schnitt.map((c,i)=>c.ok?i:-1).filter(i=>i>=0);
+   if(soll.every(i=>s.cut.has(i))&&s.cut.size===soll.length){s.step=1;self.mal(s,el);el.querySelector(".fbx").innerHTML="";z1()}
+   else meld(el,"no",[...s.cut].some(i=>!F.schnitt[i].ok)?"Eine Linie schneidet einen Halbkreis kaputt. Dann entstehen Teile, für die du keine Formel hast.":"Es fehlt noch ein Schnitt. Trenne das Rechteck von jedem Kreisteil.")}};
+  const z1=()=>{Z.innerHTML=`<div class="aufg">Wähle für jedes Teil die passende Formel:</div>${F.teile.map((t,i)=>`<div class="aufg">${i+1} ${t.n}: A = <select class="ein fo" data-i="${i}" style="width:auto">${["…"].concat(FO).map(f=>`<option>${f}</option>`).join("")}</select></div>`).join("")}
+   <div class="aufg">Radius der Kreisteile: r = ${inp("er",4)} ${F.u}</div><button class="knopf voll pr">Prüfen</button>`;
+   Z.querySelector(".pr").onclick=()=>{const w=[...Z.querySelectorAll(".fo")].map(x=>x.value);if(w.some((f,i)=>f!==F.teile[i].f))return meld(el,"no","Noch nicht. Rechteck: a · b. Ein Halbkreis ist ein halber Kreis: π · r² : 2.");
+    if(!nah(lies(Z.querySelector(".er").value),F.r,0.001))return meld(el,"no",`Der Durchmesser des Halbkreises ist ${s.st===2?"b":s.st===1?"a":"a : 2"}. Und r = d : 2.`);s.step=2;el.querySelector(".fbx").innerHTML="";z2()}};
+  const z2=()=>{const n=s.st===2?0:2;Z.innerHTML=`<div class="erg">${F.teile.map((t,i)=>`${i+1} ${t.f}`).join(" + ")}</div><div class="aufg">Gesamtfläche A ≈ ${inp("e")} ${F.u}² (${n?"zwei Nachkommastellen":"ganze Zahl"}) <button class="knopf voll pr">Prüfen</button></div>`;
+   const pr=()=>{const x=lies(Z.querySelector(".e").value);if(nah(x,F.A,n?0.011:0.6)){s.step=9;Z.innerHTML="";meld(el,"ok",`Richtig! A = ${F.teile.map(t=>de(t.A,n)).join(" + ")} ≈ ${de(F.A,n)} ${F.u}²`);gut()}else meld(el,"no","Noch nicht. Rechne jedes Teil einzeln aus und addiere alles.")};
+   Z.querySelector(".pr").onclick=pr;Z.querySelector(".e").onkeydown=e=>{if(e.key==="Enter")pr()}};
+  [z0,z1,z2][Math.min(s.step,2)]()}};
+const W4B={titel:"Fahre den Rand nach",
+ neu(st){return{st,F:figur(st),wahl:new Set(),step:0}},
+ html(s){return `<div class="aufg">${s.F.name} Welche Linien gehören zum <b class="cu">Umfang</b>? Tippe sie an. Innere Trennlinien gehören nicht dazu!</div>
+  <svg class="flaeche rf" viewBox="0 0 560 330" style="max-width:620px"></svg><div class="schritte"></div><div class="fbx"></div>`},
+ mal(s,el){const F=s.F,T=figTrafo(F);let g=figFlaeche(F,T,false);
+  F.seg.forEach((z,i)=>{const on=s.wahl.has(i);g+=`<path d="${segPfad(z,T)}" fill="none" stroke="${on?"#C2410C":z.U?"#555":"#9E9E9E"}" stroke-width="${on?8:3}" ${!z.U&&!on?`stroke-dasharray="7 5"`:""}/><path class="sg" data-i="${i}" d="${segPfad(z,T)}" fill="none" stroke="transparent" stroke-width="24" style="cursor:pointer"/>`});
+  g+=figMasse(F,T);el.querySelector(".rf").innerHTML=g},
+ bind(s,el,gut){const self=this,F=s.F,Z=el.querySelector(".schritte");this.mal(s,el);
+  el.querySelector(".rf").onclick=e=>{const t=e.target.closest(".sg");if(!t||s.step)return;const i=+t.dataset.i;s.wahl.has(i)?s.wahl.delete(i):s.wahl.add(i);self.mal(s,el)};
+  const z0=()=>{Z.innerHTML=`<button class="knopf voll pr">Rand prüfen</button>`;Z.querySelector(".pr").onclick=()=>{const soll=F.seg.map((z,i)=>z.U?i:-1).filter(i=>i>=0);
+   if([...s.wahl].some(i=>!F.seg[i].U))return meld(el,"no","Eine innere Trennlinie ist dabei. Die liegt nicht am Rand – weg damit!");
+   if(soll.some(i=>!s.wahl.has(i)))return meld(el,"no",soll.some(i=>F.seg[i].t==="a"&&!s.wahl.has(i))?"Es fehlt noch etwas. Auch der Bogen gehört zum Rand.":"Es fehlt noch eine gerade Kante.");
+   s.step=1;el.querySelector(".fbx").innerHTML="";z1()}};
+  const z1=()=>{const n=s.st===2?1:2,bog=F.seg.filter(z=>z.t==="a").length;
+   Z.innerHTML=`<div class="aufg">Der Rand besteht aus ${F.seg.filter(z=>z.U&&z.t==="l").length} geraden Kanten und ${bog} ${bog>1?"Halbkreisbögen":"Halbkreisbogen"}. Ein Halbkreisbogen ist π · r lang (r = ${de(F.r)} ${F.u}).<br>u ≈ ${inp("e")} ${F.u} (${n===1?"eine":"zwei"} Nachkommastelle${n===1?"":"n"}) <button class="knopf voll pr">Prüfen</button></div>`;
+   const pr=()=>{const x=lies(Z.querySelector(".e").value);if(nah(x,F.U,n===1?0.051:0.011)){s.step=9;Z.innerHTML="";
+     const L=F.seg.filter(z=>z.U&&z.t==="l").map(z=>de(Math.hypot(z.p[2]-z.p[0],z.p[3]-z.p[1]))+" "+F.u);meld(el,"ok",`Richtig! u = ${L.join(" + ")} + ${bog} · π · ${de(F.r)} ${F.u} ≈ ${de(F.U,n)} ${F.u}`);gut()}
+    else meld(el,"no","Noch nicht. Addiere alle orangen Kanten und die Bögen (je π · r).")};
+   Z.querySelector(".pr").onclick=pr;Z.querySelector(".e").onkeydown=e=>{if(e.key==="Enter")pr()}};
+  s.step?z1():z0()}};
+
+const UEB={1:[W1A,W1B],2:[W2A,W2B],3:[W3A,W3B],4:[W4A,W4B]};
+function uebHTML(){const k=ueb[W]||(ueb[W]={st:Math.min(maxStern(),LH===0?1:maxStern()),ok:[0,0],s:[null,null]});
+ if(k.st>maxStern()){k.st=maxStern();k.s=[null,null]}
  const st=["★","★★","★★★"];
- return box("Üben – "+WOCHEN[W-1][1],`<div class="sterne">${st.slice(0,maxStern()).map((w,i)=>`<button data-st="${i+1}" class="${k.st===i+1?"on":""}">${w}</button>`).join("")}<span class="sthin">★ alle · ★★ LH 1 und LH 2 · ★★★ LH 1</span></div>
- <div class="stand">Richtig gelöst: ${k.ok}</div><div class="aufg">${k.t.q}</div>
- <input class="ein" id="uein" inputmode="decimal" autocomplete="off"> ${k.t.unit} <button class="knopf voll" id="upr">Prüfen</button> <button class="knopf" id="uneu">Neue Aufgabe</button><div id="ufb"></div>`,"alle")}
+ return `<div class="sterne">${st.slice(0,maxStern()).map((w,i)=>`<button data-st="${i+1}" class="${k.st===i+1?"on":""}">${w}</button>`).join("")}<span class="sthin">★ alle · ★★ LH 1 und LH 2 · ★★★ LH 1</span></div>`+
+  UEB[W].map((A,i)=>`<div class="box"><h2>Üben ${i+1} · ${A.titel} <span class="lhs">Richtig gelöst: <b class="okz">${k.ok[i]}</b></span></h2><div class="inner"><div id="ua${i}"></div><button class="knopf neu" data-i="${i}">Neue Aufgabe</button></div></div>`).join("")}
+function uebZeig(i){const k=ueb[W],A=UEB[W][i];if(!k.s[i])k.s[i]=A.neu(k.st);const el=$("#ua"+i);el.innerHTML=A.html(k.s[i]);
+ A.bind(k.s[i],el,()=>{k.ok[i]++;document.querySelectorAll(".okz")[i].textContent=k.ok[i];const b=document.querySelectorAll(".neu")[i];b.classList.add("voll")})}
 function uebBind(){const k=ueb[W];
- document.querySelectorAll(".sterne button").forEach(b=>b.onclick=()=>{k.st=+b.dataset.st;k.t=GEN[W][k.st]();zeige()});
- $("#uneu").onclick=()=>{k.t=GEN[W][k.st]();zeige()};
- const pr=()=>{const x=lies($("#uein").value);if(isNaN(x)){$("#ufb").innerHTML=`<div class="fb tip">Gib eine Zahl ein.</div>`;return}
-  if(Math.abs(x-k.t.a)<=k.t.tol){k.ok++;$("#ufb").innerHTML=`<div class="fb ok">Richtig! ${de(k.t.a)} ${k.t.unit} 🦊👍</div>`;setTimeout(()=>{k.t=GEN[W][k.st]();zeige()},1300)}
-  else $("#ufb").innerHTML=`<div class="fb no">Noch nicht. Tipp: ${k.t.tipp}</div>`};
- $("#upr").onclick=pr;$("#uein").onkeydown=e=>{if(e.key==="Enter")pr()}}
+ document.querySelectorAll(".sterne button").forEach(b=>b.onclick=()=>{k.st=+b.dataset.st;k.s=[null,null];zeige()});
+ document.querySelectorAll(".neu").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;k.s[i]=null;b.classList.remove("voll");uebZeig(i)});
+ uebZeig(0);uebZeig(1)}
 
 function zeige(){document.querySelectorAll("#wochen button").forEach(b=>b.classList.toggle("on",+b.dataset.w===W));
  document.querySelectorAll(".reiter button").forEach(b=>b.classList.toggle("on",b.dataset.r===R));
