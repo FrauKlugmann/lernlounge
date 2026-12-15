@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Die Kreis-Werkstatt zum Abrollen</title>
-<meta name="claude:search" content="Werkstatt Kreise Klasse 8: Radius und π mit Regler und Wertetabelle, Rad abrollen, Tortenstücke zum Rechteck legen, Figuren aus Rechteck und Kreisteilen bauen. Entdecken und Üben mit Sternen.">
+<meta name="claude:search" content="Werkstatt Kreise Klasse 8: Radius und π mit Regler und Wertetabelle, Rad abrollen, Tortenstücke zum Parallelogramm legen, Figuren aus Rechteck und Kreisteilen bauen. Entdecken und Üben mit Sternen.">
 <style>
 :root{--t:#0E9C94;--td:#0A6F69;--tl:#E3F6F4;--r:#C62828;--d:#1565C0;--u:#C2410C;--w:#2E7D32}
 *{box-sizing:border-box}
@@ -148,18 +148,18 @@ let w3={n:8,rechteck:false};
 function w3ent(){return box("1 · Schneide die Torte und lege um",`<svg id="w3svg" class="flaeche" viewBox="0 0 760 320"></svg>
  <div class="teile">Stücke: ${[4,8,16,32,64].map(n=>`<button data-n="${n}" class="${n===w3.n?"on":""}">${n}</button>`).join("")}</div>
  <button class="knopf voll" id="w3um">↔ Umlegen</button>
- <div class="erg" id="w3erg"></div>${fx("Je mehr Stücke, desto mehr sieht es aus wie ein <b>Rechteck</b>. Unten und oben liegt je der halbe Umfang: π · r. Die Höhe ist r.")}`,"alle")+
- box("2 · Die Formel",`<div class="erg">A = Länge · Höhe = <span class="cu">π · r</span> · <span class="cr">r</span> = π · r²</div>
+ <div class="erg" id="w3erg"></div>${fx("Je mehr Stücke, desto mehr sieht es aus wie ein <b>Parallelogramm</b>. Unten und oben liegt je der halbe Umfang: Grundseite g = π · r. Die Höhe ist h = r.")}`,"alle")+
+ box("2 · Die Formel",`<div class="erg">A = g · h = <span class="cu">π · r</span> · <span class="cr">r</span> = π · r²</div>
  <div class="falle">Achtung: Nur r wird quadriert. Und nie d einsetzen – dann wird die Fläche 4-mal zu groß!</div>`,"12")}
 function w3mal(){const n=w3.n,r=110,w=2*PI/n,cx=180,cy=160;
  const pfad=`M0 0 L${(r*Math.sin(-w/2)).toFixed(2)} ${(-r*Math.cos(w/2)).toFixed(2)} A${r} ${r} 0 0 1 ${(r*Math.sin(w/2)).toFixed(2)} ${(-r*Math.cos(w/2)).toFixed(2)} Z`;
  const x0=330+(r*Math.sin(w/2)),top=50;
  let g="";for(let i=0;i<n;i++){const t=w3.rechteck?(i%2===0?`translate(${x0+i*PI*r/n}px,${top}px) rotate(180deg)`:`translate(${x0+i*PI*r/n}px,${top+r*Math.cos(w/2)}px) rotate(0deg)`):`translate(${cx}px,${cy}px) rotate(${i*360/n}deg)`;
   g+=`<path class="stueck" d="${pfad}" fill="${i%2?"#F4C27A":"#E9A35A"}" stroke="#7a4a12" stroke-width="1.2" style="transform:${t}"/>`}
- const rl=w3.rechteck?`<line x1="${x0-r*Math.sin(w/2)}" y1="${top+r+28}" x2="${x0-r*Math.sin(w/2)+PI*r}" y2="${top+r+28}" stroke="#C2410C" stroke-width="4"/><text x="${x0-r*Math.sin(w/2)+PI*r/2}" y="${top+r+50}" font-size="17" fill="#C2410C" text-anchor="middle">π · r (halber Umfang)</text>
+ const rl=w3.rechteck?`<line x1="${x0-r*Math.sin(w/2)}" y1="${top+r+28}" x2="${x0-r*Math.sin(w/2)+PI*r}" y2="${top+r+28}" stroke="#C2410C" stroke-width="4"/><text x="${x0-r*Math.sin(w/2)+PI*r/2}" y="${top+r+50}" font-size="17" fill="#C2410C" text-anchor="middle">g = π · r (halber Umfang)</text>
  <line x1="${x0+PI*r+12}" y1="${top}" x2="${x0+PI*r+12}" y2="${top+r}" stroke="#C62828" stroke-width="4"/><text x="${x0+PI*r+20}" y="${top+r/2+6}" font-size="17" fill="#C62828">r</text>`:"";
  $("#w3svg").innerHTML=g+`<g style="opacity:${w3.rechteck?1:0};transition:opacity .6s 1.2s">${rl}</g>`;
- $("#w3erg").innerHTML=w3.rechteck?`Fast-Rechteck aus ${n} Stücken: Länge ≈ <span class="cu">π · r</span>, Höhe = <span class="cr">r</span> → A ≈ π · r · r = <b>π · r²</b>`:`Ein Kreis, geschnitten in ${n} Tortenstücke. Tippe auf „Umlegen“.`}
+ $("#w3erg").innerHTML=w3.rechteck?`Fast-Parallelogramm aus ${n} Stücken: Grundseite g ≈ <span class="cu">π · r</span>, Höhe h ≈ <span class="cr">r</span> → A = g · h ≈ π · r · r = <b>π · r²</b>`:`Ein Kreis, geschnitten in ${n} Tortenstücke. Tippe auf „Umlegen“.`}
 function w3bind(){w3mal();document.querySelectorAll(".teile button").forEach(b=>b.onclick=()=>{w3.n=+b.dataset.n;w3.rechteck=false;document.querySelectorAll(".teile button").forEach(x=>x.classList.toggle("on",x===b));w3mal()});
  $("#w3um").onclick=()=>{w3.rechteck=!w3.rechteck;w3mal()}}
 
