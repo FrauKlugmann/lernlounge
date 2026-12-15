@@ -371,7 +371,7 @@
 const LILA = '#6A1B9A', GRUEN = '#2E7D32', BLAU = '#1565C0', ROT = '#B3261E';
 const gr = t => `<span style="color:${GRUEN}">${t}</span>`;
 const br = (a, b) => `<span class="br"><span>${a}</span><span>${b}</span></span>`;
-const TEIL = {"A": {"nr": 1, "name": "m aus der Tabelle", "pf": "#1565C0", "merke": "Merke: Ist y : x immer gleich, ist die Funktion proportional. Der Quotient ist m."}, "B": {"nr": 2, "name": "Steigungsdreieck", "pf": "#2E7D32", "merke": "Merke: Erst nach rechts, dann hoch oder runter. m = Höhe geteilt durch Länge."}, "C": {"nr": 3, "name": "Steigung im Alltag", "pf": "#C2410C", "merke": "Merke: m sagt, wie viel pro Einheit dazukommt, z. B. € pro Stunde."}};
+const TEIL = {"A": {"nr": 1, "name": "m aus der Tabelle", "pf": "#1565C0", "merke": "Merke: Ist y : x immer gleich, ist die Funktion proportional. Der Quotient ist m."}, "B": {"nr": 2, "name": "Steigungsdreieck", "pf": "#2E7D32", "merke": "Merke: Erst nach rechts, dann hoch oder runter. m = Höhe geteilt durch Länge."}, "C": {"nr": 3, "name": "Anstieg im Alltag", "pf": "#C2410C", "merke": "Merke: m sagt, wie viel pro Einheit dazukommt, z. B. € pro Stunde."}};
 const BSP = {};
 const S = (g, titel, schritte) => ({ art: 'schritt', g, titel, schritte });
 const FOLIEN = [
@@ -380,10 +380,10 @@ const FOLIEN = [
   S('A', "Eine Wertetabelle", [{"t": "Schau dir die Tabelle an.", "add": ["a00"]}, {"t": "Wir rechnen für jede Spalte y geteilt durch x. Es kommt immer zwei Komma fünf heraus.", "add": ["a01"]}, {"t": "Der Quotient ist immer gleich. Also ist die Funktion proportional und m ist zwei Komma fünf.", "add": ["a02"]}, {"t": "Die Gleichung heißt f von x gleich zwei Komma fünf mal x!", "add": ["a03"]}]),
   { art: 'schluss', teil: 'A' },
   { art: 'kapitel', teil: 'B', ziel: 'B' },
-  S('B', "Steigung ablesen", [{"t": "Die Gerade geht durch den Ursprung und durch den Gitterpunkt zwei und drei.", "add": ["b00"]}, {"t": "Wir gehen erst zwei nach rechts und dann drei nach oben.", "add": ["b01"]}, {"t": "Drei geteilt durch zwei ist eins Komma fünf. Die Steigung ist eins Komma fünf!", "add": ["b02"]}]),
+  S('B', "Anstieg ablesen", [{"t": "Die Gerade geht durch den Ursprung und durch den Gitterpunkt zwei und drei.", "add": ["b00"]}, {"t": "Wir gehen erst zwei nach rechts und dann drei nach oben.", "add": ["b01"]}, {"t": "Drei geteilt durch zwei ist eins Komma fünf. Der Anstieg ist eins Komma fünf!", "add": ["b02"]}]),
   { art: 'schluss', teil: 'B' },
   { art: 'kapitel', teil: 'C', ziel: 'C' },
-  S('C', "Der Ferienjob", [{"t": "Tom verdient zwölf Euro pro Stunde und arbeitet sechs Stunden.", "add": ["c00"]}, {"t": "Der Lohn pro Stunde ist die Steigung m.", "add": ["c01", "c02"]}, {"t": "Wir setzen sechs ein: zwölf mal sechs ist zweiundsiebzig.", "add": ["c03"]}, {"t": "Für sechs Stunden bekommt Tom zweiundsiebzig Euro!", "add": ["c04"]}]),
+  S('C', "Der Ferienjob", [{"t": "Tom verdient zwölf Euro pro Stunde und arbeitet sechs Stunden.", "add": ["c00"]}, {"t": "Der Lohn pro Stunde ist der Anstieg m.", "add": ["c01", "c02"]}, {"t": "Wir setzen sechs ein: zwölf mal sechs ist zweiundsiebzig.", "add": ["c03"]}, {"t": "Für sechs Stunden bekommt Tom zweiundsiebzig Euro!", "add": ["c04"]}]),
   { art: 'schluss', teil: 'C' }
 ];
 
@@ -413,7 +413,7 @@ const steuer = document.getElementById('steuer');
 const teilVon = f => f.teil || f.g;
 const farbeVon = f => TEIL[teilVon(f)] ? TEIL[teilVon(f)].pf : '#334';
 const HAKEN = '<svg viewBox="0 0 24 24" width="30" height="30"><circle cx="12" cy="12" r="11" fill="#2E7D32"/><path d="M6.5 12.5 l3.5 3.5 7-8" stroke="#fff" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const KAP = {"A": ["Wie finde ich m in der Tabelle?", "y durch x rechnen.", "f(x) = m · x"], "B": ["Wie lese ich die Steigung ab?", "Mit dem Steigungsdreieck an Gitterpunkten.", "m = hoch : rechts"], "C": ["Was bedeutet m im Alltag?", "m ist der Betrag pro Einheit.", "12 € pro h"]};
+const KAP = {"A": ["Wie finde ich m in der Tabelle?", "y durch x rechnen.", "f(x) = m · x"], "B": ["Wie lese ich den Anstieg ab?", "Mit dem Steigungsdreieck an Gitterpunkten.", "m = hoch : rechts"], "C": ["Was bedeutet m im Alltag?", "m ist der Betrag pro Einheit.", "12 € pro h"]};
 const MINI = {A: miniA, B: miniB, C: miniC};
 FOLIEN.forEach(f => {
   const el = document.createElement('section');
@@ -424,7 +424,7 @@ FOLIEN.forEach(f => {
       <div class="titelkarte">
         <div class="dach">Lern-Lounge – Mathematik Klasse 8</div>
         <h1>Proportionale Funktionen <span>Schritt für Schritt</span></h1>
-        <div class="unter">m aus der Tabelle, Steigungsdreieck, Steigung im Alltag</div>
+        <div class="unter">m aus der Tabelle, Steigungsdreieck, Anstieg im Alltag</div>
         <div class="fluss">
           ${["A", "B", "C"].map((k, i) => `${i ? '<div class="strecke"></div>' : ''}<div class="station"><div class="kachel" style="background:#fff;border:3px solid ${TEIL[k].pf};font-size:30px;display:flex;align-items:center;justify-content:center">${["📋", "📐", "💶"][i]}</div><b>${TEIL[k].name}</b><span>${["f(x) = m · x", "m = hoch : rechts", "f(x) = 12 · x"][i]}</span></div>`).join('')}
         </div>

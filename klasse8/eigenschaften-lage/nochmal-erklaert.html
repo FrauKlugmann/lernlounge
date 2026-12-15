@@ -371,7 +371,7 @@
 const LILA = '#6A1B9A', GRUEN = '#2E7D32', BLAU = '#1565C0', ROT = '#B3261E';
 const gr = t => `<span style="color:${GRUEN}">${t}</span>`;
 const br = (a, b) => `<span class="br"><span>${a}</span><span>${b}</span></span>`;
-const TEIL = {"A": {"nr": 1, "name": "Achsenschnittpunkte", "pf": "#1565C0", "merke": "Merke: S<sub>y</sub>(0 | n) ablesen. Für S<sub>x</sub> setzt du f(x) = 0."}, "B": {"nr": 2, "name": "Parallel?", "pf": "#2E7D32", "merke": "Merke: Gleiche Steigung, verschiedenes n → parallel, kein Schnittpunkt."}, "C": {"nr": 3, "name": "Schnittpunkt", "pf": "#C2410C", "merke": "Merke: Terme gleichsetzen, nach x auflösen, dann y ausrechnen."}};
+const TEIL = {"A": {"nr": 1, "name": "Achsenschnittpunkte", "pf": "#1565C0", "merke": "Merke: S<sub>y</sub>(0 | n) ablesen. Für S<sub>x</sub> setzt du f(x) = 0."}, "B": {"nr": 2, "name": "Parallel?", "pf": "#2E7D32", "merke": "Merke: Gleicher Anstieg, verschiedenes n → parallel, kein Schnittpunkt."}, "C": {"nr": 3, "name": "Schnittpunkt", "pf": "#C2410C", "merke": "Merke: Terme gleichsetzen, nach x auflösen, dann y ausrechnen."}};
 const BSP = {};
 const S = (g, titel, schritte) => ({ art: 'schritt', g, titel, schritte });
 const FOLIEN = [
@@ -380,7 +380,7 @@ const FOLIEN = [
   S('A', "Achsenschnittpunkte", [{"t": "Gegeben ist f von x gleich drei mal x minus sechs.", "add": ["a00"]}, {"t": "n ist minus sechs. Also S y null und minus sechs.", "add": ["a01"]}, {"t": "Für S x setzen wir den Term gleich null und rechnen plus sechs.", "add": ["a02"]}, {"t": "Drei mal x gleich sechs. Wir teilen durch drei.", "add": ["a03"]}, {"t": "x ist zwei. Also S x zwei und null!", "add": ["a04"]}]),
   { art: 'schluss', teil: 'A' },
   { art: 'kapitel', teil: 'B', ziel: 'B' },
-  S('B', "Zwei Geraden", [{"t": "Schau dir die beiden Gleichungen an.", "add": ["b00"]}, {"t": "Beide haben die Steigung zwei.", "add": ["b01"]}, {"t": "Gleiche Steigung heißt: Die Geraden sind parallel!", "add": ["b02"]}, {"t": "Für Lernhaus eins und zwei: Ist das Produkt der Steigungen minus eins, stehen sie senkrecht.", "add": ["b03"]}]),
+  S('B', "Zwei Geraden", [{"t": "Schau dir die beiden Gleichungen an.", "add": ["b00"]}, {"t": "Beide haben den Anstieg zwei.", "add": ["b01"]}, {"t": "Gleicher Anstieg heißt: Die Geraden sind parallel!", "add": ["b02"]}, {"t": "Für Lernhaus eins und zwei: Ist das Produkt der Anstiege minus eins, stehen sie senkrecht.", "add": ["b03"]}]),
   { art: 'schluss', teil: 'B' },
   { art: 'kapitel', teil: 'C', ziel: 'C' },
   S('C', "Der Schnittpunkt", [{"t": "Gesucht ist der Schnittpunkt von f und g.", "add": ["c00"]}, {"t": "Wir setzen gleich und rechnen plus x.", "add": ["c01"]}, {"t": "Dann minus eins und durch zwei.", "add": ["c02", "c03"]}, {"t": "x ist zwei.", "add": ["c04"]}, {"t": "Wir setzen zwei in f ein: zwei plus eins ist drei. S ist zwei und drei!", "add": ["c05"]}]),
@@ -413,7 +413,7 @@ const steuer = document.getElementById('steuer');
 const teilVon = f => f.teil || f.g;
 const farbeVon = f => TEIL[teilVon(f)] ? TEIL[teilVon(f)].pf : '#334';
 const HAKEN = '<svg viewBox="0 0 24 24" width="30" height="30"><circle cx="12" cy="12" r="11" fill="#2E7D32"/><path d="M6.5 12.5 l3.5 3.5 7-8" stroke="#fff" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const KAP = {"A": ["Wo schneidet der Graph die Achsen?", "S<sub>y</sub> ablesen, S<sub>x</sub> berechnen.", "f(x) = 0"], "B": ["Sind die Geraden parallel?", "Steigungen vergleichen.", "m₁ = m₂"], "C": ["Wo schneiden sich zwei Geraden?", "Die Terme gleichsetzen.", "f(x) = g(x)"]};
+const KAP = {"A": ["Wo schneidet der Graph die Achsen?", "S<sub>y</sub> ablesen, S<sub>x</sub> berechnen.", "f(x) = 0"], "B": ["Sind die Geraden parallel?", "Anstiege vergleichen.", "m₁ = m₂"], "C": ["Wo schneiden sich zwei Geraden?", "Die Terme gleichsetzen.", "f(x) = g(x)"]};
 const MINI = {A: miniA, B: miniB, C: miniC};
 FOLIEN.forEach(f => {
   const el = document.createElement('section');

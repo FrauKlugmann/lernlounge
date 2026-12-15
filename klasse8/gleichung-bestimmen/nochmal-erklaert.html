@@ -371,7 +371,7 @@
 const LILA = '#6A1B9A', GRUEN = '#2E7D32', BLAU = '#1565C0', ROT = '#B3261E';
 const gr = t => `<span style="color:${GRUEN}">${t}</span>`;
 const br = (a, b) => `<span class="br"><span>${a}</span><span>${b}</span></span>`;
-const TEIL = {"A": {"nr": 1, "name": "Aus dem Graphen", "pf": "#1565C0", "merke": "Merke: Erst n an der y-Achse, dann m mit dem Steigungsdreieck."}, "B": {"nr": 2, "name": "Punkt und Steigung", "pf": "#2E7D32", "merke": "Merke: m und P einsetzen, Seiten tauschen, nach n auflösen."}, "C": {"nr": 3, "name": "Zwei Punkte", "pf": "#C2410C", "merke": "Merke: m = (y₂ − y₁) : (x₂ − x₁), dann n wie bei Punkt und Steigung."}};
+const TEIL = {"A": {"nr": 1, "name": "Aus dem Graphen", "pf": "#1565C0", "merke": "Merke: Erst n an der y-Achse, dann m mit dem Steigungsdreieck."}, "B": {"nr": 2, "name": "Punkt und Anstieg", "pf": "#2E7D32", "merke": "Merke: m und P einsetzen, Seiten tauschen, nach n auflösen."}, "C": {"nr": 3, "name": "Zwei Punkte", "pf": "#C2410C", "merke": "Merke: m = (y₂ − y₁) : (x₂ − x₁), dann n wie bei Punkt und Anstieg."}};
 const BSP = {};
 const S = (g, titel, schritte) => ({ art: 'schritt', g, titel, schritte });
 const FOLIEN = [
@@ -380,10 +380,10 @@ const FOLIEN = [
   S('A', "Vom Graphen", [{"t": "Schau dir den Graphen an.", "add": ["a00"]}, {"t": "Er schneidet die y-Achse bei eins. Also ist n gleich eins.", "add": ["a01"]}, {"t": "Wir gehen zwei nach rechts und eins nach oben. m ist eins durch zwei, also null Komma fünf.", "add": ["a02"]}, {"t": "Die Gleichung heißt f von x gleich null Komma fünf mal x plus eins!", "add": ["a03"]}]),
   { art: 'schluss', teil: 'A' },
   { art: 'kapitel', teil: 'B', ziel: 'B' },
-  S('B', "Punkt und Steigung", [{"t": "Gegeben sind m gleich drei und der Punkt P zwei und vier.", "add": ["b00"]}, {"t": "Wir schreiben y gleich m mal x plus n und setzen ein.", "add": ["b01", "b02"]}, {"t": "Wir tauschen die Seiten. Sechs plus n gleich vier, minus sechs.", "add": ["b03"]}, {"t": "Also ist n gleich minus zwei.", "add": ["b04"]}, {"t": "Die Gleichung heißt f von x gleich drei mal x minus zwei!", "add": ["b05"]}]),
+  S('B', "Punkt und Anstieg", [{"t": "Gegeben sind m gleich drei und der Punkt P zwei und vier.", "add": ["b00"]}, {"t": "Wir schreiben y gleich m mal x plus n und setzen ein.", "add": ["b01", "b02"]}, {"t": "Wir tauschen die Seiten. Sechs plus n gleich vier, minus sechs.", "add": ["b03"]}, {"t": "Also ist n gleich minus zwei.", "add": ["b04"]}, {"t": "Die Gleichung heißt f von x gleich drei mal x minus zwei!", "add": ["b05"]}]),
   { art: 'schluss', teil: 'B' },
   { art: 'kapitel', teil: 'C', ziel: 'C' },
-  S('C', "Zwei Punkte", [{"t": "Gegeben sind P eins und drei und Q drei und sieben.", "add": ["c00"]}, {"t": "Die Steigung ist sieben minus drei durch drei minus eins.", "add": ["c01"]}, {"t": "Vier durch zwei ist zwei. Also ist m gleich zwei.", "add": ["c02"]}, {"t": "Wir setzen P ein: drei gleich zwei mal eins plus n. Also ist n gleich eins.", "add": ["c03"]}, {"t": "Die Gleichung heißt f von x gleich zwei mal x plus eins!", "add": ["c04"]}]),
+  S('C', "Zwei Punkte", [{"t": "Gegeben sind P eins und drei und Q drei und sieben.", "add": ["c00"]}, {"t": "Der Anstieg ist sieben minus drei durch drei minus eins.", "add": ["c01"]}, {"t": "Vier durch zwei ist zwei. Also ist m gleich zwei.", "add": ["c02"]}, {"t": "Wir setzen P ein: drei gleich zwei mal eins plus n. Also ist n gleich eins.", "add": ["c03"]}, {"t": "Die Gleichung heißt f von x gleich zwei mal x plus eins!", "add": ["c04"]}]),
   { art: 'schluss', teil: 'C' }
 ];
 
@@ -424,7 +424,7 @@ FOLIEN.forEach(f => {
       <div class="titelkarte">
         <div class="dach">Lern-Lounge – Mathematik Klasse 8</div>
         <h1>Funktionsgleichung bestimmen <span>Schritt für Schritt</span></h1>
-        <div class="unter">aus dem Graphen, aus Punkt und Steigung, aus zwei Punkten</div>
+        <div class="unter">aus dem Graphen, aus Punkt und Anstieg, aus zwei Punkten</div>
         <div class="fluss">
           ${["A", "B", "C"].map((k, i) => `${i ? '<div class="strecke"></div>' : ''}<div class="station"><div class="kachel" style="background:#fff;border:3px solid ${TEIL[k].pf};font-size:30px;display:flex;align-items:center;justify-content:center">${["📈", "📍", "📍📍"][i]}</div><b>${TEIL[k].name}</b><span>${["n, dann m", "n gesucht", "m = (y₂ − y₁) : (x₂ − x₁)"][i]}</span></div>`).join('')}
         </div>

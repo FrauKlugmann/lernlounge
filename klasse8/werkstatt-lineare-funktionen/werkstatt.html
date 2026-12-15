@@ -126,7 +126,7 @@ function KS(o){const u=o.u||34,uh=o.uh||o.u||34,ux=o.ux||1,uy=o.uy||1,pad=30,lx=
   innen(x,y){return x>=o.x0-1e-9&&x<=o.x1+1e-9&&y>=o.y0-1e-9&&y<=o.y1+1e-9}};
  return K}
 function zeichne(svg,K,inner){svg.innerHTML=K.bg+inner}
-/* rechter Winkel: Kreisbogen mit Punkt in der Mitte (Scheitel bei x,y auf Gerade mit Steigung m) */
+/* rechter Winkel: Kreisbogen mit Punkt in der Mitte (Scheitel bei x,y auf Gerade mit Anstieg m) */
 function rwArc(K,x,y,m){const cx=K.px(x),cy=K.py(y),r=20,t1=Math.atan(m),t2=t1+Math.PI/2,tm=t1+Math.PI/4;
  const P=t=>[cx+r*Math.cos(t),cy-r*Math.sin(t)];const[a1,b1]=P(t1),[a2,b2]=P(t2);
  return`<path d="M${a1},${b1} A${r},${r} 0 0 0 ${a2},${b2}" fill="none" stroke="#000" stroke-width="1.6"/><circle cx="${cx+r*.5*Math.cos(tm)}" cy="${cy-r*.5*Math.sin(tm)}" r="2.6" fill="#000"/>`}
@@ -218,7 +218,7 @@ let w2={hx:2,hy:3,h:12};
 function w2ent(){return box("1 · Dreh die Ursprungsgerade",`<div class="zwei"><div><svg id="w2s" class="flaeche" viewBox="0 0 ${K2.W+10} ${K2.H}"></svg></div><div>
   <p class="aufg">Zieh den orangen Griff auf einen Gitterpunkt. Die Gerade geht immer durch den Ursprung.</p><div class="erg" id="w2e"></div>
   <div style="overflow-x:auto"><table class="wtab" id="w2tab"></table></div>
-  ${fx("Egal, welchen Punkt der Geraden du nimmst: y : x ist immer gleich. Das ist die Steigung m.")}</div></div>`,"alle")+
+  ${fx("Egal, welchen Punkt der Geraden du nimmst: y : x ist immer gleich. Das ist der Anstieg m.")}</div></div>`,"alle")+
  box("2 · Steigung in Prozent: die Skipiste",`<div class="zwei"><div><svg id="w2p" class="flaeche" viewBox="0 0 470 250"></svg></div><div>
   <div class="regler">Höhenunterschied auf 100 m waagerecht: <input type="range" id="w2h" min="0" max="60" step="1" value="${w2.h}"> <b class="cu" id="w2hv"></b></div>
   <div class="erg" id="w2pe"></div>${fx("Bei uns gilt: blaue Piste bis 25 %, rote Piste bis 40 %, schwarze Piste darüber. Der Fuchs fährt nur blau.")}</div></div>`,"12")}
@@ -248,7 +248,7 @@ function w3ent(){return box("1 · Schieberegler m und n",`<div class="zwei"><div
   <div class="regler"><span class="cd">n</span> <input type="range" id="w3n" min="-4" max="4" step="0.5" value="${w3.n}"> <b class="cd" id="w3nv"></b></div>
   <div class="erg" id="w3e"></div><div style="overflow-x:auto" id="w3tab"></div>
   <button class="knopf" id="w3mk">Gerade merken</button> <button class="knopf" id="w3lo">Gemerkte löschen</button>
-  ${fx("Bewege nur n: Die Gerade wird nach oben oder unten verschoben, die Steigung bleibt. Bewege nur m: Die Gerade dreht sich um S<sub>y</sub>.")}</div></div>`,"alle")+
+  ${fx("Bewege nur n: Die Gerade wird nach oben oder unten verschoben, der Anstieg bleibt. Bewege nur m: Die Gerade dreht sich um S<sub>y</sub>.")}</div></div>`,"alle")+
  box("2 · Punktprobe: Liegt P auf der Geraden?",`<div class="zwei"><div><svg id="w3p" class="flaeche" viewBox="0 0 ${K3.W+10} ${K3.H}"></svg></div><div>
   <p class="aufg">Die Gerade aus Teil 1 bleibt. Zieh den Punkt P.</p><div class="erg" id="w3pe"></div></div></div>`,"alle")}
 function w3mal(){const{m,n}=w3;$("#w3mv").textContent=de(m);$("#w3nv").textContent=de(n);
@@ -454,7 +454,7 @@ const W3A={titel:"Stell die Gerade mit S<sub>y</sub> und Steigungsdreieck ein",
   zweiGriffe(K3,s,sv,()=>{if(!s.fertig)mal()});mal();
   el.querySelector(".pr").onclick=()=>{if(s.fertig)return;const L=linieAus(s);
    if(L.n!==s.n){meld(el,"no",s.st===3?"Der blaue Punkt stimmt noch nicht. n ist der y-Wert bei x = 0. Rechne in der Tabelle mit den Bögen zurück.":`Der blaue Punkt S<sub>y</sub> muss bei y = n = ${de(s.n)} liegen.`);return}
-   if(Math.abs(L.m-s.m)>1e-9){meld(el,"no",`S<sub>y</sub> stimmt. Die Steigung noch nicht: Deine Gerade hat m = ${mS(L.m)}.`);return}
+   if(Math.abs(L.m-s.m)>1e-9){meld(el,"no",`S<sub>y</sub> stimmt. Der Anstieg noch nicht: Deine Gerade hat m = ${mS(L.m)}.`);return}
    s.fertig=true;mal();meld(el,"ok",`Richtig! ${term(s.m,s.n)}`);gut()}}};
 /* W3 B: Punktprobe */
 const W3B={titel:"Punktprobe",
@@ -528,8 +528,8 @@ const W5B={titel:"Parallele und Senkrechte zeichnen",
    g+=(s.tx>0?K5.dreieck(0,s.gn,s.tx,s.ty-s.gn):"")+K5.griff(0,s.gn,BL)+K5.griff(s.tx,s.ty,OR);zeichne(sv,K5,g)};
   zweiGriffe(K5,s,sv,()=>{if(!s.fertig)mal()});mal();
   el.querySelector(".pr").onclick=()=>{if(s.fertig)return;const L=linieAus(s);
-   if(Math.abs(L.m-s.gm)>1e-9){meld(el,"no",s.st<3?`Parallel heißt: gleiche Steigung wie f, also m = ${mS(s.m)}.`:`Senkrecht heißt: m₁ · m₂ = −1. Hier ist m₁ = ${mS(s.m)}, also m₂ = ?`);return}
-   if(Math.abs(L.m*s.P[0]+L.n-s.P[1])>1e-9){meld(el,"no","Die Steigung stimmt. g geht aber noch nicht durch P. Verschiebe den blauen Griff – das Dreieck geht mit.");return}
+   if(Math.abs(L.m-s.gm)>1e-9){meld(el,"no",s.st<3?`Parallel heißt: gleicher Anstieg wie f, also m = ${mS(s.m)}.`:`Senkrecht heißt: m₁ · m₂ = −1. Hier ist m₁ = ${mS(s.m)}, also m₂ = ?`);return}
+   if(Math.abs(L.m*s.P[0]+L.n-s.P[1])>1e-9){meld(el,"no","Der Anstieg stimmt. g geht aber noch nicht durch P. Verschiebe den blauen Griff – das Dreieck geht mit.");return}
    s.fertig=true;mal();meld(el,"ok",`Richtig! ${term(s.gm,s.gnz,"g(x)")}`);gut()}}};
 
 /* W6 A: Tarif zeichnen */
