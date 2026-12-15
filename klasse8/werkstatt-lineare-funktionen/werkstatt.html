@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Die Geraden-Werkstatt</title>
+<meta name="claude:search" content="Geraden-Werkstatt Klasse 8 Lineare Funktionen: Senkrechten-Test, Werte ablesen, Ursprungsgerade drehen, Steigungsdreieck, Steigung in Prozent, Schieberegler m und n, Punktprobe, Gerade durch zwei Punkte, Achsenschnittpunkte, parallel und orthogonal, Schnittpunkt, Tarif-Vergleicher. Üben zum Selbermachen mit Sternen.">
+<style>
+:root{--t:#0E9C94;--td:#0A6F69;--tl:#E3F6F4;--r:#C62828;--d:#1565C0;--u:#C2410C;--w:#2E7D32}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#fff;color:#111}
+header{background:var(--t);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font-size:1.5rem;flex:1}
+.lounge{color:#fff;text-decoration:none;border:2px solid #fff;border-radius:10px;padding:6px 12px;font-weight:bold}
+.lhbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 16px;border-bottom:1px solid #cfe9e6;font-weight:bold;color:var(--td)}
+.lhbar button,.wochen button,.reiter button,.knopf,.sterne button{font:inherit;font-weight:bold;cursor:pointer;border:2px solid var(--t);background:#fff;color:var(--td)}
+.lhbar button{padding:6px 14px;border-radius:999px}.lhbar button.on,.wochen button.on,.reiter button.on,.sterne button.on,.knopf.voll{background:var(--t);color:#fff}
+.lhbar .hin{font-weight:normal;color:#555;font-size:.9rem}
+.wochen{display:flex;gap:6px;padding:10px 16px;flex-wrap:wrap;background:var(--tl)}
+.wochen button{padding:8px 12px;border-radius:10px}
+.reiter{display:flex;gap:6px;padding:12px 16px 0}
+.reiter button{padding:9px 18px;border-bottom:none;border-radius:10px 10px 0 0}
+main{border-top:3px solid var(--t);padding:14px 16px 30px;max-width:1080px;margin:0 auto}
+.box{border:2px solid var(--t);border-radius:12px;margin:0 0 16px;overflow:hidden}
+.box h2{margin:0;background:var(--tl);font-size:1.1rem;padding:8px 12px;color:var(--td);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.box h2 .lhs{margin-left:auto;background:#fff;border-radius:999px;padding:3px 12px;font-size:.85rem;border:1.5px solid var(--t)}
+.inner{padding:12px}
+.zwei{display:grid;grid-template-columns:minmax(300px,480px) 1fr;gap:18px;align-items:start}
+@media(max-width:900px){.zwei{grid-template-columns:1fr}}
+.knopf{padding:8px 14px;border-radius:9px;margin:3px}.knopf:disabled{opacity:.4;cursor:default}
+.regler{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:1.15rem;margin:6px 0}
+.regler b{min-width:3.5em;display:inline-block}
+input[type=range]{width:200px;accent-color:var(--t)}
+.cr{color:var(--r)}.cd{color:var(--d)}.cu{color:var(--u)}.cw{color:var(--w)}
+.fuchs{display:flex;gap:10px;align-items:flex-start;background:#FFF8E6;border:1.5px solid #E9B72B;border-radius:10px;padding:8px 12px;margin:10px 0}
+.fuchs .f{font-size:2rem;line-height:1}
+.falle{border:2px dashed #C62828;border-radius:10px;padding:8px 12px;margin:10px 0;color:#7f1d1d;background:#fff6f6}
+svg text{font-family:Arial;font-weight:bold}
+.flaeche{width:100%;height:auto;border:1.5px solid #cfe9e6;border-radius:12px;background:#fff;display:block;touch-action:none}
+.wtab{border-collapse:collapse;font-size:1.15rem;margin:8px 0}.wtab th,.wtab td{border:1.5px solid #000;padding:5px 10px;text-align:center;min-width:64px}.wtab th{background:#ddd;white-space:nowrap}
+.erg{font-size:1.2rem;font-weight:bold;background:#F2FBFA;border:2px solid var(--t);border-radius:10px;padding:8px 12px;margin:8px 0;line-height:1.8}
+.sterne{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;align-items:center}.sterne button{padding:7px 14px;border-radius:9px}
+.sthin{color:#666;font-size:.85rem}
+.aufg{font-size:1.2rem;margin:10px 0;line-height:1.6}
+.ein{font:inherit;font-size:1.2rem;font-weight:bold;padding:6px 10px;border:2px solid var(--t);border-radius:9px;width:7em;text-align:center}
+.fb{margin-top:8px;padding:8px 12px;border-radius:9px;font-weight:bold}.fb.ok{background:#E6F4EA;color:var(--w)}.fb.no{background:#FDECEA;color:#C62828}.fb.tip{background:#FFF8E6;color:#7a5200}
+.stand{font-weight:bold;color:var(--td);margin:4px 0}
+.teile{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.teile button{font:inherit;font-weight:bold;padding:7px 12px;border-radius:9px;border:2px solid var(--t);background:#fff;color:var(--td);cursor:pointer}.teile button.on{background:var(--td);color:#fff}
+.stueck{transition:transform 1.4s ease-in-out;transform-box:view-box;transform-origin:0 0}
+@keyframes ein{to{opacity:1}}
+select.ein{width:auto}
+footer{text-align:right;font-size:.85rem;color:#444;padding:10px 16px}
+@media print{header,.lhbar,.wochen,.reiter{display:none}}
+
+.bru{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.85em;line-height:1.15;margin:0 2px}.bru span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+.bogen{position:relative;padding:26px 0;display:inline-block}.bogen .wtab{margin:0}.bl{position:absolute;transform:translateX(-50%);font-size:.95rem;font-weight:bold}
+.bl.o{top:0}.bl.u{bottom:0}.bl::before{content:"";position:absolute;left:50%;transform:translateX(-50%);width:54px;height:10px;border:1.5px solid #555}
+.bl.o::before{top:16px;border-bottom:0;border-radius:50% 50% 0 0/100% 100% 0 0}.bl.u::before{bottom:16px;border-top:0;border-radius:0 0 50% 50%/0 0 100% 100%}
+svg text{paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+.flaeche{cursor:pointer}
+</style>
+</head>
+<body>
+<header><h1>Die Geraden-Werkstatt</h1><a class="lounge" href="../index.html">← Lern-Lounge</a></header>
+<div class="lhbar">Mein Lernhaus:
+ <button data-lh="1">LH 1</button><button data-lh="2">LH 2</button><button data-lh="3">LH 3</button><button data-lh="0">Alle zeigen</button>
+ <span class="hin" id="lhhin"></span></div>
+<nav class="wochen" id="wochen"></nav>
+<nav class="reiter"><button class="on" data-r="ent">Entdecken</button><button data-r="ueb">Üben</button></nav>
+<main id="main"></main>
+<footer>Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</footer>
+<script>(()=>{
+const $=s=>document.querySelector(s);
+const rand=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const mischen=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const de=(x,n)=>{if(n!=null)x=+(+x).toFixed(n);x=Math.round(x*1e6)/1e6;return String(x).replace(".",",").replace("-","−")};
+const fx=t=>`<div class="fuchs"><span class="f">🦊</span><div>${t}</div></div>`;
+const lies=t=>{t=String(t).trim().replace(/\s/g,"").replace(/[−–]/g,"-").replace(/,/g,".").replace(/[a-zA-Z²€%°]+$/,"");
+ const b=t.match(/^(-?)(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/);if(b)return(b[1]?-1:1)*(+b[2])/(+b[3]);return t===""?NaN:+t};
+const nah=(x,a,t)=>!isNaN(x)&&Math.abs(x-a)<=(t==null?1e-6:t);
+const frac=m=>{for(let d=1;d<=12;d++){const z=m*d;if(Math.abs(z-Math.round(z))<1e-9)return[Math.round(z),d]}return null};
+const bru=(z,n)=>`<span class="bru"><span>${z}</span><span>${n}</span></span>`;
+const mS=m=>{const f=frac(m);if(!f||f[1]===1)return de(m);return(f[0]<0?"−":"")+bru(Math.abs(f[0]),f[1])};
+function term(m,n,nm){let s=(nm||"f(x)")+" = ";
+ if(m===0)return s+de(n);
+ s+=m===1?"x":m===-1?"−x":mS(m)+" · x";
+ if(n)s+=(n>0?" + ":" − ")+de(Math.abs(n));return s}
+const inp=(c,w)=>`<input class="ein ${c}" inputmode="decimal" autocomplete="off" style="width:${w||5}em">`;
+const meld=(el,cls,t)=>{el.querySelector(".fbx").innerHTML=`<div class="fb ${cls}">${t}</div>`};
+const svgP=(svg,e)=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())};
+const drag=(svg,f)=>{let an=false;svg.addEventListener("pointerdown",e=>{an=true;try{svg.setPointerCapture(e.pointerId)}catch(_){};f(svgP(svg,e),"down");e.preventDefault()});
+ svg.addEventListener("pointermove",e=>{if(an)f(svgP(svg,e),"move")});["pointerup","pointercancel"].forEach(t=>svg.addEventListener(t,()=>{if(an)f(null,"up");an=false}))};
+const snap=(v,s)=>Math.round(v/s)*s;
+const GR="#2E7D32",LI="#6A1B9A",PE="#00838F",OR="#C2410C",BL="#1565C0",RO="#C62828";
+
+/* ---------- Koordinatensystem ---------- */
+function KS(o){const u=o.u||34,uh=o.uh||o.u||34,ux=o.ux||1,uy=o.uy||1,pad=30,lx=o.lx||ux,ly=o.ly||uy;
+ const W=(o.x1-o.x0)/ux*u+2*pad+22,H=(o.y1-o.y0)/uy*uh+2*pad;
+ const px=x=>pad+(x-o.x0)/ux*u,py=y=>pad+(o.y1-y)/uy*uh,ix=p=>o.x0+(p-pad)/u*ux,iy=p=>o.y1-(p-pad)/uh*uy;
+ let g=`<defs><marker id="pf${o.id||""}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z"/></marker></defs><g stroke="#cfdde3" stroke-width="1">`;
+ for(let x=o.x0;x<=o.x1+1e-9;x+=ux)g+=`<line x1="${px(x)}" y1="${py(o.y0)}" x2="${px(x)}" y2="${py(o.y1)}"/>`;
+ for(let y=o.y0;y<=o.y1+1e-9;y+=uy)g+=`<line x1="${px(o.x0)}" y1="${py(y)}" x2="${px(o.x1)}" y2="${py(y)}"/>`;
+ const ax=Math.max(o.y0,Math.min(o.y1,0)),ay=Math.max(o.x0,Math.min(o.x1,0));
+ g+=`</g><line x1="${px(o.x0)-6}" y1="${py(ax)}" x2="${px(o.x1)+16}" y2="${py(ax)}" stroke="#000" stroke-width="1.6" marker-end="url(#pf${o.id||""})"/>
+ <line x1="${px(ay)}" y1="${py(o.y0)+6}" x2="${px(ay)}" y2="${py(o.y1)-16}" stroke="#000" stroke-width="1.6" marker-end="url(#pf${o.id||""})"/>
+ <text x="${px(o.x1)+20}" y="${py(ax)+5}" font-size="14" font-style="italic">${o.xn||"x"}</text><text x="${px(ay)+8}" y="${py(o.y1)-10}" font-size="14" font-style="italic">${o.yn||"y"}</text>`;
+ for(let x=o.x0;x<=o.x1+1e-9;x+=lx){if(Math.abs(x)<1e-9)continue;g+=`<line x1="${px(x)}" y1="${py(ax)-3}" x2="${px(x)}" y2="${py(ax)+3}" stroke="#000"/><text x="${px(x)}" y="${py(ax)+15}" font-size="11" text-anchor="middle" font-weight="normal">${de(x)}</text>`}
+ for(let y=o.y0;y<=o.y1+1e-9;y+=ly){if(Math.abs(y)<1e-9)continue;g+=`<line x1="${px(ay)-3}" y1="${py(y)}" x2="${px(ay)+3}" y2="${py(y)}" stroke="#000"/><text x="${px(ay)-6}" y="${py(y)+4}" font-size="11" text-anchor="end" font-weight="normal">${de(y)}</text>`}
+ if(o.x0===0&&o.y0===0)g+=`<text x="${px(0)-5}" y="${py(0)+14}" font-size="11" text-anchor="end" font-weight="normal">0</text>`;
+ const K={o,W,H,px,py,ix,iy,bg:g,
+  gerade(m,n,col,w,dash,a,b){a=a==null?o.x0:a;b=b==null?o.x1:b;let lo=a,hi=b;
+   if(m!==0){const xa=(o.y0-n)/m,xb=(o.y1-n)/m;lo=Math.max(a,Math.min(xa,xb));hi=Math.min(b,Math.max(xa,xb))}else if(n<o.y0||n>o.y1)return"";
+   if(lo>=hi)return"";return`<line x1="${px(lo)}" y1="${py(m*lo+n)}" x2="${px(hi)}" y2="${py(m*hi+n)}" stroke="${col||GR}" stroke-width="${w||3}" ${dash?`stroke-dasharray="${dash}"`:""} stroke-linecap="round"/>`},
+  senk(x,col,w,dash){return`<line x1="${px(x)}" y1="${py(o.y0)}" x2="${px(x)}" y2="${py(o.y1)}" stroke="${col}" stroke-width="${w||3}" ${dash?`stroke-dasharray="${dash}"`:""}/>`},
+  seg(x1,y1,x2,y2,col,w,dash){return`<line x1="${px(x1)}" y1="${py(y1)}" x2="${px(x2)}" y2="${py(y2)}" stroke="${col}" stroke-width="${w||2}" ${dash?`stroke-dasharray="${dash}"`:""} stroke-linecap="round"/>`},
+  pt(x,y,col,r,lab,dx,dy){return`<circle cx="${px(x)}" cy="${py(y)}" r="${r||5}" fill="${col}" stroke="#fff" stroke-width="1.5"/>`+(lab?`<text x="${px(x)+(dx==null?8:dx)}" y="${py(y)+(dy==null?-8:dy)}" font-size="14" fill="${col}">${lab}</text>`:"")},
+  griff(x,y,col,t){return`<circle cx="${px(x)}" cy="${py(y)}" r="13" fill="${col}" fill-opacity=".25" stroke="${col}" stroke-width="2.5"/><circle cx="${px(x)}" cy="${py(y)}" r="4.5" fill="${col}"/>`+(t?`<text x="${px(x)+15}" y="${py(y)-12}" font-size="14" fill="${col}">${t}</text>`:"")},
+  txt(x,y,t,col,anc,fs){return`<text x="${px(x)}" y="${py(y)}" font-size="${fs||14}" fill="${col||"#000"}" text-anchor="${anc||"start"}">${t}</text>`},
+  poly(P,col,w){let d="",an=false;for(const p of P){if(!p||p[1]<o.y0-.01||p[1]>o.y1+.01||p[0]<o.x0-.01||p[0]>o.x1+.01){an=false;continue}d+=(an?"L":"M")+px(p[0]).toFixed(1)+","+py(p[1]).toFixed(1);an=true}
+   return`<path d="${d}" fill="none" stroke="${col||GR}" stroke-width="${w||3}" stroke-linejoin="round" stroke-linecap="round"/>`},
+  dreieck(x,y,dx,dy,lab){const c=OR;let g=K.seg(x,y,x+dx,y,c,3)+K.seg(x+dx,y,x+dx,y+dy,c,3);
+   if(lab!==false){g+=`<text x="${(px(x)+px(x+dx))/2}" y="${py(y)+(dy>=0?17:-7)}" font-size="13" fill="${c}" text-anchor="middle">${de(dx)}</text>`;
+    g+=`<text x="${px(x+dx)+6}" y="${(py(y)+py(y+dy))/2+5}" font-size="13" fill="${c}">${dy>0?"+":""}${de(dy)}</text>`}return g},
+  svg(inner,cls,max){return`<svg class="flaeche ${cls||""}" viewBox="0 0 ${W+10} ${H}" style="max-width:${max||W*1.15}px">${g}${inner||""}</svg>`},
+  innen(x,y){return x>=o.x0-1e-9&&x<=o.x1+1e-9&&y>=o.y0-1e-9&&y<=o.y1+1e-9}};
+ return K}
+function zeichne(svg,K,inner){svg.innerHTML=K.bg+inner}
+
+/* Griffe ziehen: H = [{x,y,s(Snap),fx (x fest),fy (y fest),col}] */
+function griffe(svg,K,H,neu){let akt=null;
+ drag(svg,(p,art)=>{if(art==="up"){akt=null;return}if(!p)return;
+  if(art==="down"){let best=1e9;akt=null;H.forEach(h=>{if(h.aus)return;const d=Math.hypot(K.px(h.x)-p.x,K.py(h.y)-p.y);if(d<best&&d<45){best=d;akt=h}});if(!akt)return}
+  if(!akt)return;const s=akt.s||1;
+  let x=akt.fx!=null?akt.fx:snap(K.ix(p.x),akt.sx||s),y=akt.fy!=null?akt.fy:snap(K.iy(p.y),s);
+  x=Math.max(K.o.x0,Math.min(K.o.x1,x));y=Math.max(K.o.y0,Math.min(K.o.y1,y));
+  if(akt.ok&&!akt.ok(x,y))return;akt.x=x;akt.y=y;neu(akt)})}
+
+const WOCHEN=[["Woche 1","Funktion oder nicht?"],["Woche 2","Steigungsdreieck"],["Woche 3","m und n"],["Woche 4","Zwei Punkte"],["Woche 5","Zwei Geraden"],["Woche 6","Tarife"]];
+let W=1,R="ent",LH=0;
+try{LH=+(localStorage.getItem("werkstatt-linfkt-lh")||0)}catch(e){}
+const hm=location.hash.match(/woche([1-6])/);if(hm)W=+hm[1];
+const maxStern=()=>LH===3?1:LH===2?2:3;
+const SCH={alle:"Für alle","12":"Für LH 1 und LH 2","1":"Nur für LH 1","3":"Für LH 3"};
+const sichtbar=r=>LH===0||r==="alle"||(r==="12"&&LH<=2&&LH>0)||(r==="1"&&LH===1)||(r==="3"&&LH===3)||(r==="12"&&LH===0);
+const box=(t,inner,req)=>sichtbar(req)?`<div class="box"><h2>${t} <span class="lhs">${SCH[req]}</span></h2><div class="inner">${inner}</div></div>`:"";
+function lhBar(){document.querySelectorAll(".lhbar button").forEach(b=>b.classList.toggle("on",+b.dataset.lh===LH));
+ $("#lhhin").textContent=LH===3?"Für dich reichen die Aufgaben mit ★.":LH===2?"Für dich: Aufgaben mit ★ und ★★.":LH===1?"Für dich: Aufgaben mit ★, ★★ und ★★★.":"Tippe auf dein Lernhaus, dann stellt sich die Werkstatt auf dich ein."}
+document.querySelectorAll(".lhbar button").forEach(b=>b.onclick=()=>{LH=+b.dataset.lh;try{localStorage.setItem("werkstatt-linfkt-lh",LH)}catch(e){};lhBar();zeige()});
+$("#wochen").innerHTML=WOCHEN.map((w,i)=>`<button data-w="${i+1}">${w[0]}: ${w[1]}</button>`).join("");
+document.querySelectorAll("#wochen button").forEach(b=>b.onclick=()=>{W=+b.dataset.w;history.replaceState(null,"","#woche"+W);zeige()});
+document.querySelectorAll(".reiter button").forEach(b=>b.onclick=()=>{R=b.dataset.r;zeige()});
+window.addEventListener("hashchange",()=>{const m=location.hash.match(/woche([1-6])/);if(m){W=+m[1];zeige()}});
+const has=s=>!!$(s);
+
+/* ================= Kurven für Woche 1 ================= */
+const samp=(f,a,b,n)=>{const P=[];for(let i=0;i<=(n||120);i++){const x=a+(b-a)*i/(n||120);P.push([x,f(x)])}return P};
+const sampT=(f,a,b,n)=>{const P=[];for(let i=0;i<=(n||160);i++)P.push(f(a+(b-a)*i/(n||160)));return P};
+const KURVEN={
+ gerade:{n:"Gerade",fkt:true,teile:()=>[samp(x=>0.5*x+1,-5,5)]},
+ parabel:{n:"Parabel",fkt:true,teile:()=>[samp(x=>0.4*x*x-2,-5,5)]},
+ kreis:{n:"Kreis",fkt:false,teile:()=>[sampT(t=>[2.8*Math.cos(t),1+2.8*Math.sin(t)],0,2*Math.PI)]},
+ liegend:{n:"Liegende Parabel",fkt:false,teile:()=>[sampT(t=>[0.35*t*t-3,t+1],-4.6,4.6)]},
+ wanderung:{n:"Wanderung",fkt:true,teile:()=>[[[-5,-2],[-3,1],[-1,1],[1,4],[2,4],[4,0],[5,0]]]},
+ welle:{n:"Welle",fkt:true,teile:()=>[samp(x=>2*Math.sin(x)+1,-5,5)]},
+ treppe:{n:"Treppe",fkt:false,teile:()=>[[[-5,-2],[-2,-2],[-2,1],[1,1],[1,4],[5,4]]]},
+ schleife:{n:"Schleife",fkt:false,teile:()=>[sampT(t=>[3*Math.sin(t),1+2.5*Math.sin(2*t)],0,2*Math.PI)]},
+ betrag:{n:"Knick",fkt:true,teile:()=>[[[-5,4],[0,-1],[5,4]]]},
+ s:{n:"S-Kurve",fkt:true,teile:()=>[samp(x=>0.05*x*x*x+1,-5,5)]}};
+function treffer(T,a){const Y=[];for(const P of T)for(let i=0;i<P.length-1;i++){const[x1,y1]=P[i],[x2,y2]=P[i+1];
+  if(Math.abs(x1-x2)<1e-9){if(Math.abs(x1-a)<0.06){Y.push(y1,y2)}continue}
+  if((a-x1)*(a-x2)<=0){const y=y1+(y2-y1)*(a-x1)/(x2-x1);Y.push(y)}}
+ Y.sort((p,q)=>p-q);const R=[];for(const y of Y)if(!R.length||Math.abs(y-R[R.length-1])>0.08)R.push(y);return R}
+
+/* ================= WOCHE 1 ================= */
+let w1={k:"gerade",a:-4,max:0,fp:"lin",x:2,tab:[]};
+const K1=KS({x0:-5,x1:5,y0:-4,y1:6,id:"a",u:34});
+function w1ent(){
+ return box("1 · Der Senkrechten-Test",`<div class="zwei"><div><svg id="w1s" class="flaeche" viewBox="0 0 ${K1.W+10} ${K1.H}"></svg></div><div>
+  <div class="teile" id="w1k">${["gerade","parabel","kreis","liegend","wanderung","treppe"].map(k=>`<button data-k="${k}">${KURVEN[k].n}</button>`).join("")}</div>
+  <p class="aufg">Zieh das blaue Geodreieck langsam von links nach rechts über den ganzen Graphen.</p>
+  <div class="erg" id="w1e"></div>
+  ${fx("Trifft das Geodreieck den Graphen irgendwo zweimal, dann gehören zu einem x zwei y-Werte. Dann ist es <b>keine Funktion</b>.")}</div></div>`,"alle")+
+ box("2 · Zu jedem x genau ein y: Werte ablesen",`<div class="zwei"><div><svg id="w1t" class="flaeche" viewBox="0 0 ${K1.W+10} ${K1.H}"></svg></div><div>
+  <div class="teile" id="w1f"><button data-f="lin">f(x) = 0,5 · x + 1</button><button data-f="par">f(x) = 0,4 · x² − 2</button></div>
+  <p class="aufg">Zieh den roten Punkt auf dem Graphen hin und her.</p><div class="erg" id="w1w"></div>
+  <button class="knopf voll" id="w1add">In die Wertetabelle</button> <button class="knopf" id="w1leer">Tabelle leeren</button>
+  <div style="overflow-x:auto"><table class="wtab" id="w1tab"></table></div></div></div>`,"alle")}
+function w1mal(){const T=KURVEN[w1.k].teile(),hits=treffer(T,w1.a);w1.max=Math.max(w1.max,hits.length);
+ let g=T.map(P=>K1.poly(P,GR,3.5)).join("");
+ g+=`<rect x="${K1.px(w1.a)-9}" y="${K1.py(6)}" width="18" height="${K1.py(-4)-K1.py(6)}" fill="#1565C0" fill-opacity=".18"/>`+K1.senk(w1.a,BL,2.5);
+ g+=`<rect x="${K1.px(w1.a)-16}" y="${K1.py(-4)-30}" width="32" height="26" rx="6" fill="#1565C0"/><text x="${K1.px(w1.a)}" y="${K1.py(-4)-12}" fill="#fff" font-size="14" text-anchor="middle">↔</text>`;
+ hits.forEach(y=>g+=K1.pt(w1.a,y,RO,6));zeichne($("#w1s"),K1,g);
+ const sp=w1.max>=2;
+ $("#w1e").innerHTML=`Hier bei x = ${de(w1.a)}: <span class="cr">${hits.length} Treffpunkt${hits.length===1?"":"e"}</span><br>`+
+  (sp?`<span class="cr">Es gibt eine Stelle mit 2 oder mehr Treffpunkten → keine Funktion!</span>`:w1.a>=4.9?`<span class="cw">Überall höchstens 1 Treffpunkt → Funktion!</span>`:`Bisher überall höchstens 1 Treffpunkt … weiterziehen!`)}
+function w1f(x){return w1.fp==="lin"?0.5*x+1:0.4*x*x-2}
+function w1mal2(){const x=w1.x,y=w1f(x);
+ let g=K1.poly(samp(w1f,-5,5),GR,3.5)+K1.seg(x,0,x,y,RO,2,"5 4")+K1.seg(0,y,x,y,RO,2,"5 4")+K1.pt(x,0,BL,5)+K1.griff(x,y,RO);
+ w1.tab.forEach(p=>g+=K1.pt(p[0],p[1],"#555",4));zeichne($("#w1t"),K1,g);
+ $("#w1w").innerHTML=`x = <span class="cd">${de(x)}</span> &nbsp;↦&nbsp; f(${de(x)}) = <span class="cr">${de(y)}</span><br><span class="sthin">Zu jedem x gehört genau ein y.</span>`;
+ const T=w1.tab.slice().sort((a,b)=>a[0]-b[0]);
+ $("#w1tab").innerHTML=T.length?`<tr><th>x</th>${T.map(p=>`<td>${de(p[0])}</td>`).join("")}</tr><tr><th>f(x)</th>${T.map(p=>`<td>${de(p[1])}</td>`).join("")}</tr>`:""}
+function w1bind(){document.querySelectorAll("#w1k button").forEach(b=>{b.classList.toggle("on",b.dataset.k===w1.k);b.onclick=()=>{w1.k=b.dataset.k;w1.a=-4.9;w1.max=0;w1bind()}});
+ document.querySelectorAll("#w1f button").forEach(b=>{b.classList.toggle("on",b.dataset.f===w1.fp);b.onclick=()=>{w1.fp=b.dataset.f;w1.tab=[];w1bind()}});
+ const s=$("#w1s");if(!s.dataset.b){s.dataset.b=1;drag(s,(p)=>{if(!p)return;w1.a=Math.max(-5,Math.min(5,Math.round(K1.ix(p.x)*10)/10));w1mal()})}
+ const t=$("#w1t");if(!t.dataset.b){t.dataset.b=1;drag(t,p=>{if(!p)return;w1.x=Math.max(-5,Math.min(5,snap(K1.ix(p.x),0.5)));if(!K1.innen(w1.x,w1f(w1.x)))w1.x=Math.sign(w1.x)*4;w1mal2()})}
+ $("#w1add").onclick=()=>{if(!w1.tab.some(p=>p[0]===w1.x))w1.tab.push([w1.x,w1f(w1.x)]);w1mal2()};$("#w1leer").onclick=()=>{w1.tab=[];w1mal2()};
+ w1mal();w1mal2()}
+
+/* ================= WOCHE 2 ================= */
+const K2=KS({x0:-5,x1:5,y0:-5,y1:5,id:"b",u:34});
+let w2={hx:2,hy:3,h:12};
+function w2ent(){return box("1 · Dreh die Ursprungsgerade",`<div class="zwei"><div><svg id="w2s" class="flaeche" viewBox="0 0 ${K2.W+10} ${K2.H}"></svg></div><div>
+  <p class="aufg">Zieh den orangen Griff auf einen Gitterpunkt. Die Gerade geht immer durch den Ursprung.</p><div class="erg" id="w2e"></div>
+  <div style="overflow-x:auto"><table class="wtab" id="w2tab"></table></div>
+  ${fx("Egal, welchen Punkt der Geraden du nimmst: y : x ist immer gleich. Das ist die Steigung m.")}</div></div>`,"alle")+
+ box("2 · Steigung in Prozent: die Skipiste",`<div class="zwei"><div><svg id="w2p" class="flaeche" viewBox="0 0 470 250"></svg></div><div>
+  <div class="regler">Höhenunterschied auf 100 m waagerecht: <input type="range" id="w2h" min="0" max="60" step="1" value="${w2.h}"> <b class="cu" id="w2hv"></b></div>
+  <div class="erg" id="w2pe"></div>${fx("Bei uns gilt: blaue Piste bis 25 %, rote Piste bis 40 %, schwarze Piste darüber. Der Fuchs fährt nur blau.")}</div></div>`,"12")}
+function w2mal(){const m=w2.hy/w2.hx;
+ let g=K2.gerade(m,0,GR,3.5)+K2.dreieck(0,0,w2.hx,w2.hy)+K2.pt(0,0,"#000",4)+K2.griff(w2.hx,w2.hy,OR,`P(${de(w2.hx)} | ${de(w2.hy)})`);
+ if(w2.hx>0&&Math.abs(m)<=5)g+=K2.seg(0,0,1,0,BL,2,"4 3")+K2.seg(1,0,1,m,BL,2,"4 3");
+ zeichne($("#w2s"),K2,g);
+ $("#w2e").innerHTML=`m = <span class="cu">${bru(de(w2.hy),de(w2.hx))}</span> = <span class="cu">${mS(m)}</span>${frac(m)&&frac(m)[1]>1?` ≈ ${de(m,2)}`:""}<br>${term(m,0)}<br><span class="sthin">${m>0?"steigend: nach rechts geht es nach oben":m<0?"fallend: nach rechts geht es nach unten":"waagerecht: m = 0"}</span>`;
+ const xs=[1,2,3,4];$("#w2tab").innerHTML=`<tr><th>x</th>${xs.map(x=>`<td>${x}</td>`).join("")}</tr><tr><th>y</th>${xs.map(x=>`<td>${de(m*x,2)}</td>`).join("")}</tr><tr><th>y : x</th>${xs.map(x=>`<td><b class="cu">${de(m,2)}</b></td>`).join("")}</tr>`}
+function w2mal2(){if(!has("#w2p"))return;const h=w2.h,s=4,x0=30,y0=215,L=100*s,H=h*s*1;
+ const farbe=h<=25?"#1565C0":h<=40?"#C62828":"#000";
+ $("#w2p").setAttribute("viewBox","0 0 520 250");$("#w2p").innerHTML=`<polygon points="${x0},${y0} ${x0+L},${y0} ${x0+L},${y0-H}" fill="#E3F6F4" stroke="none"/>
+  <line x1="${x0}" y1="${y0}" x2="${x0+L}" y2="${y0-H}" stroke="${farbe}" stroke-width="6" stroke-linecap="round"/>
+  <line x1="${x0}" y1="${y0}" x2="${x0+L}" y2="${y0}" stroke="#000" stroke-width="2"/><line x1="${x0+L}" y1="${y0}" x2="${x0+L}" y2="${y0-H}" stroke="#C2410C" stroke-width="3"/>
+  <text x="${x0+L/2}" y="${y0+22}" font-size="14" text-anchor="middle">100 m waagerecht</text><text x="${x0+L+8}" y="${y0-H/2+5}" font-size="14" fill="#C2410C">${h} m</text>`;
+ $("#w2hv").textContent=h+" m";
+ $("#w2pe").innerHTML=`Steigung = ${bru(h+" m","100 m")} = ${de(h/100)} = <span class="cu">${h} %</span><br>Piste: <span style="color:${farbe}">${h<=25?"blau (leicht)":h<=40?"rot (mittel)":"schwarz (schwer)"}</span>`}
+function w2bind(){const s=$("#w2s"),H=[{x:w2.hx,y:w2.hy,col:OR,ok:x=>x!==0}];
+ griffe(s,K2,H,h=>{w2.hx=h.x;w2.hy=h.y;w2mal()});w2mal();
+ if(has("#w2h")){$("#w2h").oninput=e=>{w2.h=+e.target.value;w2mal2()};w2mal2()}}
+
+/* ================= WOCHE 3 ================= */
+const K3=KS({x0:-5,x1:5,y0:-5,y1:5,id:"c",u:34});
+let w3={m:1,n:2,alt:[],px:2,py:1};
+function w3ent(){return box("1 · Schieberegler m und n",`<div class="zwei"><div><svg id="w3s" class="flaeche" viewBox="0 0 ${K3.W+10} ${K3.H}"></svg></div><div>
+  <div class="regler"><span class="cu">m</span> <input type="range" id="w3m" min="-3" max="3" step="0.5" value="${w3.m}"> <b class="cu" id="w3mv"></b></div>
+  <div class="regler"><span class="cd">n</span> <input type="range" id="w3n" min="-4" max="4" step="0.5" value="${w3.n}"> <b class="cd" id="w3nv"></b></div>
+  <div class="erg" id="w3e"></div><div style="overflow-x:auto" id="w3tab"></div>
+  <button class="knopf" id="w3mk">Gerade merken</button> <button class="knopf" id="w3lo">Gemerkte löschen</button>
+  ${fx("Bewege nur n: Die Gerade wird nach oben oder unten verschoben, die Steigung bleibt. Bewege nur m: Die Gerade dreht sich um S<sub>y</sub>.")}</div></div>`,"alle")+
+ box("2 · Punktprobe: Liegt P auf der Geraden?",`<div class="zwei"><div><svg id="w3p" class="flaeche" viewBox="0 0 ${K3.W+10} ${K3.H}"></svg></div><div>
+  <p class="aufg">Die Gerade aus Teil 1 bleibt. Zieh den Punkt P.</p><div class="erg" id="w3pe"></div></div></div>`,"alle")}
+function w3mal(){const{m,n}=w3;$("#w3mv").textContent=de(m);$("#w3nv").textContent=de(n);
+ let g=w3.alt.map(a=>K3.gerade(a[0],a[1],"#aaa",2)).join("")+K3.gerade(m,n,GR,3.5)+K3.dreieck(0,n,1,m)+K3.pt(0,n,BL,7,`S<tspan baseline-shift="sub" font-size="10">y</tspan>(0 | ${de(n)})`,-90,-8);
+ zeichne($("#w3s"),K3,g);
+ $("#w3e").innerHTML=`${term(m,n)}<br><span class="cu">m = ${de(m)}</span>: 1 nach rechts, ${de(Math.abs(m))} nach ${m>=0?"oben":"unten"}<br><span class="cd">n = ${de(n)}</span>: Schnittpunkt mit der y-Achse`;
+ const xs=[-1,0,1,2,3];
+ $("#w3tab").innerHTML=`<div class="bogen" style="width:${xs.length*64+70}px"><table class="wtab"><tr><th>x</th>${xs.map(x=>`<td>${x}</td>`).join("")}</tr><tr><th>f(x)</th>${xs.map(x=>`<td${x===0?' class="cd" style="font-weight:bold"':""}>${de(m*x+n)}</td>`).join("")}</tr></table>
+  ${xs.slice(1).map((x,i)=>`<span class="bl o" style="left:${70+64*i+32}px">+1</span><span class="bl u cu" style="left:${70+64*i+32}px">${m>=0?"+":""}${de(m)}</span>`).join("")}</div>`;
+ w3mal2()}
+function w3mal2(){if(!has("#w3p"))return;const{m,n,px,py}=w3,fv=m*px+n,on=Math.abs(fv-py)<1e-9;
+ zeichne($("#w3p"),K3,K3.gerade(m,n,GR,3.5)+K3.seg(px,0,px,fv,"#999",1.5,"4 3")+K3.griff(px,py,on?GR:RO,`P(${de(px)} | ${de(py)})`));
+ $("#w3pe").innerHTML=`Setze x = ${de(px)} ein:<br>f(${de(px)}) = ${de(m)} · ${px<0?"("+de(px)+")":de(px)} ${n<0?"−":"+"} ${de(Math.abs(n))} = <b>${de(fv)}</b><br>${on?`<span class="cw">${de(fv)} = ${de(py)} → P liegt auf der Geraden.</span>`:`<span class="cr">${de(fv)} ≠ ${de(py)} → P liegt nicht auf der Geraden.</span>`}`}
+function w3bind(){$("#w3m").oninput=e=>{w3.m=+e.target.value;w3mal()};$("#w3n").oninput=e=>{w3.n=+e.target.value;w3mal()};
+ $("#w3mk").onclick=()=>{w3.alt.push([w3.m,w3.n]);w3mal()};$("#w3lo").onclick=()=>{w3.alt=[];w3mal()};
+ if(has("#w3p"))griffe($("#w3p"),K3,[{x:w3.px,y:w3.py,col:RO,s:0.5}],h=>{w3.px=h.x;w3.py=h.y;w3mal2()});w3mal()}
+
+/* ================= WOCHE 4 ================= */
+const K4=KS({x0:-5,x1:5,y0:-5,y1:5,id:"d",u:34});
+let w4={P:[-2,-1],Q:[2,1],sit:0,x:3};
+const SIT=[{n:"Taxi",t:"Taxi: Grundgebühr 4 €, 2 € pro km",m:2,b:4,xn:"km",yn:"€",K:{x0:0,x1:10,y0:0,y1:26,uy:2,ly:4,u:30},bed:["Grundgebühr 4 €","2 € pro km"]},
+ {n:"Kerze",t:"Kerze: 20 cm lang, brennt 2,5 cm pro Stunde ab",m:-2.5,b:20,xn:"h",yn:"cm",K:{x0:0,x1:8,y0:0,y1:22,uy:2,ly:4,u:30},bed:["Anfangslänge 20 cm","pro Stunde 2,5 cm kürzer"]},
+ {n:"Gondel",t:"Gondel: startet auf 800 m, steigt 100 m pro Minute",m:100,b:800,xn:"min",yn:"m",K:{x0:0,x1:10,y0:0,y1:1800,uy:100,ly:200,u:30,uh:17},bed:["Höhe der Talstation 800 m","100 m pro Minute höher"]}];
+function w4ent(){return box("1 · Zwei Punkte bestimmen die Gerade",`<div class="zwei"><div><svg id="w4s" class="flaeche" viewBox="0 0 ${K4.W+10} ${K4.H}"></svg></div><div>
+  <p class="aufg">Zieh die Punkte P und Q auf Gitterpunkte.</p><div class="erg" id="w4e"></div>
+  ${fx("Erst m aus den beiden Punkten, dann n durch Einsetzen. Immer y oben, x unten – und beide Male in derselben Reihenfolge.")}</div></div>`,"12")+
+ box("2 · Werte am Graphen ablesen",`<div class="teile" id="w4t">${SIT.map((s,i)=>`<button data-i="${i}">${s.n}</button>`).join("")}</div><div class="zwei"><div><svg id="w4g" class="flaeche"></svg></div><div>
+  <p class="aufg" id="w4st"></p><p class="sthin">Zieh den roten Punkt am Graphen entlang.</p><div class="erg" id="w4ge"></div></div></div>`,"alle")}
+function w4mal(){const[x1,y1]=w4.P,[x2,y2]=w4.Q;let g="",e="";
+ if(x1===x2){g+=K4.senk(x1,RO,3,"6 4");e=`x₁ = x₂ → die Gerade ist senkrecht. Das ist <span class="cr">keine Funktion</span>!`}
+ else{const m=(y2-y1)/(x2-x1),n=y1-m*x1,[a,b]=x1<x2?[w4.P,w4.Q]:[w4.Q,w4.P];g+=K4.gerade(m,n,GR,3.5)+K4.dreieck(a[0],a[1],b[0]-a[0],b[1]-a[1]);
+  e=`m = ${bru("y₂ − y₁","x₂ − x₁")} = ${bru(`${de(y2)} − ${y1<0?"("+de(y1)+")":de(y1)}`,`${de(x2)} − ${x1<0?"("+de(x1)+")":de(x1)}`)} = ${bru(de(y2-y1),de(x2-x1))} = <span class="cu">${mS(m)}</span><br>
+  ${de(y1)} = ${mS(m)} · ${x1<0?"("+de(x1)+")":de(x1)} + n → <span class="cd">n = ${de(n,3)}</span><br><b>${term(m,+n.toFixed(6))}</b>`;
+  if(!frac(n))e+=`<br><span class="sthin">n ist hier keine schöne Zahl. Wähle Punkte, bei denen es aufgeht.</span>`}
+ g+=K4.griff(x1,y1,BL,`P(${de(x1)} | ${de(y1)})`)+K4.griff(x2,y2,LI,`Q(${de(x2)} | ${de(y2)})`);zeichne($("#w4s"),K4,g);$("#w4e").innerHTML=e}
+let K4b=null;
+function w4mal2(){if(!has("#w4g"))return;const S=SIT[w4.sit];K4b=KS(Object.assign({id:"e",xn:S.xn,yn:S.yn},S.K));
+ const sv=$("#w4g");sv.setAttribute("viewBox",`0 0 ${K4b.W+30} ${K4b.H}`);sv.style.maxWidth=(K4b.W*1.15)+"px";
+ const x=w4.x,y=S.m*x+S.b;
+ zeichne(sv,K4b,K4b.gerade(S.m,S.b,GR,3.5,null,0,S.K.x1)+(y>=0?K4b.seg(x,0,x,y,RO,2,"5 4")+K4b.seg(0,y,x,y,RO,2,"5 4")+K4b.griff(x,y,RO):""));
+ $("#w4st").textContent=S.t;
+ $("#w4ge").innerHTML=y>=0?`Nach ${de(x)} ${S.xn}: <span class="cr">${de(y)} ${S.yn}</span><br><span class="cd">n = ${de(S.b)}</span>: ${S.bed[0]}<br><span class="cu">m = ${de(S.m)}</span>: ${S.bed[1]}`:`Hier ist die Kerze schon abgebrannt.`}
+function w4bind(){if(has("#w4s")&&!$("#w4s").dataset.b){$("#w4s").dataset.b=1;const H=[{x:w4.P[0],y:w4.P[1],col:BL},{x:w4.Q[0],y:w4.Q[1],col:LI}];
+  griffe($("#w4s"),K4,H,()=>{w4.P=[H[0].x,H[0].y];w4.Q=[H[1].x,H[1].y];w4mal()});w4mal()}
+ document.querySelectorAll("#w4t button").forEach(b=>{b.classList.toggle("on",+b.dataset.i===w4.sit);b.onclick=()=>{w4.sit=+b.dataset.i;w4.x=3;w4bind()}});
+ const g=$("#w4g");if(g&&!g.dataset.b){g.dataset.b=1;drag(g,p=>{if(!p||!K4b)return;const S=SIT[w4.sit];let x=Math.max(0,Math.min(S.K.x1,snap(K4b.ix(p.x),0.5)));if(S.m*x+S.b<0)x=-S.b/S.m;w4.x=x;w4mal2()})}
+ w4mal2()}
+
+/* ================= WOCHE 5 ================= */
+const K5=KS({x0:-6,x1:6,y0:-6,y1:6,id:"f",u:30});
+let w5={m:-0.5,n:2,f:[1,1],g:[-1,3]};
+function w5ent(){return box("1 · Schnittpunkte mit den Achsen",`<div class="zwei"><div><svg id="w5s" class="flaeche" viewBox="0 0 ${K5.W+10} ${K5.H}"></svg></div><div>
+  <div class="regler"><span class="cu">m</span> <input type="range" id="w5m" min="-3" max="3" step="0.5" value="${w5.m}"> <b class="cu" id="w5mv"></b></div>
+  <div class="regler"><span class="cd">n</span> <input type="range" id="w5n" min="-4" max="4" step="1" value="${w5.n}"> <b class="cd" id="w5nv"></b></div>
+  <div class="erg" id="w5e"></div>${fx("S<sub>y</sub>: x = 0 einsetzen. S<sub>x</sub>: f(x) = 0 setzen und nach x auflösen.")}</div></div>`,"alle")+
+ box("2 · Zwei Geraden: parallel, orthogonal oder Schnittpunkt?",`<div class="zwei"><div><svg id="w5z" class="flaeche" viewBox="0 0 ${K5.W+10} ${K5.H}"></svg></div><div>
+  <div class="regler"><span style="color:${GR}">f:</span> m₁ <input type="range" id="w5a" min="-3" max="3" step="0.25" value="${w5.f[0]}"> n₁ <input type="range" id="w5b" min="-4" max="4" step="1" value="${w5.f[1]}" style="width:110px"></div>
+  <div class="regler"><span style="color:${LI}">g:</span> m₂ <input type="range" id="w5c" min="-3" max="3" step="0.25" value="${w5.g[0]}"> n₂ <input type="range" id="w5d" min="-4" max="4" step="1" value="${w5.g[1]}" style="width:110px"></div>
+  <button class="knopf" id="w5par">g parallel machen</button> <button class="knopf" id="w5ort">g orthogonal machen</button>
+  <div class="erg" id="w5ze"></div></div></div>`,"12")}
+function w5mal(){const{m,n}=w5;$("#w5mv").textContent=de(m);$("#w5nv").textContent=de(n);
+ let g=K5.gerade(m,n,GR,3.5)+K5.pt(0,n,BL,7,"S<tspan baseline-shift=\"sub\" font-size=\"10\">y</tspan>",8,-8),e=`${term(m,n)}<br><span class="cd">S<sub>y</sub>(0 | ${de(n)})</span><br>`;
+ if(m===0)e+=n===0?"Die Gerade liegt auf der x-Achse.":`m = 0: Die Gerade ist parallel zur x-Achse, es gibt <span class="cr">kein S<sub>x</sub></span>.`;
+ else{const x=-n/m;if(K5.innen(x,0))g+=K5.pt(x,0,RO,7,"S<tspan baseline-shift=\"sub\" font-size=\"10\">x</tspan>",4,18);
+  e+=`${mS(m)} · x ${n<0?"−":"+"} ${de(Math.abs(n))} = 0 → x = <span class="cr">${de(x,3)}</span> → <span class="cr">S<sub>x</sub>(${de(x,3)} | 0)</span>`}
+ e+=`<br><span class="sthin">${m>0?"monoton steigend (m > 0)":m<0?"monoton fallend (m < 0)":"konstant (m = 0)"}</span>`;
+ zeichne($("#w5s"),K5,g);$("#w5e").innerHTML=e;w5mal2()}
+function w5mal2(){if(!has("#w5z"))return;const[a,b]=w5.f,[c,d]=w5.g;let g=K5.gerade(a,b,GR,3.5)+K5.gerade(c,d,LI,3.5),e=`<span style="color:${GR}">${term(a,b,"f(x)")}</span><br><span style="color:${LI}">${term(c,d,"g(x)")}</span><br>`;
+ if(Math.abs(a-c)<1e-9)e+=b===d?"Beide Geraden sind gleich (identisch).":`m₁ = m₂ = ${mS(a)} → <b>parallel</b>, kein Schnittpunkt.`;
+ else{const x=(d-b)/(a-c),y=a*x+b;if(K5.innen(x,y))g+=K5.pt(x,y,RO,7,"S",8,-8);
+  e+=`${mS(a)} · x ${b<0?"−":"+"} ${de(Math.abs(b))} = ${mS(c)} · x ${d<0?"−":"+"} ${de(Math.abs(d))} → x = ${de(x,3)}<br><span class="cr">S(${de(x,3)} | ${de(y,3)})</span>`;
+  e+=`<br>m₁ · m₂ = ${de(a*c,3)} ${Math.abs(a*c+1)<1e-9?`→ <b>orthogonal</b> (rechter Winkel)`:""}`;
+  if(Math.abs(a*c+1)<1e-9&&K5.innen(x,y)){const ang=Math.atan(a),L=0.6;g+=`<path d="M${K5.px(x+L*Math.cos(ang))},${K5.py(y+L*Math.sin(ang))} L${K5.px(x+L*Math.cos(ang)-L*Math.sin(ang))},${K5.py(y+L*Math.sin(ang)+L*Math.cos(ang))} L${K5.px(x-L*Math.sin(ang))},${K5.py(y+L*Math.cos(ang))}" fill="none" stroke="#000" stroke-width="1.5"/>`}}
+ zeichne($("#w5z"),K5,g);$("#w5ze").innerHTML=e}
+function w5bind(){$("#w5m").oninput=e=>{w5.m=+e.target.value;w5mal()};$("#w5n").oninput=e=>{w5.n=+e.target.value;w5mal()};
+ if(has("#w5z")){const sync=()=>{$("#w5a").value=w5.f[0];$("#w5b").value=w5.f[1];$("#w5c").value=w5.g[0];$("#w5d").value=w5.g[1];w5mal2()};
+  $("#w5a").oninput=e=>{w5.f[0]=+e.target.value;w5mal2()};$("#w5b").oninput=e=>{w5.f[1]=+e.target.value;w5mal2()};$("#w5c").oninput=e=>{w5.g[0]=+e.target.value;w5mal2()};$("#w5d").oninput=e=>{w5.g[1]=+e.target.value;w5mal2()};
+  $("#w5par").onclick=()=>{w5.g[0]=w5.f[0];sync()};
+  $("#w5ort").onclick=()=>{if(w5.f[0]===0){$("#w5ze").innerHTML=`<span class="cr">Zu m₁ = 0 gibt es keine orthogonale Funktion – sie wäre senkrecht.</span>`;return}w5.g[0]=-1/w5.f[0];sync()}}
+ w5mal()}
+
+/* ================= WOCHE 6 ================= */
+let w6={A:[10,2],B:[25,0.5],x:5,e:"GB",xm:20,n:["Tarif A","Tarif B"]};
+const PRE={handy:{A:[5,2],B:[15,0],e:"GB",xm:10,n:["Tarif Klick","Tarif Flat"]},kino:{A:[0,9],B:[30,5],e:"Filme",xm:12,n:["Einzelkarte","Kinoclub"]},fit:{A:[49,25],B:[0,32],e:"Monate",xm:12,n:["Studio Fit","Studio Flex"]},taxi:{A:[4,2],B:[2,2.5],e:"km",xm:10,n:["Taxi Blau","Taxi Gelb"]}};
+let K6=null;
+function w6ent(){return box("Der Tarif-Vergleicher",`<div class="teile" id="w6p"><button data-p="handy">Handytarife</button><button data-p="kino">Kino</button><button data-p="fit">Fitnessstudio</button><button data-p="taxi">Taxi</button></div>
+ <div class="zwei"><div><svg id="w6s" class="flaeche"></svg></div><div>
+  <div class="regler"><b style="color:${GR}" id="w6na"></b> Grundgebühr <input type="range" id="w6a1" min="0" max="60" step="1"> <span id="w6a1v"></span></div>
+  <div class="regler" style="margin-left:2em">pro Einheit <input type="range" id="w6a2" min="0" max="35" step="0.5"> <span id="w6a2v"></span></div>
+  <div class="regler"><b style="color:${LI}" id="w6nb"></b> Grundgebühr <input type="range" id="w6b1" min="0" max="60" step="1"> <span id="w6b1v"></span></div>
+  <div class="regler" style="margin-left:2em">pro Einheit <input type="range" id="w6b2" min="0" max="35" step="0.5"> <span id="w6b2v"></span></div>
+  <div class="erg" id="w6e"></div><p class="sthin">Zieh die rote Linie, um die Preise zu vergleichen.</p></div></div>
+  ${fx("Grundgebühr ≙ n, Preis pro Einheit ≙ m. Im Schnittpunkt kosten beide Tarife gleich viel.")}`,"alle")}
+function w6mal(){const{A,B,xm,e}=w6;const ym=Math.max(A[0]+A[1]*xm,B[0]+B[1]*xm,10);const st=[5,10,20,25,50,100,200].find(s=>ym/s<=12);
+ K6=KS({x0:0,x1:xm,y0:0,y1:Math.ceil(ym/st)*st,uy:st,ly:st,u:Math.min(34,400/xm),id:"g",xn:e,yn:"€",lx:xm>12?2:1});
+ const sv=$("#w6s");sv.setAttribute("viewBox",`0 0 ${K6.W+40} ${K6.H+30}`);sv.style.maxWidth=(K6.W*1.2)+"px";
+ const x=Math.min(w6.x,xm),pa=A[0]+A[1]*x,pb=B[0]+B[1]*x;
+ let g=K6.gerade(A[1],A[0],GR,3.5,null,0,xm)+K6.gerade(B[1],B[0],LI,3.5,null,0,xm)+K6.senk(x,RO,2,"6 4")+K6.pt(x,pa,GR,5)+K6.pt(x,pb,LI,5)+
+  `<rect x="${K6.px(x)-14}" y="${K6.py(0)+18}" width="28" height="18" rx="5" fill="${RO}"/><text x="${K6.px(x)}" y="${K6.py(0)+31}" font-size="12" fill="#fff" text-anchor="middle">↔</text>`;
+ const tt=(m,n,f)=>`${f} = `+(m===0?de(n):`${de(m)} · x`+(n?` + ${de(n)}`:""));let t=`<span style="color:${GR}">${w6.n[0]}: ${tt(A[1],A[0],"f(x)")}</span><br><span style="color:${LI}">${w6.n[1]}: ${tt(B[1],B[0],"g(x)")}</span><br>`;
+ t+=`Bei ${de(x)} ${e}: <span style="color:${GR}">${de(pa,2)} €</span> und <span style="color:${LI}">${de(pb,2)} €</span> → ${Math.abs(pa-pb)<1e-9?"gleich teuer":(pa<pb?w6.n[0]:w6.n[1])+" ist günstiger"}<br>`;
+ if(Math.abs(A[1]-B[1])<1e-9)t+=`Gleicher Preis pro Einheit: Die Geraden sind parallel. ${A[0]===B[0]?"Beide kosten immer gleich viel.":(A[0]<B[0]?w6.n[0]:w6.n[1])+" ist immer günstiger."}`;
+ else{const s=(B[0]-A[0])/(A[1]-B[1]);if(s>0&&s<=xm){g+=K6.pt(s,A[0]+A[1]*s,RO,7,"S",8,-8);
+   const vor=A[0]<B[0]?w6.n[0]:w6.n[1],nach=A[0]<B[0]?w6.n[1]:w6.n[0];
+   t+=`<span class="cr">Schnittpunkt bei x = ${de(s,2)}: beide ${de(A[0]+A[1]*s,2)} €</span><br>Unter ${de(s,2)} ${e}: ${vor} günstiger, darüber ${nach}.`}
+  else t+=`Im gezeigten Bereich schneiden sich die Geraden nicht.`}
+ zeichne(sv,K6,g);$("#w6e").innerHTML=t;
+ [["a1",A[0]," €"],["a2",A[1]," €"],["b1",B[0]," €"],["b2",B[1]," €"]].forEach(([k,v,u])=>$("#w6"+k+"v").textContent=de(v)+u);$("#w6na").textContent=w6.n[0];$("#w6nb").textContent=w6.n[1]}
+function w6bind(){const set=()=>{$("#w6a1").value=w6.A[0];$("#w6a2").value=w6.A[1];$("#w6b1").value=w6.B[0];$("#w6b2").value=w6.B[1];w6mal()};
+ [["a1","A",0],["a2","A",1],["b1","B",0],["b2","B",1]].forEach(([k,t,i])=>$("#w6"+k).oninput=e=>{w6[t][i]=+e.target.value;w6mal()});
+ document.querySelectorAll("#w6p button").forEach(b=>b.onclick=()=>{const p=PRE[b.dataset.p];w6.A=p.A.slice();w6.B=p.B.slice();w6.e=p.e;w6.xm=p.xm;w6.n=p.n;w6.x=Math.round(p.xm/2);
+  document.querySelectorAll("#w6p button").forEach(c=>c.classList.toggle("on",c===b));set()});
+ const s=$("#w6s");if(!s.dataset.b){s.dataset.b=1;drag(s,p=>{if(!p||!K6)return;w6.x=Math.max(0,Math.min(w6.xm,snap(K6.ix(p.x),0.5)));w6mal()})}
+ if(!w6.init){w6.init=1;document.querySelector('#w6p button[data-p="handy"]').click()}else set()}
+
+/* ================= ÜBEN ================= */
+const ueb={};
+/* Hilfsbaustein: Gerade mit zwei Griffen einstellen (S_y auf der y-Achse, Punkt T) */
+function zweiGriffe(K,s,svgEl,mal,opt){opt=opt||{};const H=[{x:0,y:s.gn,fx:0,col:BL,s:opt.sy||1},{x:s.tx,y:s.ty,col:OR,s:opt.st||1,ok:x=>x!==0}];
+ griffe(svgEl,K,H,()=>{s.gn=H[1-1].y;s.tx=H[1].x;s.ty=H[1].y;mal()})}
+const linieAus=s=>{const m=(s.ty-s.gn)/s.tx;return{m,n:s.gn}};
+
+/* W1 A: Funktion oder nicht? */
+const W1A={titel:"Funktion oder nicht? Mach den Senkrechten-Test",
+ neu(st){const pool=st===1?["gerade","parabel","kreis","liegend"]:["wanderung","welle","treppe","schleife","betrag","s","kreis","liegend"];return{st,k:pick(pool),a:-4.9,max:0}},
+ html(s){return`<div class="aufg">Ist das der Graph einer Funktion? Zieh zuerst das Geodreieck über den Graphen.${s.st===3?" Wenn nein: Lass das Geodreieck an einer Stelle stehen, die es beweist.":""}</div>
+  <svg class="flaeche us" viewBox="0 0 ${K1.W+10} ${K1.H}" style="max-width:420px"></svg>
+  <div><button class="knopf voll ja">Funktion</button> <button class="knopf voll nein">keine Funktion</button></div><div class="fbx"></div>`},
+ bind(s,el,gut){const T=KURVEN[s.k].teile(),sv=el.querySelector(".us");
+  const mal=()=>{const h=treffer(T,s.a);s.max=Math.max(s.max,h.length);let g=T.map(P=>K1.poly(P,GR,3.5)).join("")+`<rect x="${K1.px(s.a)-9}" y="${K1.py(6)}" width="18" height="${K1.py(-4)-K1.py(6)}" fill="#1565C0" fill-opacity=".18"/>`+K1.senk(s.a,BL,2.5);h.forEach(y=>g+=K1.pt(s.a,y,RO,6));zeichne(sv,K1,g)};
+  drag(sv,p=>{if(!p||s.fertig)return;s.a=Math.max(-5,Math.min(5,Math.round(K1.ix(p.x)*10)/10));mal()});mal();
+  const ant=j=>{if(s.fertig)return;const f=KURVEN[s.k].fkt;
+   if(s.max===0){meld(el,"tip","Zieh zuerst das Geodreieck über den Graphen.");return}
+   if(j!==f){meld(el,"no",f?"Nein. Zu jedem x gibt es höchstens einen Treffpunkt. Zieh noch einmal genau über den ganzen Graphen.":"Nein. Es gibt Stellen mit zwei Treffpunkten. Suche sie mit dem Geodreieck.");return}
+   if(s.st===3&&!f&&treffer(T,s.a).length<2){meld(el,"tip","Richtig gedacht! Jetzt lass das Geodreieck an einer Stelle stehen, an der es zwei Treffpunkte gibt.");return}
+   s.fertig=true;meld(el,"ok",f?"Richtig! Überall höchstens ein Treffpunkt → Funktion.":`Richtig! ${s.st===3?`Bei x = ${de(s.a)} gehören ${treffer(T,s.a).length} y-Werte zu einem x`:"Zu einem x gehören zwei y-Werte"} → keine Funktion.`);gut()};
+  el.querySelector(".ja").onclick=()=>ant(true);el.querySelector(".nein").onclick=()=>ant(false)}};
+/* W1 B: Punkte setzen */
+const W1B={titel:"Setze die Punkte",
+ neu(st){let f,t;if(st===1){const k=rand(1,3);f=x=>k*x;t=`f(x) = ${k===1?"x":k+" · x"}`}else if(st===2){const m=pick([1,2,-1,-2]),n=pick([-2,-1,1,2]);f=x=>m*x+n;t=term(m,n)}else{const c=pick([1,2,3]);f=x=>x*x-c;t=`f(x) = x² − ${c}`}
+  let xs;do{xs=mischen([-2,-1,0,1,2]).slice(0,3).sort((a,b)=>a-b)}while(xs.some(x=>!K1.innen(x,f(x))));return{st,f,t,xs,P:[],fertig:false}},
+ html(s){return`<div class="aufg">${s.t}. Berechne die Funktionswerte und tippe die Punkte ins Koordinatensystem.</div>
+  <table class="wtab"><tr><th>x</th>${s.xs.map(x=>`<td>${de(x)}</td>`).join("")}</tr><tr><th>f(x)</th>${s.xs.map(()=>`<td>?</td>`).join("")}</tr></table>
+  <svg class="flaeche us" viewBox="0 0 ${K1.W+10} ${K1.H}" style="max-width:420px"></svg><div><button class="knopf voll pr">Prüfen</button> <button class="knopf zur">Letzten Punkt entfernen</button></div><div class="fbx"></div>`},
+ bind(s,el,gut){const sv=el.querySelector(".us");const mal=()=>zeichne(sv,K1,s.P.map((p,i)=>K1.pt(p[0],p[1],s.fertig?GR:RO,6,String.fromCharCode(65+i))).join("")+(s.fertig&&s.st<3?K1.poly(samp(s.f,-5,5),GR,2):""));
+  drag(sv,(p,a)=>{if(a!=="down"||!p||s.fertig)return;const x=snap(K1.ix(p.x),1),y=snap(K1.iy(p.y),1);const i=s.P.findIndex(q=>q[0]===x);if(i>=0)s.P[i]=[x,y];else if(s.P.length<3)s.P.push([x,y]);else{meld(el,"tip","Du hast schon drei Punkte. Entferne einen.");return}mal()});
+  el.querySelector(".zur").onclick=()=>{if(!s.fertig){s.P.pop();mal()}};mal();
+  el.querySelector(".pr").onclick=()=>{if(s.fertig)return;if(s.P.length<3){meld(el,"tip","Setze drei Punkte, einen für jedes x der Tabelle.");return}
+   const f=s.xs.filter(x=>!s.P.some(p=>p[0]===x&&p[1]===s.f(x)));
+   if(!f.length){s.fertig=true;el.querySelectorAll("td").forEach((td,i)=>{if(i>=3)td.textContent=de(s.f(s.xs[i-3]))});mal();meld(el,"ok","Richtig! Alle Punkte liegen an der richtigen Stelle.");gut()}
+   else meld(el,"no",`Noch nicht. Prüfe den Punkt für x = ${de(f[0])}: f(${de(f[0])}) = ?`)}}};
+
+/* W2 A: Zeichne die Ursprungsgerade */
+const W2A={titel:"Zeichne die Ursprungsgerade",
+ neu(st){let m;if(st===1)m=pick([1,2,3,-1,-2,-3]);else if(st===2)m=pick([1/2,2/3,3/2,-1/2,-2/3,-3/4,3/4,1/3]);else m=pick([0.75,-0.25,1.5,-2.5,0.4,-1.25]);return{st,m,hx:1,hy:1}},
+ html(s){return`<div class="aufg">Zeichne f(x) = ${s.st===3?de(s.m):mS(s.m)} · x. Zieh den orangen Griff auf einen Gitterpunkt der Geraden.${s.st===3?" Tipp: Schreib m zuerst als Bruch.":""}</div><svg class="flaeche us" viewBox="0 0 ${K2.W+10} ${K2.H}" style="max-width:420px"></svg><div><button class="knopf voll pr">Prüfen</button></div><div class="fbx"></div>`},
+ bind(s,el,gut){const sv=el.querySelector(".us");const mal=()=>{const m=s.hy/s.hx;zeichne(sv,K2,K2.gerade(m,0,s.fertig?GR:"#888",3)+K2.dreieck(0,0,s.hx,s.hy)+K2.griff(s.hx,s.hy,OR))};
+  griffe(sv,K2,[{x:1,y:1,col:OR,ok:x=>x!==0}],h=>{if(s.fertig)return;s.hx=h.x;s.hy=h.y;mal()});mal();
+  el.querySelector(".pr").onclick=()=>{if(s.fertig)return;const m=s.hy/s.hx;if(Math.abs(m-s.m)<1e-9){s.fertig=true;mal();meld(el,"ok",`Richtig! ${de(Math.abs(s.hx))} nach ${s.hx>0?"rechts":"links"}, ${de(Math.abs(s.hy))} nach ${s.hy>0?"oben":"unten"} → m = ${mS(s.m)}`);gut()}
+   else meld(el,"no",Math.abs(m+s.m)<1e-9?"Fast! Das Vorzeichen stimmt nicht: Bei negativem m geht es nach rechts und nach unten.":`Noch nicht. Deine Gerade hat m = ${mS(m)}. ${frac(s.m)[1]>1?`Bei m = ${mS(s.m)}: ${frac(s.m)[1]} nach rechts, ${Math.abs(frac(s.m)[0])} nach ${s.m>0?"oben":"unten"}.`:`1 nach rechts, ${de(Math.abs(s.m))} nach ${s.m>0?"oben":"unten"}.`}`)}}};
+/* W2 B: Steigungsdreieck ablesen */
+const W2B={titel:"Steigungsdreieck anlegen und m ablesen",
+ neu(st){let m;if(st===1)m=pick([1,2,3,-1,-2]);else if(st===2)m=pick([1/2,2/3,3/2,-1/2,-3/2,1/3]);else m=pick([-2/3,-3/4,3/4,-1/4,5/2,-5/3]);return{st,m,tx:1,ty:0}},
+ html(s){return`<div class="aufg">Lege ein Steigungsdreieck an: Zieh die Spitze vom Ursprung aus auf einen Gitterpunkt der Geraden. Lies dann m ab.</div><svg class="flaeche us" viewBox="0 0 ${K2.W+10} ${K2.H}" style="max-width:420px"></svg>
+  <div class="aufg">m = ${inp("m")} <span class="sthin">(Bruch mit /, z. B. 2/3)</span> <button class="knopf voll pr">Prüfen</button></div><div class="fbx"></div>`},
+ bind(s,el,gut){const sv=el.querySelector(".us");const mal=()=>{const auf=Math.abs(s.ty-s.m*s.tx)<1e-9;zeichne(sv,K2,K2.gerade(s.m,0,GR,3.5)+K2.dreieck(0,0,s.tx,s.ty)+K2.griff(s.tx,s.ty,auf?GR:OR))};
+  griffe(sv,K2,[{x:1,y:0,col:OR,ok:x=>x>0}],h=>{if(s.fertig)return;s.tx=h.x;s.ty=h.y;mal()});mal();
+  const pr=()=>{if(s.fertig)return;if(Math.abs(s.ty-s.m*s.tx)>1e-9){meld(el,"tip","Die Spitze des Dreiecks muss genau auf der Geraden liegen. Erst nach rechts, dann nach oben oder unten.");return}
+   const v=lies(el.querySelector(".m").value);if(nah(v,s.m,0.005)){s.fertig=true;meld(el,"ok",`Richtig! m = ${bru(de(s.ty),de(s.tx))} = ${mS(s.m)}`);gut()}else meld(el,"no",`Noch nicht. Dein Dreieck: ${de(s.tx)} nach rechts, ${de(Math.abs(s.ty))} nach ${s.ty>=0?"oben":"unten"}. m = nach oben : nach rechts.`)};
+  el.querySelector(".pr").onclick=pr;el.querySelector(".m").onkeydown=e=>{if(e.key==="Enter")pr()}}};
+
+/* W3 A: Gerade einstellen (S_y und Dreieck) */
+const W3A={titel:"Stell die Gerade mit S<sub>y</sub> und Steigungsdreieck ein",
+ neu(st){let m,n;if(st===1){m=pick([1,2,-1,-2,3]);n=rand(-3,3)}else if(st===2){m=pick([1/2,-1/2,2/3,-2/3,3/2,-3/4]);n=rand(-3,3)}else{m=pick([2,-2,1.5,-1,0.5,3]);n=rand(-3,3);}
+  if(st===3){const x0=rand(1,2);return{st,m,n,xs:[x0,x0+1,x0+2],gn:0,tx:1,ty:1}}return{st,m,n,gn:0,tx:1,ty:1}},
+ html(s){return`<div class="aufg">${s.st<3?`Zeichne ${term(s.m,s.n)}.`:`Zeichne die Gerade zu dieser Wertetabelle.`} Zieh den blauen Griff auf S<sub>y</sub> und den orangen Griff ans Ende eines Steigungsdreiecks.</div>
+  ${s.st===3?`<table class="wtab"><tr><th>x</th>${s.xs.map(x=>`<td>${x}</td>`).join("")}</tr><tr><th>f(x)</th>${s.xs.map(x=>`<td>${de(s.m*x+s.n)}</td>`).join("")}</tr></table>`:""}
+  <svg class="flaeche us" viewBox="0 0 ${K3.W+10} ${K3.H}" style="max-width:420px"></svg><div><button class="knopf voll pr">Prüfen</button></div><div class="fbx"></div>`},
+ bind(s,el,gut){const sv=el.querySelector(".us");const mal=()=>{const L=linieAus(s);zeichne(sv,K3,K3.gerade(L.m,L.n,s.fertig?GR:"#888",3)+(s.tx>0?K3.dreieck(0,s.gn,s.tx,s.ty-s.gn):"")+K3.griff(0,s.gn,BL)+K3.griff(s.tx,s.ty,OR))};
+  zweiGriffe(K3,s,sv,()=>{if(!s.fertig)mal()});mal();
+  el.querySelector(".pr").onclick=()=>{if(s.fertig)return;const L=linieAus(s);
+   if(L.n!==s.n){meld(el,"no",s.st===3?"Der blaue Punkt stimmt noch nicht. n ist der y-Wert bei x = 0. Rechne in der Tabelle mit den Bögen zurück.":`Der blaue Punkt S<sub>y</sub> muss bei y = n = ${de(s.n)} liegen.`);return}
+   if(Math.abs(L.m-s.m)>1e-9){meld(el,"no",`S<sub>y</sub> stimmt. Die Steigung noch nicht: Deine Gerade hat m = ${mS(L.m)}.`);return}
+   s.fertig=true;mal();meld(el,"ok",`Richtig! ${term(s.m,s.n)}`);gut()}}};
+/* W3 B: Punktprobe */
+const W3B={titel:"Punktprobe",
+ neu(st){const m=st===1?pick([1,2,-1,3]):pick([0.5,-0.5,1.5,-2,2]),n=rand(-2,2);
+  if(st===3){let x;do{x=pick([-4,-2,2,4])}while(!K3.innen(x,m*x+n));return{st,m,n,x,py:0}}
+  const x=st===1?rand(-2,3):pick([-4,-2,2,4]),dr=Math.random()<.5;let y=m*x+n+(dr?0:pick([1,-1]));if(!K3.innen(x,y))y=m*x+n;return{st,m,n,x,y,auf:Math.abs(y-(m*x+n))<1e-9,px:0,py:0}},
+ html(s){return s.st===3?`<div class="aufg">Bestimme y so, dass P(${de(s.x)} | y) auf ${term(s.m,s.n)} liegt. Zieh P an die richtige Stelle und gib y ein.</div><svg class="flaeche us" viewBox="0 0 ${K3.W+10} ${K3.H}" style="max-width:420px"></svg><div class="aufg">y = ${inp("y")} <button class="knopf voll pr">Prüfen</button></div><div class="fbx"></div>`:
+  `<div class="aufg">Liegt P(${de(s.x)} | ${de(s.y)}) auf ${term(s.m,s.n)}? Zieh P an seine Stelle, dann entscheide.</div><svg class="flaeche us" viewBox="0 0 ${K3.W+10} ${K3.H}" style="max-width:420px"></svg><div><button class="knopf voll ja">liegt drauf</button> <button class="knopf voll nein">liegt nicht drauf</button></div><div class="fbx"></div>`},
+ bind(s,el,gut){const sv=el.querySelector(".us");const mal=()=>zeichne(sv,K3,K3.gerade(s.m,s.n,GR,3.5)+K3.griff(s.st===3?s.x:s.px,s.py,RO,"P"));
+  griffe(sv,K3,[{x:s.st===3?s.x:0,y:0,col:RO,s:s.st===3?1:0.5,fx:s.st===3?s.x:null}],h=>{if(s.fertig)return;s.px=h.x;s.py=h.y;mal()});mal();
+  if(s.st===3){const pr=()=>{if(s.fertig)return;const v=lies(el.querySelector(".y").value),z=s.m*s.x+s.n;
+    if(nah(v,z,0.001)&&s.py===z){s.fertig=true;meld(el,"ok",`Richtig! y = f(${de(s.x)}) = ${de(z)}`);gut()}else if(nah(v,z,0.001))meld(el,"tip","Die Zahl stimmt. Zieh P noch genau auf die Gerade.");else meld(el,"no",`Noch nicht. Setze x = ${de(s.x)} in die Gleichung ein.`)};
+   el.querySelector(".pr").onclick=pr;return}
+  const ant=j=>{if(s.fertig)return;if(s.px!==s.x||s.py!==s.y){meld(el,"tip",`Zieh P zuerst an die Stelle (${de(s.x)} | ${de(s.y)}).`);return}
+   if(j===s.auf){s.fertig=true;const z=s.m*s.x+s.n;meld(el,"ok",`Richtig! f(${de(s.x)}) = ${de(z)} ${s.auf?"=":"≠"} ${de(s.y)}`);gut()}else meld(el,"no",`Noch nicht. Rechne f(${de(s.x)}) aus und vergleiche mit y = ${de(s.y)}.`)};
+  el.querySelector(".ja").onclick=()=>ant(true);el.querySelector(".nein").onclick=()=>ant(false)}};
+
+/* W4 A: Gleichung aus zwei Punkten */
+const W4A={titel:"Gerade durch zwei Punkte",
+ neu(st){let m,n,x1,x2;for(;;){if(st===1){m=pick([1,2,-1,-2]);n=rand(-3,3);x1=0;x2=pick([1,2,-1,2])}else if(st===2){m=pick([1,2,3,-1,-2]);n=rand(-3,3);x1=pick([-2,-1,1]);x2=x1+pick([1,2])}else{const f=pick([[1,2],[2,3],[-1,2],[-3,2],[3,4],[-2,3]]);m=f[0]/f[1];n=rand(-2,2);x1=pick([-2,0])-(f[1]===4?2:0);x2=x1+f[1]*(f[1]===4?1:pick([1,2]))}
+   if(x1!==x2&&K4.innen(x1,m*x1+n)&&K4.innen(x2,m*x2+n)&&Number.isInteger(m*x1+n)&&Number.isInteger(m*x2+n))break}
+  return{st,m,n,P:[x1,m*x1+n],Q:[x2,m*x2+n],G:[]}},
+ html(s){return`<div class="aufg">P(${de(s.P[0])} | ${de(s.P[1])}) und Q(${de(s.Q[0])} | ${de(s.Q[1])}): Tippe beide Punkte ins Koordinatensystem. Bestimme dann m und n.</div><svg class="flaeche us" viewBox="0 0 ${K4.W+10} ${K4.H}" style="max-width:420px"></svg>
+  <div class="aufg">m = ${inp("m")} &nbsp; n = ${inp("n")} <button class="knopf voll pr">Prüfen</button></div><div class="fbx"></div>`},
+ bind(s,el,gut){const sv=el.querySelector(".us");const mal=()=>{let g="";if(s.G.length===2&&s.G[0][0]!==s.G[1][0]){const[a,b]=s.G,m=(b[1]-a[1])/(b[0]-a[0]);g+=K4.gerade(m,a[1]-m*a[0],s.fertig?GR:"#888",3);const[l,r]=a[0]<b[0]?[a,b]:[b,a];g+=K4.dreieck(l[0],l[1],r[0]-l[0],r[1]-l[1])}
+   s.G.forEach((p,i)=>g+=K4.pt(p[0],p[1],i?LI:BL,7,i?"Q":"P"));zeichne(sv,K4,g)};
+  drag(sv,(p,a)=>{if(a!=="down"||!p||s.fertig)return;const x=snap(K4.ix(p.x),1),y=snap(K4.iy(p.y),1);if(s.G.length<2)s.G.push([x,y]);else{const d=s.G.map(q=>Math.hypot(q[0]-x,q[1]-y));s.G[d[0]<=d[1]?0:1]=[x,y]}mal()});mal();
+  const pr=()=>{if(s.fertig)return;const ok=q=>s.G.some(g=>g[0]===q[0]&&g[1]===q[1]);
+   if(!(ok(s.P)&&ok(s.Q))){meld(el,"tip","Tippe zuerst P und Q genau an ihre Stellen. Tippen neben einen Punkt verschiebt ihn.");return}
+   const m=lies(el.querySelector(".m").value),n=lies(el.querySelector(".n").value);
+   if(!nah(m,s.m,0.005)){meld(el,"no",`m stimmt noch nicht. m = ${bru("y₂ − y₁","x₂ − x₁")} – oder lies es am orangen Dreieck ab.`);return}
+   if(!nah(n,s.n,0.005)){meld(el,"no","m stimmt! n noch nicht: Setze P in y = m · x + n ein oder lies S<sub>y</sub> ab.");return}
+   s.fertig=true;mal();meld(el,"ok",`Richtig! ${term(s.m,s.n)}`);gut()};
+  el.querySelector(".pr").onclick=pr;el.querySelectorAll(".ein").forEach(i=>i.onkeydown=e=>{if(e.key==="Enter")pr()})}};
+/* W4 B: Werte ablesen */
+const W4B={titel:"Werte am Graphen ablesen",
+ neu(st){const S=pick(SIT);let x,y;do{x=rand(1,S.K.x1-1);y=S.m*x+S.b}while(y<=0||y>S.K.y1);return{st,S,x,y,mx:0}},
+ html(s){const S=s.S;const fr=s.st===1?`Lies ab: Wie viel ${S.yn} sind es nach ${de(s.x)} ${S.xn}?`:s.st===2?`Lies ab: Nach wie viel ${S.xn} sind es ${de(s.y)} ${S.yn}?`:`Lies zwei Punkte ab und bestimme m und n. Was bedeuten sie?`;
+  return`<div class="aufg">${S.t.split(":")[0]}. ${fr} Zieh dazu die rote Linie.</div><svg class="flaeche us"></svg>
+  <div class="aufg">${s.st===3?`m = ${inp("m")} &nbsp; n = ${inp("n")}`:`Antwort: ${inp("a")} ${s.st===1?S.yn:S.xn}`} <button class="knopf voll pr">Prüfen</button></div><div class="fbx"></div>`},
+ bind(s,el,gut){const S=s.S,K=KS(Object.assign({id:"u"+Math.floor(Math.random()*1e6),xn:S.xn,yn:S.yn},S.K)),sv=el.querySelector(".us");sv.setAttribute("viewBox",`0 0 ${K.W+30} ${K.H}`);sv.style.maxWidth="440px";
+  const mal=()=>{const y=S.m*s.mx+S.b;zeichne(sv,K,K.gerade(S.m,S.b,GR,3.5,null,0,S.K.x1)+K.senk(s.mx,RO,2,"6 4")+(y>=0&&y<=S.K.y1?K.seg(0,y,s.mx,y,RO,2,"5 4")+K.pt(s.mx,y,RO,5):""))};
+  drag(sv,p=>{if(!p)return;s.mx=Math.max(0,Math.min(S.K.x1,snap(K.ix(p.x),0.5)));mal()});mal();
+  const pr=()=>{if(s.fertig)return;if(s.st===3){const m=lies(el.querySelector(".m").value),n=lies(el.querySelector(".n").value);
+    if(nah(m,S.m,0.01)&&nah(n,S.b,0.01)){s.fertig=true;meld(el,"ok",`Richtig! n = ${de(S.b)}: ${S.bed[0]}. m = ${de(S.m)}: ${S.bed[1]}.`);gut()}else meld(el,"no","Noch nicht. n liest du bei x = 0 ab. Für m: Um wie viel ändert sich y, wenn x um 1 größer wird?");return}
+   const v=lies(el.querySelector(".a").value),z=s.st===1?s.y:s.x;
+   if(nah(v,z,0.01)){s.fertig=true;meld(el,"ok",`Richtig! Nach ${de(s.x)} ${S.xn}: ${de(s.y)} ${S.yn}.`);gut()}else meld(el,"no",s.st===1?`Noch nicht. Geh von x = ${de(s.x)} senkrecht zum Graphen, dann waagerecht zur y-Achse.`:`Noch nicht. Geh von y = ${de(s.y)} waagerecht zum Graphen, dann senkrecht zur x-Achse.`)};
+  el.querySelector(".pr").onclick=pr;el.querySelectorAll(".ein").forEach(i=>i.onkeydown=e=>{if(e.key==="Enter")pr()})}};
+
+/* W5 A: Achsenschnittpunkte setzen */
+const W5A={titel:"Achsenschnittpunkte setzen",
+ neu(st){let m,n;for(;;){if(st===1){m=pick([1,2,-1,-2]);n=m*-pick([-3,-2,-1,1,2,3])}else if(st===2){m=pick([2,-2,4,-4]);n=pick([-3,-1,1,3,5,-5])}else{const f=pick([[2,3],[-3,2],[3,4],[-1,3],[4,3]]);m=f[0]/f[1];n=pick([-2,-1,1,2,3])*f[0]/Math.abs(f[0])*(Math.random()<.5?1:-1)}
+   const x=-n/m;if(n!==0&&Math.abs(x)<=5.5&&Math.abs(n)<=5&&Math.abs(x*2-Math.round(x*2))<1e-9)break}return{st,m,n,sx:1,sy:1}},
+ html(s){return`<div class="aufg">${term(s.m,s.n)}: Berechne S<sub>x</sub> und S<sub>y</sub>. Zieh den roten Griff auf S<sub>x</sub> und den blauen auf S<sub>y</sub>.</div><svg class="flaeche us" viewBox="0 0 ${K5.W+10} ${K5.H}" style="max-width:440px"></svg><div><button class="knopf voll pr">Prüfen</button></div><div class="fbx"></div>`},
+ bind(s,el,gut){const sv=el.querySelector(".us");const mal=()=>zeichne(sv,K5,(s.fertig?K5.gerade(s.m,s.n,GR,3.5):"")+K5.griff(s.sx,0,RO,"S<tspan baseline-shift=\"sub\" font-size=\"10\">x</tspan>")+K5.griff(0,s.sy,BL,"S<tspan baseline-shift=\"sub\" font-size=\"10\">y</tspan>"));
+  const H=[{x:1,y:0,fy:0,col:RO,s:0.5},{x:0,y:1,fx:0,col:BL,s:0.5}];griffe(sv,K5,H,()=>{if(s.fertig)return;s.sx=H[0].x;s.sy=H[1].y;mal()});mal();
+  el.querySelector(".pr").onclick=()=>{if(s.fertig)return;const x=-s.n/s.m;
+   if(s.sy!==s.n){meld(el,"no",`S<sub>y</sub> noch nicht: Setze x = 0 ein. S<sub>y</sub>(0 | n)`);return}
+   if(Math.abs(s.sx-x)>1e-9){meld(el,"no",`S<sub>y</sub> stimmt. Für S<sub>x</sub> setze f(x) = 0: ${mS(s.m)} · x ${s.n<0?"−":"+"} ${de(Math.abs(s.n))} = 0`);return}
+   s.fertig=true;mal();meld(el,"ok",`Richtig! S<sub>x</sub>(${de(x)} | 0), S<sub>y</sub>(0 | ${de(s.n)})`);gut()}}};
+/* W5 B: Lage zweier Geraden */
+const W5B={titel:"Lage zweier Geraden",
+ neu(st){if(st===1){const L=mischen([[1,2],[-1,2],[2,-1],[-2,1],[0.5,-2]]).slice(0,3);return{st,L,z:rand(0,2),form:pick(["gl","tab"])}}
+  for(;;){const m=pick(st===2?[1,2,-1,-2,0.5,-0.5]:[2,-2,0.5,-0.5,1,-1,3,1/3]),n=rand(-3,3),P=[pick([-2,-1,1,2]),rand(-3,3)],g=st===2?m:-1/m,gn=P[1]-g*P[0];
+   if(Math.abs(gn)<=5&&Math.abs(gn*2-Math.round(gn*2))<1e-9&&Number.isInteger(gn)&&Math.abs(P[1]-(m*P[0]+n))>0.5)return{st,m,n,P,gm:g,gnz:gn,gn:0,tx:1,ty:1}}},
+ html(s){if(s.st===1){const[m,n]=s.L[s.z];return`<div class="aufg">Welcher Graph gehört ${s.form==="gl"?`zu ${term(m,n)}`:`zu dieser Wertetabelle`}? Tippe ihn an.</div>
+   ${s.form==="tab"?`<table class="wtab"><tr><th>x</th>${[0,1,2].map(x=>`<td>${x}</td>`).join("")}</tr><tr><th>y</th>${[0,1,2].map(x=>`<td>${de(m*x+n)}</td>`).join("")}</tr></table>`:""}
+   <svg class="flaeche us" viewBox="0 0 ${K5.W+10} ${K5.H}" style="max-width:440px"></svg><div class="fbx"></div>`}
+  return`<div class="aufg">Gegeben ist ${term(s.m,s.n)}. Zeichne die Gerade g, die ${s.st===2?"parallel":"orthogonal"} zu f ist und durch P(${de(s.P[0])} | ${de(s.P[1])}) geht. Blauer Griff: S<sub>y</sub> von g, oranger Griff: Steigungsdreieck.</div>
+   <svg class="flaeche us" viewBox="0 0 ${K5.W+10} ${K5.H}" style="max-width:440px"></svg><div><button class="knopf voll pr">Prüfen</button></div><div class="fbx"></div>`},
+ bind(s,el,gut){const sv=el.querySelector(".us");const FA=[GR,LI,PE],NA=["A","B","C"];
+  if(s.st===1){const mal=w=>{zeichne(sv,K5,s.L.map(([m,n],i)=>K5.gerade(m,n,FA[i],w===i?6:3.5)+K5.txt(4.6,Math.max(-5.5,Math.min(5.5,m*4.6+n))+0.4,NA[i],FA[i],"start",16)).join(""))};mal();
+   drag(sv,(p,a)=>{if(a!=="down"||!p||s.fertig)return;const x=K5.ix(p.x),y=K5.iy(p.y);let best=9,bi=-1;s.L.forEach(([m,n],i)=>{const d=Math.abs(m*x+n-y)/Math.hypot(1,m);if(d<best){best=d;bi=i}});if(best>0.8)return;
+    if(bi===s.z){s.fertig=true;mal(bi);const[m,n]=s.L[bi];meld(el,"ok",`Richtig! Graph ${NA[bi]}: S<sub>y</sub>(0 | ${de(n)}), m = ${de(m)}.`);gut()}else{const[m,n]=s.L[bi];meld(el,"no",`Graph ${NA[bi]} hat n = ${de(n)} und m = ${de(m)}. Vergleiche S<sub>y</sub> und die Steigung.`)}});return}
+  const mal=()=>{const L=linieAus(s);zeichne(sv,K5,K5.gerade(s.m,s.n,GR,3.5)+K5.txt(-5.6,Math.max(-5.5,Math.min(5.3,s.m*-5.6+s.n))+0.5,"f",GR)+K5.pt(s.P[0],s.P[1],RO,6,"P")+K5.gerade(L.m,L.n,s.fertig?LI:"#888",3)+(s.tx>0?K5.dreieck(0,s.gn,s.tx,s.ty-s.gn):"")+K5.griff(0,s.gn,BL)+K5.griff(s.tx,s.ty,OR))};
+  zweiGriffe(K5,s,sv,()=>{if(!s.fertig)mal()});mal();
+  el.querySelector(".pr").onclick=()=>{if(s.fertig)return;const L=linieAus(s);
+   if(Math.abs(L.m-s.gm)>1e-9){meld(el,"no",s.st===2?`Parallel heißt: gleiches m wie f, also m = ${mS(s.m)}.`:`Orthogonal heißt: m₁ · m₂ = −1. Hier ist m₁ = ${mS(s.m)}, also m₂ = ?`);return}
+   if(Math.abs(L.m*s.P[0]+L.n-s.P[1])>1e-9){meld(el,"no","Die Steigung stimmt. g geht aber noch nicht durch P. Verschiebe den blauen Griff.");return}
+   s.fertig=true;mal();meld(el,"ok",`Richtig! g(x) = ${term(s.gm,s.gnz,"").replace(" = ","")}`);gut()}}};
+
+/* W6 A: Tarif zeichnen */
+const W6A={titel:"Zeichne den Tarif",
+ neu(st){const T=pick([["Handytarif","GB"],["Taxi","km"],["Leihrad","h"],["Bowlingbahn","Spiel"]]);let n,m;
+  if(st===1){n=pick([2,4,5,6,8,10]);m=pick([1,2,3])}else if(st===2){n=pick([3,5,7,9]);m=pick([0.5,1.5,2.5])}else{n=pick([4,6,8,10]);m=pick([1.5,2,2.5,3])}
+  const x1=rand(1,3),x2=x1+pick([2,4]);return{st,T,n,m,x1,x2,gn:0,tx:2,ty:0}},
+ html(s){const[T,e]=s.T;return`<div class="aufg">${T}: ${s.st<3?`Grundgebühr ${de(s.n)} €, Preis ${de(s.m)} € pro ${e}.`:`Für ${s.x1} ${e} zahlt man ${de(s.n+s.m*s.x1)} €, für ${s.x2} ${e} zahlt man ${de(s.n+s.m*s.x2)} €.`} Zieh den blauen Griff auf die Grundgebühr und den orangen auf einen zweiten Punkt.</div>
+  <svg class="flaeche us"></svg><div><button class="knopf voll pr">Prüfen</button></div><div class="fbx"></div>`},
+ bind(s,el,gut){const K=KS({x0:0,x1:8,y0:0,y1:36,uy:2,ly:4,u:40,uh:18,xn:s.T[1].split(" ")[0],yn:"€",id:"t"+Math.floor(Math.random()*1e6)}),sv=el.querySelector(".us");sv.setAttribute("viewBox",`0 0 ${K.W+30} ${K.H}`);sv.style.maxWidth="440px";
+  s.gn=0;s.tx=2;s.ty=2;const mal=()=>{const L=linieAus(s);zeichne(sv,K,K.gerade(L.m,L.n,s.fertig?GR:"#888",3,null,0,8)+K.griff(0,s.gn,BL)+K.griff(s.tx,s.ty,OR))};
+  const H=[{x:0,y:0,fx:0,col:BL,s:1},{x:2,y:2,col:OR,s:1,sx:1,ok:x=>x>0}];griffe(sv,K,H,()=>{if(s.fertig)return;s.gn=H[0].y;s.tx=H[1].x;s.ty=H[1].y;mal()});mal();
+  el.querySelector(".pr").onclick=()=>{if(s.fertig)return;const L=linieAus(s);
+   if(s.gn!==s.n){meld(el,"no",s.st<3?"Die Grundgebühr ist der Preis bei x = 0 – der blaue Griff gehört dorthin.":"Berechne zuerst den Preis pro Einheit, dann die Grundgebühr (Preis bei x = 0).");return}
+   if(Math.abs(L.m-s.m)>1e-9){meld(el,"no",`Grundgebühr stimmt! Der zweite Punkt noch nicht: Berechne den Preis für ${s.x2} ${s.T[1].split(" ")[0]}.`);return}
+   s.fertig=true;mal();meld(el,"ok",`Richtig! f(x) = ${de(s.m)} · x + ${de(s.n)}`);gut()}}};
+/* W6 B: Ab wann lohnt sich ...? */
+const W6B={titel:"Ab wann lohnt sich der Tarif?",
+ neu(st){for(;;){const a=[pick([0,5,10]),pick([3,4,5])],b=[pick([15,20,24,30]),pick([1,1.5,2])];const x=(b[0]-a[0])/(a[1]-b[1]);
+   if(x>1&&x<11&&(st===1?Number.isInteger(x):!Number.isInteger(x)||st===3))return{st,a,b,x,mx:0}}},
+ html(s){return`<div class="aufg">Fitnessstudio A: ${de(s.a[0])} € Anmeldung, ${de(s.a[1])} € pro Besuch. Studio B: ${de(s.b[0])} € Anmeldung, ${de(s.b[1])} € pro Besuch.${s.st===3?" Studio B ist noch nicht gezeichnet – berechne den Schnittpunkt.":""} Zieh die rote Linie auf den Schnittpunkt.</div><svg class="flaeche us"></svg>
+  <div class="aufg">Ab dem ${inp("a",3)}. Besuch ist B günstiger. <button class="knopf voll pr">Prüfen</button></div><div class="fbx"></div>`},
+ bind(s,el,gut){const K=KS({x0:0,x1:12,y0:0,y1:60,uy:5,ly:10,u:30,xn:"Besuche",yn:"€",id:"v"+Math.floor(Math.random()*1e6)}),sv=el.querySelector(".us");sv.setAttribute("viewBox",`0 0 ${K.W+50} ${K.H}`);sv.style.maxWidth="460px";
+  const mal=()=>zeichne(sv,K,K.gerade(s.a[1],s.a[0],GR,3.5,null,0,12)+K.txt(1,s.a[0]+s.a[1]+4,"A",GR)+(s.st<3||s.fertig?K.gerade(s.b[1],s.b[0],LI,3.5,null,0,12)+K.txt(11,s.b[0]+11*s.b[1]+4,"B",LI):"")+K.senk(s.mx,RO,2,"6 4"));
+  drag(sv,p=>{if(!p||s.fertig)return;s.mx=Math.max(0,Math.min(12,snap(K.ix(p.x),0.5)));mal()});mal();
+  const pr=()=>{if(s.fertig)return;const v=lies(el.querySelector(".a").value),z=Math.floor(s.x)+1;
+   if(Math.abs(s.mx-s.x)>0.26){meld(el,"tip",s.st===3?`Setze die Preise gleich: ${de(s.a[1])} · x + ${de(s.a[0])} = ${de(s.b[1])} · x + ${de(s.b[0])}. Zieh die Linie dann an diese Stelle.`:"Zieh die rote Linie genau auf den Schnittpunkt der beiden Geraden.");return}
+   if(v===z){s.fertig=true;mal();meld(el,"ok",`Richtig! Bei x = ${de(s.x,2)} kosten beide gleich viel. Ab dem ${z}. Besuch ist B günstiger.`);gut()}
+   else meld(el,"no",Number.isInteger(s.x)&&v===s.x?`Beim ${s.x}. Besuch kosten beide gleich viel. Erst danach ist B günstiger.`:`Noch nicht. Der Schnittpunkt liegt bei x = ${de(s.x,2)}. Welcher ganze Besuch kommt danach?`)};
+  el.querySelector(".pr").onclick=pr;el.querySelector(".a").onkeydown=e=>{if(e.key==="Enter")pr()}}};
+
+const UEB={1:[W1A,W1B],2:[W2A,W2B],3:[W3A,W3B],4:[W4B,W4A],5:[W5A,W5B],6:[W6A,W6B]};
+function uebHTML(){const k=ueb[W]||(ueb[W]={st:LH===0?1:maxStern(),ok:[0,0],s:[null,null]});
+ if(k.st>maxStern()){k.st=maxStern();k.s=[null,null]}
+ const st=["★","★★","★★★"];
+ return`<div class="sterne">${st.slice(0,maxStern()).map((w,i)=>`<button data-st="${i+1}" class="${k.st===i+1?"on":""}">${w}</button>`).join("")}<span class="sthin">★ alle · ★★ LH 1 und LH 2 · ★★★ LH 1</span></div>`+
+  UEB[W].map((A,i)=>`<div class="box"><h2>Üben ${i+1} · ${A.titel} <span class="lhs">Richtig gelöst: <b class="okz">${k.ok[i]}</b></span></h2><div class="inner"><div id="ua${i}"></div><button class="knopf neu" data-i="${i}">Neue Aufgabe</button></div></div>`).join("")}
+function uebZeig(i){const k=ueb[W],A=UEB[W][i];if(!k.s[i])k.s[i]=A.neu(k.st);const el=$("#ua"+i);el.innerHTML=A.html(k.s[i]);
+ A.bind(k.s[i],el,()=>{k.ok[i]++;document.querySelectorAll(".okz")[i].textContent=k.ok[i];document.querySelectorAll(".neu")[i].classList.add("voll")})}
+function uebBind(){const k=ueb[W];
+ document.querySelectorAll(".sterne button").forEach(b=>b.onclick=()=>{k.st=+b.dataset.st;k.s=[null,null];zeige()});
+ document.querySelectorAll(".neu").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;k.s[i]=null;b.classList.remove("voll");uebZeig(i)});
+ uebZeig(0);uebZeig(1)}
+
+function zeige(){document.querySelectorAll("#wochen button").forEach(b=>b.classList.toggle("on",+b.dataset.w===W));
+ document.querySelectorAll(".reiter button").forEach(b=>b.classList.toggle("on",b.dataset.r===R));
+ const M=$("#main");
+ if(R==="ueb"){M.innerHTML=uebHTML();uebBind();return}
+ M.innerHTML=[w1ent,w2ent,w3ent,w4ent,w5ent,w6ent][W-1]();
+ if(W===6)w6.init=0;
+ [w1bind,w2bind,w3bind,w4bind,w5bind,w6bind][W-1]()}
+lhBar();zeige();
+window.__WS={frac,KURVEN,treffer,UEB,ueb,setW:w=>{W=w;zeige()},setR:r=>{R=r;zeige()},setLH:l=>{LH=l;lhBar();zeige()}};
+})();
+</script>
+</body>
+</html>
