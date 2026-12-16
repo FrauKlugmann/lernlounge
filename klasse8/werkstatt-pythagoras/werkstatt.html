@@ -56,6 +56,7 @@ footer{text-align:right;font-size:.85rem;color:#444;padding:10px 16px}
 <style>/* Zurück-Knopf links oben (Dez. 2026) */header>a.lounge,header>a.zur{margin-left:0!important;margin-right:14px;order:-1;flex:none;white-space:nowrap}header>a.lounge~*,header>a.zur~*{margin-left:0}</style>
 <style>.gz{display:flex;gap:.45em;align-items:baseline;flex-wrap:wrap}.gz .gl{min-width:2.4em;text-align:right}.gz .um{color:#555;margin-left:.6em}.wu{border-top:2px solid #000;padding:0 .15em}.cg{color:#2E7D32}.teile button:disabled{opacity:.6}</style>
 <style>.kreuz{white-space:nowrap;font-weight:bold}.kreuz input{width:1.2em;height:1.2em;vertical-align:middle;accent-color:#0E9C94}</style>
+<style>.stufe{background:#FFF8E6;border:1.5px solid #E9B72B;border-radius:9px;padding:6px 12px;margin:0 0 10px;font-weight:bold;color:#7a5200}</style>
 </head>
 <body>
 <header><a class="lounge" href="../index.html">← Lern-Lounge</a><h1>Die Baustellen-Werkstatt</h1></header>
@@ -77,7 +78,7 @@ const nah=(x,a,t)=>!isNaN(x)&&Math.abs(x-a)<=t;
 const mischen=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const inp=(c,w)=>`<input class="ein ${c}" inputmode="decimal" autocomplete="off" style="width:${w||6}em">`;
 const meld=(el,cls,t)=>{el.querySelector(".fbx").innerHTML=`<div class="fb ${cls}">${t}</div>`};
-const sq=x=>x*x, R1=x=>Math.round(x*10)/10;
+const r4=x=>Math.round(x*1e4)/1e4,sq=x=>x*x, R1=x=>Math.round(x*10)/10;
 const ROT="#C62828",BLAU="#1565C0",OR="#C2410C",GR="#2E7D32";
 const WOCHEN=[["Woche 1","Quadrate an der Baugrube"],["Woche 2","Dachsparren"],["Woche 3","Leiter und Maurerschnur"],["Woche 4","Schrank kippen"]];
 let W=1,R="ent",LH=0,ueb={};
@@ -166,7 +167,7 @@ function w2mal(){const {b,h}=w2,s=Math.hypot(b,h);$("#w2bv").textContent=de(b)+"
  t+=`<line x1="${L.x}" y1="${L.y}" x2="${F.x}" y2="${F.y}" stroke="${ROT}" stroke-width="7" stroke-linecap="round"/>`;
  t+=`<line x1="${L.x}" y1="${M.y}" x2="${M.x}" y2="${M.y}" stroke="${BLAU}" stroke-width="4"/><line x1="${M.x}" y1="${M.y}" x2="${F.x}" y2="${F.y}" stroke="${BLAU}" stroke-width="4" stroke-dasharray="7 5"/>`;
  t+=`${RW(M.x,M.y,-1,-1,18)}`;
- t+=`<text x="${(L.x+M.x)/2}" y="${M.y+22}" text-anchor="middle" font-size="17" fill="${BLAU}">b = ${de(b)} m</text><text x="${M.x+10}" y="${(M.y+F.y)/2+5}" font-size="17" fill="${BLAU}">h = ${de(h)} m</text>`;
+ t+=`<text x="${(L.x+M.x)/2}" y="${M.y+22}" text-anchor="middle" font-size="17" fill="${BLAU}">b = ${M(b,s.st>1)}</text><text x="${M.x+10}" y="${(M.y+F.y)/2+5}" font-size="17" fill="${BLAU}">h = ${de(h)} m</text>`;
  t+=`<text x="${(L.x+F.x)/2-14}" y="${(L.y+F.y)/2-8}" text-anchor="end" font-size="17" fill="${ROT}">s ≈ ${de(R1(s),1)} m</text>`;
  $("#w2svg").innerHTML=t;
  const ganz=Math.abs(s-Math.round(s))<1e-9;
@@ -291,7 +292,7 @@ const neuDreieck=st=>{const t=pick(TRIPEL.slice(0,st===1?3:8)),bu=pick(BUCH),z=m
 
 function qBild(a,b,st){const C=V(0,0),B=V(a,0),A=V(0,b),qa=quadrat(C,B,A),qb=quadrat(A,C,B),qc=quadrat(B,A,C);
  const Z=zeichner([C,B,A,qa.Q2,qa.P2,qb.Q2,qb.P2,qc.Q2,qc.P2],440,360,12),T=Z.T,c2=a*a+b*b;
- const ta=st===1?"a² = ?":st===2?`a² = ${a*a} m²`:`a² = ${a*a} m²`,tb=st===3?"b² = ?":st===2?`b² = ${b*b} m²`:"b² = ?",tc=st===3?`c² = ${c2} m²`:"c² = ?";
+ const ta=st===1?"a² = ?":st===2?`a² = ${de(r4(a*a))} m²`:`a² = ${de(r4(a*a))} m²`,tb=st===3?"b² = ?":st===2?`b² = ${de(r4(b*b))} m²`:"b² = ?",tc=st===3?`c² = ${de(r4(c2))} m²`:"c² = ?";
  let s=qSvg(qa,T,BLAU,st===1,ta)+qSvg(qb,T,BLAU,st===1,tb)+qSvg(qc,T,ROT,st===1&&Number.isInteger(Math.sqrt(c2)),tc);
  s+=`<polygon points="${pts([C,B,A].map(T))}" fill="#fff" stroke="none"/><line x1="${T(C).x}" y1="${T(C).y}" x2="${T(B).x}" y2="${T(B).y}" stroke="${BLAU}" stroke-width="4"/><line x1="${T(C).x}" y1="${T(C).y}" x2="${T(A).x}" y2="${T(A).y}" stroke="${BLAU}" stroke-width="4"/><line x1="${T(A).x}" y1="${T(A).y}" x2="${T(B).x}" y2="${T(B).y}" stroke="${ROT}" stroke-width="4"/>`+winkelBogen(C,B,A,T,Math.min(20,Z.k*.8),true);
  s+=lab(C,B,A,T,"a",BLAU,14)+lab(A,C,B,T,"b",BLAU,14)+lab(B,A,C,T,"c",ROT,14);
@@ -310,19 +311,19 @@ function platteBild(l,b,t){const k=Math.min(250/l,130/b),x0=175-l*k/2,y0=90-b*k/
 function schrankBild(H,Tf,Zh){const k=200/Math.max(Zh,H+.2),oy=250,deck=oy-Zh*k,x0=150;
  return `<svg class="flaeche" viewBox="0 0 400 280" style="max-width:420px"><line x1="10" y1="${deck}" x2="390" y2="${deck}" stroke="#555" stroke-width="4"/><text x="385" y="${deck-6}" text-anchor="end" font-size="13" fill="#555">Decke</text><line x1="10" y1="${oy}" x2="390" y2="${oy}" stroke="#8a6d4a" stroke-width="4"/>
  <rect x="${x0}" y="${oy-H*k}" width="${Tf*k}" height="${H*k}" fill="#fff" stroke="#333" stroke-width="3"/><line x1="${x0}" y1="${oy}" x2="${x0+Tf*k}" y2="${oy-H*k}" stroke="${OR}" stroke-width="3" stroke-dasharray="7 5"/>
- <text x="${x0-8}" y="${oy-H*k/2}" text-anchor="end" font-size="15" fill="${BLAU}">h = ${de(H)} m</text><text x="${x0+Tf*k/2}" y="${oy+20}" text-anchor="middle" font-size="15" fill="${BLAU}">t = ${de(Tf)} m</text><text x="${x0+Tf*k+8}" y="${oy-H*k/2}" font-size="15" fill="${OR}">d</text>
+ <text x="${x0-8}" y="${oy-H*k/2}" text-anchor="end" font-size="15" fill="${BLAU}">h = ${de(H)} m</text><text x="${x0+Tf*k/2}" y="${oy+20}" text-anchor="middle" font-size="15" fill="${BLAU}">t = ${M(Tf,st>1)}</text><text x="${x0+Tf*k+8}" y="${oy-H*k/2}" font-size="15" fill="${OR}">d</text>
  <line x1="360" y1="${oy}" x2="360" y2="${deck}" stroke="${GR}" stroke-width="2"/><text x="354" y="${(oy+deck)/2}" text-anchor="end" font-size="14" fill="${GR}">${de(Zh)} m</text></svg>`}
-function dreiSeiten(t){const [x,y,z]=[...t].sort((p,q)=>p-q),g=Math.acos(Math.max(-1,Math.min(1,(x*x+y*y-z*z)/(2*x*y)))),C=V(0,0),B=V(x,0),A=V(y*Math.cos(g),y*Math.sin(g)),Z=zeichner([C,B,A],400,240,40),T=Z.T;
- return `<svg class="flaeche" viewBox="0 0 400 240" style="max-width:420px"><polygon points="${pts([C,B,A].map(T))}" fill="#F2FBFA" stroke="#8a6d4a" stroke-width="3"/>${lab(C,B,A,T,de(x)+" m","#000",18)+lab(A,C,B,T,de(y)+" m","#000",22)+lab(B,A,C,T,de(z)+" m","#000",22)}<text x="${T(C).x+16}" y="${T(C).y-14}" font-size="18" fill="${OR}">?</text></svg>`}
-const W1A={titel:"Kästchen zählen",neu:st=>{let t;if(st===1){const a=rand(1,6),b=rand(1,6);t=[a,b,Math.sqrt(a*a+b*b)]}else{const q=pick(TRIPEL.slice(0,5)),z=Math.random()<.5;t=z?[q[1],q[0],q[2]]:q}return {t,st}},
- html:s=>{const [a,b,c]=s.t;const bild=qBild(a,b,s.st);if(s.st===1)return `${bild}<div class="aufg">Die Katheten sind ${a} m und ${b} m lang. Zähle die Kästchen in den blauen Quadraten. Wie groß ist dann das rote Quadrat über der Hypotenuse?<br>a² = ${inp("e1",4)} &nbsp; b² = ${inp("e2",4)} &nbsp; c² = ${inp("e3",4)} <button class="knopf voll pr">Prüfen</button></div><div class="fbx"></div>`;
-  if(s.st===2)return `${bild}<div class="aufg">Die Quadrate über den Katheten haben ${a*a} m² und ${b*b} m². Wie groß ist das Quadrat über der Hypotenuse, und wie lang ist die Hypotenuse?<br>c² = ${inp("e3",4)} m² &nbsp; c = ${inp("e4",4)} m <button class="knopf voll pr">Prüfen</button></div><div class="fbx"></div>`;
-  return `${bild}<div class="aufg">Das Quadrat über der Hypotenuse hat ${c*c} m², eines über einer Kathete ${a*a} m². Wie lang ist die andere Kathete?<br>b² = ${inp("e2",4)} m² &nbsp; b = ${inp("e4",4)} m <button class="knopf voll pr">Prüfen</button></div><div class="fbx"></div>`},
- bind:(s,el,gut)=>{const [a,b,c]=s.t,v=k=>{const e=el.querySelector(".e"+k);return e?lies(e.value):null};
+function dreiSeiten(t,cm){cm=cm||[0,0,0];const U=t.map((v,i)=>M(v,cm[i])),[x,y,z]=[...t].sort((p,q)=>p-q),ix=t.indexOf(x),iy=t.lastIndexOf(y)===ix?t.indexOf(y,ix+1):t.indexOf(y),iz=t.indexOf(z),g=Math.acos(Math.max(-1,Math.min(1,(x*x+y*y-z*z)/(2*x*y)))),C=V(0,0),B=V(x,0),A=V(y*Math.cos(g),y*Math.sin(g)),Z=zeichner([C,B,A],400,240,40),T=Z.T;
+ return `<svg class="flaeche" viewBox="0 0 400 240" style="max-width:420px"><polygon points="${pts([C,B,A].map(T))}" fill="#F2FBFA" stroke="#8a6d4a" stroke-width="3"/>${lab(C,B,A,T,U[ix],"#000",18)+lab(A,C,B,T,U[iy],"#000",36)+lab(B,A,C,T,U[iz],"#000",30)}<text x="${T(C).x+16}" y="${T(C).y-14}" font-size="18" fill="${OR}">?</text></svg>`}
+const W1A={titel:"Kästchen zählen",neu:st=>{let t;if(st===1){const a=rand(1,6),b=rand(1,6);t=[a,b,Math.sqrt(a*a+b*b)]}else{let q=pick(TRIPEL.slice(0,5)),z=Math.random()<.5;if(st===3)q=q.map(x=>x/10);t=z?[q[1],q[0],q[2]]:q}return {t,st}},
+ html:s=>{const [a,b,c]=s.t,A=r4(a*a),Bq=r4(b*b),Cq=r4(c*c);const bild=qBild(a,b,s.st);if(s.st===1)return `${bild}<div class="aufg">Die Katheten sind ${a} m und ${b} m lang. Zähle die Kästchen in den blauen Quadraten. Wie groß ist dann das rote Quadrat über der Hypotenuse?<br>a² = ${inp("e1",4)} &nbsp; b² = ${inp("e2",4)} &nbsp; c² = ${inp("e3",4)} <button class="knopf voll pr">Prüfen</button></div><div class="fbx"></div>`;
+  if(s.st===2)return `${bild}<div class="aufg">Die Quadrate über den Katheten haben ${de(A)} m² und ${de(Bq)} m². Wie groß ist das Quadrat über der Hypotenuse, und wie lang ist die Hypotenuse?<br>c² = ${inp("e3",4)} m² &nbsp; c = ${inp("e4",4)} m <button class="knopf voll pr">Prüfen</button></div><div class="fbx"></div>`;
+  return `${bild}<div class="aufg">Das Quadrat über der Hypotenuse hat ${de(Cq)} m², eines über einer Kathete ${de(A)} m². Wie lang ist die andere Kathete?<br>b² = ${inp("e2",4)} m² &nbsp; b = ${inp("e4",4)} m <button class="knopf voll pr">Prüfen</button></div><div class="fbx"></div>`},
+ bind:(s,el,gut)=>{const [a,b,c]=s.t,A=r4(a*a),Bq=r4(b*b),Cq=r4(c*c),v=k=>{const e=el.querySelector(".e"+k);return e?lies(e.value):null};
   el.querySelector(".pr").onclick=()=>{
-   if(s.st===1){if(v(1)!==a*a||v(2)!==b*b)return meld(el,"no",`Zähle die Kästchen in den blauen Quadraten: ${a} mal ${a} und ${b} mal ${b}.`);if(v(3)!==a*a+b*b)return meld(el,"no","c² ist die Summe der beiden blauen Quadrate.");meld(el,"ok",`Richtig! c² = ${a*a} + ${b*b} = ${a*a+b*b}`);return gut()}
-   if(s.st===2){if(v(3)!==c*c)return meld(el,"no","Addiere die beiden Quadrate.");if(v(4)!==c)return meld(el,"no",`Welche Zahl mal sich selbst ergibt ${c*c}? Zieh die Wurzel.`);meld(el,"ok",`Richtig! c² = ${c*c} m², c = √${c*c} m = ${c} m`);return gut()}
-   if(v(2)!==b*b)return meld(el,"no","Das große Quadrat ist die Summe der beiden kleinen. Ziehe also ab.");if(v(4)!==b)return meld(el,"no","Zieh die Wurzel aus b².");meld(el,"ok",`Richtig! b² = ${c*c} m² − ${a*a} m² = ${b*b} m², b = ${b} m`);gut()}}};
+   if(s.st===1){if(v(1)!==a*a||!nah(v(2),Bq,1e-4))return meld(el,"no",`Zähle die Kästchen in den blauen Quadraten: ${a} mal ${a} und ${b} mal ${b}.`);if(v(3)!==a*a+b*b)return meld(el,"no","c² ist die Summe der beiden blauen Quadrate.");meld(el,"ok",`Richtig! c² = ${a*a} + ${b*b} = ${a*a+b*b}`);return gut()}
+   if(s.st===2){if(!nah(v(3),Cq,1e-4))return meld(el,"no","Addiere die beiden Quadrate.");if(!nah(v(4),c,1e-4))return meld(el,"no",`Welche Zahl mal sich selbst ergibt ${de(Cq)}? Zieh die Wurzel.`);meld(el,"ok",`Richtig! c² = ${de(Cq)} m², c = √${de(Cq)} m = ${de(c)} m`);return gut()}
+   if(!nah(v(2),Bq,1e-4))return meld(el,"no","Das große Quadrat ist die Summe der beiden kleinen. Ziehe also ab.");if(!nah(v(4),b,1e-4))return meld(el,"no","Zieh die Wurzel aus b².");meld(el,"ok",`Richtig! b² = ${de(Cq)} m² − ${de(A)} m² = ${de(Bq)} m², b = ${de(b)} m`);gut()}}};
 const W1B={titel:"Hypotenuse finden",neu:st=>({...neuDreieck(st),st,step:0}),
  html:s=>`<div class="aufg">${s.st===1?"Tippe die Hypotenuse an.":s.st===2?"Tippe die Hypotenuse an. Wähle dann die richtige Gleichung.":"Tippe die Hypotenuse an. Wähle dann die Gleichung, mit der man <b>"+s.bu[0]+"</b> berechnet."}</div><div class="dr">${dreieckSvg(s,1)}</div><div class="wa"></div><div class="fbx"></div>`,
  bind:(s,el,gut)=>{const [p,q,h]=s.bu;el.querySelectorAll(".sg").forEach(l=>l.onclick=()=>{if(s.step)return;const i=+l.dataset.i;
@@ -332,74 +333,82 @@ const W1B={titel:"Hypotenuse finden",neu:st=>({...neuDreieck(st),st,step:0}),
   const opt=s.st===2?[`${h}² = ${p}² + ${q}²`,`${p}² = ${h}² + ${q}²`,`${q}² = ${p}² + ${h}²`]:[`${p}² = ${h}² − ${q}²`,`${p}² = ${q}² − ${h}²`,`${p}² = ${h}² + ${q}²`];
   auswahl(el.querySelector(".wa"),opt,opt[0],()=>{meld(el,"ok",s.st===2?`Super! Die Hypotenuse steht allein links: ${opt[0]}`:`Super! Aus ${h}² = ${p}² + ${q}² wird nach Umstellen ${opt[0]}`);gut()})})}};
 
-const rechne=(st,typ)=>{let k1,k2,h;if(st===1){const t=pick(TRIPEL.slice(0,5)),f=pick([1,1,.5]);[k1,k2,h]=t.map(x=>x*f)}else{k1=rand(15,60)/10;k2=rand(15,60)/10;h=Math.hypot(k1,k2)}return {k1,k2,h}};
-function rechenAufgabe(s,el,gut,ges,txt){const n=s.st===1?0:1,soll=ges==="h"?s.h:s.k2;
+const M=(v,cm)=>cm?`${Math.round(v*100)} cm`:`${de(Math.round(v*100)/100)} m`;
+const STUFE={1:"★ ganze Zahlen, alle Angaben in m",2:"★★ Kommazahlen, eine Angabe in cm: erst umrechnen",3:"★★★ cm und m gemischt und ein Extra-Schritt"};
+const rechne=st=>{let k1,k2,h;if(st===1){const t=pick(TRIPEL.slice(0,5));[k1,k2,h]=t}else{k1=rand(15,60)/10;k2=rand(15,60)/10;h=Math.hypot(k1,k2)}return {k1,k2,h}};
+/* o: {cm:true} Ergebnis in cm; plus: Zuschlag in m */
+function rechenAufgabe(s,el,gut,ges,txt,o){o=o||{};const n=s.st===1?0:1,roh=(ges==="h"?s.h:s.k2),plus=o.plus||0;
+ const soll=o.cm?Math.round((roh+plus)*100):(n?R1(roh)+plus:roh+plus);
  const opt=ges==="h"?[`${s.L[2]}² = ${s.L[0]}² + ${s.L[1]}²`,`${s.L[2]}² = ${s.L[0]}² − ${s.L[1]}²`,`${s.L[0]}² = ${s.L[2]}² + ${s.L[1]}²`]:[`${s.L[1]}² = ${s.L[2]}² − ${s.L[0]}²`,`${s.L[1]}² = ${s.L[2]}² + ${s.L[0]}²`,`${s.L[1]}² = ${s.L[0]}² − ${s.L[2]}²`];
- auswahl(el.querySelector(".wa"),opt,opt[0],()=>{meld(el,"tip","Richtig! Jetzt einsetzen und rechnen.");el.querySelector(".rz").innerHTML=`${s.L[ges==="h"?2:1]} ≈ ${inp("e",5)} m ${n?"(eine Nachkommastelle)":""} <button class="knopf voll pr">Prüfen</button>`;
-  const pr=()=>{const x=lies(el.querySelector(".e").value);if(nah(x,n?R1(soll):soll,n?.051:.001)){el.querySelector(".pr").disabled=true;meld(el,"ok",`Richtig! ${txt(soll,n)}`);gut()}else meld(el,"no",ges==="h"?"Noch nicht. Quadriere beide Katheten, addiere und zieh die Wurzel.":"Noch nicht. Hypotenuse² minus Kathete², dann die Wurzel.")};
+ auswahl(el.querySelector(".wa"),opt,opt[0],()=>{meld(el,"tip",s.st>1?"Richtig! Rechne zuerst alle Angaben in dieselbe Einheit um, dann einsetzen.":"Richtig! Jetzt einsetzen und rechnen.");
+  el.querySelector(".rz").innerHTML=`${o.frage||s.L[ges==="h"?2:1]+" ≈"} ${inp("e",5)} ${o.cm?"cm":"m"} ${o.cm?"(auf ganze cm runden)":n?"(eine Nachkommastelle)":""} <button class="knopf voll pr">Prüfen</button>`;
+  const pr=()=>{const x=lies(el.querySelector(".e").value);if(nah(x,soll,o.cm?.51:n?.051:.001)){el.querySelector(".pr").disabled=true;meld(el,"ok",`Richtig! ${txt(roh,n,soll)}`);gut()}
+   else meld(el,"no",(s.st>1?"Hast du cm in m umgerechnet? ":"")+(ges==="h"?"Quadriere beide Katheten, addiere und zieh die Wurzel.":"Hypotenuse² minus Kathete², dann die Wurzel.")+(plus?" Denk an den Zuschlag!":""))};
   el.querySelector(".pr").onclick=pr;el.querySelector(".e").onkeydown=e=>{if(e.key==="Enter")pr()}})}
-const W2A={titel:"Sparren zuschneiden",neu:st=>{const r=rechne(st);return {k1:Math.max(r.k1,r.k2),k2:Math.min(r.k1,r.k2),h:r.h,st,L:["b","h","s"],ue:st===3?pick([.3,.4,.5]):0}},
- html:s=>`<div class="aufg">Ein Dach ist ${de(s.k2)} m hoch, die halbe Hausbreite ist ${de(s.k1)} m.${s.ue?` Der Sparren soll außerdem ${de(s.ue)} m über die Wand hinausragen.`:""} Wie lang wird der Sparren${s.ue?" insgesamt":""}?</div>${dachMini(s)}<div class="wa"></div><div class="aufg rz"></div><div class="fbx"></div>`,
- bind:(s,el,gut)=>{if(!s.ue)return rechenAufgabe(s,el,gut,"h",(v,n)=>`s = √((${de(s.k1)} m)² + (${de(s.k2)} m)²) ${n?"≈":"="} ${de(n?R1(v):v)} m`);
-  const sv={...s,h:s.h+s.ue};rechenAufgabe(sv,el,gut,"h",(v,n)=>`s ≈ ${de(R1(s.h),1)} m, dazu ${de(s.ue)} m Überstand: ${de(R1(v),1)} m`)}};
+const W2A={titel:"Sparren zuschneiden",neu:st=>{const r=rechne(st),b=Math.max(r.k1,r.k2),h=Math.min(r.k1,r.k2);return {k1:b,k2:h,h:Math.hypot(b,h),st,L:["b","h","s"],ue:st===3?pick([.3,.4,.5]):0}},
+ html:s=>{const t=s.st===1?`Ein Dach ist ${M(s.k2)} hoch, die halbe Hausbreite ist ${M(s.k1)}.`:s.st===2?`Ein Dach ist ${M(s.k2,1)} hoch, die halbe Hausbreite ist ${M(s.k1)}.`:`Ein Haus ist ${M(2*s.k1)} breit, das Dach ist ${M(s.k2,1)} hoch. Der Sparren soll ${M(s.ue,1)} über die Wand hinausragen.`;
+  return `<div class="aufg">${t} Wie lang wird der Sparren${s.ue?" insgesamt":""}?</div>${dachMini(s)}<div class="wa"></div><div class="aufg rz"></div><div class="fbx"></div>`},
+ bind:(s,el,gut)=>rechenAufgabe(s,el,gut,"h",(v,n,e)=>s.ue?`halbe Breite ${M(s.k1)}, s ≈ ${de(R1(v),1)} m, mit Überstand ${de(e,1)} m`:`s = √((${de(s.k1)} m)² + (${de(s.k2)} m)²) ${n?"≈":"="} ${de(e)} m`,{plus:s.ue})};
 function dachMini(s){const b=s.k1,h=s.k2,k=Math.min(150/b,100/h),L=V(200-b*k,130),F=V(200,130-h*k),R=V(200+b*k,130);
  return `<svg class="flaeche" viewBox="0 0 400 160" style="max-width:420px"><rect x="${L.x+6}" y="130" width="${2*b*k-12}" height="26" fill="#F3E6D3" stroke="#8a6d4a"/><polyline points="${L.x},${L.y} ${F.x},${F.y} ${R.x},${R.y}" fill="#fdeaea" stroke="${ROT}" stroke-width="5"/><line x1="${L.x}" y1="130" x2="200" y2="130" stroke="${BLAU}" stroke-width="3"/><line x1="200" y1="130" x2="200" y2="${F.y}" stroke="${BLAU}" stroke-width="3" stroke-dasharray="6 4"/>${RW(200,130,-1,-1)}<text x="${(L.x+200)/2}" y="148" text-anchor="middle" font-size="15" fill="${BLAU}">b</text><text x="206" y="${(130+F.y)/2+5}" font-size="15" fill="${BLAU}">h</text><text x="${(L.x+F.x)/2-8}" y="${(L.y+F.y)/2-6}" text-anchor="end" font-size="15" fill="${ROT}">s</text></svg>`}
-const W2B={titel:"Schnur über die Baugrube",neu:st=>{const r=rechne(st);return {...r,st,L:["l","b","d"],step:0}},
- html:s=>`<div class="aufg">Eine rechteckige Baugrube ist ${de(Math.max(s.k1,s.k2))} m lang und ${de(Math.min(s.k1,s.k2))} m breit. Spanne die Schnur: Tippe nacheinander zwei gegenüberliegende Ecken an.</div><div class="gr">${grube(s)}</div><div class="wa"></div><div class="aufg rz"></div><div class="fbx"></div>`,
+const W2B={titel:"Schnur über die Baugrube",neu:st=>{const r=rechne(st);return {k1:Math.max(r.k1,r.k2),k2:Math.min(r.k1,r.k2),h:r.h,st,L:["l","b","d"],step:0}},
+ html:s=>`<div class="aufg">Eine rechteckige Baugrube ist ${M(s.k1)} lang und ${M(s.k2,s.st>1)} breit.${s.st===3?" Zum Festknoten braucht der Maurer an jedem Ende 25 cm Schnur extra. Wie viel Schnur braucht er?":""} Spanne die Schnur: Tippe nacheinander zwei gegenüberliegende Ecken an.</div><div class="gr">${grube(s)}</div><div class="wa"></div><div class="aufg rz"></div><div class="fbx"></div>`,
  bind:(s,el,gut)=>{let erst=null;el.querySelectorAll(".ecke").forEach(c=>c.onclick=()=>{if(s.step)return;const i=+c.dataset.i;if(erst===null){erst=i;c.setAttribute("fill",OR);return}
   if((erst+2)%4!==i){meld(el,"no","Diese Ecken liegen nebeneinander. Die Schnur soll quer über die Grube, zur gegenüberliegenden Ecke.");el.querySelectorAll(".ecke").forEach(x=>x.setAttribute("fill","#fff"));erst=null;return}
   s.step=1;s.e=[erst,i];el.querySelector(".gr").innerHTML=grube(s);meld(el,"tip","Gut gespannt! Die Schnur ist die Hypotenuse. Wähle die Gleichung.");
-  s.L=["l","b","d"];rechenAufgabe(s,el,gut,"h",(v,n)=>`d = √((${de(s.k1)} m)² + (${de(s.k2)} m)²) ${n?"≈":"="} ${de(n?R1(v):v)} m`)})}};
+  rechenAufgabe(s,el,gut,"h",(v,n,e)=>s.st===3?`d ≈ ${de(R1(v),1)} m, dazu 2 · 25 cm = 0,5 m: ${de(e,1)} m Schnur`:`d = √((${de(s.k1)} m)² + (${de(s.k2)} m)²) ${n?"≈":"="} ${de(e)} m`,s.st===3?{plus:.5,frage:"Schnur ≈"}:{})})}};
 function grube(s){const l=Math.max(s.k1,s.k2),b=Math.min(s.k1,s.k2),k=Math.min(250/l,150/b),x0=175-l*k/2,y0=95-b*k/2,E=[V(x0,y0+b*k),V(x0+l*k,y0+b*k),V(x0+l*k,y0),V(x0,y0)];
- let g=`<rect x="${x0}" y="${y0}" width="${l*k}" height="${b*k}" fill="#d9c3a5" stroke="#8a6d4a" stroke-width="3"/><text x="${x0+l*k/2}" y="${y0+b*k+22}" text-anchor="middle" font-size="15" fill="${BLAU}">l = ${de(l)} m</text><text x="${x0+l*k+8}" y="100" font-size="15" fill="${BLAU}">b = ${de(b)} m</text>`;
+ let g=`<rect x="${x0}" y="${y0}" width="${l*k}" height="${b*k}" fill="#d9c3a5" stroke="#8a6d4a" stroke-width="3"/><text x="${x0+l*k/2}" y="${y0+b*k+22}" text-anchor="middle" font-size="15" fill="${BLAU}">l = ${M(l)}</text><text x="${x0+l*k+8}" y="100" font-size="15" fill="${BLAU}">b = ${M(b,s.st>1)}</text>`;
  if(s.e)g+=`<line x1="${E[s.e[0]].x}" y1="${E[s.e[0]].y}" x2="${E[s.e[1]].x}" y2="${E[s.e[1]].y}" stroke="${ROT}" stroke-width="4"/><text x="${x0+l*k/2}" y="${y0+b*k/2-8}" text-anchor="middle" font-size="16" fill="${ROT}">d</text>`;
  E.forEach((p,i)=>g+=`<circle class="ecke" data-i="${i}" cx="${p.x}" cy="${p.y}" r="11" fill="${s.e&&s.e.includes(i)?OR:"#fff"}" stroke="#333" stroke-width="2" style="cursor:pointer"/>`);
  return `<svg class="flaeche" viewBox="0 0 400 200" style="max-width:420px">${g}</svg>`}
 
-const W3A={titel:"Wie hoch reicht die Leiter?",neu:st=>{const r=rechne(st);let k1=Math.min(r.k1,r.k2),k2=Math.max(r.k1,r.k2);if(st===3){k1=rand(8,16)/10;r.h=rand(40,65)/10;k2=Math.sqrt(r.h*r.h-k1*k1)}return {k1,k2,h:st===3?r.h:Math.hypot(k1,k2),st,L:["a","h","l"]}},
- html:s=>`<div class="aufg">Eine ${de(s.st===1?s.h:R1(s.h))} m lange Leiter steht ${de(s.k1)} m von der Wand entfernt. Wie hoch reicht sie an der Wand?${s.st===3?" Das Fenster beginnt in 4,5 m Höhe. Erreicht die Leiter das Fenster?":""}</div>${leiterBild(s.k1,s.k2,["a = "+de(s.k1)+" m","h = ?","l = "+de(s.st===1?s.h:R1(s.h))+" m"])}<div class="wa"></div><div class="aufg rz"></div><div class="ja"></div><div class="fbx"></div>`,
- bind:(s,el,gut)=>{const hl=s.st===1?s.h:R1(s.h);const sv={...s,h:hl,k2:Math.sqrt(hl*hl-s.k1*s.k1)};
-  rechenAufgabe(sv,el,s.st<3?gut:()=>{const ok=sv.k2>=4.5?"Ja":"Nein";auswahl(el.querySelector(".ja"),["Ja","Nein"],ok,()=>{meld(el,"ok",`Genau! ${de(R1(sv.k2),1)} m ${sv.k2>=4.5?"≥":"<"} 4,5 m`);gut()})},"k",(v,n)=>`h = √((${de(hl)} m)² − (${de(s.k1)} m)²) ${n?"≈":"="} ${de(n?R1(v):v)} m`)}};
-const W3B={titel:"Ist die Ecke rechtwinklig?",neu:st=>{let t=pick(TRIPEL.slice(0,st===1?3:8)).slice();const recht=Math.random()<.5;if(!recht)t[2]+=pick([-1,1]);if(st>=2)t=t.map(x=>x*pick([1,1,.5]));return {t,recht,st}},
- html:s=>{const o=mischen(s.t);return `<div class="aufg">Ein Maurer misst die Seiten eines Dreiecks: ${o.map(x=>de(x)+" m").join(", ")}. Hat das Dreieck einen rechten Winkel?</div>${dreiSeiten(s.t)}<div class="aufg">längste Seite zum Quadrat: ${inp("e1",5)} &nbsp; Summe der anderen Quadrate: ${inp("e2",5)} <button class="knopf voll pr">Prüfen</button></div><div class="ja"></div><div class="fbx"></div>`},
- bind:(s,el,gut)=>{const [a,b,c]=s.t,cc=c*c,su=a*a+b*b;el.querySelector(".pr").onclick=()=>{const x=lies(el.querySelector(".e1").value),y=lies(el.querySelector(".e2").value);
-  if(!nah(x,cc,.001))return meld(el,"no",`Nimm die längste Seite, ${de(c)} m, und quadriere sie.`);if(!nah(y,su,.001))return meld(el,"no","Quadriere die beiden kürzeren Seiten und addiere.");
+const W3A={titel:"Wie hoch reicht die Leiter?",neu:st=>{let k1,h;if(st===1){const t=pick(TRIPEL.slice(0,5));k1=t[0];h=t[2]}else{k1=rand(8,18)/10;h=rand(st===3?45:30,65)/10}const f=st===3?pick([4.2,4.5,4.8,5.2]):0;return {k1,k2:Math.sqrt(h*h-k1*k1),h,st,L:["a","h","l"],f}},
+ html:s=>`<div class="aufg">Eine ${M(s.h)} lange Leiter steht ${M(s.k1,s.st>1)} von der Wand entfernt. Wie hoch reicht sie an der Wand?${s.f?` Das Fenster beginnt in ${M(s.f,1)} Höhe. Erreicht die Leiter das Fenster?`:""}</div>${leiterBild(s.k1,s.k2,["a = "+M(s.k1,s.st>1),"h = ?","l = "+M(s.h)])}<div class="wa"></div><div class="aufg rz"></div><div class="ja"></div><div class="fbx"></div>`,
+ bind:(s,el,gut)=>rechenAufgabe(s,el,!s.f?gut:()=>{const ok=s.k2>=s.f?"Ja":"Nein";meld(el,"tip",`h ≈ ${de(R1(s.k2),1)} m. Erreicht die Leiter das Fenster in ${M(s.f,1)} Höhe?`);auswahl(el.querySelector(".ja"),["Ja","Nein"],ok,()=>{meld(el,"ok",`Genau! ${de(R1(s.k2),1)} m ${s.k2>=s.f?"≥":"<"} ${de(s.f)} m`);gut()})},"k",(v,n,e)=>`h = √((${de(s.h)} m)² − (${de(s.k1)} m)²) ${n?"≈":"="} ${de(e)} m`)};
+const W3B={titel:"Ist die Ecke rechtwinklig?",neu:st=>{let t=pick(TRIPEL.slice(0,st===1?3:8)).slice();const recht=Math.random()<.5;if(!recht)t[2]+=(t[2]-1===t[1]||t[2]-1===t[0])?1:pick([-1,1]);if(st===2)t=t.map(x=>x*.5);if(st===3)t=t.map(x=>x/10);const cm=st===1?[0,0,0]:st===2?mischen([1,0,0]):mischen([1,1,0]);return {t,recht,st,cm}},
+ html:s=>{const o=mischen([0,1,2]);return `<div class="aufg">Ein Maurer misst die Seiten eines Dreiecks: ${o.map(i=>M(s.t[i],s.cm[i])).join(", ")}. Hat das Dreieck einen rechten Winkel?${s.st>1?" Rechne alles in m.":""}</div>${dreiSeiten(s.t,s.cm)}<div class="aufg">längste Seite zum Quadrat: ${inp("e1",5)} m² &nbsp; Summe der anderen Quadrate: ${inp("e2",5)} m² <button class="knopf voll pr">Prüfen</button></div><div class="ja"></div><div class="fbx"></div>`},
+ bind:(s,el,gut)=>{const [a,b,c]=s.t,cc=Math.round(c*c*1e4)/1e4,su=Math.round((a*a+b*b)*1e4)/1e4;el.querySelector(".pr").onclick=()=>{const x=lies(el.querySelector(".e1").value),y=lies(el.querySelector(".e2").value);
+  if(!nah(x,cc,.001))return meld(el,"no",`Nimm die längste Seite, ${de(c)} m, und quadriere sie.${s.st>1?" Achtung: cm erst in m umrechnen!":""}`);if(!nah(y,su,.001))return meld(el,"no","Quadriere die beiden kürzeren Seiten und addiere.");
   el.querySelector(".pr").disabled=true;meld(el,"tip",`${de(cc)} und ${de(su)}. Und, rechtwinklig?`);auswahl(el.querySelector(".ja"),["Ja, rechter Winkel","Nein, kein rechter Winkel"],s.recht?"Ja, rechter Winkel":"Nein, kein rechter Winkel",()=>{meld(el,"ok",s.recht?`Richtig! ${de(cc)} = ${de(su)}, also rechtwinklig.`:`Richtig! ${de(cc)} ≠ ${de(su)}, also nicht rechtwinklig.`);gut()})}}};
 
-function schrankSvg(H,Tf,Zh,phi){const k=215/2.8,oy=250,deck=oy-Zh*k,P=V(30+H*k,oy),a=phi*Math.PI/2;
+function schrankSvg(H,Tf,Zh,phi,st){st=st||1;const k=215/2.8,oy=250,deck=oy-Zh*k,P=V(30+H*k,oy),a=phi*Math.PI/2;
  const ec=[V(0,0),V(-H,0),V(-H,Tf),V(0,Tf)].map(q=>V(q.x*Math.cos(a)+q.y*Math.sin(a),-q.x*Math.sin(a)+q.y*Math.cos(a)));
  const E=ec.map(q=>V(P.x+q.x*k,P.y-q.y*k)),hoch=Math.max(...ec.map(q=>q.y)),stoss=hoch>Zh+1e-9;
  const M1=mul(add(E[0],E[1]),.5);
  let g=`<rect x="0" y="0" width="400" height="${deck}" fill="#e6e6e6"/><line x1="0" y1="${deck}" x2="400" y2="${deck}" stroke="#555" stroke-width="4"/><text x="300" y="${deck-6}" text-anchor="end" font-size="13" fill="#555">Decke</text><line x1="0" y1="${oy}" x2="400" y2="${oy}" stroke="#8a6d4a" stroke-width="4"/>`;
  g+=`<polygon points="${pts(E)}" fill="#fff" stroke="${stoss?ROT:"#333"}" stroke-width="3"/><circle cx="${P.x}" cy="${P.y}" r="4.5"/>`;
- if(phi===0)g+=`<text x="${M1.x}" y="${M1.y+20}" text-anchor="middle" font-size="15" fill="${BLAU}">h = ${de(H)} m</text><text x="${P.x+8}" y="${P.y-Tf*k/2+5}" font-size="15" fill="${BLAU}">t = ${de(Tf)} m</text>`;
+ if(phi===0)g+=`<text x="${M1.x}" y="${M1.y+20}" text-anchor="middle" font-size="15" fill="${BLAU}">h = ${M(H,st>2)}</text><text x="${P.x+8}" y="${P.y-Tf*k/2+5}" font-size="15" fill="${BLAU}">t = ${M(Tf,st>1)}</text>`;
  g+=`<line x1="380" y1="${oy}" x2="380" y2="${deck}" stroke="${GR}" stroke-width="2"/><text x="374" y="${(oy+deck)/2}" text-anchor="end" font-size="14" fill="${GR}">${de(Zh,2)} m</text>`;
  if(stoss)g+=`<text x="200" y="${deck+22}" text-anchor="middle" font-size="17" fill="${ROT}">Rums! Der Schrank stößt an die Decke.</text>`;
  return g}
 const W4A={titel:"Passt der Schrank?",neu:st=>{const Z=pick([2.4,2.45,2.5,2.55,2.6]),soll=Math.random()<.5;let H,T,d,z=0;
-  do{H=rand(36,Math.round((Z-.1)*20))/20;T=rand(5,9)/10;d=Math.hypot(H,T);z++}while((Math.abs(d-Z)<.02||Math.abs(d-Z)>(st===1?.15:.08)||(d<Z)!==soll)&&z<500);return {H,T,Z,st,d}},
- html:s=>`<div class="aufg">Ein Schrank ist ${de(s.H)} m hoch und ${de(s.T)} m tief. Er liegt auf dem Rücken und soll aufgerichtet werden. Das Zimmer ist ${de(s.Z,2)} m hoch.</div><svg class="flaeche sk" viewBox="0 0 400 280" style="max-width:420px">${schrankSvg(s.H,s.T,s.Z,0)}</svg>
+  do{H=rand(36,Math.round((Z-.1)*20))/20;T=rand(st===1?5:45,st===1?9:90)/(st===1?10:100);d=Math.hypot(H,T);z++}while((Math.abs(d-Z)<.02||Math.abs(d-Z)>(st===1?.15:st===2?.08:.05)||(d<Z)!==soll)&&z<800);return {H,T,Z,st,d}},
+ html:s=>`<div class="aufg">Ein Schrank ist ${M(s.H,s.st===3)} hoch und ${M(s.T,s.st>1)} tief. Er liegt auf dem Rücken und soll aufgerichtet werden. Das Zimmer ist ${de(s.Z,2)} m hoch.</div><svg class="flaeche sk" viewBox="0 0 400 280" style="max-width:420px">${schrankSvg(s.H,s.T,s.Z,0,s.st)}</svg>
  <div class="aufg">Diagonale d ≈ ${inp("e",5)} m (zwei Nachkommastellen)<br>Kann der Schrank aufgerichtet werden? &nbsp;<label class="kreuz"><input type="radio" name="pa${s.H}${s.T}" value="ja"> Ja, er passt</label> &nbsp; <label class="kreuz"><input type="radio" name="pa${s.H}${s.T}" value="nein"> Nein, er stößt an</label><br><button class="knopf voll pr">Prüfen und aufrichten</button></div><div class="fbx"></div>`,
- bind:(s,el,gut)=>{el.querySelector(".pr").onclick=()=>{const x=lies(el.querySelector(".e").value);if(!nah(x,Math.round(s.d*100)/100,.0051))return meld(el,"no","Die Diagonale stimmt noch nicht. Höhe² + Tiefe², dann die Wurzel ziehen.");
+ bind:(s,el,gut)=>{el.querySelector(".pr").onclick=()=>{const x=lies(el.querySelector(".e").value);if(!nah(x,Math.round(s.d*100)/100,.0051))return meld(el,"no",(s.st>1?"Hast du cm in m umgerechnet? ":"")+"Höhe² + Tiefe², dann die Wurzel ziehen.");
   const w=el.querySelector('input[type=radio]:checked');if(!w)return meld(el,"tip","d stimmt! Kreuze noch an, ob der Schrank aufgerichtet werden kann.");
   const passt=s.d<s.Z;if((w.value==="ja")!==passt)return meld(el,"no",`Vergleiche d ≈ ${de(s.d,2)} m mit der Zimmerhöhe ${de(s.Z,2)} m.`);
   el.querySelector(".pr").disabled=true;meld(el,"ok",passt?`Richtig! ${de(s.d,2)} m < ${de(s.Z,2)} m, der Schrank passt. Schau zu!`:`Richtig! ${de(s.d,2)} m > ${de(s.Z,2)} m, der Schrank stößt an. Schau zu!`);
   const sv=el.querySelector(".sk"),st=performance.now();const f=n=>{const t=Math.min((n-st)/1800,1);let ph=t;
    const a=ph*Math.PI/2,hoch=Math.max(...[V(-s.H,0),V(-s.H,s.T),V(0,s.T)].map(q=>-q.x*Math.sin(a)+q.y*Math.cos(a)));
-   sv.innerHTML=schrankSvg(s.H,s.T,s.Z,ph);if(hoch>s.Z)return;if(t<1)requestAnimationFrame(f)};requestAnimationFrame(f);gut()}}};
-const W4B={titel:"Gemischt auf der Baustelle",neu:st=>{const typ=pick(["rampe","leiter","diag"]);let r=rechne(st);if(typ==="rampe"){if(st===1){const t=pick([[5,12,13],[7,24,25],[8,15,17]]);r={k1:t[0]/10,k2:t[1]/10,h:t[2]/10}}else{const a=rand(3,10)/10,b=rand(25,60)/10;r={k1:a,k2:b,h:Math.hypot(a,b)}}}return {...r,typ,st,L:typ==="leiter"?["a","h","l"]:typ==="rampe"?["w","h","r"]:["l","b","d"]}},
- html:s=>{const T={rampe:`Eine Rampe soll ${de(s.k1)} m Höhe überwinden. Waagerecht ist sie ${de(s.k2)} m lang. Wie lang ist die Rampe?`,leiter:`Eine ${de(s.st===1?s.h:R1(s.h))} m lange Leiter reicht ${de(Math.max(s.k1,s.k2))} m hoch an die Wand. Wie weit steht sie von der Wand weg?`,diag:`Eine Betonplatte ist ${de(Math.max(s.k1,s.k2))} m lang und ${de(Math.min(s.k1,s.k2))} m breit. Wie lang ist die Diagonale?`};
-  const hl=s.st===1?s.h:R1(s.h),mx=Math.max(s.k1,s.k2),mn=Math.min(s.k1,s.k2);const B={rampe:rampeBild(s.k1,s.k2,["w = "+de(s.k2)+" m","h = "+de(s.k1)+" m","r = ?"]),leiter:leiterBild(Math.sqrt(Math.max(hl*hl-mx*mx,.01)),mx,["a = ?","h = "+de(mx)+" m","l = "+de(hl)+" m"]),diag:platteBild(mx,mn,["l = "+de(mx)+" m","b = "+de(mn)+" m","d = ?"])};
+   sv.innerHTML=schrankSvg(s.H,s.T,s.Z,ph,s.st);if(hoch>s.Z)return;if(t<1)requestAnimationFrame(f)};requestAnimationFrame(f);gut()}}};
+const W4B={titel:"Gemischt auf der Baustelle",neu:st=>{const typ=pick(["rampe","leiter","diag"]);let r;
+  if(typ==="rampe"){if(st===1){const t=pick([[5,12,13],[8,15,17],[3,4,5]]);r={k1:t[0],k2:t[1],h:t[2]}}else{const a=rand(3,10)/10,b=rand(25,60)/10;r={k1:a,k2:b,h:Math.hypot(a,b)}}}
+  else if(typ==="leiter"){if(st===1){const t=pick(TRIPEL.slice(0,5));r={k1:t[1],k2:t[0],h:t[2]}}else{const ho=rand(30,55)/10,a=rand(8,16)/10;r={k1:ho,k2:a,h:R1(Math.hypot(ho,a))}}}
+  else{const q=rechne(st);r={k1:Math.max(q.k1,q.k2),k2:Math.min(q.k1,q.k2),h:q.h}}
+  return {...r,typ,st,L:typ==="leiter"?["h","a","l"]:typ==="rampe"?["h","w","r"]:["l","b","d"]}},
+ html:s=>{const c2=s.st>1,c3=s.st===3,fr=c3?" Gib das Ergebnis in cm an.":"";
+  const T={rampe:`Eine Rampe soll ${M(s.k1,c2)} Höhe überwinden. Waagerecht ist sie ${M(s.k2)} lang. Wie lang ist die Rampe?${fr}`,leiter:`Eine ${M(s.h)} lange Leiter reicht ${M(s.k1,c3)} hoch an die Wand. Wie weit steht sie von der Wand weg?${fr}`,diag:`Eine Betonplatte ist ${M(s.k1)} lang und ${M(s.k2,c2)} breit. Wie lang ist die Diagonale?${fr}`};
+  const B={rampe:rampeBild(s.k1,s.k2,["w = "+M(s.k2),"h = "+M(s.k1,c2),"r = ?"]),leiter:leiterBild(Math.sqrt(s.h*s.h-s.k1*s.k1),s.k1,["a = ?","h = "+M(s.k1,c3),"l = "+M(s.h)]),diag:platteBild(s.k1,s.k2,["l = "+M(s.k1),"b = "+M(s.k2,c2),"d = ?"])};
   return `<div class="aufg">${T[s.typ]}</div>${B[s.typ]}<div class="wa"></div><div class="aufg rz"></div><div class="fbx"></div>`},
- bind:(s,el,gut)=>{if(s.typ!=="leiter")return rechenAufgabe(s,el,gut,"h",(v,n)=>`${s.L[2]} = √((${de(s.k1)} m)² + (${de(s.k2)} m)²) ${n?"≈":"="} ${de(n?R1(v):v)} m`);
-  const hl=s.st===1?s.h:R1(s.h),hoch=Math.max(s.k1,s.k2),sv={...s,h:hl,k1:hoch,k2:Math.sqrt(hl*hl-hoch*hoch),L:["h","a","l"]};
-  rechenAufgabe(sv,el,gut,"k",(v,n)=>`a = √((${de(hl)} m)² − (${de(hoch)} m)²) ${n?"≈":"="} ${de(n?R1(v):v)} m`)}};
-
+ bind:(s,el,gut)=>{const o={cm:s.st===3};if(s.typ!=="leiter")return rechenAufgabe(s,el,gut,"h",(v,n,e)=>`${s.L[2]} = √((${de(s.k1)} m)² + (${de(s.k2)} m)²) ≈ ${o.cm?e+" cm":de(e)+" m"}`,o);
+  const sv={...s,k2:Math.sqrt(s.h*s.h-s.k1*s.k1)};rechenAufgabe(sv,el,gut,"k",(v,n,e)=>`a = √((${de(s.h)} m)² − (${de(s.k1)} m)²) ≈ ${o.cm?e+" cm":de(e)+" m"}`,o)}};
 const UEB={1:[W1A,W1B],2:[W2A,W2B],3:[W3A,W3B],4:[W4A,W4B]};
 function uebHTML(){const k=ueb[W]||(ueb[W]={st:1,ok:[0,0],s:[null,null]});
  if(k.st>maxStern()){k.st=maxStern();k.s=[null,null]}
  const st=["★","★★","★★★"];
- return `<div class="sterne">${st.slice(0,maxStern()).map((w,i)=>`<button data-st="${i+1}" class="${k.st===i+1?"on":""}">${w}</button>`).join("")}<span class="sthin">★ alle · ★★ LH 1 und LH 2 · ★★★ LH 1</span></div>`+
+ return `<div class="sterne">${st.slice(0,maxStern()).map((w,i)=>`<button data-st="${i+1}" class="${k.st===i+1?"on":""}">${w}</button>`).join("")}<span class="sthin">★ alle · ★★ LH 1 und LH 2 · ★★★ LH 1</span></div><div class="stufe">${W===1?["★ Kästchen zählen","★★ Flächen addieren und die Wurzel ziehen","★★★ rückwärts: eine Kathete aus den Flächen"][k.st-1]:STUFE[k.st]}</div>`+
   UEB[W].map((A,i)=>`<div class="box"><h2>Üben ${i+1} · ${A.titel} <span class="lhs">Richtig gelöst: <b class="okz">${k.ok[i]}</b></span></h2><div class="inner"><div id="ua${i}"></div><button class="knopf neu" data-i="${i}">Neue Aufgabe</button></div></div>`).join("")}
 function uebZeig(i){const k=ueb[W],A=UEB[W][i];if(!k.s[i]){let n,alt=k.alt&&k.alt[i],z=0;do{n=A.neu(k.st)}while(alt&&JSON.stringify(n)===alt&&++z<20);k.s[i]=n;(k.alt=k.alt||[])[i]=JSON.stringify(n)}const el=$("#ua"+i);el.innerHTML=A.html(k.s[i]);
  A.bind(k.s[i],el,()=>{k.ok[i]++;document.querySelectorAll(".okz")[i].textContent=k.ok[i];document.querySelectorAll(".neu")[i].classList.add("voll")})}
