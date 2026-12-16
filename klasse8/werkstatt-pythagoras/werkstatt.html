@@ -371,14 +371,13 @@ function schrankSvg(H,Tf,Zh,phi){const k=215/2.8,oy=250,deck=oy-Zh*k,P=V(30+H*k,
  const E=ec.map(q=>V(P.x+q.x*k,P.y-q.y*k)),hoch=Math.max(...ec.map(q=>q.y)),stoss=hoch>Zh+1e-9;
  const M1=mul(add(E[0],E[1]),.5);
  let g=`<rect x="0" y="0" width="400" height="${deck}" fill="#e6e6e6"/><line x1="0" y1="${deck}" x2="400" y2="${deck}" stroke="#555" stroke-width="4"/><text x="300" y="${deck-6}" text-anchor="end" font-size="13" fill="#555">Decke</text><line x1="0" y1="${oy}" x2="400" y2="${oy}" stroke="#8a6d4a" stroke-width="4"/>`;
- g+=`<circle cx="${P.x}" cy="${P.y}" r="${Math.hypot(H,Tf)*k}" fill="none" stroke="${OR}" stroke-opacity=".3" stroke-dasharray="3 6"/>`;
- g+=`<polygon points="${pts(E)}" fill="#fff" stroke="${stoss?ROT:"#333"}" stroke-width="3"/><line x1="${E[0].x}" y1="${E[0].y}" x2="${E[2].x}" y2="${E[2].y}" stroke="${OR}" stroke-width="3" stroke-dasharray="7 5"/><circle cx="${P.x}" cy="${P.y}" r="4.5"/>`;
- if(phi===0)g+=`<text x="${M1.x}" y="${M1.y+20}" text-anchor="middle" font-size="15" fill="${BLAU}">h = ${de(H)} m</text><text x="${P.x+8}" y="${P.y-Tf*k/2+5}" font-size="15" fill="${BLAU}">t = ${de(Tf)} m</text><text x="${(E[0].x+E[2].x)/2+10}" y="${(E[0].y+E[2].y)/2-6}" font-size="15" fill="${OR}">d</text>`;
+ g+=`<polygon points="${pts(E)}" fill="#fff" stroke="${stoss?ROT:"#333"}" stroke-width="3"/><circle cx="${P.x}" cy="${P.y}" r="4.5"/>`;
+ if(phi===0)g+=`<text x="${M1.x}" y="${M1.y+20}" text-anchor="middle" font-size="15" fill="${BLAU}">h = ${de(H)} m</text><text x="${P.x+8}" y="${P.y-Tf*k/2+5}" font-size="15" fill="${BLAU}">t = ${de(Tf)} m</text>`;
  g+=`<line x1="380" y1="${oy}" x2="380" y2="${deck}" stroke="${GR}" stroke-width="2"/><text x="374" y="${(oy+deck)/2}" text-anchor="end" font-size="14" fill="${GR}">${de(Zh,2)} m</text>`;
  if(stoss)g+=`<text x="200" y="${deck+22}" text-anchor="middle" font-size="17" fill="${ROT}">Rums! Der Schrank stößt an die Decke.</text>`;
  return g}
-const W4A={titel:"Passt der Schrank?",neu:st=>{const Z=pick([2.4,2.45,2.5,2.55,2.6]);let H,T,d,z=0;
-  do{H=rand(18,st===1?22:23)/10;T=rand(4,st===3?9:7)/10;d=Math.hypot(H,T);z++}while((H>Z-.2||Math.abs(d-Z)<.03)&&z<50);return {H,T,Z,st,d}},
+const W4A={titel:"Passt der Schrank?",neu:st=>{const Z=pick([2.4,2.45,2.5,2.55,2.6]),soll=Math.random()<.5;let H,T,d,z=0;
+  do{H=rand(36,Math.round((Z-.1)*20))/20;T=rand(5,9)/10;d=Math.hypot(H,T);z++}while((Math.abs(d-Z)<.02||Math.abs(d-Z)>(st===1?.15:.08)||(d<Z)!==soll)&&z<500);return {H,T,Z,st,d}},
  html:s=>`<div class="aufg">Ein Schrank ist ${de(s.H)} m hoch und ${de(s.T)} m tief. Er liegt auf dem Rücken und soll aufgerichtet werden. Das Zimmer ist ${de(s.Z,2)} m hoch.</div><svg class="flaeche sk" viewBox="0 0 400 280" style="max-width:420px">${schrankSvg(s.H,s.T,s.Z,0)}</svg>
  <div class="aufg">Diagonale d ≈ ${inp("e",5)} m (zwei Nachkommastellen)<br>Kann der Schrank aufgerichtet werden? &nbsp;<label class="kreuz"><input type="radio" name="pa${s.H}${s.T}" value="ja"> Ja, er passt</label> &nbsp; <label class="kreuz"><input type="radio" name="pa${s.H}${s.T}" value="nein"> Nein, er stößt an</label><br><button class="knopf voll pr">Prüfen und aufrichten</button></div><div class="fbx"></div>`,
  bind:(s,el,gut)=>{el.querySelector(".pr").onclick=()=>{const x=lies(el.querySelector(".e").value);if(!nah(x,Math.round(s.d*100)/100,.0051))return meld(el,"no","Die Diagonale stimmt noch nicht. Höhe² + Tiefe², dann die Wurzel ziehen.");
