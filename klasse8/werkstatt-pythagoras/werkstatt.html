@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Die Baustellen-Werkstatt</title>
+<meta name="claude:search" content="Baustellen-Werkstatt Satz des Pythagoras Klasse 8: Quadrate über den Seiten zählen, Dachsparren berechnen, Leiter verschieben, Maurerschnur mit Knoten (Umkehrung), Schrank aufrichten, Beweis mit vier Dreiecken zum Umlegen. Üben mit Sternen für die Lernhäuser.">
+<style>
+:root{--t:#0E9C94;--td:#0A6F69;--tl:#E3F6F4;--r:#C62828;--d:#1565C0;--u:#C2410C;--w:#2E7D32}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#fff;color:#111}
+header{background:var(--t);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font-size:1.5rem;flex:1}
+.lounge{color:#fff;text-decoration:none;border:2px solid #fff;border-radius:10px;padding:6px 12px;font-weight:bold}
+.lhbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 16px;border-bottom:1px solid #cfe9e6;font-weight:bold;color:var(--td)}
+.lhbar button,.wochen button,.reiter button,.knopf,.sterne button{font:inherit;font-weight:bold;cursor:pointer;border:2px solid var(--t);background:#fff;color:var(--td)}
+.lhbar button{padding:6px 14px;border-radius:999px}.lhbar button.on,.wochen button.on,.reiter button.on,.sterne button.on,.knopf.voll{background:var(--t);color:#fff}
+.lhbar .hin{font-weight:normal;color:#555;font-size:.9rem}
+.wochen{display:flex;gap:6px;padding:10px 16px;flex-wrap:wrap;background:var(--tl)}
+.wochen button{padding:8px 12px;border-radius:10px}
+.reiter{display:flex;gap:6px;padding:12px 16px 0}
+.reiter button{padding:9px 18px;border-bottom:none;border-radius:10px 10px 0 0}
+main{border-top:3px solid var(--t);padding:14px 16px 30px;max-width:1080px;margin:0 auto}
+.box{border:2px solid var(--t);border-radius:12px;margin:0 0 16px;overflow:hidden}
+.box h2{margin:0;background:var(--tl);font-size:1.1rem;padding:8px 12px;color:var(--td);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.box h2 .lhs{margin-left:auto;background:#fff;border-radius:999px;padding:3px 12px;font-size:.85rem;border:1.5px solid var(--t)}
+.inner{padding:12px}
+.zwei{display:grid;grid-template-columns:minmax(300px,480px) 1fr;gap:18px;align-items:start}
+@media(max-width:900px){.zwei{grid-template-columns:1fr}}
+.knopf{padding:8px 14px;border-radius:9px;margin:3px}.knopf:disabled{opacity:.4;cursor:default}
+.regler{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:1.15rem;margin:6px 0}
+.regler b{min-width:3.5em;display:inline-block}
+input[type=range]{width:200px;accent-color:var(--t)}
+.cr{color:var(--r)}.cd{color:var(--d)}.cu{color:var(--u)}.cw{color:var(--w)}
+.fuchs{display:flex;gap:10px;align-items:flex-start;background:#FFF8E6;border:1.5px solid #E9B72B;border-radius:10px;padding:8px 12px;margin:10px 0}
+.fuchs .f{font-size:2rem;line-height:1}
+.falle{border:2px dashed #C62828;border-radius:10px;padding:8px 12px;margin:10px 0;color:#7f1d1d;background:#fff6f6}
+svg text{font-family:Arial;font-weight:bold}
+.flaeche{width:100%;height:auto;border:1.5px solid #cfe9e6;border-radius:12px;background:#fff;display:block;touch-action:none}
+.wtab{border-collapse:collapse;font-size:1.15rem;margin:8px 0}.wtab th,.wtab td{border:1.5px solid #000;padding:5px 10px;text-align:center;min-width:64px}.wtab th{background:#ddd;white-space:nowrap}
+.erg{font-size:1.2rem;font-weight:bold;background:#F2FBFA;border:2px solid var(--t);border-radius:10px;padding:8px 12px;margin:8px 0;line-height:1.8}
+.sterne{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;align-items:center}.sterne button{padding:7px 14px;border-radius:9px}
+.sthin{color:#666;font-size:.85rem}
+.aufg{font-size:1.2rem;margin:10px 0;line-height:1.6}
+.ein{font:inherit;font-size:1.2rem;font-weight:bold;padding:6px 10px;border:2px solid var(--t);border-radius:9px;width:7em;text-align:center}
+.fb{margin-top:8px;padding:8px 12px;border-radius:9px;font-weight:bold}.fb.ok{background:#E6F4EA;color:var(--w)}.fb.no{background:#FDECEA;color:#C62828}.fb.tip{background:#FFF8E6;color:#7a5200}
+.stand{font-weight:bold;color:var(--td);margin:4px 0}
+.teile{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.teile button{font:inherit;font-weight:bold;padding:7px 12px;border-radius:9px;border:2px solid var(--t);background:#fff;color:var(--td);cursor:pointer}.teile button.on{background:var(--td);color:#fff}
+.stueck{transition:transform 1.4s ease-in-out;transform-box:view-box;transform-origin:0 0}
+@keyframes ein{to{opacity:1}}
+select.ein{width:auto}
+footer{text-align:right;font-size:.85rem;color:#444;padding:10px 16px}
+@media print{header,.lhbar,.wochen,.reiter{display:none}}
+</style>
+
+<style>/* Zurück-Knopf links oben (Dez. 2026) */header>a.lounge,header>a.zur{margin-left:0!important;margin-right:14px;order:-1;flex:none;white-space:nowrap}header>a.lounge~*,header>a.zur~*{margin-left:0}</style>
+<style>.gz{display:flex;gap:.45em;align-items:baseline;flex-wrap:wrap}.gz .gl{min-width:2.4em;text-align:right}.gz .um{color:#555;margin-left:.6em}.wu{border-top:2px solid #000;padding:0 .15em}.cg{color:#2E7D32}.teile button:disabled{opacity:.6}</style>
+</head>
+<body>
+<header><a class="lounge" href="../index.html">← Lern-Lounge</a><h1>Die Baustellen-Werkstatt</h1></header>
+<div class="lhbar">Mein Lernhaus:
+ <button data-lh="1">LH 1</button><button data-lh="2">LH 2</button><button data-lh="3">LH 3</button><button data-lh="0">Alle zeigen</button>
+ <span class="hin" id="lhhin"></span></div>
+<nav class="wochen" id="wochen"></nav>
+<nav class="reiter"><button class="on" data-r="ent">Entdecken</button><button data-r="ueb">Üben</button></nav>
+<main id="main"></main>
+<footer>Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</footer>
+<script>(()=>{
+const $=s=>document.querySelector(s);
+const rand=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const de=(x,n)=>(n==null?String(Math.round(x*1e6)/1e6):x.toFixed(n)).replace(".",",");
+const fx=t=>`<div class="fuchs"><span class="f">🦊</span><div>${t}</div></div>`;
+const lies=t=>{t=String(t).trim().replace(/\s/g,"").replace(",",".").replace(/[a-zA-Z²]+$/,"");return t===""?NaN:+t};
+const nah=(x,a,t)=>!isNaN(x)&&Math.abs(x-a)<=t;
+const mischen=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const inp=(c,w)=>`<input class="ein ${c}" inputmode="decimal" autocomplete="off" style="width:${w||6}em">`;
+const meld=(el,cls,t)=>{el.querySelector(".fbx").innerHTML=`<div class="fb ${cls}">${t}</div>`};
+const sq=x=>x*x, R1=x=>Math.round(x*10)/10;
+const ROT="#C62828",BLAU="#1565C0",OR="#C2410C",GR="#2E7D32";
+const WOCHEN=[["Woche 1","Quadrate an der Baugrube"],["Woche 2","Dachsparren"],["Woche 3","Leiter und Maurerschnur"],["Woche 4","Schrank kippen"]];
+let W=1,R="ent",LH=0,ueb={};
+try{LH=+(localStorage.getItem("werkstatt-pythagoras-lh")||0)}catch(e){}
+const m=location.hash.match(/woche([1-4])/);if(m)W=+m[1];
+const maxStern=()=>LH===3?1:LH===2?2:3;
+const SCH={alle:"Für alle","12":"Für LH 1 und LH 2","1":"Nur für LH 1"};
+const sichtbar=r=>LH===0||r==="alle"||(r==="12"&&LH<=2)||(r==="1"&&LH===1);
+const box=(t,inner,req)=>sichtbar(req)?`<div class="box"><h2>${t} <span class="lhs">${SCH[req]}</span></h2><div class="inner">${inner}</div></div>`:"";
+function lhBar(){document.querySelectorAll(".lhbar button").forEach(b=>b.classList.toggle("on",+b.dataset.lh===LH));
+ $("#lhhin").textContent=LH===3?"Für dich reichen die Aufgaben mit ★.":LH===2?"Für dich: Aufgaben mit ★ und ★★.":LH===1?"Für dich: Aufgaben mit ★, ★★ und ★★★.":"Tippe auf dein Lernhaus, dann stellt sich die Werkstatt auf dich ein."}
+document.querySelectorAll(".lhbar button").forEach(b=>b.onclick=()=>{LH=+b.dataset.lh;try{localStorage.setItem("werkstatt-pythagoras-lh",LH)}catch(e){};lhBar();zeige()});
+$("#wochen").innerHTML=WOCHEN.map((w,i)=>`<button data-w="${i+1}">${w[0]}: ${w[1]}</button>`).join("");
+document.querySelectorAll("#wochen button").forEach(b=>b.onclick=()=>{W=+b.dataset.w;history.replaceState(null,"","#woche"+W);zeige()});
+document.querySelectorAll(".reiter button").forEach(b=>b.onclick=()=>{R=b.dataset.r;zeige()});
+window.addEventListener("hashchange",()=>{const m=location.hash.match(/woche([1-4])/);if(m){W=+m[1];zeige()}});
+
+/* ---------- Geometrie ---------- */
+const V=(x,y)=>({x,y}),sub=(p,q)=>V(p.x-q.x,p.y-q.y),add=(p,q)=>V(p.x+q.x,p.y+q.y),mul=(p,k)=>V(p.x*k,p.y*k),len=p=>Math.hypot(p.x,p.y);
+/* Quadrat über P→Q, nach außen (weg von S) */
+function quadrat(P,Q,S){const L=len(sub(Q,P)),u=mul(sub(Q,P),1/L);let n=V(-u.y,u.x);const M=mul(add(P,Q),.5);
+ if((S.x-M.x)*n.x+(S.y-M.y)*n.y>0)n=mul(n,-1);return {P,Q,Q2:add(Q,mul(n,L)),P2:add(P,mul(n,L)),u,n,L}}
+function bbox(pts){const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);return {x0:Math.min(...xs),x1:Math.max(...xs),y0:Math.min(...ys),y1:Math.max(...ys)}}
+/* zeichnet: Punkte in Einheiten, y nach oben */
+function zeichner(pts,W_,H_,pad){const b=bbox(pts),k=Math.min((W_-2*pad)/(b.x1-b.x0||1),(H_-2*pad)/(b.y1-b.y0||1));
+ const ox=(W_-(b.x1-b.x0)*k)/2,oy=(H_-(b.y1-b.y0)*k)/2;return {k,T:p=>V(ox+(p.x-b.x0)*k,H_-oy-(p.y-b.y0)*k)}}
+const pts=a=>a.map(p=>`${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+function qSvg(q,T,farbe,raster,txt){let s=`<polygon points="${pts([q.P,q.Q,q.Q2,q.P2].map(T))}" fill="${farbe}22" stroke="${farbe}" stroke-width="2.5"/>`;
+ if(raster){for(let k=1;k<q.L-1e-6;k++){const a=add(q.P,mul(q.u,k)),b=add(a,mul(q.n,q.L)),c=add(q.P,mul(q.n,k)),d=add(c,mul(q.u,q.L));
+  s+=`<line x1="${T(a).x}" y1="${T(a).y}" x2="${T(b).x}" y2="${T(b).y}" stroke="${farbe}" stroke-opacity=".45"/><line x1="${T(c).x}" y1="${T(c).y}" x2="${T(d).x}" y2="${T(d).y}" stroke="${farbe}" stroke-opacity=".45"/>`}}
+ if(txt){const M=T(mul(add(q.P,q.Q2),.5));s+=`<rect x="${M.x-34}" y="${M.y-14}" width="68" height="26" rx="6" fill="#fff" stroke="${farbe}"/><text x="${M.x}" y="${M.y+5}" text-anchor="middle" font-size="16" fill="${farbe}">${txt}</text>`}
+ return s}
+function winkelBogen(C,A,B,T,r,recht){const c=T(C),a=T(A),b=T(B),ua=mul(sub(a,c),1/len(sub(a,c))),ub=mul(sub(b,c),1/len(sub(b,c)));
+ if(recht){const p1=add(c,mul(ua,r)),p2=add(c,mul(ub,r)),p3=add(p1,mul(ub,r));return `<path d="M${p1.x},${p1.y} A${r},${r} 0 0,${(ua.x*ub.y-ua.y*ub.x)>0?1:0} ${p2.x},${p2.y}" fill="none" stroke="#000" stroke-width="1.5"/><circle cx="${c.x+(ua.x+ub.x)*r*.45}" cy="${c.y+(ua.y+ub.y)*r*.45}" r="2.6"/>`}
+ const p1=add(c,mul(ua,r)),p2=add(c,mul(ub,r));return `<path d="M${p1.x},${p1.y} A${r},${r} 0 0,${(ua.x*ub.y-ua.y*ub.x)>0?1:0} ${p2.x},${p2.y}" fill="none" stroke="#000" stroke-width="1.5"/>`}
+function lab(P,Q,S,T,t,farbe,ab){ab=ab||16;const M=T(mul(add(P,Q),.5)),s=T(S);let n=V(-(T(Q).y-T(P).y),T(Q).x-T(P).x);n=mul(n,1/len(n));
+ if((s.x-M.x)*n.x+(s.y-M.y)*n.y>0)n=mul(n,-1);const p=add(M,mul(n,ab));return `<text x="${p.x}" y="${p.y+6}" text-anchor="middle" font-size="17" fill="${farbe}">${t}</text>`}
+const zeile=(l,r,z)=>`<div class="gz"><span class="gl">${l}</span><span>=</span><span>${r}</span>${z?`<span class="um">| ${z}</span>`:""}</div>`;
+const W_=t=>`√<span class="wu">${t}</span>`;
+
+/* ================= WOCHE 1 ================= */
+let w1={a:3,b:4,g:90,tab:[]};
+function w1ent(){return box("1 · Die Baugrube mit drei Quadraten",`<div class="zwei"><div><svg id="w1svg" class="flaeche" viewBox="0 0 460 420"></svg></div><div>
+  <div class="regler">Seite <span class="cd" style="font-weight:bold">a</span>: <input type="range" id="w1a" min="1" max="8" step="1" value="${w1.a}"> <b class="cd" id="w1av"></b></div>
+  <div class="regler">Seite <span class="cd" style="font-weight:bold">b</span>: <input type="range" id="w1b" min="1" max="8" step="1" value="${w1.b}"> <b class="cd" id="w1bv"></b></div>
+  <div class="regler">Winkel γ: <input type="range" id="w1g" min="60" max="120" step="5" value="${w1.g}"> <b id="w1gv"></b></div>
+  <div class="erg" id="w1erg"></div>
+  <button class="knopf voll" id="w1add">In die Tabelle übernehmen</button> <button class="knopf" id="w1leer">Tabelle leeren</button>
+  ${fx("Auf der Baustelle wird eine Grube mit drei quadratischen Platten ausgelegt. Zähle die Kästchen! Stell γ auf 90° und probiere viele Seiten aus. Was fällt dir auf?")}</div></div>`,"alle")+
+ box("2 · Deine Messwerte",`<div style="overflow-x:auto"><table class="wtab" id="w1tab"></table></div><button class="knopf" id="w1mk">Was hast du entdeckt?</button><div id="w1merk"></div>`,"alle")}
+function w1mal(){const {a,b,g}=w1,gr=g*Math.PI/180,C=V(0,0),B=V(a,0),A=V(b*Math.cos(gr),b*Math.sin(gr)),c=len(sub(A,B));
+ const qa=quadrat(C,B,A),qb=quadrat(A,C,B),qc=quadrat(B,A,C);
+ const Z=zeichner([C,B,A,qa.Q2,qa.P2,qb.Q2,qb.P2,qc.Q2,qc.P2],460,420,14),T=Z.T;
+ $("#w1av").textContent=a+" m";$("#w1bv").textContent=b+" m";$("#w1gv").textContent=g+"°";
+ let s=qSvg(qa,T,BLAU,1,"a² = "+a*a)+qSvg(qb,T,BLAU,1,"b² = "+b*b)+qSvg(qc,T,ROT,g===90,(Math.abs(c*c-Math.round(c*c))<1e-6?"c² = ":"c² ≈ ")+de(c*c,1).replace(",0",""));
+ s+=`<polygon points="${pts([C,B,A].map(T))}" fill="#fff" stroke="none"/>`;
+ s+=`<line x1="${T(C).x}" y1="${T(C).y}" x2="${T(B).x}" y2="${T(B).y}" stroke="${BLAU}" stroke-width="4"/><line x1="${T(C).x}" y1="${T(C).y}" x2="${T(A).x}" y2="${T(A).y}" stroke="${BLAU}" stroke-width="4"/><line x1="${T(A).x}" y1="${T(A).y}" x2="${T(B).x}" y2="${T(B).y}" stroke="${ROT}" stroke-width="4"/>`;
+ s+=winkelBogen(C,B,A,T,Math.min(22,Z.k*.8),g===90);
+ const m=mul(add(add(C,B),A),1/3),Tm=T(m);
+
+ $("#w1svg").innerHTML=s;
+ const sum=a*a+b*b,cc=c*c,gl=Math.abs(sum-cc)<.05;
+ $("#w1erg").innerHTML=`<span class="cd">a² + b²</span> = ${a*a} + ${b*b} = ${sum}<br><span class="cr">c²</span> ${Math.abs(cc-Math.round(cc))<1e-6?"=":"≈"} ${de(cc,1).replace(",0","")}<br>${gl?`<span class="cw">✔ Beide Seiten sind gleich groß: c² = a² + b²</span>`:sum>cc?`<span class="cu">a² + b² ist größer als c²</span>`:`<span class="cu">a² + b² ist kleiner als c²</span>`}`}
+function w1tab(){$("#w1tab").innerHTML=`<tr><th>a</th><th>b</th><th>γ</th><th>a² + b²</th><th>c²</th><th>gleich?</th></tr>`+(w1.tab.length?w1.tab.map(r=>`<tr><td>${r[0]} m</td><td>${r[1]} m</td><td>${r[2]}°</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]?"✔":"–"}</td></tr>`).join(""):`<tr><td colspan="6" style="color:#777">Noch leer. Stell etwas ein und tippe auf „In die Tabelle übernehmen“.</td></tr>`)}
+function w1bind(){["a","b","g"].forEach(k=>$("#w1"+k).oninput=e=>{w1[k]=+e.target.value;w1mal()});
+ $("#w1add").onclick=()=>{const {a,b,g}=w1,gr=g*Math.PI/180,cc=a*a+b*b-2*a*b*Math.cos(gr);w1.tab.push([a,b,g,a*a+b*b,de(cc,1).replace(",0",""),Math.abs(a*a+b*b-cc)<.05]);w1tab()};
+ $("#w1leer").onclick=()=>{w1.tab=[];w1tab()};
+ $("#w1mk").onclick=()=>{$("#w1merk").innerHTML=`<div class="erg">Nur wenn das Dreieck einen <b>rechten Winkel</b> hat, gilt:<br><span class="cr">c²</span> = <span class="cd">a²</span> + <span class="cd">b²</span><br><span style="font-weight:normal">Die <span class="cr">Hypotenuse c</span> liegt dem rechten Winkel gegenüber und ist die längste Seite. Die <span class="cd">Katheten a und b</span> bilden den rechten Winkel.</span></div>`};
+ w1mal();w1tab()}
+
+/* ================= WOCHE 2 ================= */
+let w2={b:4,h:3};
+function w2ent(){return box("1 · Sparren für das Dach",`<div class="zwei"><div><svg id="w2svg" class="flaeche" viewBox="0 0 460 360"></svg></div><div>
+  <div class="regler">halbe Hausbreite <span class="cd" style="font-weight:bold">b</span>: <input type="range" id="w2b" min="2" max="7" step="0.5" value="${w2.b}"> <b class="cd" id="w2bv"></b></div>
+  <div class="regler">Dachhöhe <span class="cd" style="font-weight:bold">h</span>: <input type="range" id="w2h" min="1" max="5" step="0.5" value="${w2.h}"> <b class="cd" id="w2hv"></b></div>
+  <div class="erg" id="w2erg"></div>
+  ${fx("Der Zimmermann braucht die Länge s der Dachsparren. Die Hausmitte, der First und die Traufe bilden ein rechtwinkliges Dreieck. Der Sparren ist die Hypotenuse.")}</div></div>`,"alle")+
+ box("2 · Wann wird der Sparren ganzzahlig?",`<p class="aufg">Suche Einstellungen, bei denen der Sparren eine ganze Meterzahl lang ist. Tippe dann auf „Merken“.</p><button class="knopf voll" id="w2mk">Merken</button><div id="w2liste" class="aufg"></div>${fx("Tipp: Probiere b = 4 m und h = 3 m. Klappt es auch mit dem Doppelten?")}`,"12")}
+function w2mal(){const {b,h}=w2,s=Math.hypot(b,h);$("#w2bv").textContent=de(b)+" m";$("#w2hv").textContent=de(h)+" m";
+ const k=Math.min(420/(2*b+1.2),200/h*.95),ox=230,oy=320,wand=2.6*k/ (k>40?1.6:1.2);
+ const L=V(ox-b*k,oy-wand),Rr=V(ox+b*k,oy-wand),F=V(ox,oy-wand-h*k),M=V(ox,oy-wand);
+ let t=`<rect x="${L.x+6}" y="${oy-wand}" width="${2*b*k-12}" height="${wand}" fill="#F3E6D3" stroke="#8a6d4a" stroke-width="2"/>`;
+ t+=`<polygon points="${L.x},${L.y} ${F.x},${F.y} ${Rr.x},${Rr.y}" fill="#fdeaea"/>`;
+ t+=`<line x1="${F.x}" y1="${F.y}" x2="${Rr.x}" y2="${Rr.y}" stroke="#bbb" stroke-width="7" stroke-linecap="round"/>`;
+ t+=`<line x1="${L.x}" y1="${L.y}" x2="${F.x}" y2="${F.y}" stroke="${ROT}" stroke-width="7" stroke-linecap="round"/>`;
+ t+=`<line x1="${L.x}" y1="${M.y}" x2="${M.x}" y2="${M.y}" stroke="${BLAU}" stroke-width="4"/><line x1="${M.x}" y1="${M.y}" x2="${F.x}" y2="${F.y}" stroke="${BLAU}" stroke-width="4" stroke-dasharray="7 5"/>`;
+ t+=`<rect x="${M.x-14}" y="${M.y-14}" width="14" height="14" fill="none" stroke="#000"/><circle cx="${M.x-7}" cy="${M.y-7}" r="2.4"/>`;
+ t+=`<text x="${(L.x+M.x)/2}" y="${M.y+22}" text-anchor="middle" font-size="17" fill="${BLAU}">b = ${de(b)} m</text><text x="${M.x+10}" y="${(M.y+F.y)/2+5}" font-size="17" fill="${BLAU}">h = ${de(h)} m</text>`;
+ t+=`<text x="${(L.x+F.x)/2-14}" y="${(L.y+F.y)/2-8}" text-anchor="end" font-size="17" fill="${ROT}">s ≈ ${de(R1(s),1)} m</text>`;
+ $("#w2svg").innerHTML=t;
+ const ganz=Math.abs(s-Math.round(s))<1e-9;
+ $("#w2erg").innerHTML=zeile(`<span class="cr">s²</span>`,`<span class="cd">b²</span> + <span class="cd">h²</span>`,"√")+zeile("s",W_(`(${de(b)} m)² + (${de(h)} m)²`))+zeile("s",ganz?`${s} m`:`${de(s,3)} … m`)+(ganz?"":`<div>s ≈ ${de(R1(s),1)} m</div>`)}
+function w2bind(){["b","h"].forEach(k=>$("#w2"+k).oninput=e=>{w2[k]=+e.target.value;w2mal()});w2mal();
+ const mk=$("#w2mk");if(mk){const L=[];mk.onclick=()=>{const s=Math.hypot(w2.b,w2.h);if(Math.abs(s-Math.round(s))>1e-9){$("#w2liste").innerHTML=(L.length?L.join("<br>")+"<br>":"")+`<span class="cu">s ≈ ${de(s,2)} m ist keine ganze Zahl. Probier weiter!</span>`;return}
+  const t=`<span class="cw">✔ b = ${de(w2.b)} m, h = ${de(w2.h)} m, s = ${s} m</span>`;if(!L.includes(t))L.push(t);$("#w2liste").innerHTML=L.join("<br>")+(L.length>=3?`<div class="erg">Super! Solche Zahlentripel heißen <b>pythagoreische Tripel</b>, zum Beispiel 3, 4, 5 und 6, 8, 10.</div>`:"")}}}
+
+/* ================= WOCHE 3 ================= */
+let w3={L:5,a:1.4,x:3,y:4,z:5};
+function w3ent(){return box("1 · Die Leiter verschieben",`<div class="zwei"><div><svg id="w3svg" class="flaeche" viewBox="0 0 460 380"></svg></div><div>
+  <div class="regler">Leiterlänge <span class="cr" style="font-weight:bold">l</span>: <input type="range" id="w3L" min="3" max="7" step="0.5" value="${w3.L}"> <b class="cr" id="w3Lv"></b></div>
+  <div class="regler">Abstand <span class="cd" style="font-weight:bold">a</span>: <input type="range" id="w3a" min="0.4" max="3" step="0.2" value="${w3.a}"> <b class="cd" id="w3av"></b></div>
+  <div class="erg" id="w3erg"></div>
+  ${fx("Die Leiter ist die Hypotenuse. Gesucht ist eine Kathete, die Höhe h. Stell die Formel nach h² um: Du ziehst a² ab.")}</div></div>`,"alle")+
+ box("2 · Die Maurerschnur (Umkehrung)",`<div class="zwei"><div><svg id="w3s" class="flaeche" viewBox="0 0 460 340"></svg></div><div>
+  <div class="regler">Seite x: <input type="range" id="w3x" min="2" max="12" step="1" value="${w3.x}"> <b id="w3xv"></b></div>
+  <div class="regler">Seite y: <input type="range" id="w3y" min="2" max="12" step="1" value="${w3.y}"> <b id="w3yv"></b></div>
+  <div class="regler">Seite z: <input type="range" id="w3z" min="2" max="16" step="1" value="${w3.z}"> <b id="w3zv"></b></div>
+  <div class="erg" id="w3serg"></div>
+  ${fx("Maurer spannen eine Schnur mit Knoten zu einem Dreieck. Gilt für die längste Seite z² = x² + y², dann ist die Ecke gegenüber ein rechter Winkel.")}</div></div>`,"12")}
+function w3mal(){const {L,a}=w3,h=Math.sqrt(Math.max(L*L-a*a,0)),k=320/7.2,ox=150,oy=350;
+ $("#w3Lv").textContent=de(L)+" m";$("#w3av").textContent=de(a)+" m";
+ let t=`<rect x="${ox}" y="20" width="22" height="${oy-20}" fill="#E9E3D8" stroke="#8a6d4a"/><line x1="20" y1="${oy}" x2="450" y2="${oy}" stroke="#2E7D32" stroke-width="4"/>`;
+ const F=V(ox+a*k,oy),O=V(ox,oy-h*k);
+ for(let i=1;i<L*3;i++){const p=add(F,mul(sub(O,F),i/(L*3)));t+=`<line x1="${p.x-8}" y1="${p.y}" x2="${p.x+8}" y2="${p.y}" stroke="#999" stroke-width="3"/>`}
+ t+=`<line x1="${F.x}" y1="${F.y}" x2="${O.x}" y2="${O.y}" stroke="${ROT}" stroke-width="7" stroke-linecap="round"/>`;
+ t+=`<line x1="${ox}" y1="${oy}" x2="${F.x}" y2="${F.y}" stroke="${BLAU}" stroke-width="4"/><line x1="${ox+1}" y1="${oy}" x2="${ox+1}" y2="${O.y}" stroke="${BLAU}" stroke-width="4" stroke-dasharray="7 5"/>`;
+ t+=`<rect x="${ox}" y="${oy-14}" width="14" height="14" fill="none" stroke="#000"/><circle cx="${ox+7}" cy="${oy-7}" r="2.4"/>`;
+ t+=`<text x="${(ox+F.x)/2}" y="${oy+24}" text-anchor="middle" font-size="17" fill="${BLAU}">a</text><text x="${ox-10}" y="${(oy+O.y)/2}" text-anchor="end" font-size="17" fill="${BLAU}">h ≈ ${de(R1(h),1)} m</text><text x="${(F.x+O.x)/2+14}" y="${(F.y+O.y)/2}" font-size="17" fill="${ROT}">l = ${de(L)} m</text>`;
+ $("#w3svg").innerHTML=t;
+ const ganz=Math.abs(h-Math.round(h*100)/100)<1e-9;
+ $("#w3erg").innerHTML=zeile(`<span class="cr">l²</span>`,`<span class="cd">a²</span> + <span class="cd">h²</span>`,"− a²")+zeile("h²","l² − a²","√")+zeile("h",W_(`(${de(L)} m)² − (${de(a)} m)²`))+zeile("h",ganz?`${de(h)} m`:`${de(h,3)} … m`)+(ganz?"":`<div>h ≈ ${de(R1(h),1)} m</div>`)}
+function w3smal(){const {x,y,z}=w3;["x","y","z"].forEach(k=>$("#w3"+k+"v").textContent=w3[k]+" m");
+ const s=[x,y,z].sort((p,q)=>p-q);let t="";
+ if(s[0]+s[1]<=s[2]){$("#w3s").innerHTML=`<text x="230" y="170" text-anchor="middle" font-size="18" fill="${ROT}">Die Schnur reicht nicht für ein Dreieck.</text>`;$("#w3serg").innerHTML=`Die zwei kürzeren Seiten zusammen müssen länger sein als die längste.`;return}
+ const g=Math.acos((x*x+y*y-z*z)/(2*x*y)),C=V(0,0),B=V(x,0),A=V(y*Math.cos(g),y*Math.sin(g));
+ const Z=zeichner([C,B,A],460,340,40),T=Z.T,gd=g*180/Math.PI,recht=Math.abs(gd-90)<.01;
+ const per=x+y+z,knoten=(P,Q,n)=>{let r="";for(let i=0;i<n;i++){const p=T(add(P,mul(sub(Q,P),i/n)));r+=`<circle cx="${p.x}" cy="${p.y}" r="4.5" fill="#8a6d4a"/>`}return r};
+ t+=`<polygon points="${pts([C,B,A].map(T))}" fill="${recht?"#E6F4EA":"#fff"}" stroke="#8a6d4a" stroke-width="3"/>`+knoten(C,B,x)+knoten(B,A,z)+knoten(A,C,y);
+ t+=lab(C,B,A,T,"x = "+x,"#000",26)+lab(A,C,B,T,"y = "+y,"#000",30)+lab(B,A,C,T,"z = "+z,"#000",26);
+ t+=winkelBogen(C,B,A,T,24,recht)+`<text x="${T(C).x+(recht?30:34)}" y="${T(C).y-30}" font-size="15" fill="${recht?GR:OR}">${recht?"":Math.round(gd)+"°"}</text>`;
+ $("#w3s").innerHTML=t;
+ $("#w3serg").innerHTML=`z² = ${z*z}<br>x² + y² = ${x*x} + ${y*y} = ${x*x+y*y}<br>${recht?`<span class="cw">✔ z² = x² + y², also ist der Winkel gegenüber von z ein rechter Winkel.</span>`:`<span class="cu">z² ≠ x² + y², also kein rechter Winkel gegenüber von z (etwa ${Math.round(gd)}°).</span>`}<div style="font-weight:normal;font-size:1rem">Schnur insgesamt: ${per} Knotenabstände</div>`}
+function w3bind(){["L","a"].forEach(k=>$("#w3"+k).oninput=e=>{w3[k]=+e.target.value;if(w3.a>=w3.L){w3.a=w3.L-.4;$("#w3a").value=w3.a}w3mal()});w3mal();
+ if($("#w3x")){["x","y","z"].forEach(k=>$("#w3"+k).oninput=e=>{w3[k]=+e.target.value;w3smal()});w3smal()}}
+
+/* ================= WOCHE 4 ================= */
+let w4={H:2.2,T:0.6,Z:2.4,phi:0,lauf:null,bew:0};
+function w4ent(){return box("1 · Den Schrank aufrichten",`<div class="zwei"><div><svg id="w4svg" class="flaeche" viewBox="0 0 460 330"></svg></div><div>
+  <div class="regler">Schrankhöhe: <input type="range" id="w4H" min="1.6" max="2.6" step="0.1" value="${w4.H}"> <b class="cd" id="w4Hv"></b></div>
+  <div class="regler">Schranktiefe: <input type="range" id="w4T" min="0.4" max="0.9" step="0.1" value="${w4.T}"> <b class="cd" id="w4Tv"></b></div>
+  <div class="regler">Zimmerhöhe: <input type="range" id="w4Z" min="2.2" max="2.8" step="0.05" value="${w4.Z}"> <b class="cg" id="w4Zv"></b></div>
+  <button class="knopf voll" id="w4go">▶ Aufrichten</button> <button class="knopf" id="w4back">Hinlegen</button>
+  <div class="erg" id="w4erg"></div>
+  ${fx("Beim Aufrichten dreht sich der Schrank um eine Kante. Am höchsten ragt dabei die Diagonale d. Passt sie unter die Decke?")}</div></div>`,"alle")+
+ box("2 · Ein Beweis zum Umlegen",`<div class="zwei"><div><svg id="w4p" class="flaeche" viewBox="0 0 400 400"></svg></div><div>
+  <div class="regler">Kathete a: <input type="range" id="w4pa" min="1" max="5" step="1" value="3"> <b class="cd" id="w4pav"></b></div>
+  <div class="regler">Kathete b: <input type="range" id="w4pb" min="1" max="5" step="1" value="4"> <b class="cd" id="w4pbv"></b></div>
+  <button class="knopf voll" id="w4um">Dreiecke umlegen</button>
+  <div class="erg" id="w4perg"></div>
+  ${fx("Im großen Quadrat liegen vier gleiche rechtwinklige Dreiecke. Lege sie um. Die freie Fläche bleibt gleich groß!")}</div></div>`,"12")}
+const w4ecken=a=>[V(0,0),V(-w4.H,0),V(-w4.H,w4.T),V(0,w4.T)].map(q=>V(q.x*Math.cos(a)+q.y*Math.sin(a),-q.x*Math.sin(a)+q.y*Math.cos(a)));
+function w4mal(){const {H,T,Z}=w4,d=Math.hypot(H,T),k=95,ox=80,oy=300;
+ ["H","T","Z"].forEach(x=>$("#w4"+x+"v").textContent=de(w4[x],2).replace(/0$/,"")+" m");
+ const phi=w4.phi;/* 0 = liegend, 1 = stehend; Drehpunkt rechte untere Ecke */
+ const a=phi*Math.PI/2,P=V(ox+H*k,oy);
+ const ecken=w4ecken(a).map(q=>V(P.x+q.x*k,P.y-q.y*k));
+ const hoch=Math.min(...ecken.map(e=>e.y)),deck=oy-Z*k,stoss=hoch<deck-0.5;
+ let t=`<rect x="0" y="0" width="460" height="${deck}" fill="#e6e6e6"/><line x1="0" y1="${deck}" x2="460" y2="${deck}" stroke="#555" stroke-width="4"/><text x="452" y="${deck-6}" text-anchor="end" font-size="14" fill="#555">Decke</text><line x1="0" y1="${oy}" x2="460" y2="${oy}" stroke="#8a6d4a" stroke-width="4"/>`;
+ t+=`<polygon points="${pts(ecken)}" fill="#fff" stroke="${stoss?ROT:"#333"}" stroke-width="3"/><line x1="${ecken[0].x}" y1="${ecken[0].y}" x2="${ecken[2].x}" y2="${ecken[2].y}" stroke="${OR}" stroke-width="3" stroke-dasharray="7 5"/>`;
+ t+=`<circle cx="${P.x}" cy="${P.y}" r="5"/><path d="M${P.x+12+H*k*0},${oy-16}" />`;
+ t+=`<line x1="440" y1="${oy}" x2="440" y2="${deck}" stroke="${GR}" stroke-width="2"/><text x="436" y="${(oy+deck)/2}" text-anchor="end" font-size="15" fill="${GR}">${de(Z,2)} m</text>`;
+ t+=`<circle cx="${P.x}" cy="${P.y}" r="${d*k}" fill="none" stroke="${OR}" stroke-opacity=".35" stroke-dasharray="3 6"/>`;
+ if(stoss)t+=`<text x="230" y="${deck+22}" text-anchor="middle" font-size="18" fill="${ROT}">Rums! Der Schrank stößt an die Decke.</text>`;
+ $("#w4svg").innerHTML=t;
+ $("#w4erg").innerHTML=`<div style="font-weight:normal;font-size:1rem">h: Schrankhöhe, t: Schranktiefe</div>`+zeile(`<span class="cu">d²</span>`,"h² + t²","√")+zeile("d",W_(`(${de(H)} m)² + (${de(T)} m)²`))+`<div>d ≈ ${de(d,2)} m</div>`+(d<Z?`<span class="cw">✔ ${de(d,2)} m &lt; ${de(Z,2)} m: Der Schrank passt.</span>`:`<span class="cr">✘ ${de(d,2)} m &gt; ${de(Z,2)} m: Der Schrank passt nicht.</span>`)}
+function w4lauf(ziel){cancelAnimationFrame(w4.lauf);const st=performance.now(),von=w4.phi;
+ const f=n=>{const t=Math.min((n-st)/1800,1);w4.phi=von+(ziel-von)*t;
+  if(Math.max(...w4ecken(w4.phi*Math.PI/2).map(q=>q.y))>w4.Z){w4mal();return}
+  w4mal();if(t<1)w4.lauf=requestAnimationFrame(f)};w4.lauf=requestAnimationFrame(f)}
+/* Beweis */
+let w4p={a:3,b:4,t:0,lauf:null};
+function dreiecke(a,b){const s=a+b;return [
+ [[V(0,0),V(a,0),V(0,b)],[V(a,a),V(a,0),V(s,a)]],
+ [[V(s,0),V(s,a),V(a,0)],[V(s,0),V(s,a),V(a,0)]],
+ [[V(s,s),V(b,s),V(s,a)],[V(a,s),V(0,s),V(a,a)]],
+ [[V(0,s),V(0,b),V(b,s)],[V(0,a),V(a,a),V(0,s)]]]}
+function w4pmal(){const {a,b,t}=w4p,s=a+b,k=360/s,T=p=>V(20+p.x*k,380-p.y*k);$("#w4pav").textContent=a;$("#w4pbv").textContent=b;
+ const F=["#F6C26B","#9AD0C2","#C9B6E4","#F4A7A7"];let g=`<rect x="20" y="20" width="360" height="360" fill="#fff" stroke="#000" stroke-width="2"/>`;
+ if(t>.98)g+=`<rect x="${T(V(0,a)).x}" y="${T(V(0,a)).y}" width="${a*k}" height="${a*k}" fill="${BLAU}22"/><text x="${T(V(a/2,a/2)).x}" y="${T(V(a/2,a/2)).y+6}" text-anchor="middle" font-size="20" fill="${BLAU}">a²</text><rect x="${T(V(a,s)).x}" y="${T(V(a,s)).y}" width="${b*k}" height="${b*k}" fill="${BLAU}22"/><text x="${T(V(a+b/2,a+b/2)).x}" y="${T(V(a+b/2,a+b/2)).y+6}" text-anchor="middle" font-size="20" fill="${BLAU}">b²</text>`;
+ if(t<.02)g+=`<polygon points="${pts([V(a,0),V(s,a),V(b,s),V(0,b)].map(T))}" fill="${ROT}22"/><text x="${T(V(s/2,s/2)).x}" y="${T(V(s/2,s/2)).y+6}" text-anchor="middle" font-size="20" fill="${ROT}">c²</text>`;
+ dreiecke(a,b).forEach(([P,Q],i)=>{const ang=v=>Math.atan2(v.y,v.x);let th=ang(sub(Q[1],Q[0]))-ang(sub(P[1],P[0]));while(th>Math.PI)th-=2*Math.PI;while(th<-Math.PI)th+=2*Math.PI;
+  const c1=mul(add(add(P[0],P[1]),P[2]),1/3),c2=mul(add(add(Q[0],Q[1]),Q[2]),1/3),r=th*t,c=add(c1,mul(sub(c2,c1),t));
+  const ps=P.map(p=>{const v=sub(p,c1);return add(c,V(v.x*Math.cos(r)-v.y*Math.sin(r),v.x*Math.sin(r)+v.y*Math.cos(r)))});
+  g+=`<polygon points="${pts(ps.map(T))}" fill="${F[i]}" stroke="#333" stroke-width="2"/>`});
+ $("#w4p").innerHTML=g;
+ $("#w4perg").innerHTML=t<.02?`Freie Fläche: <span class="cr">c²</span> (schräges Quadrat)`:t>.98?`Freie Fläche: <span class="cd">a²</span> + <span class="cd">b²</span> = ${a*a} + ${b*b} = ${a*a+b*b}<br>Die vier Dreiecke sind gleich geblieben, also ist auch die freie Fläche gleich:<br><span class="cr">c²</span> = <span class="cd">a²</span> + <span class="cd">b²</span>`:"…"}
+function w4bind(){["H","T","Z"].forEach(k=>$("#w4"+k).oninput=e=>{w4[k]=+e.target.value;w4.phi=0;w4mal()});
+ $("#w4go").onclick=()=>{w4.phi=0;w4lauf(1)};$("#w4back").onclick=()=>{cancelAnimationFrame(w4.lauf);w4.phi=0;w4mal()};w4mal();
+ if($("#w4p")){["a","b"].forEach(k=>$("#w4p"+k).oninput=e=>{w4p[k]=+e.target.value;w4p.t=0;$("#w4um").textContent="Dreiecke umlegen";w4pmal()});
+  $("#w4um").onclick=()=>{cancelAnimationFrame(w4p.lauf);const von=w4p.t,ziel=von<.5?1:0,st=performance.now();$("#w4um").textContent=ziel?"Zurücklegen":"Dreiecke umlegen";
+   const f=n=>{const t=Math.min((n-st)/1600,1);w4p.t=von+(ziel-von)*(t<.5?2*t*t:1-2*(1-t)*(1-t));w4pmal();if(t<1)w4p.lauf=requestAnimationFrame(f)};w4p.lauf=requestAnimationFrame(f)};w4pmal()}}
+
+/* ================= ÜBEN ================= */
+const TRIPEL=[[3,4,5],[6,8,10],[5,12,13],[8,15,17],[9,12,15],[12,16,20],[7,24,25],[20,21,29]];
+const BUCH=[["a","b","c"],["r","s","t"],["x","y","z"],["e","f","g"],["k","l","m"],["p","q","u"]];
+const stTxt=st=>st===1?"ganze Zahlen":"auf eine Nachkommastelle runden";
+function auswahl(el,opt,ok,weiter){const o=mischen(opt);el.innerHTML=`<div class="teile">${o.map((t,i)=>`<button data-i="${i}">${t}</button>`).join("")}</div>`;
+ el.querySelectorAll("button").forEach(b=>b.onclick=()=>{if(o[+b.dataset.i]===ok){b.classList.add("on");el.querySelectorAll("button").forEach(x=>x.disabled=true);weiter()}else{b.style.borderColor=ROT;b.style.color=ROT}})}
+/* Dreieck mit antippbaren Seiten */
+function dreieckSvg(s,klick){const {k1,k2,rot,sp,bu}=s,C=V(0,0),B=V(k1,0),A=V(0,k2);let P=[C,B,A].map(p=>{const r=rot*Math.PI/180;return V(p.x*Math.cos(r)-p.y*Math.sin(r),p.x*Math.sin(r)+p.y*Math.cos(r))});
+ if(sp)P=P.map(p=>V(-p.x,p.y));const Z=zeichner(P,400,300,46),T=Z.T,[c,b_,a]=P;
+ const seiten=[[c,b_,a,0],[b_,a,c,2],[a,c,b_,1]];/* 0: Kathete k1, 1: Kathete k2, 2: Hypotenuse */
+ let g=`<polygon points="${pts(P.map(T))}" fill="#F2FBFA"/>`;
+ seiten.forEach(([p,q,r,i])=>{const f=s.farben?(i===2?ROT:BLAU):"#222";g+=`<line class="sg" data-i="${i}" x1="${T(p).x}" y1="${T(p).y}" x2="${T(q).x}" y2="${T(q).y}" stroke="${f}" stroke-width="${s.farben?6:5}" stroke-linecap="round" style="cursor:${klick?"pointer":"default"}"/>`;
+  if(klick)g+=`<line class="sg" data-i="${i}" x1="${T(p).x}" y1="${T(p).y}" x2="${T(q).x}" y2="${T(q).y}" stroke="transparent" stroke-width="28" style="cursor:pointer"/>`;
+  g+=lab(p,q,r,T,(s.zahl?s.zahl[i]:bu[i]),f,18)});
+ g+=winkelBogen(c,b_,a,T,20,true);return `<svg class="flaeche" viewBox="0 0 400 300" style="max-width:420px">${g}</svg>`}
+const neuDreieck=st=>{const t=pick(TRIPEL.slice(0,st===1?3:8)),bu=pick(BUCH),z=mischen([0,1]);return {k1:t[z[0]],k2:t[z[1]],rot:pick([0,90,180,270,35,-40,125]),sp:Math.random()<.5,bu:mischen(bu)}};
+
+const W1A={titel:"Kästchen zählen",neu:st=>{const t=pick(st===1?TRIPEL.slice(0,2):TRIPEL.slice(0,4));return {t,st}},
+ html:s=>{const [a,b,c]=s.t;if(s.st===1)return `<div class="aufg">Die Katheten sind ${a} m und ${b} m lang. Wie groß ist das Quadrat über der Hypotenuse?<br>a² = ${inp("e1",4)} &nbsp; b² = ${inp("e2",4)} &nbsp; c² = ${inp("e3",4)} <button class="knopf voll pr">Prüfen</button></div><div class="fbx"></div>`;
+  if(s.st===2)return `<div class="aufg">Die Quadrate über den Katheten haben ${a*a} m² und ${b*b} m². Wie groß ist das Quadrat über der Hypotenuse, und wie lang ist die Hypotenuse?<br>c² = ${inp("e3",4)} m² &nbsp; c = ${inp("e4",4)} m <button class="knopf voll pr">Prüfen</button></div><div class="fbx"></div>`;
+  return `<div class="aufg">Das Quadrat über der Hypotenuse hat ${c*c} m², eines über einer Kathete ${a*a} m². Wie lang ist die andere Kathete?<br>b² = ${inp("e2",4)} m² &nbsp; b = ${inp("e4",4)} m <button class="knopf voll pr">Prüfen</button></div><div class="fbx"></div>`},
+ bind:(s,el,gut)=>{const [a,b,c]=s.t,v=k=>{const e=el.querySelector(".e"+k);return e?lies(e.value):null};
+  el.querySelector(".pr").onclick=()=>{
+   if(s.st===1){if(v(1)!==a*a||v(2)!==b*b)return meld(el,"no",`Zähle die Kästchen in den blauen Quadraten: ${a} mal ${a} und ${b} mal ${b}.`);if(v(3)!==c*c)return meld(el,"no","c² ist die Summe der beiden blauen Quadrate.");meld(el,"ok",`Richtig! c² = ${a*a} + ${b*b} = ${c*c}`);return gut()}
+   if(s.st===2){if(v(3)!==c*c)return meld(el,"no","Addiere die beiden Quadrate.");if(v(4)!==c)return meld(el,"no",`Welche Zahl mal sich selbst ergibt ${c*c}? Zieh die Wurzel.`);meld(el,"ok",`Richtig! c² = ${c*c} m², c = √${c*c} m = ${c} m`);return gut()}
+   if(v(2)!==b*b)return meld(el,"no","Das große Quadrat ist die Summe der beiden kleinen. Ziehe also ab.");if(v(4)!==b)return meld(el,"no","Zieh die Wurzel aus b².");meld(el,"ok",`Richtig! b² = ${c*c} m² − ${a*a} m² = ${b*b} m², b = ${b} m`);gut()}}};
+const W1B={titel:"Hypotenuse finden",neu:st=>({...neuDreieck(st),st,step:0}),
+ html:s=>`<div class="aufg">${s.st===1?"Tippe die Hypotenuse an.":s.st===2?"Tippe die Hypotenuse an. Wähle dann die richtige Gleichung.":"Tippe die Hypotenuse an. Wähle dann die Gleichung, mit der man <b>"+s.bu[0]+"</b> berechnet."}</div><div class="dr">${dreieckSvg(s,1)}</div><div class="wa"></div><div class="fbx"></div>`,
+ bind:(s,el,gut)=>{const [p,q,h]=s.bu;el.querySelectorAll(".sg").forEach(l=>l.onclick=()=>{if(s.step)return;const i=+l.dataset.i;
+  if(i!==2)return meld(el,"no","Das ist eine Kathete. Die Hypotenuse liegt dem rechten Winkel gegenüber.");s.step=1;s.farben=1;el.querySelector(".dr").innerHTML=dreieckSvg(s,0);
+  if(s.st===1){meld(el,"ok",`Richtig! ${h} ist die Hypotenuse, ${p} und ${q} sind die Katheten.`);return gut()}
+  meld(el,"tip","Richtig, das ist die Hypotenuse. Welche Gleichung passt?");
+  const opt=s.st===2?[`${h}² = ${p}² + ${q}²`,`${p}² = ${h}² + ${q}²`,`${q}² = ${p}² + ${h}²`]:[`${p}² = ${h}² − ${q}²`,`${p}² = ${q}² − ${h}²`,`${p}² = ${h}² + ${q}²`];
+  auswahl(el.querySelector(".wa"),opt,opt[0],()=>{meld(el,"ok",s.st===2?`Super! Die Hypotenuse steht allein links: ${opt[0]}`:`Super! Aus ${h}² = ${p}² + ${q}² wird nach Umstellen ${opt[0]}`);gut()})})}};
+
+const rechne=(st,typ)=>{let k1,k2,h;if(st===1){const t=pick(TRIPEL.slice(0,5)),f=pick([1,1,.5]);[k1,k2,h]=t.map(x=>x*f)}else{k1=rand(15,60)/10;k2=rand(15,60)/10;h=Math.hypot(k1,k2)}return {k1,k2,h}};
+function rechenAufgabe(s,el,gut,ges,txt){const n=s.st===1?0:1,soll=ges==="h"?s.h:s.k2;
+ const opt=ges==="h"?[`${s.L[2]}² = ${s.L[0]}² + ${s.L[1]}²`,`${s.L[2]}² = ${s.L[0]}² − ${s.L[1]}²`,`${s.L[0]}² = ${s.L[2]}² + ${s.L[1]}²`]:[`${s.L[1]}² = ${s.L[2]}² − ${s.L[0]}²`,`${s.L[1]}² = ${s.L[2]}² + ${s.L[0]}²`,`${s.L[1]}² = ${s.L[0]}² − ${s.L[2]}²`];
+ auswahl(el.querySelector(".wa"),opt,opt[0],()=>{meld(el,"tip","Richtig! Jetzt einsetzen und rechnen.");el.querySelector(".rz").innerHTML=`${s.L[ges==="h"?2:1]} ≈ ${inp("e",5)} m ${n?"(eine Nachkommastelle)":""} <button class="knopf voll pr">Prüfen</button>`;
+  const pr=()=>{const x=lies(el.querySelector(".e").value);if(nah(x,n?R1(soll):soll,n?.051:.001)){el.querySelector(".pr").disabled=true;meld(el,"ok",`Richtig! ${txt(soll,n)}`);gut()}else meld(el,"no",ges==="h"?"Noch nicht. Quadriere beide Katheten, addiere und zieh die Wurzel.":"Noch nicht. Hypotenuse² minus Kathete², dann die Wurzel.")};
+  el.querySelector(".pr").onclick=pr;el.querySelector(".e").onkeydown=e=>{if(e.key==="Enter")pr()}})}
+const W2A={titel:"Sparren zuschneiden",neu:st=>{const r=rechne(st);return {k1:Math.max(r.k1,r.k2),k2:Math.min(r.k1,r.k2),h:r.h,st,L:["b","h","s"],ue:st===3?pick([.3,.4,.5]):0}},
+ html:s=>`<div class="aufg">Ein Dach ist ${de(s.k2)} m hoch, die halbe Hausbreite ist ${de(s.k1)} m.${s.ue?` Der Sparren soll außerdem ${de(s.ue)} m über die Wand hinausragen.`:""} Wie lang wird der Sparren${s.ue?" insgesamt":""}?</div>${dachMini(s)}<div class="wa"></div><div class="aufg rz"></div><div class="fbx"></div>`,
+ bind:(s,el,gut)=>{if(!s.ue)return rechenAufgabe(s,el,gut,"h",(v,n)=>`s = √((${de(s.k1)} m)² + (${de(s.k2)} m)²) ${n?"≈":"="} ${de(n?R1(v):v)} m`);
+  const sv={...s,h:s.h+s.ue};rechenAufgabe(sv,el,gut,"h",(v,n)=>`s ≈ ${de(R1(s.h),1)} m, dazu ${de(s.ue)} m Überstand: ${de(R1(v),1)} m`)}};
+function dachMini(s){const b=s.k1,h=s.k2,k=Math.min(150/b,100/h),L=V(200-b*k,130),F=V(200,130-h*k),R=V(200+b*k,130);
+ return `<svg class="flaeche" viewBox="0 0 400 160" style="max-width:420px"><rect x="${L.x+6}" y="130" width="${2*b*k-12}" height="26" fill="#F3E6D3" stroke="#8a6d4a"/><polyline points="${L.x},${L.y} ${F.x},${F.y} ${R.x},${R.y}" fill="#fdeaea" stroke="${ROT}" stroke-width="5"/><line x1="${L.x}" y1="130" x2="200" y2="130" stroke="${BLAU}" stroke-width="3"/><line x1="200" y1="130" x2="200" y2="${F.y}" stroke="${BLAU}" stroke-width="3" stroke-dasharray="6 4"/><rect x="186" y="116" width="14" height="14" fill="none" stroke="#000"/><text x="${(L.x+200)/2}" y="148" text-anchor="middle" font-size="15" fill="${BLAU}">b</text><text x="206" y="${(130+F.y)/2+5}" font-size="15" fill="${BLAU}">h</text><text x="${(L.x+F.x)/2-8}" y="${(L.y+F.y)/2-6}" text-anchor="end" font-size="15" fill="${ROT}">s</text></svg>`}
+const W2B={titel:"Schnur über die Baugrube",neu:st=>{const r=rechne(st);return {...r,st,L:["l","b","d"],step:0}},
+ html:s=>`<div class="aufg">Eine rechteckige Baugrube ist ${de(Math.max(s.k1,s.k2))} m lang und ${de(Math.min(s.k1,s.k2))} m breit. Spanne die Schnur: Tippe nacheinander zwei gegenüberliegende Ecken an.</div><div class="gr">${grube(s)}</div><div class="wa"></div><div class="aufg rz"></div><div class="fbx"></div>`,
+ bind:(s,el,gut)=>{let erst=null;el.querySelectorAll(".ecke").forEach(c=>c.onclick=()=>{if(s.step)return;const i=+c.dataset.i;if(erst===null){erst=i;c.setAttribute("fill",OR);return}
+  if((erst+2)%4!==i){meld(el,"no","Diese Ecken liegen nebeneinander. Die Schnur soll quer über die Grube, zur gegenüberliegenden Ecke.");el.querySelectorAll(".ecke").forEach(x=>x.setAttribute("fill","#fff"));erst=null;return}
+  s.step=1;s.e=[erst,i];el.querySelector(".gr").innerHTML=grube(s);meld(el,"tip","Gut gespannt! Die Schnur ist die Hypotenuse. Wähle die Gleichung.");
+  s.L=["l","b","d"];rechenAufgabe(s,el,gut,"h",(v,n)=>`d = √((${de(s.k1)} m)² + (${de(s.k2)} m)²) ${n?"≈":"="} ${de(n?R1(v):v)} m`)})}};
+function grube(s){const l=Math.max(s.k1,s.k2),b=Math.min(s.k1,s.k2),k=Math.min(320/l,150/b),x0=200-l*k/2,y0=95-b*k/2,E=[V(x0,y0+b*k),V(x0+l*k,y0+b*k),V(x0+l*k,y0),V(x0,y0)];
+ let g=`<rect x="${x0}" y="${y0}" width="${l*k}" height="${b*k}" fill="#d9c3a5" stroke="#8a6d4a" stroke-width="3"/><text x="200" y="${y0+b*k+22}" text-anchor="middle" font-size="15" fill="${BLAU}">l = ${de(l)} m</text><text x="${x0+l*k+8}" y="100" font-size="15" fill="${BLAU}">b = ${de(b)} m</text>`;
+ if(s.e)g+=`<line x1="${E[s.e[0]].x}" y1="${E[s.e[0]].y}" x2="${E[s.e[1]].x}" y2="${E[s.e[1]].y}" stroke="${ROT}" stroke-width="4"/><text x="200" y="88" text-anchor="middle" font-size="16" fill="${ROT}">d</text>`;
+ E.forEach((p,i)=>g+=`<circle class="ecke" data-i="${i}" cx="${p.x}" cy="${p.y}" r="11" fill="${s.e&&s.e.includes(i)?OR:"#fff"}" stroke="#333" stroke-width="2" style="cursor:pointer"/>`);
+ return `<svg class="flaeche" viewBox="0 0 400 200" style="max-width:420px">${g}</svg>`}
+
+const W3A={titel:"Wie hoch reicht die Leiter?",neu:st=>{const r=rechne(st);let k1=Math.min(r.k1,r.k2),k2=Math.max(r.k1,r.k2);if(st===3){k1=rand(8,16)/10;r.h=rand(40,65)/10;k2=Math.sqrt(r.h*r.h-k1*k1)}return {k1,k2,h:st===3?r.h:Math.hypot(k1,k2),st,L:["a","h","l"]}},
+ html:s=>`<div class="aufg">Eine ${de(s.st===1?s.h:R1(s.h))} m lange Leiter steht ${de(s.k1)} m von der Wand entfernt. Wie hoch reicht sie an der Wand?${s.st===3?" Das Fenster beginnt in 4,5 m Höhe. Erreicht die Leiter das Fenster?":""}</div><div class="wa"></div><div class="aufg rz"></div><div class="ja"></div><div class="fbx"></div>`,
+ bind:(s,el,gut)=>{const hl=s.st===1?s.h:R1(s.h);const sv={...s,h:hl,k2:Math.sqrt(hl*hl-s.k1*s.k1)};
+  rechenAufgabe(sv,el,s.st<3?gut:()=>{const ok=sv.k2>=4.5?"Ja":"Nein";auswahl(el.querySelector(".ja"),["Ja","Nein"],ok,()=>{meld(el,"ok",`Genau! ${de(R1(sv.k2),1)} m ${sv.k2>=4.5?"≥":"<"} 4,5 m`);gut()})},"k",(v,n)=>`h = √((${de(hl)} m)² − (${de(s.k1)} m)²) ${n?"≈":"="} ${de(n?R1(v):v)} m`)}};
+const W3B={titel:"Ist die Ecke rechtwinklig?",neu:st=>{let t=pick(TRIPEL.slice(0,st===1?3:8)).slice();const recht=Math.random()<.5;if(!recht)t[2]+=pick([-1,1]);if(st>=2)t=t.map(x=>x*pick([1,1,.5]));return {t,recht,st}},
+ html:s=>{const o=mischen(s.t);return `<div class="aufg">Ein Maurer misst die Seiten eines Dreiecks: ${o.map(x=>de(x)+" m").join(", ")}. Hat das Dreieck einen rechten Winkel?<br>längste Seite zum Quadrat: ${inp("e1",5)} &nbsp; Summe der anderen Quadrate: ${inp("e2",5)} <button class="knopf voll pr">Prüfen</button></div><div class="ja"></div><div class="fbx"></div>`},
+ bind:(s,el,gut)=>{const [a,b,c]=s.t,cc=c*c,su=a*a+b*b;el.querySelector(".pr").onclick=()=>{const x=lies(el.querySelector(".e1").value),y=lies(el.querySelector(".e2").value);
+  if(!nah(x,cc,.001))return meld(el,"no",`Nimm die längste Seite, ${de(c)} m, und quadriere sie.`);if(!nah(y,su,.001))return meld(el,"no","Quadriere die beiden kürzeren Seiten und addiere.");
+  el.querySelector(".pr").disabled=true;meld(el,"tip",`${de(cc)} und ${de(su)}. Und, rechtwinklig?`);auswahl(el.querySelector(".ja"),["Ja, rechter Winkel","Nein, kein rechter Winkel"],s.recht?"Ja, rechter Winkel":"Nein, kein rechter Winkel",()=>{meld(el,"ok",s.recht?`Richtig! ${de(cc)} = ${de(su)}, also rechtwinklig.`:`Richtig! ${de(cc)} ≠ ${de(su)}, also nicht rechtwinklig.`);gut()})}}};
+
+const W4A={titel:"Passt der Schrank?",neu:st=>{const H=rand(st===1?18:20,st===3?25:23)/10,T=rand(4,8)/10,Z=rand(22,26)/10;return {H,T,Z,st,d:Math.hypot(H,T)}},
+ html:s=>`<div class="aufg">Ein Schrank ist ${de(s.H)} m hoch und ${de(s.T)} m tief. Er liegt auf dem Rücken und soll aufgerichtet werden. Das Zimmer ist ${de(s.Z)} m hoch.<br>Diagonale d ≈ ${inp("e",5)} m (zwei Nachkommastellen) <button class="knopf voll pr">Prüfen</button></div><div class="ja"></div><div class="fbx"></div>`,
+ bind:(s,el,gut)=>{el.querySelector(".pr").onclick=()=>{const x=lies(el.querySelector(".e").value);if(!nah(x,Math.round(s.d*100)/100,.0051))return meld(el,"no","Höhe² + Tiefe², dann die Wurzel ziehen.");
+  el.querySelector(".pr").disabled=true;meld(el,"tip",`d ≈ ${de(s.d,2)} m. Passt der Schrank beim Aufrichten unter die Decke?`);const ok=s.d<s.Z?"Ja, er passt":"Nein, er stößt an";
+  auswahl(el.querySelector(".ja"),["Ja, er passt","Nein, er stößt an"],ok,()=>{meld(el,"ok",s.d<s.Z?`Richtig! ${de(s.d,2)} m < ${de(s.Z)} m`:`Richtig! ${de(s.d,2)} m > ${de(s.Z)} m. Er muss im Liegen um eine Ecke gedreht werden oder zerlegt werden.`);gut()})}}};
+const W4B={titel:"Gemischt auf der Baustelle",neu:st=>{const typ=pick(["rampe","leiter","diag"]);let r=rechne(st);if(typ==="rampe"){if(st===1){const t=pick([[5,12,13],[7,24,25],[8,15,17]]);r={k1:t[0]/10,k2:t[1]/10,h:t[2]/10}}else{const a=rand(3,10)/10,b=rand(25,60)/10;r={k1:a,k2:b,h:Math.hypot(a,b)}}}return {...r,typ,st,L:typ==="leiter"?["a","h","l"]:typ==="rampe"?["w","h","r"]:["l","b","d"]}},
+ html:s=>{const T={rampe:`Eine Rampe soll ${de(Math.min(s.k1,s.k2))} m Höhe überwinden. Waagerecht ist sie ${de(Math.max(s.k1,s.k2))} m lang. Wie lang ist die Rampe?`,leiter:`Eine ${de(s.st===1?s.h:R1(s.h))} m lange Leiter reicht ${de(Math.max(s.k1,s.k2))} m hoch an die Wand. Wie weit steht sie von der Wand weg?`,diag:`Eine Betonplatte ist ${de(s.k1)} m lang und ${de(s.k2)} m breit. Wie lang ist die Diagonale?`};
+  return `<div class="aufg">${T[s.typ]}</div><div class="wa"></div><div class="aufg rz"></div><div class="fbx"></div>`},
+ bind:(s,el,gut)=>{if(s.typ!=="leiter")return rechenAufgabe(s,el,gut,"h",(v,n)=>`${s.L[2]} = √((${de(s.k1)} m)² + (${de(s.k2)} m)²) ${n?"≈":"="} ${de(n?R1(v):v)} m`);
+  const hl=s.st===1?s.h:R1(s.h),hoch=Math.max(s.k1,s.k2),sv={...s,h:hl,k1:hoch,k2:Math.sqrt(hl*hl-hoch*hoch),L:["h","a","l"]};
+  rechenAufgabe(sv,el,gut,"k",(v,n)=>`a = √((${de(hl)} m)² − (${de(hoch)} m)²) ${n?"≈":"="} ${de(n?R1(v):v)} m`)}};
+
+const UEB={1:[W1A,W1B],2:[W2A,W2B],3:[W3A,W3B],4:[W4A,W4B]};
+function uebHTML(){const k=ueb[W]||(ueb[W]={st:1,ok:[0,0],s:[null,null]});
+ if(k.st>maxStern()){k.st=maxStern();k.s=[null,null]}
+ const st=["★","★★","★★★"];
+ return `<div class="sterne">${st.slice(0,maxStern()).map((w,i)=>`<button data-st="${i+1}" class="${k.st===i+1?"on":""}">${w}</button>`).join("")}<span class="sthin">★ alle · ★★ LH 1 und LH 2 · ★★★ LH 1</span></div>`+
+  UEB[W].map((A,i)=>`<div class="box"><h2>Üben ${i+1} · ${A.titel} <span class="lhs">Richtig gelöst: <b class="okz">${k.ok[i]}</b></span></h2><div class="inner"><div id="ua${i}"></div><button class="knopf neu" data-i="${i}">Neue Aufgabe</button></div></div>`).join("")}
+function uebZeig(i){const k=ueb[W],A=UEB[W][i];if(!k.s[i])k.s[i]=A.neu(k.st);const el=$("#ua"+i);el.innerHTML=A.html(k.s[i]);
+ A.bind(k.s[i],el,()=>{k.ok[i]++;document.querySelectorAll(".okz")[i].textContent=k.ok[i];document.querySelectorAll(".neu")[i].classList.add("voll")})}
+function uebBind(){const k=ueb[W];
+ document.querySelectorAll(".sterne button").forEach(b=>b.onclick=()=>{k.st=+b.dataset.st;k.s=[null,null];zeige()});
+ document.querySelectorAll(".neu").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;k.s[i]=null;b.classList.remove("voll");uebZeig(i)});
+ uebZeig(0);uebZeig(1)}
+
+function zeige(){document.querySelectorAll("#wochen button").forEach(b=>b.classList.toggle("on",+b.dataset.w===W));
+ document.querySelectorAll(".reiter button").forEach(b=>b.classList.toggle("on",b.dataset.r===R));
+ const M=$("#main");
+ if(R==="ueb"){M.innerHTML=uebHTML();uebBind();return}
+ M.innerHTML=[w1ent,w2ent,w3ent,w4ent][W-1]();[w1bind,w2bind,w3bind,w4bind][W-1]()}
+lhBar();zeige();
+})();</script>
+</body>
+</html>
