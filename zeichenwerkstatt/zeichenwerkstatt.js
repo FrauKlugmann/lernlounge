@@ -1,0 +1,555 @@
+
+"use strict";
+/* ---------- Hilfen ---------- */
+const $=s=>document.querySelector(s);
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+const ri=(r,a,b)=>a+Math.floor(r()*(b-a+1));
+const rstep=(r,a,b,s)=>a+s*Math.floor(r()*(Math.floor((b-a)/s)+1));
+const pick=(r,arr)=>arr[Math.floor(r()*arr.length)];
+const rad=d=>d*Math.PI/180, dg=r=>r*180/Math.PI;
+const add=(p,q)=>[p[0]+q[0],p[1]+q[1]], sub=(p,q)=>[p[0]-q[0],p[1]-q[1]], mul=(p,s)=>[p[0]*s,p[1]*s];
+const len=p=>Math.hypot(p[0],p[1]), dist=(p,q)=>len(sub(p,q)), nrm=p=>{const l=len(p)||1;return[p[0]/l,p[1]/l]};
+const polar=(r,d)=>[r*Math.cos(rad(d)),r*Math.sin(rad(d))];
+const angOf=p=>dg(Math.atan2(p[1],p[0]));
+const angAt=(V,P,Q)=>{let a=Math.abs(angOf(sub(P,V))-angOf(sub(Q,V)));if(a>180)a=360-a;return a};
+const rot=(p,d)=>{const c=Math.cos(rad(d)),s=Math.sin(rad(d));return[p[0]*c-p[1]*s,p[0]*s+p[1]*c]};
+function fcm(mm){const v=Math.round(mm)/10;return(Number.isInteger(v)?String(v):v.toFixed(1).replace('.',','))+' cm'}
+const G=s=>`<mark class="geg">${s}</mark>`, S=s=>`<mark class="ges">${s}</mark>`;
+function und(a){return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' und '+a[a.length-1]}
+
+/* ---------- Figuren-Baukasten (Maße in mm, y nach oben) ---------- */
+function Fig(){
+  const items=[],keys=new Map(),rank={help:0,hidden:1,axis:2,main:3},kf=v=>Math.round(v*10);
+  return{items,
+    line(p,q,st='main'){if(dist(p,q)<0.05)return;const k1=kf(p[0])+','+kf(p[1]),k2=kf(q[0])+','+kf(q[1]);const k=k1<k2?k1+'|'+k2:k2+'|'+k1;const ex=keys.get(k);if(ex){if(rank[st]>rank[ex.st])ex.st=st;return}const it={t:'line',p,q,st};keys.set(k,it);items.push(it)},
+    poly(pts,st='main'){pts.forEach((p,i)=>this.line(p,pts[(i+1)%pts.length],st))},
+    rect(x,y,w,h){this.poly([[x,y],[x+w,y],[x+w,y+h],[x,y+h]])},
+    circle(c,r,st='main'){items.push({t:'circle',c,r,st})},
+    arc(c,r,a0,a1){items.push({t:'arc',c,r,a0,a1})},
+    wedge(c,r,a0,a1){items.push({t:'wedge',c,r,a0,a1})},
+    pt(p){items.push({t:'pt',p})},
+    dot(p){items.push({t:'dot',p})},
+    text(p,s,st='label'){items.push({t:'text',p,s,st})}
+  }
+}
+function centroid(pts){return mul(pts.reduce((s,p)=>add(s,p),[0,0]),1/pts.length)}
+function labelPts(f,pts,names,d=4.5){const c=centroid(pts);pts.forEach((p,i)=>f.text(add(p,mul(nrm(sub(p,c)),d)),names[i]))}
+function sideLabel(f,p,q,name){const m=mul(add(p,q),.5),d=nrm(sub(q,p));f.text(add(m,mul([d[1],-d[0]],4.2)),name,'side')}
+function angleArc(f,V,Vn,Vp,label,r=9){let a0=angOf(sub(Vn,V)),a1=angOf(sub(Vp,V));while(a1<a0)a1+=360;f.arc(V,r,a0,a1);f.text(add(V,polar(r+5.5,(a0+a1)/2)),label,'small')}
+function rightMark(f,V,Vn){const a0=angOf(sub(Vn,V));f.arc(V,7,a0,a0+90);f.dot(add(V,polar(3.3,a0+45)))}
+function bbox(items){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const u=p=>{x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])};
+  for(const it of items){if(it.t==='line'){u(it.p);u(it.q)}else if(it.t==='circle'){u([it.c[0]-it.r,it.c[1]-it.r]);u([it.c[0]+it.r,it.c[1]+it.r])}else if(it.p)u(it.p)}return{x0,y0,x1,y1,w:x1-x0,h:y1-y0}}
+
+/* ---------- Rubrik 1: Winkel (fünf Winkel auf dem Winkelblatt) ---------- */
+const ANG_NAMES=['α','β','γ','δ','ε'];
+const ANG_S=[[58.5,89.3],[151.5,89.3],[58.5,164],[151.5,164],[58.5,238.7]]; // Scheitelpunkte auf dem Blatt (mm, von links oben)
+const ANG_ADJ={spitz:'spitzer',stumpf:'stumpfer','überstumpf':'überstumpfer',recht:'rechter',gestreckt:'gestreckter'};
+function buildAngles(angles,drs){
+  const f=Fig(),L=32;
+  angles.forEach((w,i)=>{const dr=drs?drs[i]:0,Sp=[ANG_S[i][0]-22,-(ANG_S[i][1]-43)],a=w.a;
+    f.line(Sp,add(Sp,polar(L,dr)));f.line(Sp,add(Sp,polar(L,dr+a)));f.wedge(Sp,L,dr+a-1,dr+a+1);f.pt(Sp);
+    if(a===90)rightMark(f,Sp,add(Sp,polar(10,dr)));else f.arc(Sp,9,dr,dr+a);
+    f.text(add(Sp,polar(15,dr+a/2)),w.n+' = '+a+'°','small')});
+  return f.items;
+}
+function genWinkel(r){
+  const base=['spitz','stumpf','überstumpf',pick(r,['spitz','stumpf','überstumpf','spitz']),pick(r,['spitz','stumpf','überstumpf','recht','gestreckt'])];
+  for(let i=base.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[base[i],base[j]]=[base[j],base[i]]}
+  const angles=base.map((cls,i)=>({cls,n:ANG_NAMES[i],a:{spitz:ri(r,12,85),stumpf:ri(r,95,175),'überstumpf':ri(r,185,350),recht:90,gestreckt:180}[cls]}));
+  const tip=w=>w.a>180?'Ein überstumpfer Winkel ist größer als 180°. Rechne 360° − '+w.a+'° = '+(360-w.a)+'° und trage diesen Winkel im Uhrzeigersinn ab.':'Lege die Mitte des Geodreiecks genau auf den Scheitelpunkt und lies auf der Skala ab, die am ersten Schenkel mit 0° beginnt.';
+  return{head:'Winkel',sheet:'das Winkelblatt',paperFixed:true,angles,rebuild:drs=>buildAngles(angles,drs),
+    html:`<p>Zeichne auf dem Winkelblatt diese fünf Winkel: ${angles.map(w=>G(w.n+' = '+w.a+'°')).join(', ')}.</p><p>Jeder Winkel kommt in sein eigenes Feld, der Scheitelpunkt ist schon vorgegeben. Zeichne zuerst den ersten Schenkel vom Scheitelpunkt aus waagerecht nach rechts. Trage dann den Winkel gegen den Uhrzeigersinn ab. Wie lang die Schenkel sind, ist egal. Etwa 3 cm passen gut ins Feld.</p><p>Zeichne bei jedem Winkel den Winkelbogen ein. Schreibe im letzten Feld auf, ${S('welche Winkelart')} jeder Winkel ist.</p>`,
+    fig:buildAngles(angles),
+    checks:[...angles.map(w=>({t:`${w.n} = ${w.a}°: Der zweite Schenkel liegt im hellblauen Keil.`,tip:tip(w)})),
+      {t:'Jeder Winkel hat einen Winkelbogen.',tip:'Der Bogen zeigt, welcher Winkel gemeint ist. Bei einem überstumpfen Winkel geht er außen herum.'}],
+    answer:angles.map(w=>`${w.n} = ${w.a}° ist ein <b>${ANG_ADJ[w.cls]} Winkel</b>`).join('<br>')};
+}
+
+/* ---------- Rubrik 2: Dreiecke ---------- */
+const TRI_TYPES={1:'drei Seiten',2:'zwei Seiten und der Winkel dazwischen',3:'eine Seite und die zwei Winkel daran',4:'zwei Seiten und der Winkel gegenüber der längeren Seite'};
+function genDreieck(r,t){
+  const order=['a','b','c','α','β','γ'];
+  for(let i=0;i<2000;i++){
+    let c=ri(r,50,95),C,giv;
+    if(t===1){const a=ri(r,40,90),b=ri(r,40,90);if(a+b<c+15||a+c<b+15||b+c<a+15)continue;const x=(b*b-a*a+c*c)/(2*c);C=[x,Math.sqrt(b*b-x*x)];giv={a,b,c}}
+    else if(t===2){const b=ri(r,40,85),al=ri(r,30,125);C=polar(b,al);giv={b,c,'α':al}}
+    else if(t===3){const al=ri(r,30,85),be=ri(r,30,85);if(al+be>140||al+be<65)continue;const b=c*Math.sin(rad(be))/Math.sin(rad(180-al-be));C=polar(b,al);giv={c,'α':al,'β':be}}
+    else{c=ri(r,40,75);const a=ri(r,c+8,95),al=ri(r,30,110);const s=c*Math.cos(rad(al))+Math.sqrt(a*a-(c*Math.sin(rad(al)))**2);C=polar(s,al);giv={a,c,'α':al}}
+    const A=[0,0],B=[c,0];
+    const v={a:dist(B,C),b:dist(A,C),c,'α':angAt(A,B,C),'β':angAt(B,C,A),'γ':angAt(C,A,B)};
+    if(C[1]<25||C[1]>105||C[0]<-25||C[0]>c+25||v.a>110||v.b>110||Math.min(v['α'],v['β'],v['γ'])<20)continue;
+    const f=Fig();f.poly([A,B,C]);[A,B,C].forEach(p=>f.pt(p));labelPts(f,[A,B,C],['A','B','C']);
+    sideLabel(f,B,C,'a');sideLabel(f,C,A,'b');sideLabel(f,A,B,'c');
+    if('α' in giv)angleArc(f,A,B,C,'α');if('β' in giv)angleArc(f,B,C,A,'β');
+    const fmt=k=>k+' = '+(k.length===1&&k<'α'?fcm(giv[k]):giv[k]+'°');
+    const gl=order.filter(k=>k in giv);
+    const miss=order.filter(k=>!(k in giv)),ms=miss.filter(k=>k<'α'),ma=miss.filter(k=>k>='α');
+    const parts=[];if(ms.length)parts.push((ms.length>1?'die Seiten ':'die Seite ')+und(ms));if(ma.length)parts.push((ma.length>1?'die Winkel ':'den Winkel ')+und(ma));
+    const checks=gl.map(k=>k<'α'?{t:`Seite ${k} = ${fcm(giv[k])} liegt im hellblauen Streifen.`,tip:'Lege das Lineal genau mit der 0 an der Ecke an.'}:{t:`Winkel ${k} = ${giv[k]}° stimmt.`,tip:'Lege die Mitte des Geodreiecks genau auf die Ecke und die Grundlinie auf die Seite c.'});
+    checks.push({t:'Die Ecke C liegt im hellblauen Kreis.',tip:(t===1||t===4)?'Stelle den Zirkel am Lineal genau ein. Der Schnittpunkt der Kreisbögen ist C.':'Verlängere die Schenkel lang genug. Ihr Schnittpunkt ist C.'});
+    checks.push({t:'Die Ecken sind gegen den Uhrzeigersinn mit A, B, C beschriftet.',tip:'A links unten, B rechts unten, C oben. Wenn du anders herum beschriftet hast, tippe auf „Spiegeln“ und vergleiche noch einmal.'});
+    const ans=miss.map(k=>k+' ≈ '+(k<'α'?fcm(v[k]):Math.round(v[k])+'°'));
+    return{head:'Dreieck',
+      html:`<p>Zeichne das Dreieck ABC mit ${und(gl.map(k=>G(fmt(k))))}.</p><p>Beginne mit der Seite c = AB waagerecht unten (A links, B rechts). Beschrifte die Ecken gegen den Uhrzeigersinn.</p><p>Miss danach ${S(und(parts))} und schreibe die Werte dazu.</p>`,
+      align:{pts:[A,B],names:['deine Ecke A','deine Ecke B']},fig:f.items,checks,
+      answer:'Zum Nachmessen: '+ans.join(', ')+'. Abweichungen von 1 bis 2 mm bzw. 1 bis 2° sind in Ordnung.'};
+  }
+}
+
+/* ---------- Rubrik 2: Vierecke ---------- */
+const VK={Q:'Quadrat',R:'Rechteck',P:'Parallelogramm',A:'Raute',T:'Trapez',D:'Drachenviereck'};
+function genViereck(r,k){
+  for(let i=0;i<2000;i++){
+    let A=[0,0],B,C,D,giv=[],name,extra='',side={};
+    if(k==='Q'){const a=ri(r,35,75);B=[a,0];C=[a,a];D=[0,a];giv=[['a',a]];name='ein Quadrat';side={AB:'a'}}
+    else if(k==='R'){const a=ri(r,50,100),b=ri(r,25,70);if(Math.abs(a-b)<10)continue;B=[a,0];C=[a,b];D=[0,b];giv=[['a',a],['b',b]];name='ein Rechteck';side={AB:'a',BC:'b'}}
+    else if(k==='P'){const a=ri(r,50,90),b=ri(r,30,60),al=ri(r,40,80);B=[a,0];D=polar(b,al);C=add(B,D);giv=[['a',a],['b',b],['α',al]];name='ein Parallelogramm';side={AB:'a',BC:'b'}}
+    else if(k==='A'){const a=ri(r,35,60),al=ri(r,40,80);B=[a,0];D=polar(a,al);C=add(B,D);giv=[['a',a],['α',al]];name='eine Raute';side={AB:'a'}}
+    else if(k==='T'){const a=ri(r,70,100),d=ri(r,30,55),al=ri(r,50,85),c=ri(r,30,a-20);B=[a,0];D=polar(d,al);C=[D[0]+c,D[1]];if(C[0]>a+25)continue;giv=[['a',a],['c',c],['d',d],['α',al]];name='ein Trapez';extra=' (AB ∥ CD)';side={AB:'a',CD:'c',DA:'d'}}
+    else{const a=ri(r,30,55),al=ri(r,60,110),h=a*Math.sin(rad(al/2)),b=ri(r,Math.ceil(h)+8,80);const t=a*Math.cos(rad(al/2))+Math.sqrt(b*b-h*h);B=[a,0];C=polar(t,al/2);D=polar(a,al);if(t>125)continue;giv=[['a',a],['b',b],['α',al]];name='ein Drachenviereck';extra=' (AB = AD = a und BC = CD = b)';side={AB:'a',BC:'b'}}
+    const P4=[A,B,C,D],bb=bbox(P4.map(p=>({p})));if(bb.h>110||bb.w>140)continue;
+    const f=Fig();f.poly(P4);P4.forEach(p=>f.pt(p));labelPts(f,P4,['A','B','C','D']);
+    const E={AB:[A,B],BC:[B,C],CD:[C,D],DA:[D,A]};for(const s in side)sideLabel(f,E[s][0],E[s][1],side[s]);
+    f.line(A,C,'help');
+    if(k==='Q'||k==='R')rightMark(f,A,B);else angleArc(f,A,B,D,'α');
+    const checks=giv.map(([n,v])=>n==='α'?{t:`Winkel α = ${v}° stimmt.`,tip:'Lege die Mitte des Geodreiecks genau auf A und die Grundlinie auf AB.'}:{t:`Seite ${n} = ${fcm(v)} liegt im hellblauen Streifen.`,tip:'Lege das Lineal genau mit der 0 an der Ecke an.'});
+    if(k==='Q'||k==='R')checks.push({t:'Alle Winkel sind rechte Winkel.',tip:'Nutze die Mittellinie des Geodreiecks für die rechten Winkel.'});
+    if(k==='T')checks.push({t:'AB und CD sind parallel.',tip:'Zeichne die Parallele mit den Hilfslinien des Geodreiecks.'});
+    if(k==='P'||k==='A')checks.push({t:'Gegenüberliegende Seiten sind parallel.',tip:'Zeichne die Parallelen mit den Hilfslinien des Geodreiecks.'});
+    if(k==='D')checks.push({t:'C liegt dort, wo sich die Kreisbögen um B und D schneiden.',tip:'Stelle den Zirkel auf b ein und zeichne Bögen um B und um D.'});
+    checks.push({t:'Die Ecken C und D liegen in den hellblauen Kreisen.',tip:'Kleine Fehler bei A und B wandern bis C und D weiter. Arbeite besonders genau beim Abtragen von Winkeln.'});
+    checks.push({t:'Die Ecken sind gegen den Uhrzeigersinn mit A, B, C, D beschriftet.',tip:'A links unten, B rechts unten, dann C und D gegen den Uhrzeigersinn.'});
+    const fmt=([n,v])=>n==='α'?`α = ${v}°`:`${n} = ${fcm(v)}`;
+    return{head:VK[k],
+      html:`<p>Zeichne ${name} ABCD${extra} mit ${und(giv.map(g=>G(fmt(g))))}.</p><p>Beginne mit der Seite a = AB waagerecht unten (A links, B rechts). Beschrifte die Ecken gegen den Uhrzeigersinn.</p><p>Miss danach die Länge der ${S('Diagonale e = AC')}.</p>`,
+      align:{pts:[A,B],names:['deine Ecke A','deine Ecke B']},fig:f.items,checks,
+      answer:`Zum Nachmessen: e = AC ≈ ${fcm(dist(A,C))}. Eine Abweichung von 1 bis 2 mm ist in Ordnung.`};
+  }
+}
+
+/* ---------- Rubrik 2: Kreis ---------- */
+function genKreis(r){
+  const v=r(),f=Fig(),M=[0,0];f.pt(M);f.text([-3.5,-4],'M');
+  const base={head:'Kreis',align:{pts:[M],names:['deinen Mittelpunkt M']},fig:f.items};
+  const ck=[{t:'Der Kreis liegt überall im hellblauen Streifen.',tip:'Stelle den Zirkel am Lineal genau ein, halte ihn oben am Griff und drehe ohne zu drücken.'},{t:'Der Mittelpunkt M ist eingezeichnet und beschriftet.',tip:'Markiere M mit einem kleinen Kreuz, bevor du den Zirkel einstichst.'}];
+  if(v<0.5){const rr=ri(r,20,60);f.circle(M,rr);f.line(M,polar(rr,30),'help');
+    return{...base,html:`<p>Zeichne einen Kreis um den Mittelpunkt M mit dem Radius ${G('r = '+fcm(rr))}. Zeichne einen Radius ein und beschrifte ihn mit r.</p><p>Gib ${S('den Durchmesser d')} an.</p>`,checks:ck,answer:`d = 2 · r = ${fcm(2*rr)}`}}
+  if(v<0.8){const rr=ri(r,20,60),d=2*rr;f.circle(M,rr);f.line(polar(rr,180),polar(rr,0),'help');
+    return{...base,html:`<p>Zeichne einen Kreis um den Mittelpunkt M mit dem Durchmesser ${G('d = '+fcm(d))}. Zeichne einen Durchmesser ein und beschrifte ihn mit d.</p><p>Gib ${S('den Radius r')} an. Den Radius brauchst du für den Zirkel.</p>`,checks:ck,answer:`r = d : 2 = ${fcm(rr)}`}}
+  const r1=ri(r,15,35),r2=r1+ri(r,10,28);f.circle(M,r1);f.circle(M,r2);
+  return{...base,html:`<p>Zeichne zwei Kreise um denselben Mittelpunkt M: einen mit ${G('r₁ = '+fcm(r1))} und einen mit ${G('r₂ = '+fcm(r2))}.</p><p>Wie breit ist ${S('der Ring')} zwischen den beiden Kreisen?</p>`,
+    checks:[{t:'Der kleine Kreis liegt im hellblauen Streifen.',tip:ck[0].tip},{t:'Der große Kreis liegt im hellblauen Streifen.',tip:ck[0].tip},ck[1]],answer:`Der Ring ist r₂ − r₁ = ${fcm(r2-r1)} breit.`};
+}
+
+/* ---------- Rubrik 3: Körper ---------- */
+function solid(V,F){
+  const ns=Object.keys(V),cen=[0,1,2].map(i=>ns.reduce((s,n)=>s+V[n][i],0)/ns.length);
+  const faces=F.map(s=>{let f=s.split('');const P=f.map(n=>V[n]);let nx=0,ny=0,nz=0;
+    for(let i=0;i<P.length;i++){const p=P[i],q=P[(i+1)%P.length];nx+=(p[1]-q[1])*(p[2]+q[2]);ny+=(p[2]-q[2])*(p[0]+q[0]);nz+=(p[0]-q[0])*(p[1]+q[1])}
+    const fc=[0,1,2].map(i=>P.reduce((s,p)=>s+p[i],0)/P.length);
+    if(nx*(fc[0]-cen[0])+ny*(fc[1]-cen[1])+nz*(fc[2]-cen[2])<0)f=f.reverse();return f});
+  const E=new Map();faces.forEach((f,fi)=>f.forEach((n,i)=>{const m=f[(i+1)%f.length],k=[n,m].sort().join('');if(!E.has(k))E.set(k,{a:n,b:m,f:[]});E.get(k).f.push(fi)}));
+  return{V,faces,edges:[...E.values()]};
+}
+const sArea=P=>P.reduce((s,p,i)=>{const q=P[(i+1)%P.length];return s+p[0]*q[1]-q[0]*p[1]},0)/2;
+function projSolid(sol,pr){const P={};for(const n in sol.V)P[n]=pr(sol.V[n]);const fv=sol.faces.map(f=>sArea(f.map(n=>P[n]))>1e-3);
+  return{P,edges:sol.edges.map(e=>({p:P[e.a],q:P[e.b],vis:e.f.some(i=>fv[i])}))}}
+const quader=(a,b,c)=>solid({A:[0,0,0],B:[a,0,0],C:[a,b,0],D:[0,b,0],E:[0,0,c],F:[a,0,c],G:[a,b,c],H:[0,b,c]},['ABCD','EFGH','ABFE','BCGF','CDHG','DAEH']);
+const pyramide=(a,h)=>solid({A:[0,0,0],B:[a,0,0],C:[a,a,0],D:[0,a,0],S:[a/2,a/2,h]},['ABCD','ABS','BCS','CDS','DAS']);
+const prisma=(t,l)=>solid({A:[0,0,0],B:[t.c,0,0],C:[t.C[0],0,t.C[1]],D:[0,l,0],E:[t.c,l,0],F:[t.C[0],l,t.C[1]]},['ABC','DEF','ABED','BCFE','CADF']);
+function triSpec(r,gr){ // gr: [min,max,step] für Grundseite
+  if(r()<0.55){const g=rstep(r,gr[0],gr[1],gr[2]),h=rstep(r,gr[3],gr[4],gr[2]);return{c:g,C:[g/2,h],txt:`ein gleichschenkliges Dreieck mit der Grundseite ${G('g = AB = '+fcK(g))} und der Höhe ${G('h<sub>g</sub> = '+fcK(h))} (C liegt genau über der Mitte von AB)`}}
+  const p=rstep(r,gr[0],gr[1],gr[2]),q=rstep(r,gr[3],gr[4],gr[2]);return{c:p,C:[0,q],txt:`ein rechtwinkliges Dreieck mit ${G('AB = '+fcK(p))} und ${G('AC = '+fcK(q))}, der rechte Winkel liegt bei A`};
+}
+const OBL=v=>[v[0]+0.5*v[1]*Math.SQRT1_2,v[2]+0.5*v[1]*Math.SQRT1_2];
+const BODY={W:'Würfel',Q:'Quader',D:'Prisma',H:'Pyramide',P:'Pyramide',R:'Pyramide mit Rechteck',C:'Zylinder'};
+let MASS=1;const fcK=x=>fcm(x*MASS);
+const pyrRect=(a,b,h)=>solid({A:[0,0,0],B:[a,0,0],C:[a,b,0],D:[0,b,0],S:[a/2,b/2,h]},['ABCD','ABS','BCS','CDS','DAS']);
+const MODE={S:'Schrägbild',Z:'Zweitafelprojektion',N:'Netz'};
+function genKoerper(r,mode,body,m2){
+  MASS=m2?2:1;if(mode!=='N'&&body==='H')body='P';if(body==='C')mode='N';
+  for(let i=0;i<2000;i++){
+    let sol,desc,labels,dims={},tri=null;
+    const step=mode==='N'?5:10;
+    if(body==='W'){const a=mode==='N'?rstep(r,25,40,5):rstep(r,30,60,10);dims={a,b:a,c:a};sol=quader(a,a,a);
+      desc=`eines Würfels mit der Kantenlänge ${G('a = '+fcK(a))}. Der Würfel ist ein besonderer Quader: Alle Kanten sind gleich lang.`}
+    else if(body==='Q'){let a,b,c;if(mode==='N'){a=rstep(r,25,45,5);b=rstep(r,15,35,5);c=rstep(r,20,45,5)}else if(mode==='Z'){a=rstep(r,40,80,10);b=rstep(r,20,50,10);c=rstep(r,30,60,10)}else{a=rstep(r,40,80,10);b=rstep(r,20,60,10);c=rstep(r,30,70,10)}
+      if(a===b&&b===c)continue;dims={a,b,c};sol=quader(a,b,c);
+      desc=`eines Quaders mit ${G('a = '+fcK(a))} (Breite), ${G('b = '+fcK(b))} (Tiefe) und ${G('c = '+fcK(c))} (Höhe).`}
+    else if(body==='P'){const a=mode==='N'?rstep(r,30,50,5):rstep(r,40,70,10);
+      if(mode==='N'){const s=rstep(r,Math.ceil(a*0.8/5)*5,75,5);const hs=Math.sqrt(s*s-a*a/4);dims={a,s,hs};sol=pyramide(a,Math.sqrt(hs*hs-a*a/4));
+        desc=`einer Pyramide mit quadratischer Grundfläche ABCD. Die Grundkante ist ${G('a = '+fcK(a))}, jede Seitenkante ist ${G('s = '+fcK(s))} lang.`}
+      else{const h=rstep(r,40,80,10);dims={a,h};sol=pyramide(a,h);
+        desc=`einer Pyramide mit quadratischer Grundfläche ABCD. Die Grundkante ist ${G('a = '+fcK(a))}, die Höhe ist ${G('h = '+fcK(h))}. Die Spitze S liegt genau über dem Schnittpunkt der Diagonalen der Grundfläche.`}}
+    else if(body==='H'){const a=rstep(r,25,45,5),hs=rstep(r,Math.ceil(a*0.7/5)*5+5,55,5);dims={a,hs};sol=pyramide(a,Math.sqrt(hs*hs-a*a/4));
+      desc=`einer Pyramide mit quadratischer Grundfläche ABCD. Die Grundkante ist ${G('a = '+fcK(a))}, die Höhe jeder Seitenfläche ist ${G('h<sub>s</sub> = '+fcK(hs))}.`}
+    else if(body==='R'){
+      if(mode==='N'){const a=rstep(r,30,50,5),b=rstep(r,20,40,5);if(a===b)continue;const h=rstep(r,25,45,5);const ha=Math.round(Math.sqrt(h*h+b*b/4)),hb=Math.round(Math.sqrt(h*h+a*a/4));dims={a,b,ha,hb};sol=pyrRect(a,b,h);
+        desc=`einer Pyramide mit rechteckiger Grundfläche ABCD. Die Grundkanten sind ${G('a = AB = '+fcK(a))} und ${G('b = BC = '+fcK(b))}. Die Seitenflächen an a haben die Höhe ${G('h<sub>a</sub> = '+fcK(ha))}, die an b die Höhe ${G('h<sub>b</sub> = '+fcK(hb))}.`}
+      else{const a=rstep(r,40,70,10),b=rstep(r,20,60,20),h=rstep(r,40,70,10);if(a===b)continue;dims={a,b,h};sol=pyrRect(a,b,h);
+        desc=`einer Pyramide mit rechteckiger Grundfläche ABCD. Die Grundkanten sind ${G('a = AB = '+fcK(a))} (vorne) und ${G('b = BC = '+fcK(b))} (nach hinten), die Höhe ist ${G('h = '+fcK(h))}. Die Spitze S liegt genau über dem Schnittpunkt der Diagonalen der Grundfläche.`}}
+    else if(body==='C'){const d=rstep(r,20,50,5),h=rstep(r,25,60,5),U=Math.round(Math.PI*d);if(U>170)continue;dims={d,h,U};sol={V:{A:[0,0,0],B:[U,0,0]},edges:[],faces:[]};
+      desc=`eines Zylinders mit dem Durchmesser ${G('d = '+fcK(d))} und der Höhe ${G('h = '+fcK(h))}.`}
+    else{tri=mode==='N'?triSpec(r,[30,50,5,20,35]):triSpec(r,[40,70,10,30,50]);const l=mode==='N'?rstep(r,25,50,5):mode==='Z'?rstep(r,20,50,10):rstep(r,40,80,10);dims={l};sol=prisma(tri,l);
+      desc=`eines Prismas mit dreieckiger Grundfläche ABC. Die Grundfläche ist ${tri.txt}. Das Prisma ist ${G('l = '+fcK(l))} lang.`}
+    const f=Fig();let html,align,checks,answer=null;
+    const art=(body==='P'||body==='H'||body==='R')?'die':'der'===''?'':(body==='C'?'der':'das');const pyr=body==='P'||body==='H'||body==='R';
+    if(mode==='S'){
+      const pr=projSolid(sol,OBL);pr.edges.filter(e=>!e.vis).forEach(e=>f.line(e.p,e.q,'hidden'));pr.edges.filter(e=>e.vis).forEach(e=>f.line(e.p,e.q,'main'));
+      const names=Object.keys(pr.P),pts=names.map(n=>pr.P[n]);labelPts(f,pts,names);
+      if(body==='P'||body==='R'){const P=pr.P;f.line(P.A,P.C,'help');f.line(P.B,P.D,'help');const M=OBL([dims.a/2,(dims.b||dims.a)/2,0]);f.line(M,P.S,'help');f.pt(P.S)}
+      const hid=pr.edges.filter(e=>!e.vis).length;
+      const lab=pyr?'Beschrifte die Grundfläche mit A, B, C, D und die Spitze mit S.':body==='D'?'Beschrifte vorne A, B, C und hinten D, E, F.':'Beschrifte unten A, B, C, D und oben E, F, G, H.';
+      html=`<p>Zeichne ein Schrägbild ${desc}</p>${body==='D'?'<p>Das Prisma liegt so, dass die Grundfläche ABC vorne steht und du sie in wahrer Größe siehst.</p>':''}<p>Zeichne die nach hinten laufenden Kanten im Winkel von ${G('45°')} und ${G('halb so lang')} wie in Wirklichkeit. Verdeckte Kanten zeichnest du gestrichelt.</p><p>Beginne mit der vorderen unteren Kante AB waagerecht (A links, B rechts). ${lab}</p><p>Wie viele ${S('Kanten sind verdeckt')}?</p>`;
+      align={pts:[[0,0],[sol.V.B[0],0]],names:['deine Ecke A','deine Ecke B']};
+      checks=[{t:'Die Vorderkante AB hat die richtige Länge.',tip:'Lege das Lineal mit der 0 genau auf A.'},
+        {t:'Die nach hinten laufenden Kanten liegen im 45°-Winkel und sind halb so lang.',tip:'Rechne die echte Tiefe durch 2. Zeichne mit dem Geodreieck den 45°-Winkel.'},
+        pyr?{t:'Die Spitze S liegt im hellblauen Kreis.',tip:'Zeichne die Diagonalen der Grundfläche dünn ein. Vom Schnittpunkt aus geht die Höhe senkrecht nach oben.'}:{t:'Die senkrechten Kanten sind gleich hoch und senkrecht.',tip:'Nutze die Mittellinie des Geodreiecks für die Senkrechten.'},
+        {t:'Verdeckte Kanten sind gestrichelt.',tip:'Überlege: Welche Kanten liegen hinten und werden von Flächen verdeckt?'},
+        {t:'Alle Ecken sind beschriftet.',tip:'Gehe unten gegen den Uhrzeigersinn: A, B, C, D.'}];
+      answer=`Es sind <b>${hid} Kanten</b> verdeckt.`;
+    }else if(mode==='Z'){
+      const depth=Math.max(...Object.values(sol.V).map(v=>v[1])),gap=10;
+      const fr=projSolid(sol,v=>[v[0],v[2]]),tp=projSolid(sol,v=>[v[0],v[1]-depth-gap]);
+      [fr,tp].forEach(pr=>{pr.edges.filter(e=>!e.vis).forEach(e=>f.line(e.p,e.q,'hidden'));pr.edges.filter(e=>e.vis).forEach(e=>f.line(e.p,e.q,'main'))});
+      const xs=[...new Set(Object.values(sol.V).map(v=>Math.round(v[0]*10)/10))];
+      const xmax=Math.max(...xs),zmax=Math.max(...Object.values(sol.V).map(v=>v[2]));
+      xs.forEach(x=>{const ys=Object.values(tp.P).filter(p=>Math.abs(p[0]-x)<0.05).map(p=>p[1]);f.line([x,0],[x,Math.max(...ys)],'help')});
+      f.line([-18,0],[xmax+18,0],'axis');f.text([xmax+22,2.5],'x₁₂','small');
+      f.text([xmax+16,zmax/2],'Aufriss','face');f.text([xmax+18,-gap-depth/2],'Grundriss','face');
+      html=`<p>Zeichne die Zweitafelprojektion (Aufriss und Grundriss) ${desc}</p>${body==='D'?'<p>Das Prisma liegt so, dass die Grundfläche ABC nach vorn zeigt.</p>':''}<p>Zeichne zuerst die Rissachse als waagerechte Linie. Der Körper steht auf der Grundrissebene, sein Aufriss beginnt also direkt auf der Rissachse. Er ist ${G('1 cm')} von der Aufrissebene entfernt, sein Grundriss beginnt also 1 cm unter der Rissachse.</p><p>Verbinde zusammengehörende Punkte mit dünnen Ordnungslinien. Verdeckte Kanten zeichnest du gestrichelt.</p>`;
+      align={pts:[[0,0],[sol.V.B[0],0]],names:['die linke untere Ecke des Aufrisses (auf der Rissachse)','die rechte untere Ecke des Aufrisses']};
+      checks=[{t:'Der Aufriss hat die richtige Breite und Höhe.',tip:'Im Aufriss siehst du den Körper genau von vorn.'},
+        {t:'Der Grundriss hat die richtige Breite und Tiefe.',tip:'Im Grundriss siehst du den Körper genau von oben.'},
+        {t:'Der Grundriss beginnt 1 cm unter der Rissachse.',tip:'Der Abstand zur Aufrissebene erscheint im Grundriss als Abstand zur Rissachse.'},
+        {t:'Die Ordnungslinien sind senkrecht und passen zu den Ecken.',tip:'Zusammengehörende Punkte liegen genau senkrecht untereinander.'}];
+      if(pyr)checks.push({t:'Im Grundriss sind die Kanten zur Spitze als Diagonalen eingezeichnet.',tip:'Von oben siehst du die Spitze genau in der Mitte des Quadrats.'});
+      if(body==='D')checks.push({t:'Im Grundriss ist die obere Kante (der First) eingezeichnet.',tip:'Von oben siehst du die Kante CF als Linie über die ganze Länge.'});
+    }else{
+      if(body==='W'||body==='Q'){const{a,b,c}=dims;f.rect(0,-b,a,b);f.rect(0,0,a,c);f.rect(a,0,b,c);f.rect(a+b,0,a,c);f.rect(2*a+b,0,b,c);f.rect(0,c,a,b);
+        f.text([a/2,-b/2],'Grundfläche','face');f.text([a/2,c/2],'Vorderfläche','face');f.text([a/2,c+b/2],'Deckfläche','face');
+        html=`<p>Zeichne ein Netz ${desc}</p><p>So soll dein Netz aussehen: Die vier Seitenflächen liegen nebeneinander in einer Reihe. Ganz links ist die Vorderfläche (a breit, c hoch). Die Grundfläche hängt unten an der Vorderfläche, die Deckfläche oben.</p><p>Beschrifte die Kante zwischen Grundfläche und Vorderfläche mit A (links) und B (rechts).</p>`;
+        checks=[{t:'Alle Flächen haben die richtige Größe.',tip:'Jede Fläche kommt im Quader zweimal vor. Gegenüberliegende Flächen sind gleich groß.'},{t:'Die Flächen hängen an den richtigen Kanten.',tip:'Kanten, die beim Falten aufeinandertreffen, müssen gleich lang sein.'},{t:'Alle Ecken liegen auf der Folie.',tip:'Zeichne rechte Winkel mit der Mittellinie des Geodreiecks.'}];}
+      else if(body==='C'){const{d,h,U}=dims,rr=d/2,x0=U/2;f.rect(0,0,U,h);f.circle([x0,-rr],rr);f.circle([x0,h+rr],rr);f.pt([x0,-rr]);f.pt([x0,h+rr]);
+        f.text([U/2,h/2],'Mantel','face');
+        html=`<p>Zeichne ein Netz ${desc}</p><p>So soll dein Netz aussehen: In der Mitte liegt der Mantel als Rechteck. Seine Länge ist der Umfang ${G('u = π · d')}, gerundet auf mm. Unten und oben berührt je ein Kreis das Rechteck in der Mitte der langen Seite.</p><p>Beschrifte die untere lange Seite mit A (links) und B (rechts).</p><p>Wie lang ist ${S('der Mantel u')}?</p>`;
+        checks=[{t:'Das Rechteck ist u lang und h breit.',tip:'Rechne u = π · d mit dem Taschenrechner und runde auf mm.'},{t:'Die Kreise haben den richtigen Radius.',tip:'Der Radius ist d : 2. Stelle den Zirkel genau ein.'},{t:'Die Kreise berühren das Rechteck an gegenüberliegenden Seiten.',tip:'Liegen beide Kreise auf derselben Seite, fehlt beim Falten der Boden.'}];
+        answer=`u = π · ${fcK(d)} ≈ <b>${fcK(U)}</b>${MASS>1?' in Wirklichkeit, im Bild '+fcm(U):''}. Zylinder: <b>keine Ecken, 2 Kanten, 3 Flächen</b>.`;}
+      else if(body==='H'||body==='R'){const a=dims.a,b=dims.b||a,ha=dims.ha||dims.hs,hb=dims.hb||dims.hs;f.rect(0,0,a,b);const T=[[a/2,-ha],[a+hb,b/2],[a/2,b+ha],[-hb,b/2]];const E=[[[0,0],[a,0]],[[a,0],[a,b]],[[a,b],[0,b]],[[0,b],[0,0]]];E.forEach((e,i)=>{f.line(e[0],T[i]);f.line(e[1],T[i]);f.pt(T[i]);f.line([(e[0][0]+e[1][0])/2,(e[0][1]+e[1][1])/2],T[i],'help')});
+        f.text([a/2,b/2],'Grundfläche','face');
+        html=`<p>Zeichne ein Netz ${desc}</p><p>So soll dein Netz aussehen: In der Mitte liegt die Grundfläche ABCD (A links unten). An jeder Seite hängt ein Dreieck nach außen.</p><p>Tipp: Markiere die Mitte jeder Seite und trage dort die Höhe der Seitenfläche senkrecht nach außen ab. Verbinde den Endpunkt mit den beiden Ecken.</p>`;
+        checks=[{t:body==='R'?'Die Grundfläche ist ein Rechteck mit den richtigen Seitenlängen.':'Die Grundfläche ist ein Quadrat mit der richtigen Kantenlänge.',tip:'Rechte Winkel mit der Mittellinie des Geodreiecks zeichnen.'},{t:'Die Spitzen der Dreiecke liegen in den hellblauen Kreisen.',tip:'Die Höhe steht genau in der Seitenmitte senkrecht. Miss sie mit dem Lineal ab.'},{t:body==='R'?'Gegenüberliegende Dreiecke sind gleich groß.':'Alle vier Dreiecke sind gleich groß.',tip:'Die Dreiecke an gleich langen Seiten haben dieselbe Höhe.'}];}
+      else if(body==='P'){const{a,hs}=dims;f.rect(0,0,a,a);const T=[[a/2,-hs],[a+hs,a/2],[a/2,a+hs],[-hs,a/2]];const E=[[[0,0],[a,0]],[[a,0],[a,a]],[[a,a],[0,a]],[[0,a],[0,0]]];E.forEach((e,i)=>{f.line(e[0],T[i]);f.line(e[1],T[i]);f.pt(T[i])});
+        f.text([a/2,a/2],'Grundfläche','face');
+        html=`<p>Zeichne ein Netz ${desc}</p><p>So soll dein Netz aussehen: In der Mitte liegt die Grundfläche ABCD (A links unten). An jeder Seite hängt ein Dreieck nach außen.</p><p>Tipp: Die Spitzen der Dreiecke findest du mit dem Zirkel. Zeichne Kreisbögen mit dem Radius s um die beiden Ecken der Grundseite.</p>`;
+        checks=[{t:'Die Grundfläche ist ein Quadrat mit der richtigen Kantenlänge.',tip:'Rechte Winkel mit der Mittellinie des Geodreiecks zeichnen.'},{t:'Die Spitzen der Dreiecke liegen in den hellblauen Kreisen.',tip:'Stelle den Zirkel genau auf s ein. Wo sich die Bögen schneiden, liegt die Spitze.'},{t:'Alle vier Dreiecke sind gleich groß.',tip:'Bei dieser Pyramide sind alle Seitenkanten gleich lang.'}];}
+      else{const c=tri.c,C=tri.C,a2=dist([c,0],C),b2=len(C),l=dims.l;f.rect(0,0,c,l);f.rect(c,0,a2,l);f.rect(c+a2,0,b2,l);
+        const C1=[C[0],-C[1]],F1=[C[0],l+C[1]];f.poly([[0,0],[c,0],C1]);f.poly([[0,l],[c,l],F1]);f.pt(C1);f.pt(F1);
+        html=`<p>Zeichne ein Netz ${desc}</p><p>So soll dein Netz aussehen: Die drei rechteckigen Seitenflächen liegen nebeneinander in einer Reihe, ganz links das Rechteck an der Seite AB. Die beiden Dreiecke hängen unten und oben an diesem Rechteck.</p><p>Beschrifte unten am ersten Rechteck A (links) und B (rechts). Seiten, die nicht gegeben sind, misst du an deinem Dreieck ab.</p>`;
+        checks=[{t:'Das Dreieck unten hat die richtige Form.',tip:'Zeichne zuerst das Dreieck ABC genau.'},{t:'Die Rechtecke sind so breit wie die Dreiecksseiten und l lang.',tip:'Miss die Dreiecksseiten und übertrage sie mit dem Zirkel.'},{t:'Die Spitze des oberen Dreiecks liegt im hellblauen Kreis.',tip:'Das obere Dreieck ist genau so groß wie das untere, nur gespiegelt.'}];}
+      f.text([-3.5,-3.5],'A');f.text([sol.V.B[0]+3.5,-3.5],'B');
+      align={pts:[[0,0],[sol.V.B[0],0]],names:['deine Ecke A','deine Ecke B']};
+      if(body!=='C'){html+=`<p>Wie viele ${S('Ecken, Kanten und Flächen')} hat ${art} ${BODY[body]}?</p>`;
+      answer=`${BODY[body]}: <b>${Object.keys(sol.V).length} Ecken, ${sol.edges.length} Kanten, ${sol.faces.length} Flächen</b>.`;}
+    }
+    if(MASS>1){html=`<p class="mass"><b>Maßstab 1 : 2</b> – alle Längen in der Aufgabe sind echte Maße. Halbiere sie für deine Zeichnung.</p>`+html;checks.unshift({t:'Alle Längen sind halbiert (Maßstab 1 : 2).',tip:'Rechne jede gegebene Länge durch 2, bevor du zeichnest.'})}
+    const bb=bbox(f.items);if(bb.w>175||bb.h>205)continue;
+    return{head:MODE[mode]+' · '+BODY[body]+(MASS>1?' · 1 : 2':''),html,align,fig:f.items,checks,answer,sketch:mode==='N'};
+  }
+}
+
+/* ---------- Codes ---------- */
+function makeTask(code){
+  const m=/^([A-Z]{1,2}\d?)-(\d{4})$/.exec(code.trim().toUpperCase());if(!m)return null;
+  const pre=m[1],seed=+m[2];let h=0;for(const ch of pre)h=h*31+ch.charCodeAt(0);
+  const r=mulberry32(seed*7919+h*104729);let t=null,sel={};
+  if(pre==='W'){t=genWinkel(r);sel={rub:'winkel'}}
+  else if(/^D[1-4]$/.test(pre)){t=genDreieck(r,+pre[1]);sel={rub:'figur',fig:'D'}}
+  else if(/^V[QRPATD]$/.test(pre)){t=genViereck(r,pre[1]);sel={rub:'figur',fig:'V'}}
+  else if(pre==='K'){t=genKreis(r);sel={rub:'figur',fig:'K'}}
+  else if(/^[SZN][WQPDHRC]2?$/.test(pre)){t=genKoerper(r,pre[0],pre[1],pre[2]==='2');sel={rub:'koerper',kmode:pre[0],kbody:pre[1],kmass:pre[2]==='2'?'2':'1'}}
+  if(!t)return null;t.code=pre+'-'+m[2];t.sel=sel;return t;
+}
+
+/* ---------- Auswahl ---------- */
+const st={rub:'winkel',fig:'D',dtype:'mix',vtype:'mix',kmode:'S',kbody:'Q',kmass:'1'};
+try{Object.assign(st,JSON.parse(localStorage.getItem('zw-sel')||'{}'))}catch(e){}
+function saveSel(){try{localStorage.setItem('zw-sel',JSON.stringify(st))}catch(e){}}
+function seg(label,key,opts){return `<div class="seg"><span class="lbl">${label}</span>${opts.map(([v,t])=>`<button type="button" data-k="${key}" data-v="${v}" aria-pressed="${st[key]===v}">${t}</button>`).join('')}</div>`}
+function renderOpts(){
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.rub===st.rub));
+  let h='';
+  if(st.rub==='winkel')h=`<div class="seg"><span class="lbl">Aufgabe</span><span>Fünf Winkel auf dem Winkelblatt: spitz, stumpf, überstumpf und manchmal recht oder gestreckt.</span></div>`;
+  else if(st.rub==='figur'){h=seg('Figur','fig',[['D','Dreiecke'],['V','Vierecke'],['K','Kreis']]);
+    if(st.fig==='D')h+=seg('Gegeben','dtype',[['mix','gemischt'],...Object.entries(TRI_TYPES)]);
+    if(st.fig==='V')h+=seg('Viereck','vtype',[['mix','gemischt'],...Object.entries(VK)]);}
+  else{if(st.kbody==='C')st.kmode='N';if(st.kmode!=='N'&&st.kbody==='H')st.kbody='P';
+    const bl=st.kmode==='N'?[['W','Würfel'],['Q','Quader'],['D','Prisma'],['H','Pyramide'],['R','Pyramide mit Rechteck'],['P','Pyramide mit Zirkel ★★★'],['C','Zylinder']]:[['W','Würfel'],['Q','Quader'],['D','Prisma'],['P','Pyramide'],['R','Pyramide mit Rechteck']];
+    h=seg('Darstellung','kmode',st.kbody==='C'?[['N','Netz']]:Object.entries(MODE))+seg('Körper','kbody',bl)+seg('Maßstab','kmass',[['1','1 : 1'],['2','1 : 2 ★★']]);}
+  $('#opts').innerHTML=h;
+}
+$('#opts').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;st[b.dataset.k]=b.dataset.v;saveSel();renderOpts();newTask()});
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-rub]');if(!b)return;st.rub=b.dataset.rub;saveSel();renderOpts();newTask()});
+function randomCode(){
+  const r=Math.random;let pre;
+  if(st.rub==='winkel')pre='W';
+  else if(st.rub==='figur'){if(st.fig==='D')pre='D'+(st.dtype==='mix'?1+Math.floor(r()*4):st.dtype);else if(st.fig==='V')pre='V'+(st.vtype==='mix'?pick(r,Object.keys(VK)):st.vtype);else pre='K'}
+  else pre=st.kmode+st.kbody+(st.kmass==='2'?'2':'');
+  return pre+'-'+(1000+Math.floor(r()*9000));
+}
+let task=null;
+function newTask(){loadTask(makeTask(randomCode()))}
+function loadTask(t){
+  task=t;$('#taskHead').textContent='Aufgabe · '+t.head;$('#taskCode').textContent='Code '+t.code;$('#codeEcho').textContent=t.code;
+  $('#taskText').innerHTML=t.html;$('#sheetName').textContent=t.sheet||'ein leeres Blatt „Zeichenwerkstatt“';$('#sketch').innerHTML=t.sketch?sketchSVG(t.fig):'';
+  try{localStorage.setItem('zw-code',t.code)}catch(e){}
+  resetCheck();
+}
+$('#newTask').onclick=newTask;
+$('#codeForm').addEventListener('submit',e=>{e.preventDefault();const t=makeTask($('#codeIn').value);if(!t){$('#codeMsg').textContent='Diesen Code gibt es nicht. Beispiele: W-4821, NC-2715';return}
+  $('#codeMsg').textContent='';Object.assign(st,t.sel);saveSel();renderOpts();loadTask(t);$('#codeIn').value=''});
+function sketchSVG(items){const bb=bbox(items),pad=4,W=bb.w+2*pad,H=bb.h+2*pad;
+  const L=items.filter(i=>i.t==='line'&&i.st==='main').map(i=>`<line x1="${(i.p[0]-bb.x0+pad).toFixed(1)}" y1="${(bb.y1-i.p[1]+pad).toFixed(1)}" x2="${(i.q[0]-bb.x0+pad).toFixed(1)}" y2="${(bb.y1-i.q[1]+pad).toFixed(1)}"/>`).join('');
+  const Cc=items.filter(i=>i.t==='circle').map(i=>`<circle cx="${(i.c[0]-bb.x0+pad).toFixed(1)}" cy="${(bb.y1-i.c[1]+pad).toFixed(1)}" r="${i.r.toFixed(1)}"/>`).join('');
+  return `<div class="cap">Form des Netzes (nicht maßstabsgetreu):</div><svg viewBox="0 0 ${W.toFixed(1)} ${H.toFixed(1)}" width="${Math.min(260,W*2)}" role="img" aria-label="Skizze der Netzform"><g stroke="currentColor" stroke-width="0.8" fill="none" stroke-linecap="round">${L}${Cc}</g></svg>`}
+
+/* ---------- Foto-Kontrolle: Folie zum Drauflegen ---------- */
+const cv=$('#cv'),ctx=cv.getContext('2d');let dpr=1,img=null;
+const V={zoom:1,px:0,py:0};
+// F: Lage der Folie im Foto (x,y = Mitte in Bildpixeln, k = Bildpixel pro mm, rot in Grad)
+const ck={note:'',phase:'none',F:{x:0,y:0,k:1,rot:0},mirror:false,show:true,alpha:.8,answers:{}};
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function resize(){const r=cv.getBoundingClientRect();dpr=window.devicePixelRatio||1;cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);draw()}
+new ResizeObserver(resize).observe(cv);
+function cw(){return cv.width/dpr}function chh(){return cv.height/dpr}
+function fit(){if(!img)return;const z=Math.min(cw()/img.width,chh()/img.height)*0.96;V.zoom=z;V.px=(cw()-img.width*z)/2;V.py=(chh()-img.height*z)/2;draw()}
+const i2s=p=>[p[0]*V.zoom+V.px,p[1]*V.zoom+V.py], s2i=p=>[(p[0]-V.px)/V.zoom,(p[1]-V.py)/V.zoom];
+function zoomAt(f,c){const ip=s2i(c);V.zoom=Math.max(0.02,Math.min(40,V.zoom*f));V.px=c[0]-ip[0]*V.zoom;V.py=c[1]-ip[1]*V.zoom;draw()}
+const foilCenterScreen=()=>ck.phase==='none'?[cw()/2,chh()/2]:i2s([ck.F.x,ck.F.y]);
+$('#zIn').onclick=()=>{zoomAt(1.5,foilCenterScreen());const c=foilCenterScreen();V.px+=cw()/2-c[0];V.py+=chh()/2-c[1];draw()};
+$('#zOut').onclick=()=>zoomAt(1/1.5,foilCenterScreen());$('#zFit').onclick=fit;
+
+function figCenter(){const b=bbox(task.fig);return[(b.x0+b.x1)/2,(b.y0+b.y1)/2]}
+function mmToImg(p,c){const F=ck.F;let d=[p[0]-c[0],-(p[1]-c[1])];if(ck.mirror)d[0]=-d[0];d=rot(mul(d,F.k),F.rot);return[F.x+d[0],F.y+d[1]]}
+const TEXT={none:'Noch kein Foto. Fotografiere deine Zeichnung oder probiere das Beispielfoto aus.',
+  size:'Lege den blauen Maßstab genau auf den Maßstab deines Blattes (die zwei Quadrate auf die zwei Quadrate). Mit einem Finger schieben, mit zwei Fingern drehen und größer oder kleiner machen.',
+  fit:'Schiebe die Folie mit einem Finger auf deine Zeichnung und drehe sie mit zwei Fingern. Liegen deine Linien im hellblauen Bereich?'};
+function updateUI(){
+  $('#stepNum').textContent=ck.phase==='fit'?'2':'1';$('#stepNum').classList.toggle('done',ck.phase==='fit');
+  $('#stepText').textContent=ck.note||TEXT[ck.phase];
+  $('#lockBtn').hidden=ck.phase!=='size';$('#undoBtn').hidden=ck.phase!=='fit';
+  $('#tools').hidden=ck.phase==='none';$('#sizeGrp').hidden=ck.phase!=='size';$('#selfcheck').hidden=ck.phase!=='fit';$('#tolNote').hidden=ck.phase!=='fit';
+  $('#mirrorBtn').hidden=ck.phase!=='fit';
+  $('#mirrorBtn').setAttribute('aria-pressed',ck.mirror);$('#ovToggle').setAttribute('aria-pressed',ck.show);$('#ovToggle').textContent=ck.show?'an':'aus';
+  draw();
+}
+function resetCheck(){ck.answers={};ck.note='';if(task&&task.rebuild)task.fig=task.rebuild();ck.mirror=false;if(img)startSize();else{ck.phase='none'}renderSelfcheck();updateUI()}
+function startSize(){ // Startgröße schätzen: Blatt füllt etwa 90 % der Bildhöhe
+  const k=Math.min(img.height*0.9/297,img.width*0.9/210);const c=s2i([cw()/2,chh()/2]);
+  ck.F={x:c[0],y:c[1],k,rot:0};ck.phase='size';
+}
+function setImage(src){img=src;fit();resetCheck();runAuto();$('#checkBox').scrollIntoView({behavior:'smooth',block:'start'})}
+function loadFile(file){if(!file)return;const url=URL.createObjectURL(file);const im=new Image();im.onload=()=>{
+  const max=2400,s=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);
+  c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);setImage(c)};
+  im.onerror=()=>{$('#stepText').textContent='Das Bild ließ sich nicht öffnen. Versuche es mit einem Foto (JPG oder PNG).'};im.src=url}
+$('#camIn').onchange=e=>{loadFile(e.target.files[0]);e.target.value=''};
+$('#fileIn').onchange=e=>{loadFile(e.target.files[0]);e.target.value=''};
+$('#demoBtn').onclick=()=>setImage(makeSample(task));
+$('#lockBtn').onclick=()=>{ck.phase='fit';ck.note='';updateUI()};
+$('#autoBtn').onclick=()=>{ck.note='';runAuto()};
+$('#undoBtn').onclick=()=>{ck.phase='size';ck.note='';updateUI()};
+$('#mirrorBtn').onclick=()=>{ck.mirror=!ck.mirror;updateUI()};
+$('#ovToggle').onclick=()=>{ck.show=!ck.show;updateUI()};
+$('#ovAlpha').oninput=e=>{ck.alpha=e.target.value/100;draw()};
+document.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{const[x,y]=b.dataset.mv.split(',').map(Number),s=ck.F.k*0.5;ck.F.x+=x*s;ck.F.y+=y*s;draw()});
+document.querySelectorAll('[data-rot]').forEach(b=>b.onclick=()=>{ck.F.rot+=0.5*b.dataset.rot;draw()});
+document.querySelectorAll('[data-sz]').forEach(b=>b.onclick=()=>{ck.F.k*=1+0.005*b.dataset.sz;draw()});
+
+function sampleArc(c,r,a0,a1){const n=Math.max(8,Math.ceil(Math.abs(a1-a0)/3)),o=[];for(let i=0;i<=n;i++)o.push(add(c,polar(r,a0+(a1-a0)*i/n)));return o}
+function pathPts(c,M,pts){c.beginPath();pts.forEach((p,i)=>{const s=M(p);i?c.lineTo(s[0],s[1]):c.moveTo(s[0],s[1])})}
+function drawOverlay(c,M,k,alpha){
+  const sol=css('--sol')||'#1565C0';c.save();c.globalAlpha=alpha;c.lineCap='round';c.lineJoin='round';
+  const band='rgba(21,101,192,0.26)';
+  c.strokeStyle=band;c.fillStyle=band;c.lineWidth=2*k;
+  for(const it of task.fig){
+    if(it.t==='line'&&(it.st==='main'||it.st==='hidden')){pathPts(c,M,[it.p,it.q]);c.stroke()}
+    else if(it.t==='circle'){pathPts(c,M,sampleArc(it.c,it.r,0,360));c.stroke()}
+    else if(it.t==='wedge'){pathPts(c,M,[it.c,...sampleArc(it.c,it.r,it.a0,it.a1)]);c.closePath();c.fill()}
+    else if(it.t==='pt'){const s=M(it.p);c.beginPath();c.arc(s[0],s[1],1.3*k,0,7);c.fill()}
+  }
+  c.strokeStyle='#8a8f8a';c.lineWidth=Math.max(1,0.18*k);c.setLineDash([6,5]);
+  for(const it of task.fig)if(it.t==='line'&&it.st==='help'){pathPts(c,M,[it.p,it.q]);c.stroke()}
+  c.setLineDash([]);
+  c.strokeStyle=sol;c.fillStyle=sol;const lw=Math.max(1.4,0.3*k);
+  for(const it of task.fig){
+    c.lineWidth=lw;c.setLineDash([]);
+    if(it.t==='line'){if(it.st==='help')continue;if(it.st==='hidden')c.setLineDash([Math.max(5,2*k),Math.max(4,1.4*k)]);if(it.st==='axis')c.lineWidth=lw*1.3;pathPts(c,M,[it.p,it.q]);c.stroke()}
+    else if(it.t==='circle'){pathPts(c,M,sampleArc(it.c,it.r,0,360));c.stroke()}
+    else if(it.t==='arc'){c.lineWidth=lw*0.8;pathPts(c,M,sampleArc(it.c,it.r,it.a0,it.a1));c.stroke()}
+    else if(it.t==='dot'||it.t==='pt'){const s=M(it.p);c.beginPath();c.arc(s[0],s[1],it.t==='dot'?Math.max(1.5,0.5*k):Math.max(1.5,0.35*k),0,7);c.fill()}
+  }
+  c.setLineDash([]);
+  for(const it of task.fig)if(it.t==='text'){const s=M(it.p),fs=Math.max(11,Math.min(30,(it.st==='face'?3:it.st==='small'?3.6:4.2)*k));
+    c.font=(it.st==='face'?'':'bold ')+fs+'px Arial, sans-serif';c.textAlign='center';c.textBaseline='middle';
+    c.lineWidth=3;c.strokeStyle='rgba(255,255,255,.9)';c.strokeText(it.s,s[0],s[1]);c.fillStyle=it.st==='face'?'#5a6a7a':sol;c.fillText(it.s,s[0],s[1])}
+  c.restore();
+}
+function drawRulerFoil(c,M,k,alpha){ // 10-cm-Maßstab mit Kreuzen, wie auf dem Blatt (Mitte = Folienmitte)
+  const sol=css('--sol')||'#1565C0';c.save();c.globalAlpha=alpha;c.strokeStyle=sol;c.fillStyle=sol;c.lineWidth=Math.max(1.5,0.3*k);c.lineCap='round';
+  const L=(p,q)=>{pathPts(c,M,[p,q]);c.stroke()};
+  L([-50,5],[50,5]);for(let i=0;i<=100;i++){const h=i%10===0?4:i%5===0?2.6:1.6;L([-50+i,5],[-50+i,5+h])}
+  for(const x of [-50,50]){pathPts(c,M,[[x-3,-3],[x+3,-3],[x+3,3],[x-3,3],[x-3,-3]]);c.stroke()}
+  const fs=Math.max(12,Math.min(28,3.5*k));c.font='bold '+fs+'px Arial';c.textAlign='center';c.textBaseline='middle';
+  [['0',-50],['10 cm',50]].forEach(([s,x])=>{const p=M([x,-8]);c.lineWidth=3;c.strokeStyle='rgba(255,255,255,.9)';c.strokeText(s,p[0],p[1]);c.fillText(s,p[0],p[1])});
+  c.restore();
+}
+function draw(){
+  if(!cv.width)return;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,cw(),chh());
+  if(!img){ctx.fillStyle=css('--muted');ctx.font='16px Arial';ctx.textAlign='center';ctx.fillText('Hier erscheint das Foto deiner Zeichnung.',cw()/2,chh()/2);return}
+  ctx.imageSmoothingQuality='high';ctx.drawImage(img,V.px,V.py,img.width*V.zoom,img.height*V.zoom);
+  if(!ck.show)return;const k=ck.F.k*V.zoom;
+  if(ck.phase==='size'){const mir=ck.mirror;ck.mirror=false;drawRulerFoil(ctx,p=>i2s(mmToImg(p,[0,0])),k,ck.alpha);ck.mirror=mir}
+  if(ck.phase==='fit'){const c=figCenter();drawOverlay(ctx,p=>i2s(mmToImg(p,c)),k,ck.alpha)}
+}
+/* ---------- Automatisch anlegen: Marken am Maßstab finden, Folie auf die Zeichnung schieben ---------- */
+const MK={side:6,dist:100}; // schwarzes Quadrat bei 0, Quadrat-Rahmen bei 10 cm, je 6 mm
+function analyze(src){
+  const s=Math.min(1,1200/Math.max(src.width,src.height)),w=Math.max(1,Math.round(src.width*s)),h=Math.max(1,Math.round(src.height*s));
+  const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(src,0,0,w,h);
+  const d=g.getImageData(0,0,w,h).data,lum=new Float32Array(w*h);for(let i=0;i<w*h;i++)lum[i]=0.299*d[4*i]+0.587*d[4*i+1]+0.114*d[4*i+2];
+  const I=new Float64Array((w+1)*(h+1));for(let y=0;y<h;y++){let row=0;for(let x=0;x<w;x++){row+=lum[y*w+x];I[(y+1)*(w+1)+x+1]=I[y*(w+1)+x+1]+row}}
+  const R=Math.max(12,Math.round(Math.max(w,h)/30)),mean=new Float32Array(w*h);
+  for(let y=0;y<h;y++){const y0=Math.max(0,y-R),y1=Math.min(h,y+R+1);for(let x=0;x<w;x++){const x0=Math.max(0,x-R),x1=Math.min(w,x+R+1);
+    mean[y*w+x]=(I[y1*(w+1)+x1]-I[y0*(w+1)+x1]-I[y1*(w+1)+x0]+I[y0*(w+1)+x0])/((x1-x0)*(y1-y0))}}
+  return{s,w,h,lum,mean};
+}
+function findMarkers(A){
+  const{w,h,lum,mean}=A,dark=new Uint8Array(w*h);for(let i=0;i<w*h;i++)dark[i]=(lum[i]<0.55*mean[i]||lum[i]<60)?1:0;
+  const lab=new Int32Array(w*h),cands=[],stack=[];let id=0;
+  for(let i=0;i<w*h;i++){if(!dark[i]||lab[i])continue;id++;let n=0,sx=0,sy=0,x0=w,x1=0,y0=h,y1=0;stack.push(i);lab[i]=id;
+    while(stack.length){const j=stack.pop(),x=j%w,y=(j-x)/w;n++;sx+=x;sy+=y;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
+      for(const k of [j-1,j+1,j-w,j+w]){if(k<0||k>=w*h||lab[k]||!dark[k])continue;if((k===j-1&&x===0)||(k===j+1&&x===w-1))continue;lab[k]=id;stack.push(k)}}
+    const bw=x1-x0+1,bh=y1-y0+1;if(bw<6||bh<6||bw>160||bh>160||bw/bh>1.5||bh/bw>1.5)continue;
+    const fill=n/(bw*bh),cx=sx/n,cy=sy/n,mid=dark[Math.round(cy)*w+Math.round(cx)];
+    if(fill>0.8&&mid)cands.push({t:'solid',cx,cy,side:Math.sqrt(n)});
+    else if(fill>0.4&&fill<0.8&&!mid)cands.push({t:'ring',cx,cy,side:Math.sqrt(n/0.64)});
+  }
+  let best=null;
+  for(const a of cands)if(a.t==='solid')for(const b of cands)if(b.t==='ring'){
+    const r=a.side/b.side;if(r<0.7||r>1.43)continue;const q=Math.hypot(b.cx-a.cx,b.cy-a.cy)/((a.side+b.side)/2)/(MK.dist/MK.side);
+    if(q<0.8||q>1.25)continue;const sc=Math.abs(q-1)+Math.abs(Math.log(r));if(!best||sc<best.sc)best={sc,a,b}}
+  if(!best)return null;return{r0:[best.a.cx/A.s,best.a.cy/A.s],r10:[best.b.cx/A.s,best.b.cy/A.s]};
+}
+function autoFit(A,r0,r10){
+  const kI=dist(r0,r10)/100,th=angOf(sub(r10,r0)),kA=kI*A.s,o=mul(r0,A.s);
+  const C=0.5,X0=-6,Y0=13,NX=Math.round(180/ (C)),NY=Math.round(216/C); // Zeichenfläche relativ zur Marke bei 0 (mm, y nach unten)
+  const toA=(x,y)=>add(o,rot([x*kA,y*kA],th));
+  const G=new Float32Array(NX*NY);
+  for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const p=toA(X0+i*C,Y0+j*C);const px=Math.round(p[0]),py=Math.round(p[1]);let m=0;
+    for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const x=px+dx,y=py+dy;if(x<0||y<0||x>=A.w||y>=A.h)continue;const k=y*A.w+x,v=(A.mean[k]-A.lum[k])/Math.max(1,A.mean[k]);if(v>m)m=v}
+    G[j*NX+i]=m>0.06?Math.min(1,m*4):0}
+  const B=new Float32Array(NX*NY);for(let j=2;j<NY-2;j++)for(let i=2;i<NX-2;i++){let s=0;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)s+=G[(j+dy)*NX+i+dx];B[j*NX+i]=0.5*G[j*NX+i]+0.5*s/25}
+  if(task.paperFixed){ // Winkelblatt: Scheitelpunkte sind vorgedruckt, nur die Richtung des ersten Schenkels wird angepasst
+    const drs=task.angles.map((w,i)=>{const ci=(ANG_S[i][0]-22-X0)/C,cj=(ANG_S[i][1]-43-Y0)/C;let best={s:-1,r:0};
+      for(let r=-8;r<=8;r+=0.25){const cs=Math.cos(rad(r)),sn=Math.sin(rad(r));let s=0,n=0;for(let d=4;d<=30;d+=0.5){const i2=Math.round(ci+d*cs/C),j2=Math.round(cj-d*sn/C);n++;if(i2>=0&&j2>=0&&i2<NX&&j2<NY)s+=B[j2*NX+i2]}s/=n;if(s>best.s)best={s,r}}
+      return best.s>0.12?best.r:0});
+    task.fig=task.rebuild(drs);const c=figCenter(),ctr=add(r0,rot([c[0]*kI,-c[1]*kI],th));
+    return{x:ctr[0],y:ctr[1],k:kI,rot:th,ok:true};
+  }
+  // Lösungspunkte (Folienkoordinaten, y nach unten, um die Folienmitte)
+  const c=figCenter(),P=[];const push=p=>P.push([p[0]-c[0],-(p[1]-c[1])]);
+  for(const it of task.fig){if(it.t==='line'&&it.st!=='help'){const n=Math.max(2,Math.ceil(dist(it.p,it.q)));for(let i=0;i<=n;i++)push(add(it.p,mul(sub(it.q,it.p),i/n)))}
+    else if(it.t==='circle'){const n=Math.ceil(2*Math.PI*it.r);for(let i=0;i<n;i++)push(add(it.c,polar(it.r,360*i/n)))}}
+  const score=(cx,cy,r)=>{const cs=Math.cos(rad(r)),sn=Math.sin(rad(r));let s=0;for(const p of P){const i=Math.round(cx+(p[0]*cs-p[1]*sn)/C),j=Math.round(cy+(p[0]*sn+p[1]*cs)/C);if(i>=0&&j>=0&&i<NX&&j<NY)s+=B[j*NX+i]}return s/P.length};
+  let best={s:-1};
+  for(let r=-10;r<=10;r+=1)for(let cy=0;cy<NY;cy+=4)for(let cx=0;cx<NX;cx+=4){const s=score(cx,cy,r);if(s>best.s)best={s,cx,cy,r}}
+  const b0={...best};for(let r=b0.r-1.5;r<=b0.r+1.5;r+=0.25)for(let cy=b0.cy-5;cy<=b0.cy+5;cy++)for(let cx=b0.cx-5;cx<=b0.cx+5;cx++){const s=score(cx,cy,r);if(s>best.s)best={s,cx,cy,r}}
+  const ctr=add(r0,rot([(X0+best.cx*C)*kI,(Y0+best.cy*C)*kI],th));
+  const fallback=add(r0,rot([83*kI,121*kI],th)); // Mitte der Zeichenfläche
+  return best.s>0.12?{x:ctr[0],y:ctr[1],k:kI,rot:th+best.r,ok:true}:{x:fallback[0],y:fallback[1],k:kI,rot:th,ok:false};
+}
+function runAuto(){
+  if(!img)return;$('#stepText').textContent='Die Folie wird angelegt …';
+  setTimeout(()=>{let A,M=null;try{A=analyze(img);M=findMarkers(A)}catch(e){}
+    if(!M){startSize();ck.note='Den Maßstab habe ich auf dem Foto nicht gefunden. Lege den blauen Maßstab bitte von Hand an. Tipp: Fotografiere das ganze Blatt gerade von oben, ohne Schatten.';updateUI();return}
+    const f=autoFit(A,M.r0,M.r10);ck.F={x:f.x,y:f.y,k:f.k,rot:f.rot};ck.phase='fit';
+    ck.note=f.ok?'Die Folie liegt automatisch auf deiner Zeichnung. Liegen deine Linien im hellblauen Bereich? Wenn die Folie verrutscht ist, schiebe oder drehe sie mit den Fingern.':'Die Größe stimmt schon. Schiebe die Folie jetzt mit einem Finger auf deine Zeichnung und drehe sie mit zwei Fingern.';
+    const s=i2s([f.x,f.y]);V.px+=cw()/2-s[0];V.py+=chh()/2-s[1];updateUI()},30);
+}
+/* Gesten: ein Finger schiebt die Folie, zwei Finger drehen (und in Schritt 1 auch vergrößern) */
+const ptrs=new Map();let gest=null;
+const pos=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+function startGesture(){const P=[...ptrs.values()].map(s2i);gest={P,F:{...ck.F}}}
+cv.addEventListener('pointerdown',e=>{if(!img||ck.phase==='none')return;cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,pos(e));startGesture()});
+cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId)||!gest)return;ptrs.set(e.pointerId,pos(e));
+  const Q=[...ptrs.values()].map(s2i),P=gest.P,F0=gest.F;
+  if(Q.length===1&&P.length===1){ck.F.x=F0.x+Q[0][0]-P[0][0];ck.F.y=F0.y+Q[0][1]-P[0][1]}
+  else if(Q.length>=2&&P.length>=2){const mp=mul(add(P[0],P[1]),.5),mq=mul(add(Q[0],Q[1]),.5);
+    const s=ck.phase==='size'?dist(Q[0],Q[1])/Math.max(1,dist(P[0],P[1])):1,da=angOf(sub(Q[1],Q[0]))-angOf(sub(P[1],P[0]));
+    const off=rot(mul(sub([F0.x,F0.y],mp),s),da);ck.F={x:mq[0]+off[0],y:mq[1]+off[1],k:F0.k*s,rot:F0.rot+da}}
+  draw()});
+function endPtr(e){if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);if(ptrs.size)startGesture();else gest=null}
+cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
+cv.addEventListener('wheel',e=>{if(!img)return;e.preventDefault();if(e.shiftKey&&ck.phase==='size'){ck.F.k*=e.deltaY<0?1.01:1/1.01;draw()}else if(e.altKey){ck.F.rot+=e.deltaY<0?0.5:-0.5;draw()}else zoomAt(e.deltaY<0?1.15:1/1.15,pos(e))},{passive:false});
+
+/* Selbstcheck */
+function renderSelfcheck(){
+  if(!task)return;const el=$('#selfcheck');
+  el.innerHTML=`<h3>Selbstcheck</h3>`+task.checks.map((c,i)=>{const a=ck.answers[i];return `<div class="ck"><p>${c.t}</p><div class="yn"><button type="button" class="y" data-i="${i}" data-a="1" aria-pressed="${a===1}">✓ passt</button><button type="button" class="n" data-i="${i}" data-a="0" aria-pressed="${a===0}">✗ passt nicht</button></div>${a===0?`<p class="tip">Tipp: ${c.tip}</p>`:''}</div>`}).join('')+verdict()+
+  (task.answer?`<details><summary>Lösung zum Nachmessen</summary><p>${task.answer}</p></details>`:'');
+}
+function verdict(){const n=task.checks.length,ans=Object.values(ck.answers);if(ans.length<n)return '';const bad=ans.filter(a=>a===0).length;
+  if(bad===0)return `<div class="verdict ok">Super, alles korrekt! Alles liegt im hellblauen Bereich, also weniger als 1 mm bzw. 1° daneben. Das ist in Ordnung. Deine Zeichnung ist fertig.</div>`;
+  if(bad<=2)return `<div class="verdict mid">Fast geschafft: Einzelne Stellen liegen mehr als 1 mm bzw. 1° daneben. Lies die Tipps und bessere die Stellen aus.</div>`;
+  return `<div class="verdict mid">Da stimmt noch einiges nicht. Lies die Tipps und zeichne die Aufgabe noch einmal auf ein neues Blatt.</div>`}
+$('#selfcheck').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;ck.answers[b.dataset.i]=+b.dataset.a;renderSelfcheck()});
+
+/* ---------- Beispielfoto (gleiches Layout wie das gedruckte Blatt) ---------- */
+const SHEET={r0:[22,43],r10:[122,43],area:[12,52,186,224]};
+function drawRuler(c){ // Papier-mm-Koordinaten
+  c.strokeStyle='#111';c.fillStyle='#111';c.lineWidth=0.25;
+  const y=38;c.beginPath();c.moveTo(22,y);c.lineTo(122,y);c.stroke();
+  for(let i=0;i<=100;i++){const h=i%10===0?4:i%5===0?2.6:1.6;c.beginPath();c.moveTo(22+i,y);c.lineTo(22+i,y-h);c.stroke()}
+  c.font='3px Arial';c.textAlign='center';for(let i=0;i<=10;i++)c.fillText(String(i),22+i*10,y-5);
+  c.fillStyle='#111';c.fillRect(19,40,6,6);c.fillRect(119,40,6,6);c.fillStyle='#fbfaf6';c.fillRect(120.2,41.2,3.6,3.6);c.fillStyle='#111';
+  c.textAlign='left';c.font='bold 3.4px Arial';c.fillText('Kontrollmaßstab 10 cm',128,40);c.font='2.8px Arial';c.fillText('Nicht bemalen und nicht abdecken. Die beiden',128,44);c.fillText('Quadrate braucht die Folie zum Anlegen.',128,47.3);
+}
+function drawAngleSheet(c){ // Felder, vorgedruckte Scheitelpunkte, Feld für die Winkelarten
+  c.save();c.strokeStyle='#999';c.lineWidth=0.3;c.beginPath();c.moveTo(105,52);c.lineTo(105,276);[126.67,201.33].forEach(y=>{c.moveTo(12,y);c.lineTo(198,y)});c.stroke();
+  c.strokeStyle='#111';c.fillStyle='#111';c.lineWidth=0.3;ANG_S.forEach((p,i)=>{c.beginPath();c.moveTo(p[0]-1.6,p[1]);c.lineTo(p[0]+1.6,p[1]);c.moveTo(p[0],p[1]-1.6);c.lineTo(p[0],p[1]+1.6);c.stroke();});
+  ANG_S.forEach((p,i)=>{const x=p[0]<100?16:109,y=p[1]-37.3+5.5;c.font='bold 4px Arial';c.textAlign='left';c.fillText('Winkel '+ANG_NAMES[i],x,y)});
+  c.font='bold 3.6px Arial';c.fillText('Winkelarten',109,207);c.font='3.4px Arial';ANG_NAMES.forEach((n,i)=>{const y=216+i*11.5;c.fillText(n+' ist ein',109,y);c.beginPath();c.moveTo(124,y+0.5);c.lineTo(194,y+0.5);c.stroke()});
+  c.restore();
+}
+function makeSample(t){
+  const s=6.2,pad=70,W=Math.round(210*s+2*pad),H=Math.round(297*s+2*pad);const cn=document.createElement('canvas');cn.width=W;cn.height=H;const c=cn.getContext('2d');
+  c.fillStyle='#8d8a84';c.fillRect(0,0,W,H);
+  const th=rad(-1.8);c.setTransform(s*Math.cos(th),s*Math.sin(th),-s*Math.sin(th),s*Math.cos(th),pad+20,pad+10);
+  c.fillStyle='#fbfaf6';c.fillRect(0,0,210,297);
+  c.fillStyle='#2E7D32';c.fillRect(12,12,186,14);c.fillStyle='#fff';c.font='bold 7px Arial';c.textBaseline='middle';c.fillText(t.paperFixed?'Zeichenwerkstatt · Winkel':'Zeichenwerkstatt',16,19.3);
+  c.font='4px Arial';c.fillText('Code:',140,19.5);c.font='5px "Comic Sans MS", "Chalkboard SE", cursive';c.fillText(t.code,152,19.5);c.textBaseline='alphabetic';
+  drawRuler(c);c.strokeStyle='#999';c.lineWidth=0.3;c.strokeRect(...SHEET.area);
+  // Zeichnung mit Bleistift, leicht ungenau
+  if(t.paperFixed)drawAngleSheet(c);
+  const bb=bbox(t.fig);let ox=SHEET.area[0]+SHEET.area[2]/2-(bb.x0+bb.x1)/2,oy=SHEET.area[1]+SHEET.area[3]/2+(bb.y0+bb.y1)/2;if(t.paperFixed){ox=22;oy=43}
+  const rr=mulberry32(4242),J=new Map(),errKey=(()=>{const L=t.fig.filter(i=>i.t==='line'&&i.st==='main');const p=L[L.length-1]?L[L.length-1].q:null;return p?Math.round(p[0])+','+Math.round(p[1]):''})();
+  const jit=p=>{const k=Math.round(p[0])+','+Math.round(p[1]);if(!J.has(k)){let j=[(rr()-.5)*1.1,(rr()-.5)*1.1];if(k===errKey)j=[2.6,1.8];J.set(k,j)}return J.get(k)};
+  const P=p=>{const j=jit(p);return[ox+p[0]+j[0],oy-p[1]-j[1]]};
+  c.strokeStyle='#4a4a4a';c.fillStyle='#3a3a3a';c.lineWidth=0.32;c.lineCap='round';
+  for(const it of t.fig){c.setLineDash([]);
+    if(it.t==='line'){if(it.st==='hidden')c.setLineDash([2,1.4]);if(it.st==='help'){c.lineWidth=0.15}else c.lineWidth=0.32;const a=P(it.p),b=P(it.q);c.beginPath();c.moveTo(...a);c.lineTo(...b);c.stroke()}
+    else if(it.t==='circle'){c.lineWidth=0.32;c.beginPath();c.arc(ox+it.c[0],oy-it.c[1],it.r+0.4,0,7);c.stroke()}
+    else if(it.t==='arc'){c.lineWidth=0.22;c.beginPath();sampleArc(it.c,it.r,it.a0,it.a1).forEach((p,i)=>{const q=[ox+p[0],oy-p[1]];i?c.lineTo(...q):c.moveTo(...q)});c.stroke()}
+    else if(it.t==='text'&&it.st!=='face'){c.font='4px "Comic Sans MS", "Chalkboard SE", cursive';c.textAlign='center';c.textBaseline='middle';c.fillText(it.s,ox+it.p[0],oy-it.p[1])}}
+  const T=c.getTransform();cn._paper=p=>[T.a*p[0]+T.c*p[1]+T.e,T.b*p[0]+T.d*p[1]+T.f];cn._fig=p=>cn._paper([ox+p[0],oy-p[1]]);
+  c.setTransform(1,0,0,1,0,0);c.textAlign='left';c.textBaseline='alphabetic';c.fillStyle='#fff';c.font='bold 22px Arial';c.fillText('Beispielfoto',pad,pad-24);
+  return cn;
+}
+
+/* ---------- Start ---------- */
+renderOpts();
+let startCode=null;try{startCode=localStorage.getItem('zw-code')}catch(e){}
+const st0=startCode&&makeTask(startCode);
+if(st0){Object.assign(st,st0.sel);renderOpts();loadTask(st0)}else newTask();
+window.__zw={makeTask,ck,get task(){return task},setImage,makeSample,SHEET,V,s2i,i2s,fit,updateUI};
