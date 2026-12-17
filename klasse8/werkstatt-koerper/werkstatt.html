@@ -424,6 +424,17 @@ function glasZ(x,top,R,H,lev,o={}){const ry=o.ry??R*.28,bot=top+H,L=Math.max(0,M
  return s}
 function kegK(x,bot,R,H,fill,o={}){const ry=o.ry??R*.28,c=x+R;return `<path d="M${x},${bot} L${c},${bot-H} L${x+2*R},${bot} A${R},${ry} 0 0 1 ${x},${bot}" fill="${fill}" stroke="#222" stroke-width="2"/><path d="M${x},${bot} A${R},${ry} 0 0 1 ${x+2*R},${bot}" fill="none" stroke="#777" stroke-dasharray="5 4"/>`}
 function kugK(cx,cy,r,o={}){return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${o.fill||"url(#kglG)"}" stroke="#222" stroke-width="2"/><path d="M${cx-r},${cy} A${r},${r*.26} 0 0 0 ${cx+r},${cy}" fill="none" stroke="#222" stroke-width="1.3"/><path d="M${cx-r},${cy} A${r},${r*.26} 0 0 1 ${cx+r},${cy}" fill="none" stroke="#777" stroke-dasharray="5 4"/>`}
+/* Überlauf-Animation: Körper sinkt in den randvollen Zylinder, Wasser fließt ins zweite Glas */
+let UEB_N=0;
+function ueberlauf(x0,top,R,H,ry,body,x1,A,ani){const id="ovc"+(++UEB_N),bot=top+H,L=A*H,c1=x1+R,d=ani?"":"none";let s="";
+ s+=glasZ(x0,top,R,H,1,{ry,vorn:ani?`<g><animateTransform attributeName="transform" type="translate" from="0 ${-(H+top+20)}" to="0 0" dur="1.3s" fill="freeze" calcMode="spline" keySplines=".3 0 .6 1" keyTimes="0;1"/>${body}</g>`:body});
+ const sx=x0+2*R,sy=top;
+ s+=`<path d="M${sx-6},${sy} C${sx+22},${sy-14} ${c1-10},${top-12} ${c1-R*.2},${top+H*.15}" fill="none" stroke="rgba(30,136,229,.75)" stroke-width="7" stroke-linecap="round" opacity="${ani?0:0}">${ani?`<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;.3;.38;.85;1" dur="3.2s" fill="freeze"/>`:""}</path>`;
+ if(ani)for(let k=0;k<3;k++)s+=`<circle r="4" fill="rgba(30,136,229,.8)" opacity="0"><animateMotion dur=".7s" begin="${1.1+k*.25}s" repeatCount="4" path="M${sx-6},${sy} C${sx+22},${sy-14} ${c1-10},${top-12} ${c1-R*.2},${top+H*.15}"/><animate attributeName="opacity" values="0;1;1;0" dur="2.6s" begin="1.1s" fill="freeze"/></circle>`;
+ s+=`<defs><clipPath id="${id}"><rect x="${x1-2}" width="${2*R+4}" y="${ani?bot+ry+2:bot-L-ry-2}" height="${ani?0:L+2*ry+4}">${ani?`<animate attributeName="y" from="${bot+ry+2}" to="${bot-L-ry-2}" begin="1.1s" dur="2s" fill="freeze"/><animate attributeName="height" from="0" to="${L+2*ry+4}" begin="1.1s" dur="2s" fill="freeze"/>`:""}</rect></clipPath></defs>`;
+ s+=`<g clip-path="url(#${id})"><path d="M${x1},${bot-L} L${x1},${bot} A${R},${ry} 0 0 0 ${x1+2*R},${bot} L${x1+2*R},${bot-L} Z" fill="rgba(30,136,229,.42)"/><ellipse cx="${c1}" cy="${bot-L}" rx="${R}" ry="${ry}" fill="rgba(144,202,249,.85)" stroke="#1565C0" stroke-width="1.5"/></g>`;
+ s+=glasZ(x1,top,R,H,0,{ry});
+ return s}
 /* Quader / Pyramide im Schrägbild mit gleicher Grundfläche */
 const AGF="rgba(255,152,0,.55)",AGS="#E65100",WAS="rgba(30,136,229,.45)";
 function quaderS(x0,yb,W,H,dx,dy,lev,hl){const A=[x0,yb],B=[x0+W,yb],C=[x0+W+dx,yb-dy],D=[x0+dx,yb-dy],up=(p,h)=>[p[0],p[1]-h],P=a=>a.join(",");let s="";
@@ -469,14 +480,13 @@ function k4e2(){const el=$("#k4e2");if(!el)return;const S=ST.k4e2??={r:3,h:4};co
 /* =====================================================
    WOCHE 5 · KUGEL
    ===================================================== */
-function k5e1(){const el=$("#k5e1");if(!el)return;const S=ST.k5e1??={k:null};const r=50,x0=60,top=40,H=2*r;
+function k5e1(){const el=$("#k5e1");if(!el)return;const S=ST.k5e1??={k:null};const r=50,x0=40,top=50,H=2*r;
  const anteil={kegel:1/3,halb:2/3*.5*3/3,kugel:2/3}[S.k]??0;const A={kegel:1/3,kugel:2/3,halb:1/3}[S.k]??0;
  const wasser=H*(1-A);
  const ry=r*.28,body=S.k==="kegel"?kegK(x0,top+H,r,H,FMo,{ry}):S.k==="kugel"?kugK(x0+r,top+r,r):"";
- const svg=`<svg viewBox="0 0 400 ${top+H+ry+40}" width="100%" style="max-width:400px">${KGD}${glasZ(x0,top,r,H,1,{ry,vorn:body})}
-  ${glasZ(250,top,r,H,A,{ry})}<text x="300" y="${top+H+ry+26}" text-anchor="middle" font-size="14">übergelaufen</text>
+ const svg=`<svg viewBox="0 0 400 ${top+H+ry+40}" width="100%" style="max-width:400px">${KGD}${S.k?ueberlauf(x0,top,r,H,ry,body,250,A,true):glasZ(x0,top,r,H,1,{ry})+glasZ(250,top,r,H,0,{ry})}<text x="300" y="${top+H+ry+26}" text-anchor="middle" font-size="14">übergelaufen</text>
   <text x="${x0+r}" y="${top+H+ry+26}" text-anchor="middle" font-size="14">Zylinder r = h : 2</text></svg>`;
- el.innerHTML=boxH("1) Archimedes und sein Grabstein",`<div class="zwei"><div>${svg}</div><div><p class="aufg">Der Zylinder ist randvoll mit Wasser. Lege einen Körper hinein. Wie viel Wasser läuft über?</p>
+ el.innerHTML=boxH("1) Archimedes und sein Grabstein",`${fx(`<b>Die Überlaufmethode von Archimedes</b> (um 250 v. Chr.): Ein Gefäß wird <b>randvoll</b> mit Wasser gefüllt. Dann taucht man den Körper ganz ein. Er verdrängt Wasser, das über den Rand läuft. Dieses Wasser fängt man auf und misst es. <b>Das übergelaufene Wasser hat genau das Volumen des Körpers.</b> So konnte Archimedes das Volumen von Körpern bestimmen, die man nicht ausrechnen kann – der Sage nach sogar das der Krone von König Hieron.`)}<div class="zwei"><div>${svg}</div><div><p class="aufg">Der Zylinder ist randvoll mit Wasser. Lege einen Körper hinein. Wie viel Wasser läuft über?</p>
   <div class="wahl"><button data-k="kegel" class="${S.k==="kegel"?"on":""}">Kegel</button><button data-k="kugel" class="${S.k==="kugel"?"on":""}">Kugel</button></div>
   ${S.k?`<div class="fb ok" style="font-size:1.1rem">${S.k==="kegel"?`Ein Drittel läuft über: V<sub>Kegel</sub> = ${DRITTEL} · V<sub>Zylinder</sub>`:`Zwei Drittel laufen über: V<sub>Kugel</sub> = ${fr_(2,3)} · V<sub>Zylinder</sub>`}</div>`:""}
   ${S.k==="kugel"?fx(`Der Zylinder hat V = π · r² · 2r = 2 · π · r³. Zwei Drittel davon: <b>V<sub>Kugel</sub> = ${VD} · π · r³</b>. Archimedes war so stolz darauf, dass Kugel und Zylinder auf seinen Grabstein kamen.`):fx("Probiere beide Körper aus. Kegel : Kugel : Zylinder = 1 : 2 : 3")}</div></div>`);
@@ -716,9 +726,10 @@ function k5bau(){schritt("k5bau","1) Kugel im Zylinder",st=>{
  "Archimedes hat herausgefunden: Eine Kugel füllt zwei Drittel des Zylinders, in den sie genau passt.")}
 function archSvg(S){const r=S.w.r||1,sc=Math.min(18,120/(2*r)),R=r*sc,ry=R*.28,x0=40,top=40+ry,H=2*R,x1=x0+2*R+70;let s=KGD;
  const kugel=kugK(x0+R,top+R,R)+`<line x1="${x0+R}" y1="${top+R}" x2="${x0+2*R}" y2="${top+R}" stroke="${BLAU}" stroke-width="3"/><text x="${x0+1.5*R}" y="${top+R+24}" text-anchor="middle" font-weight="bold" fill="${BLAU}" stroke="#fff" stroke-width="4" paint-order="stroke">r = ${d1(r)}</text>`;
- if(S.i===0)s+=kugel;else s+=glasZ(x0,top,R,H,S.i>=1?1:0,{ry,vorn:S.i>=3?kugel:""});
+ const ani=S.i===3&&S._ani!==S.nr+"-3";if(ani)S._ani=S.nr+"-3";
+ if(S.i===0)s+=kugel;else if(S.i>=3)s+=ueberlauf(x0,top,R,H,ry,kugel,x1,2/3,ani);else s+=glasZ(x0,top,R,H,1,{ry});
  if(S.i===1||S.i===2)s+=kugK(x1+R,top+R,R)+`<text x="${x1+R}" y="${top+2*R+ry+24}" text-anchor="middle" font-weight="bold" font-size="14">Kugel</text>`;
- if(S.i>=3)s+=glasZ(x1,top,R,H,2/3,{ry})+`<text x="${x1+R}" y="${top+H+ry+24}" text-anchor="middle" font-weight="bold" font-size="14">übergelaufen: ${fr_t(2,3)}</text>`;
+ if(S.i>=3)s+=`<text x="${x1+R}" y="${top+H+ry+24}" text-anchor="middle" font-weight="bold" font-size="14">übergelaufen: ${fr_t(2,3)}</text>`;
  if(S.i>=1)s+=`<text x="${x0+R}" y="${top+H+ry+24}" text-anchor="middle" font-weight="bold" font-size="14">${S.i>=3?`Kugel = ${fr_t(2,3)} des Zylinders`:`Zylinder: h = ${d1(2*r)}`}</text>`;
  return `<svg viewBox="0 0 ${Math.max(x1+2*R+30,300)} ${top+H+ry+40}" width="100%">${s}</svg>`}
 const fr_t=(a,b)=>`${a}/${b}`;
