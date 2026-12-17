@@ -163,7 +163,7 @@ select.ein{font-size:1.05rem;text-align:left}
 .cr{color:#C62828}
 footer{text-align:right;font-size:.85rem;color:#444;padding:10px 16px}
 @media print{header,.lhbar,.wochen,.reiter{display:none}}
-.frk{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.05;margin:0 2px;font-size:.9em}.frk>span:first-child{border-bottom:1.5px solid currentColor;padding:0 2px}
+.k5bild svg{height:110px;width:auto;max-width:100%}.frk{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.05;margin:0 2px;font-size:.9em}.frk>span:first-child{border-bottom:1.5px solid currentColor;padding:0 2px}
 </style>
 
 <style>/* Zurück-Knopf links oben (Dez. 2026) */header>a.lounge,header>a.zur{margin-left:0!important;margin-right:14px;order:-1;flex:none;white-space:nowrap}header>a.lounge~*,header>a.zur~*{margin-left:0}</style>
@@ -381,26 +381,6 @@ function k1e2(){const el=$("#k1e2");if(!el)return;const S=ST.k1e2??={n:5,E:"",K:
  $("#k2n").oninput=e=>{S.n=+e.target.value;S.E=S.K=S.F="";S.fb="";S.ok=false;k1e2();$("#k2n").focus()};
  const p=$("#k2p");if(p)p.onclick=()=>{S.E=$("#k2E").value;S.K=$("#k2K").value;S.F=$("#k2F").value;const f=[zahl(S.E)===S.n+1,zahl(S.K)===2*S.n,zahl(S.F)===S.n+1];
   if(f.every(Boolean)){S.ok=true;S.fb='<div class="fb ok">Richtig gezählt!</div>'}else S.fb=`<div class="fb tip">Noch nicht ganz: ${["Ecken","Kanten","Flächen"].filter((x,i)=>!f[i]).join(", ")}. Drehe die Pyramide und zähle die Punkte.</div>`;k1e2()}}
-/* W1 Üben */
-const KOERPERN=["Pyramide","Prisma","Zylinder","Kegel","Kugel"];
-function k1bild(name){const V={yaw:-.4+Math.random()*.6,pitch:.35+Math.random()*.25};const R=x=>zeichne3D(x,V,{...rahmen(x),konvex:true,W:240,H:190}).svg;
- if(name==="Pyramide")return R(kegelFl(rand(3,6),1.2,2,0));if(name==="Prisma")return R(kegelFl(rand(3,6),1.2,2,1));
- if(name==="Zylinder"){const f=kegelFl(40,1.1,2,1);f.forEach(x=>{if(x.typ==="m"){x.sk="rgba(194,65,12,.25)";x.sw=1}});return R(f)}
- if(name==="Kegel"){const f=kegelFl(40,1.2,2.2,0);f.forEach(x=>{if(x.typ==="m"){x.sk="rgba(194,65,12,.25)";x.sw=1}});return R(f)}
- if(name==="Kegelstumpf"){const f=kegelFl(40,1.2,1.6,.5);f.forEach(x=>{if(x.typ==="m"){x.sk="rgba(194,65,12,.25)";x.sw=1}});return R(f)}
- if(name==="Pyramidenstumpf")return R(kegelFl(4,1.2,1.6,.5));
- if(name==="Halbkugel")return kugZ(70,{halb:true});return kugZ(70)}
-function k1u1(){station("k1u1","1) Welcher Körper ist das?",st=>{
- if(st===1){const k=misch(KOERPERN)[0];return W("Wie heißt der Körper?",KOERPERN,k,`Das ist ${k==="Kugel"||k==="Pyramide"?"eine":"ein"} ${k}.`,k1bild(k))}
- if(st===2){const k=misch(["Pyramide","Kegel","Kegelstumpf","Pyramidenstumpf","Halbkugel","Zylinder"])[0];return W("Wie heißt der Körper?",["Pyramide","Kegel","Kegelstumpf","Pyramidenstumpf","Halbkugel","Zylinder"],k,k.includes("stumpf")?"Oben fehlt die Spitze – es ist ein Stumpf.":`Das ist ${k==="Halbkugel"||k==="Pyramide"?"eine":"ein"} ${k}.`,k1bild(k))}
- const n=rand(5,12),w=misch(["E","K","F"])[0];const v=w==="K"?2*n:n+1;return N(`Eine Pyramide hat ein ${n}-Eck als Grundfläche. Wie viele ${{E:"Ecken",K:"Kanten",F:"Flächen"}[w]} hat sie?`,v,"",`E = n + 1 = ${n+1}, K = 2 · n = ${2*n}, F = n + 1 = ${n+1}.`)},
- "Erkenne den Körper. ★★ Achtung: Auch Stümpfe sind dabei!")}
-function k1u2(){station("k1u2","2) Körper im Alltag",st=>{
- const L=st===1?[["Eine Konservendose","Zylinder"],["Ein Partyhut","Kegel"],["Ein Tennisball","Kugel"],["Ein Zeltdach aus vier Dreiecken","Pyramide"],["Eine Litfaßsäule","Zylinder"],["Eine Eiswaffel","Kegel"]]:
-  st===2?[["Ein Blumentopf","Kegelstumpf"],["Eine Kuppel","Halbkugel"],["Ein Eimer","Kegelstumpf"],["Ein Iglu","Halbkugel"],["Ein Bleistift ohne Spitze (sechskantig)","Prisma"],["Ein Lampenschirm","Kegelstumpf"]]:
-  [["Ein Leuchtturm mit spitzem Dach","Zylinder und Kegel"],["Ein Silo mit Kuppeldach","Zylinder und Halbkugel"],["Ein Haus mit Walmdach","Quader und Pyramide"],["Eine Rakete","Zylinder und Kegel"],["Eine Eistüte mit einer Kugel Eis","Kegel und Kugel"]];
- const [d,k]=misch(L)[0];const opts=st===3?["Zylinder und Kegel","Zylinder und Halbkugel","Quader und Pyramide","Kegel und Kugel"]:st===2?["Kegelstumpf","Halbkugel","Prisma","Kegel","Kugel"]:KOERPERN;
- return W(`${d} – welche Form hat das?`,opts,k,`${d}: ${k}.`)})}
 /* =====================================================
    WOCHE 2 · ZEICHENWERKSTATT
    ===================================================== */
@@ -431,13 +411,6 @@ function k3e2(){const el=$("#k3e2");if(!el)return;const S=ST.k3e2??={d:4,h:5,t:0
   <div class="regler">Durchmesser d: <input type="range" id="k3d" min="2" max="6" step=".5" value="${S.d}"><b>${d1(S.d)} cm</b> Höhe h: <input type="range" id="k3h" min="2" max="7" value="${S.h}"><b>${S.h} cm</b></div>
   ${S.t>0.98?`<div class="fb ok" style="font-size:1.1rem">Das Etikett ist ein Rechteck: A<sub>M</sub> = u · h = π · d · h = 2 · π · r · h ≈ ${d1(u*S.h)} cm²</div>${fx("Für die ganze Oberfläche kommen noch die zwei Kreise dazu: <b>A<sub>O</sub> = 2 · π · r² + 2 · π · r · h</b>")}`:fx("Schiebe den Regler „abrollen“ ganz nach rechts. Wie lang wird das Etikett?")}`);
  $("#k3t").oninput=e=>{S.t=+e.target.value;k3e2();$("#k3t").focus()};$("#k3d").oninput=e=>{S.d=+e.target.value;k3e2();$("#k3d").focus()};$("#k3h").oninput=e=>{S.h=+e.target.value;k3e2();$("#k3h").focus()}}
-function k3u1(){station("k3u1","1) Volumen und Oberfläche",st=>{const r=st===1?rand(2,6):rand(15,60)/10,h=st===1?rand(3,12):rand(25,150)/10;const ad=st>1&&Math.random()<.5;const g=ad?`d = ${d1(2*r)} cm`:`r = ${d1(r)} cm`;const vorr=ad?`r = ${d1(r)} cm. `:"";
- const sv=zylZ(55,90,{lr:ad?"d":"r",lh:"h"});
- if(st===3){const t=rand(0,1);const V=rand(3,8)*100;const rr=rand(3,6);const hh=V/(PI*rr*rr);
-  if(t===0)return N(`Ein Zylinder mit r = ${rr} cm soll ${V} ml fassen. Wie hoch muss er sein?`+RND,hh,"cm",`h = V : (π · r²) = ${V} cm³ : (π · (${rr} cm)²) ≈ ${d1(hh)} cm`,sv,"Stelle V = π · r² · h nach h um.");
-  const ra=rand(4,8),ri=ra-rand(1,2),L=rand(10,40);const Vh=PI*(ra*ra-ri*ri)*L;return N(`Ein Rohr ist ${L} cm lang, außen r = ${ra} cm, innen r = ${ri} cm. Wie viel Material steckt darin?`+RND,Vh,"cm³",`V = π · ((${ra} cm)² − (${ri} cm)²) · ${L} cm ≈ ${d1(Vh)} cm³`,"","Großer Zylinder minus kleiner Zylinder.")}
- if(Math.random()<.5){const V=PI*r*r*h;return N(`Zylinder mit ${g} und h = ${d1(h)} cm. Berechne das Volumen.`+RND,V,"cm³",`${vorr}V = π · r² · h = π · (${d1(r)} cm)² · ${d1(h)} cm ≈ ${d1(V)} cm³`,sv,"V = π · r² · h")}
- const A=2*PI*r*r+2*PI*r*h;return N(`Zylinder mit ${g} und h = ${d1(h)} cm. Berechne den Oberflächeninhalt.`+RND,A,"cm²",`${vorr}A<sub>O</sub> = 2 · π · (${d1(r)} cm)² + 2 · π · ${d1(r)} cm · ${d1(h)} cm ≈ ${d1(A)} cm²`,sv,"A<sub>O</sub> = 2 · π · r² + 2 · π · r · h")})}
 /* =====================================================
    WOCHE 4 · PYRAMIDE UND KEGEL
    ===================================================== */
@@ -466,13 +439,6 @@ function k4e2(){const el=$("#k4e2");if(!el)return;const S=ST.k4e2??={r:3,h:4};co
   <div class="fb tip" style="font-weight:normal;font-size:1.1rem">r, h und s bilden ein <b>rechtwinkliges Dreieck</b> (gelb). s ist die Hypotenuse:<br><b>s² = r² + h²</b> → s = √((${S.r} cm)² + (${S.h} cm)²) ≈ ${d1(s)} cm</div>
   ${fx("Bei der Pyramide ist es genauso: h, a : 2 und hₛ bilden ein rechtwinkliges Dreieck. Finde Werte, bei denen s eine ganze Zahl ist!")}</div></div>`);
  $("#k4r").oninput=e=>{S.r=+e.target.value;k4e2();$("#k4r").focus()};$("#k4h").oninput=e=>{S.h=+e.target.value;k4e2();$("#k4h").focus()}}
-function k4u1(){station("k4u1","1) Pyramide und Kegel berechnen",st=>{const t=rand(0,1);
- if(st===1){if(t===0){const a=rand(3,10),h=3*rand(1,4);return N(`Quadratische Pyramide: a = ${a} cm, h = ${h} cm. Berechne das Volumen.`,a*a*h/3,"cm³",`V = ${DRITTEL} · (${a} cm)² · ${h} cm = ${a*a*h/3} cm³`,pyrZ(100,110,{la:"a",lh:"h"}),`V = ${DRITTEL} · A<sub>G</sub> · h`)}
-  const r=rand(2,6),h=rand(3,12);const V=PI*r*r*h/3;return N(`Kegel: r = ${r} cm, h = ${h} cm. Berechne das Volumen.`+RND,V,"cm³",`V = ${DRITTEL} · π · (${r} cm)² · ${h} cm ≈ ${d1(V)} cm³`,kegZ(55,110,{lr:"r",lh:"h"}),`V = ${DRITTEL} · π · r² · h`)}
- if(st===2){const TR=[[3,4,5],[6,8,10],[5,12,13],[8,15,17],[9,12,15]];const [x,y,z]=misch(TR)[0];
-  if(t===0)return N(`Kegel: r = ${x} cm, h = ${y} cm. Berechne s.`,z,"cm",`s² = r² + h² = ${x*x} cm² + ${y*y} cm² = ${z*z} cm² → s = ${z} cm`,kegZ(55,110,{lr:"r",lh:"h",ls:"s"}),"s ist die Hypotenuse.");
-  const A=2*x*2*x+2*2*x*z;return N(`Quadratische Pyramide: a = ${2*x} cm, h = ${y} cm. Berechne erst hₛ, dann A<sub>O</sub>.`,A,"cm²",`hₛ = √((${y} cm)² + (${x} cm)²) = ${z} cm. A<sub>O</sub> = (${2*x} cm)² + 4 · ${HALB} · ${2*x} cm · ${z} cm = ${A} cm²`,pyrZ(100,110,{la:"a",lh:"h"}),"hₛ² = h² + (a : 2)²")}
- const r=rand(2,4),hz=rand(5,10),hk=rand(2,4);const V=PI*r*r*hz+PI*r*r*hk/3;return N(`Ein Turm: Zylinder (r = ${r} m, h = ${hz} m) mit Kegeldach (h = ${hk} m). Berechne das Volumen.`+RND,V,"m³",`V = π · (${r} m)² · ${hz} m + ${DRITTEL} · π · (${r} m)² · ${hk} m ≈ ${d1(V)} m³`,"","Zylinder plus Kegel.")})}
 /* =====================================================
    WOCHE 5 · KUGEL
    ===================================================== */
@@ -494,17 +460,249 @@ function k5e2(){const el=$("#k5e2");if(!el)return;const S=ST.k5e2??={r:2};const 
   <div class="fb tip" style="font-weight:normal;font-size:1.1rem">V = ${VD} · π · r³ ≈ <b>${d1(V)} cm³</b><br>A<sub>O</sub> = 4 · π · r² ≈ <b>${d1(A)} cm²</b></div>
   ${fx("Stelle r = 2 cm ein und merke dir V. Dann r = 4 cm: Der Radius ist doppelt so groß – aber das Volumen ist <b>8-mal</b> so groß! (2 · 2 · 2 = 8)")}</div></div>`);
  $("#k5r").oninput=e=>{S.r=+e.target.value;k5e2();$("#k5r").focus()}}
-function k5u1(){station("k5u1","1) Kugel berechnen",st=>{const r=st===1?rand(2,9):rand(15,100)/10;const ad=st>1&&Math.random()<.5;const g=ad?`d = ${d1(2*r)} cm`:`r = ${d1(r)} cm`;const vr=ad?`r = ${d1(r)} cm. `:"";
- if(st===3){const t=rand(0,1);const R=3*rand(1,3);if(t===0)return N(`Kugel mit r = ${R} cm: Gib V als Vielfaches von π an. Wie viel mal π?`,4/3*R**3,"",`V = ${VD} · π · (${R} cm)³ = ${4/3*R**3}π cm³`,kugZ(70,{lr:`r = ${R} cm`}),`${VD} · ${R**3} = ?`);
-  const rr=rand(2,4),h=rand(6,12);const V=PI*rr*rr*h/3+2/3*PI*rr**3;return N(`Eiswaffel (Kegel, r = ${rr} cm, h = ${h} cm) mit einer Halbkugel Eis obendrauf (r = ${rr} cm). Wie viel Eis ist das insgesamt?`+RND,V,"cm³",`Kegel ${d1(PI*rr*rr*h/3)} cm³ + Halbkugel ${d1(2/3*PI*rr**3)} cm³ ≈ ${d1(V)} cm³`,"","Kegel plus halbe Kugel.")}
- if(Math.random()<.5){const V=4/3*PI*r**3;return N(`Kugel mit ${g}. Berechne das Volumen (Tafelwerk).`+RND,V,"cm³",`${vr}V = ${VD} · π · (${d1(r)} cm)³ ≈ ${d1(V)} cm³`,kugZ(70,{lr:ad?"d":"r"}),"r hoch drei!")}
- const A=4*PI*r*r;return N(`Kugel mit ${g}. Berechne den Oberflächeninhalt (Tafelwerk).`+RND,A,"cm²",`${vr}A<sub>O</sub> = 4 · π · (${d1(r)} cm)² ≈ ${d1(A)} cm²`,kugZ(70,{lr:ad?"d":"r"}),"A<sub>O</sub> = 4 · π · r²")})}
-function k5u2(){station("k5u2","2) Welche Formel?",st=>{const L=[["Kerze","Zylinder","V = π · r² · h"],["Partyhut","Kegel",`V = ${DRITTEL} · π · r² · h`],["Murmel","Kugel",`V = ${VD} · π · r³`],["Zeltdach mit vier Dreiecken","Pyramide",`V = ${DRITTEL} · A<sub>G</sub> · h`],["Kuppel","Halbkugel",`V = ${HALB} · ${VD} · π · r³`],["Regentonne","Zylinder","V = π · r² · h"],["Eiswaffel","Kegel",`V = ${DRITTEL} · π · r² · h`]];
- const [d,k,f]=misch(L)[0];return W(`${d}: Mit welcher Formel berechnest du das Volumen?`,[...new Set(L.map(x=>x[2]))],f,`${d} = ${k}: ${f}`)})}
+/* =====================================================
+   ÜBEN: geführte Stationen mit Veranschaulichung
+   ===================================================== */
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const FX=x=>x==null?"?":d1(x);
+/* Schrittstation: Aufgabe mit Reglern, Knöpfen und Zahlenschritten; die Zeichnung wächst mit */
+function schritt(id,titel,gen,intro){const el=$("#"+id);if(!el)return;
+ const S=ST[id]??={st:stdStern(),nr:1,fertig:false,a:null};
+ const neu=()=>{S.a=gen(S.st);S.i=0;S.vers=0;S.fb="";S.w={};S.k=0;S.done=[];(S.a.steps||[]).forEach(s=>{if(s.art==="regler")s.regler.forEach(r=>S.w[r.key]=r.start)})};
+ if(!S.a)neu();const r=()=>schritt(id,titel,gen,intro);
+ if(S.fertig){el.innerHTML=boxH(titel,sterneHTML(S.st,id)+fertigBox());el.querySelector("[data-nochmal]").onclick=()=>{S.nr=1;S.fertig=false;neu();r()};sterneBinden(el,S,neu,r);return}
+ const a=S.a,stp=a.steps[S.i],ende=S.i>=a.steps.length;
+ let ui="";
+ if(!ende){
+  if(stp.art==="regler")ui=`<p class="aufg">${stp.q}</p>`+stp.regler.map(g=>`<div class="regler">${g.label}: <input type="range" data-key="${g.key}" min="${g.min}" max="${g.max}" step="${g.step}" value="${S.w[g.key]}"><b>${d1(S.w[g.key])} ${g.unit||""}</b></div>`).join("")+`<button class="knopf voll" id="${id}p">Prüfen</button>`;
+  else if(stp.art==="knopf")ui=`<p class="aufg">${stp.q}</p><button class="knopf voll" id="${id}b">${stp.label} (${S.k} von ${stp.n})</button>`;
+  else if(stp.art==="wahl")ui=`<p class="aufg">${stp.q}</p><div class="wahl">${stp.opts.map((o,i)=>`<button data-o="${i}">${o}</button>`).join("")}</div>`;
+  else ui=`<p class="aufg">${stp.q}</p><div class="regler"><span>${stp.label||""}</span> <input class="ein" id="${id}e" inputmode="decimal"> ${stp.unit||""}</div><button class="knopf voll" id="${id}p">Prüfen</button>`;
+ }
+ const liste=S.done.map(t=>`<div class="fb ok" style="font-weight:normal;margin-top:4px">✓ ${t}</div>`).join("");
+ el.innerHTML=boxH(titel,`${sterneHTML(S.st,id)}${intro?fx(intro):""}<p class="sthin">Beispiel ${S.nr} von ${ZAHL}</p><div class="zwei"><div class="d3" style="padding:6px">${a.svg(S)}</div><div>
+  <p class="aufg"><b>${a.text}</b></p>${liste}${ende?`<div class="fb ok">${a.schluss}</div><button class="knopf voll" id="${id}n">${S.nr>=ZAHL?"Fertig":"Nächstes Beispiel"}</button>`:ui}${S.fb}</div></div>`);
+ const weiter=t=>{S.done.push(t);S.i++;S.vers=0;S.k=0;S.fb="";r()};
+ const falsch=()=>{S.vers++;if(S.vers<2){S.fb=`<div class="fb tip">Noch nicht. ${stp.tip||""}</div>`;r()}else{S.fb="";S.w.__auto=1;if(stp.art==="regler")stp.regler.forEach(g=>S.w[g.key]=g.ziel);weiter(`<span style="color:#C62828">So geht es:</span> ${stp.ex}`)}};
+ if(!ende&&stp.art==="regler"){el.querySelectorAll("input[type=range]").forEach(inp=>inp.oninput=e=>{S.w[inp.dataset.key]=+inp.value;const k=inp.dataset.key;r();const n=el.querySelector(`input[data-key="${k}"]`);n&&n.focus()});
+  $("#"+id+"p").onclick=()=>stp.regler.every(g=>Math.abs(S.w[g.key]-g.ziel)<1e-6)?weiter(stp.ex):falsch()}
+ if(!ende&&stp.art==="knopf")$("#"+id+"b").onclick=()=>{S.k++;if(S.k>=stp.n)weiter(stp.ex);else r()};
+ if(!ende&&stp.art==="wahl")el.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>+b.dataset.o===stp.ans?weiter(stp.ex):(wackeln(b),falsch()));
+ if(!ende&&stp.art==="zahl"){const go=()=>{const z=zahl($("#"+id+"e").value);const tol=stp.tol??Math.max(.051,Math.abs(stp.num)*.004);isFinite(z)&&Math.abs(z-stp.num)<=tol?(S.w[stp.key||("s"+S.i)]=z,weiter(stp.ex)):falsch()};$("#"+id+"p").onclick=go;$("#"+id+"e").onkeydown=e=>{if(e.key==="Enter")go()}}
+ const nb=$("#"+id+"n");if(nb)nb.onclick=()=>{if(S.nr>=ZAHL)S.fertig=true;else{S.nr++;neu()}r()};
+ sterneBinden(el,S,neu,r)}
+const RG=(key,label,min,max,step,ziel,unit,start)=>({key,label,min,max,step,ziel,unit,start:start??min});
+const nr1=x=>Math.round(x*10)/10;
+/* ---------- Zeichnungen (maßstäblich) ---------- */
+function zylM(S,o){/* o: r,h (cm), sc, zeige */const sc=o.sc,R=o.r*sc,Hh=o.h*sc,ry=R*.3,cx=R+30,top=ry+30,bot=top+Hh;let s="";
+ const W=Math.max(2*R+170,o.netzW||0),H=bot+ry+40+(o.netzH||0);
+ s+=`<path d="M${cx-R},${top} L${cx-R},${bot} A${R},${ry} 0 0 0 ${cx+R},${bot} L${cx+R},${top}" fill="${o.mantel||FMo}" stroke="#222" stroke-width="2"/>`;
+ if(o.fuell)s+=`<path d="M${cx-R},${bot-Hh*o.fuell} L${cx-R},${bot} A${R},${ry} 0 0 0 ${cx+R},${bot} L${cx+R},${bot-Hh*o.fuell}" fill="rgba(30,136,229,.4)"/>`;
+ if(o.muenzen)for(let k=1;k<o.muenzen;k++){const y=bot-Hh*k/o.muenzen;s+=`<path d="M${cx-R},${y} A${R},${ry} 0 0 0 ${cx+R},${y}" fill="none" stroke="#a07b1a" stroke-width="1"/>`}
+ s+=`<path d="M${cx-R},${bot} A${R},${ry} 0 0 1 ${cx+R},${bot}" fill="none" stroke="#777" stroke-dasharray="5 4"/><ellipse cx="${cx}" cy="${top}" rx="${R}" ry="${ry}" fill="${o.deckel||FBo}" stroke="#222" stroke-width="2"/>`;
+ if(o.innen)s+=`<ellipse cx="${cx}" cy="${top}" rx="${o.innen*sc}" ry="${o.innen*sc*.3}" fill="#fff" stroke="#222" stroke-width="2"/>`;
+ s+=`<line x1="${cx}" y1="${top}" x2="${cx+R}" y2="${top}" stroke="${BLAU}" stroke-width="3"/><circle cx="${cx}" cy="${top}" r="3"/><text x="${cx+R/2}" y="${top-ry-8}" text-anchor="middle" font-weight="bold" fill="${BLAU}">r = ${FX(o.lr)} ${o.u||"cm"}</text>`;
+ s+=`<line x1="${cx+R+14}" y1="${top}" x2="${cx+R+14}" y2="${bot}" stroke="${GRUEN}" stroke-width="3"/><text x="${cx+R+20}" y="${(top+bot)/2+5}" font-weight="bold" fill="${GRUEN}">h = ${FX(o.lh)} ${o.u||"cm"}</text>`;
+ return {s,W,H,cx,top,bot,R,Hh}}
+/* =====================================================
+   WOCHE 1 · ÜBEN
+   ===================================================== */
+const PYR_N=n=>n===3?"dreiseitige":n===4?"vierseitige":n===5?"fünfseitige":n===6?"sechsseitige":n===7?"siebenseitige":n===8?"achtseitige":n+"-seitige";
+function k1bau(){const id="k1bau",el=$("#"+id);if(!el)return;const S=ST[id]??={st:stdStern(),nr:1,fertig:false,a:null,V:{yaw:-.5,pitch:.4}};
+ const neu=()=>{const st=S.st;let a;
+  if(st===1){const k=misch([["einen Kegel",{rund:1,s:0}],["einen Zylinder",{rund:1,s:100}],["eine fünfseitige Pyramide",{rund:0,n:5,s:0}],["ein dreiseitiges Prisma",{rund:0,n:3,s:100}],["eine vierseitige Pyramide",{rund:0,n:4,s:0}],["ein sechsseitiges Prisma",{rund:0,n:6,s:100}]])[0];a={text:`Baue ${k[0]}.`,z:k[1]}}
+  else if(st===2){const n=rand(4,8),py=Math.random()<.5;a=py?{text:`Baue einen Körper mit ${n+1} Ecken, ${2*n} Kanten und ${n+1} Flächen.`,z:{rund:0,n,s:0}}:{text:`Baue einen Körper mit ${2*n} Ecken, ${3*n} Kanten und ${n+2} Flächen.`,z:{rund:0,n,s:100}}}
+  else{const n=rand(5,8);a={text:`Baue eine Pyramide mit ${2*n} Kanten. Prüfe dann mit Euler: E + F − K = ?`,z:{rund:0,n,s:0},euler:true}}
+  S.a=a;S.w={rund:0,n:4,s:100};S.fb="";S.ok=false;S.eok=false;S.vers=0;S.eu=""};
+ if(!S.a)neu();const r=()=>k1bau();
+ if(S.fertig){el.innerHTML=boxH("1) Körper bauen",sterneHTML(S.st,id)+fertigBox());el.querySelector("[data-nochmal]").onclick=()=>{S.nr=1;S.fertig=false;neu();r()};sterneBinden(el,S,neu,r);return}
+ const w=S.w,n=w.rund?40:w.n;const E=w.rund?null:(w.s===0?w.n+1:2*w.n),K=w.rund?null:(w.s===0?2*w.n:3*w.n),F=w.rund?null:(w.s===0?w.n+1:w.n+2);
+ const male=()=>{const f=kegelFl(n,1.3,2.4,w.s/100);if(w.rund)f.forEach(x=>{if(x.typ==="m"){x.sk="rgba(194,65,12,.25)";x.sw=1}});
+  const pk=w.rund?[]:f.filter(x=>x.typ!=="m").flatMap(x=>x.p).filter((p,i,arr)=>arr.findIndex(q=>len(sub(q,p))<1e-6)===i).map(p=>({p}));
+  $("#k1bv").innerHTML=zeichne3D(f,S.V,{...rahmen(kegelFl(n,1.3,2.4,1)),konvex:true,punkte:pk}).svg};
+ el.innerHTML=boxH("1) Körper bauen",`${sterneHTML(S.st,id)}<p class="sthin">Beispiel ${S.nr} von ${ZAHL}</p><div class="zwei"><div><div id="k1bv" class="d3"></div>${drehHin}</div><div>
+  <p class="aufg"><b>${S.a.text}</b></p>
+  <div class="wahl"><button data-r="0" class="${w.rund?"":"on"}">Vieleck</button><button data-r="1" class="${w.rund?"on":""}">Kreis</button></div>
+  ${w.rund?"":`<div class="regler">Ecken der Grundfläche n: <input type="range" id="k1bn" min="3" max="10" value="${w.n}"><b>${w.n}</b></div>`}
+  <div class="regler">Deckfläche: <input type="range" id="k1bs" min="0" max="100" step="50" value="${w.s}"><b>${w.s===0?"Spitze":w.s===100?"gleich groß":"kleiner"}</b></div>
+  ${w.rund?"":`<div class="fb tip" style="font-weight:normal">Dein Körper: Ecken E = ${E} · Kanten K = ${K} · Flächen F = ${F}</div>`}
+  ${S.ok&&S.a.euler?`<div class="regler">E + F − K = <input class="ein kurz" id="k1be" value="${S.eu}"></div>`:""}
+  ${S.ok&&!(S.a.euler&&!S.eok)?`<button class="knopf voll" id="k1bw">${S.nr>=ZAHL?"Fertig":"Nächstes Beispiel"}</button>`:`<button class="knopf voll" id="k1bp">Prüfen</button>`}${S.fb}</div></div>`);
+ male();drehbar($("#k1bv"),S.V,male);
+ el.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{if(S.ok)return;w.rund=+b.dataset.r;r()});
+ const bn=$("#k1bn");if(bn)bn.oninput=e=>{if(S.ok)return;w.n=+e.target.value;r();$("#k1bn").focus()};
+ $("#k1bs").oninput=e=>{if(S.ok)return;w.s=+e.target.value;r();$("#k1bs").focus()};
+ const bp=$("#k1bp");if(bp)bp.onclick=()=>{const z=S.a.z;
+  if(S.ok&&S.a.euler){S.eu=$("#k1be").value;if(zahl(S.eu)===2){S.eok=true;S.fb=`<div class="fb ok">Genau: ${E} + ${F} − ${K} = 2. Das gilt für jede Pyramide und jedes Prisma (Satz von Euler).</div>`}else S.fb=`<div class="fb tip">Rechne ${E} + ${F} − ${K}.</div>`;r();return}
+  const ok=w.rund===z.rund&&(z.rund||w.n===z.n)&&w.s===z.s;
+  if(ok){S.ok=true;S.fb=`<div class="fb ok">Richtig gebaut! ${z.rund?(z.s===0?"Kreis + Spitze = Kegel.":"Zwei gleiche Kreise = Zylinder."):(z.s===0?`Eine ${PYR_N(z.n)} Pyramide: E = n + 1, K = 2 · n, F = n + 1.`:`Ein Prisma mit n = ${z.n}: E = 2 · n, K = 3 · n, F = n + 2.`)}</div>`}
+  else{S.vers++;const tip=w.s===50?"Ein Stumpf ist weder Säule noch Spitzkörper. Stelle die Deckfläche auf „Spitze“ oder „gleich groß“.":z.rund!==w.rund?(z.rund?"Gesucht ist ein runder Körper: Wähle „Kreis“.":"Gesucht ist ein Körper mit Ecken: Wähle „Vieleck“."):z.s!==w.s?(z.s===0?"Gesucht ist ein Spitzkörper: Die Deckfläche muss zur Spitze werden.":"Gesucht ist eine Säule: Die Deckfläche muss gleich groß sein."):`Vergleiche die Zahlen rechts mit der Aufgabe. Ändere n.`;S.fb=`<div class="fb tip">Noch nicht. ${tip}</div>`}
+  r()};
+ const bw=$("#k1bw");if(bw)bw.onclick=()=>{if(S.nr>=ZAHL)S.fertig=true;else{S.nr++;neu()}r()};
+ sterneBinden(el,S,neu,r)}
+/* Bauwerke zerlegen: Körperkarten auf Bauteile ziehen */
+const BAUW={leuchtturm:{name:"Leuchtturm",teile:[["Kegel",[40,10,120,70]],["Zylinder",[50,70,110,230]]],svg:`<polygon points="40,70 120,70 80,10" fill="#FDECEA" stroke="#000" stroke-width="2"/><rect x="50" y="70" width="60" height="160" fill="#fff" stroke="#000" stroke-width="2"/><rect x="50" y="110" width="60" height="18" fill="#E53935"/><rect x="50" y="170" width="60" height="18" fill="#E53935"/>`},
+ silo:{name:"Silo",teile:[["Halbkugel",[30,20,130,75]],["Zylinder",[30,75,130,230]]],svg:`<path d="M30,75 A50,50 0 0 1 130,75" fill="#CFD8DC" stroke="#000" stroke-width="2"/><rect x="30" y="75" width="100" height="155" fill="#ECEFF1" stroke="#000" stroke-width="2"/>`},
+ haus:{name:"Haus mit Walmdach",teile:[["Pyramide",[20,20,140,90]],["Quader",[25,90,135,230]]],svg:`<polygon points="20,90 140,90 80,20" fill="#FFCCBC" stroke="#000" stroke-width="2"/><rect x="25" y="90" width="110" height="140" fill="#FFF8E1" stroke="#000" stroke-width="2"/><rect x="65" y="170" width="30" height="60" fill="#8D6E63"/>`},
+ eis:{name:"Eistüte",teile:[["Halbkugel",[35,30,125,85]],["Kegel",[35,85,125,230]]],svg:`<path d="M35,85 A45,45 0 0 1 125,85" fill="#F8BBD0" stroke="#000" stroke-width="2"/><polygon points="35,85 125,85 80,230" fill="#E8C48A" stroke="#000" stroke-width="2"/>`},
+ rakete:{name:"Rakete",teile:[["Kegel",[50,10,110,70]],["Zylinder",[50,70,110,200]],["Prisma",[20,170,50,230]]],svg:`<polygon points="50,70 110,70 80,10" fill="#E53935" stroke="#000" stroke-width="2"/><rect x="50" y="70" width="60" height="130" fill="#ECEFF1" stroke="#000" stroke-width="2"/><polygon points="50,170 22,225 50,210" fill="#90A4AE" stroke="#000" stroke-width="2"/><polygon points="110,170 138,225 110,210" fill="#90A4AE" stroke="#000" stroke-width="2"/>`},
+ turm:{name:"Turm mit Pyramidendach",teile:[["Pyramide",[30,15,130,80]],["Prisma",[35,80,125,230]]],svg:`<polygon points="30,80 130,80 80,15" fill="#B0BEC5" stroke="#000" stroke-width="2"/><polygon points="35,80 125,80 125,230 35,230" fill="#FFE0B2" stroke="#000" stroke-width="2"/><line x1="80" y1="80" x2="80" y2="230" stroke="#000" stroke-width="1.5"/>`}};
+function k1zer(){const id="k1zer",el=$("#"+id);if(!el)return;const S=ST[id]??={st:stdStern(),nr:1,fertig:false,a:null};
+ const neu=()=>{const pool=S.st===1?["leuchtturm","silo","haus"]:S.st===2?["eis","silo","haus","turm"]:["rakete","turm","eis"];S.a=misch(pool)[0];S.got={};S.fb=""};
+ if(!S.a)neu();const r=()=>k1zer();
+ if(S.fertig){el.innerHTML=boxH("2) Bauwerke zerlegen",sterneHTML(S.st,id)+fertigBox());el.querySelector("[data-nochmal]").onclick=()=>{S.nr=1;S.fertig=false;neu();r()};sterneBinden(el,S,neu,r);return}
+ const B=BAUW[S.a],alle=B.teile.every(([k],i)=>S.got[i]);
+ const zonen=B.teile.map(([k,[x0,y0,x1,y1]],i)=>`<rect data-zone="${i}" x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}" fill="${S.got[i]?"rgba(46,125,50,.18)":"rgba(0,0,0,0)"}" stroke="${S.got[i]?GRUEN:"#90A4AE"}" stroke-width="2" stroke-dasharray="${S.got[i]?"":"6 4"}"/>${S.got[i]?`<text x="${x1+6}" y="${(y0+y1)/2+5}" font-weight="bold" fill="${GRUEN}">${k}</text>`:""}`).join("");
+ const karten=["Kegel","Zylinder","Pyramide","Prisma","Quader","Kugel","Halbkugel"];
+ el.innerHTML=boxH("2) Bauwerke zerlegen",`${sterneHTML(S.st,id)}<p class="sthin">Beispiel ${S.nr} von ${ZAHL}</p><div class="zwei"><div><svg viewBox="0 0 260 240" width="100%" style="max-width:320px" class="netzfeld">${B.svg}${zonen}</svg></div><div>
+  <p class="aufg"><b>${B.name}:</b> Ziehe die passenden Körper auf die gestrichelten Bauteile.</p><div class="chips">${karten.map(k=>`<span class="karte" data-k="${k}">${k}</span>`).join("")}</div>${S.fb}
+  ${alle?`<div class="fb ok">Zerlegt: ${B.teile.map(t=>t[0]).join(" + ")}.</div><button class="knopf voll" id="k1zn">${S.nr>=ZAHL?"Fertig":"Nächstes Beispiel"}</button>`:""}</div></div>`);
+ el.querySelectorAll(".karte").forEach(k=>ziehbar(k,z=>{if(z==null)return;const i=+z,soll=B.teile[i][0];
+  if(k.dataset.k===soll){S.got[i]=true;S.fb=""}else S.fb=`<div class="fb tip">${k.dataset.k} passt hier nicht. ${soll==="Halbkugel"?"Achte darauf: nur eine halbe Kugel.":soll==="Kegel"?"Kreis unten und eine Spitze.":soll==="Pyramide"?"Vieleck unten, Dreiecke, eine Spitze.":soll==="Prisma"?"Zwei gleiche Vielecke, eckige Säule.":soll==="Quader"?"Alle Flächen sind Rechtecke.":"Zwei gleiche Kreise, runde Säule."}</div>`;r()}));
+ const nb=$("#k1zn");if(nb)nb.onclick=()=>{if(S.nr>=ZAHL)S.fertig=true;else{S.nr++;neu()}r()};
+ sterneBinden(el,S,neu,r)}
+/* =====================================================
+   WOCHE 3 · ÜBEN (Zylinder)
+   ===================================================== */
+function k3dose(){schritt("k3dose","1) Die Dose bauen und ausrechnen",st=>{
+ const typ=st===1?rand(0,1):st===2?rand(0,2):rand(2,3);
+ if(typ===3){/* Hohlzylinder */const R=rand(4,6),ri=R-rand(1,2),h=rand(10,30);const AG=PI*R*R,Ag=PI*ri*ri,V=(AG-Ag)*h;
+  return{text:`Ein Rohr ist ${h} cm lang, außen r = ${R} cm, innen r = ${ri} cm. Wie viel cm³ Material?`,
+   steps:[{art:"regler",q:"Stelle das Rohr ein.",regler:[RG("R","Außenradius",1,8,.5,R,"cm",2),RG("ri","Innenradius",0,7,.5,ri,"cm",0)],ex:`außen ${R} cm, innen ${ri} cm`,tip:"Lies die Radien aus der Aufgabe ab."},
+    {art:"zahl",q:"Fläche des großen Kreises:",label:"A =",num:AG,unit:"cm²",ex:`π · (${R} cm)² ≈ ${d1(AG)} cm²`,tip:"π · R²"},
+    {art:"zahl",q:"Fläche des Lochs:",label:"A =",num:Ag,unit:"cm²",ex:`π · (${ri} cm)² ≈ ${d1(Ag)} cm²`,tip:"π · r²"},
+    {art:"zahl",q:"Ring mal Länge:",label:"V =",num:nr1(AG-Ag)*h,unit:"cm³",tol:Math.max(1,V*.01),ex:`(${d1(AG)} − ${d1(Ag)}) cm² · ${h} cm ≈ ${d1(V)} cm³`,tip:"Ringfläche · Länge"}],
+   schluss:`Das Rohr enthält etwa ${d1(V)} cm³ Material.`,
+   svg:S=>{const z=zylM(S,{r:S.w.R||1,h:h/3,sc:22,lr:S.w.R,lh:h,innen:S.w.ri});let s=z.s;if(S.i>=2)s+=`<ellipse cx="${z.cx}" cy="${z.top}" rx="${z.R}" ry="${z.R*.3}" fill="rgba(21,101,192,.5)"/><ellipse cx="${z.cx}" cy="${z.top}" rx="${(S.w.ri||0)*22}" ry="${(S.w.ri||0)*22*.3}" fill="#fff" stroke="#222" stroke-width="2"/>`;return `<svg viewBox="0 0 ${z.W} ${z.H}" width="100%" font-weight="bold">${s}</svg>`}}}
+ const d=st===1?2*rand(3,5):2*rand(3,6)+(st===3?1:0),r=d/2,h=st===1?rand(8,14):rand(10,20);const AG=PI*r*r,u=PI*d,AM=nr1(u)*h,V=nr1(AG)*h;
+ if(typ===0)return{text:`Eine Dose hat d = ${d} cm und h = ${h} cm. Wie viel Blech braucht man (mit Boden und Deckel)?`,
+   steps:[{art:"regler",q:"Stelle die Dose maßstabsgetreu ein. Achtung: Der Regler stellt den Radius ein!",regler:[RG("r","Radius r",1,8,.5,r,"cm",1),RG("h","Höhe h",2,20,1,h,"cm",5)],ex:`r = ${d} cm : 2 = ${d1(r)} cm, h = ${h} cm`,tip:"d ist der Durchmesser. Der Radius ist die Hälfte."},
+    {art:"knopf",q:"Rolle den Mantel ab.",label:"abrollen",n:1,ex:"Der Mantel ist ein Rechteck."},
+    {art:"zahl",q:"Wie lang ist das Rechteck?",label:"u =",num:u,unit:"cm",ex:`u = π · d = π · ${d} cm ≈ ${d1(u)} cm`,tip:"Das Rechteck ist so lang wie der Umfang des Kreises."},
+    {art:"zahl",q:"Wie groß ist der Mantel?",label:"A<sub>M</sub> =",num:AM,unit:"cm²",tol:Math.max(.6,AM*.006),ex:`A<sub>M</sub> = u · h ≈ ${d1(u)} cm · ${h} cm ≈ ${d1(AM)} cm²`,tip:"Rechteck: Länge mal Breite."},
+    {art:"zahl",q:"Wie groß ist ein Kreis (Boden oder Deckel)?",label:"A<sub>G</sub> =",num:AG,unit:"cm²",ex:`A<sub>G</sub> = π · (${d1(r)} cm)² ≈ ${d1(AG)} cm²`,tip:"π · r²"},
+    {art:"zahl",q:"Wie viel Blech insgesamt?",label:"A<sub>O</sub> =",num:AM+2*nr1(AG),unit:"cm²",tol:Math.max(.8,AM*.008),ex:`A<sub>O</sub> = ${d1(AM)} cm² + 2 · ${d1(AG)} cm² ≈ ${d1(AM+2*nr1(AG))} cm²`,tip:"Mantel plus zwei Kreise."}],
+   schluss:`Man braucht etwa ${d1(AM+2*nr1(AG))} cm² Blech.`,svg:S=>doseSvg(S,d,h)}
+ if(typ===1)return{text:`Ein Glas ist innen ein Zylinder mit d = ${d} cm und h = ${h} cm. Wie viel ml passen hinein?`,
+   steps:[{art:"regler",q:"Stelle das Glas maßstabsgetreu ein.",regler:[RG("r","Radius r",1,8,.5,r,"cm",1),RG("h","Höhe h",2,20,1,h,"cm",5)],ex:`r = ${d1(r)} cm, h = ${h} cm`,tip:"Der Regler stellt den Radius ein: d : 2."},
+    {art:"zahl",q:"Wie groß ist der Boden (eine Münze im Stapel)?",label:"A<sub>G</sub> =",num:AG,unit:"cm²",ex:`A<sub>G</sub> = π · (${d1(r)} cm)² ≈ ${d1(AG)} cm²`,tip:"π · r²"},
+    {art:"knopf",q:"Fülle das Glas Schicht für Schicht.",label:"Schicht einfüllen",n:4,ex:`Jede Schicht hat ${d1(AG)} cm² Grundfläche – gestapelt bis zur Höhe ${h} cm.`},
+    {art:"zahl",q:"Wie groß ist das Volumen?",label:"V =",num:V,unit:"cm³",tol:Math.max(.6,V*.006),ex:`V = A<sub>G</sub> · h ≈ ${d1(AG)} cm² · ${h} cm ≈ ${d1(V)} cm³ = ${d1(V)} ml`,tip:"Grundfläche mal Höhe."}],
+   schluss:`In das Glas passen etwa ${d1(V)} ml.`,svg:S=>glasSvg(S,h)}
+ /* typ 2: Höhe gesucht */
+ const r2=rand(3,6),Vs=pick([500,750,1000]);const A2=PI*r2*r2,h2=Vs/nr1(A2);
+ return{text:`Eine Dose mit r = ${r2} cm soll ${Vs} ml fassen. Wie hoch muss sie sein?`,
+   steps:[{art:"zahl",q:"Wie groß ist die Grundfläche?",label:"A<sub>G</sub> =",num:A2,unit:"cm²",ex:`A<sub>G</sub> = π · (${r2} cm)² ≈ ${d1(A2)} cm²`,tip:"π · r²"},
+    {art:"zahl",q:"Wie oft passt die Grundfläche in das Volumen? Das ist die Höhe.",label:"h =",num:h2,unit:"cm",tol:.15,ex:`V = A<sub>G</sub> · h | : A<sub>G</sub> → h = ${Vs} cm³ : ${d1(A2)} cm² ≈ ${d1(h2)} cm`,tip:"h = V : A<sub>G</sub>"},
+    {art:"regler",q:"Prüfe am Modell: Stelle die Höhe ein (auf ganze cm aufgerundet).",regler:[RG("h","Höhe h",2,30,1,Math.ceil(h2),"cm",5)],ex:`aufgerundet: h = ${Math.ceil(h2)} cm`,tip:"Aufrunden, sonst passt nicht alles hinein."}],
+   schluss:`Die Dose muss mindestens ${Math.ceil(h2)} cm hoch sein (genau ≈ ${d1(h2)} cm).`,svg:S=>{const hh=S.i>=2?(S.w.h||5):h2;const z=zylM(S,{r:r2,h:hh,sc:12,lr:r2,lh:S.i>=2?S.w.h:(S.i>=2?d1(h2):null),fuell:S.i>=2?Math.min(1,h2/hh):0});return `<svg viewBox="0 0 ${z.W} ${z.H}" width="100%" font-weight="bold">${z.s}${S.i>=2?`<text x="${z.cx}" y="${z.bot+z.R*.3+30}" text-anchor="middle" fill="#0d47a1">${Vs} ml Wasser</text>`:""}</svg>`}}},
+ "Stelle die Maße ein und rechne Schritt für Schritt. Die Zeichnung zeigt, was du gerade berechnest.")}
+function doseSvg(S,d,h){const sc=12,r=S.w.r||1,hh=S.w.h||5;const z=zylM(S,{r,h:hh,sc,lr:r,lh:hh,netzH:S.i>=2?hh*sc+r*sc*2+60:0,netzW:S.i>=2?PI*2*r*sc+60:0});let s=z.s;
+ if(S.i>=2){const u=PI*2*r*sc,x0=20,y0=z.bot+z.R*.3+50;s+=`<rect x="${x0}" y="${y0}" width="${u}" height="${hh*sc}" fill="${S.i>=4?"rgba(194,65,12,.35)":FMo}" stroke="${ORANGE}" stroke-width="3"/><text x="${x0+u/2}" y="${y0-8}" text-anchor="middle" font-weight="bold" fill="${ORANGE}">u = ${S.i>=3?d1(PI*d)+" cm":"?"}</text>`;
+  if(S.i>=5)s+=`<circle cx="${x0+u+r*sc+10}" cy="${y0+r*sc}" r="${r*sc}" fill="rgba(21,101,192,.4)" stroke="${BLAU}" stroke-width="2"/><circle cx="${x0+u+r*sc+10}" cy="${y0+3*r*sc+8}" r="${r*sc}" fill="rgba(21,101,192,.4)" stroke="${BLAU}" stroke-width="2"/>`}
+ const W=Math.max(z.W,S.i>=2?PI*2*r*sc+2*r*sc+60:0);return `<svg viewBox="0 0 ${W} ${z.H}" width="100%" font-weight="bold">${s}</svg>`}
+function glasSvg(S,h){const sc=12,r=S.w.r||1,hh=S.w.h||5;const z=zylM(S,{r,h:hh,sc,lr:r,lh:hh,mantel:"rgba(255,255,255,.6)",fuell:S.i>=3?Math.min(1,S.k/4||1):(S.i===2?S.k/4:0),muenzen:S.i>=2?4:0});let s=z.s;
+ if(S.i>=1)s+=`<ellipse cx="${z.cx}" cy="${z.bot}" rx="${z.R}" ry="${z.R*.3}" fill="rgba(21,101,192,.45)" stroke="${BLAU}" stroke-width="2"/>`;
+ return `<svg viewBox="0 0 ${z.W} ${z.H}" width="100%" font-weight="bold">${s}</svg>`}
+/* =====================================================
+   WOCHE 4 · ÜBEN
+   ===================================================== */
+function k4bau(){schritt("k4bau","1) Spitzkörper verstehen",st=>{
+ const typ=st===1?rand(0,1):st===2?2:3;
+ if(typ<=1){const keg=typ===1;const a=keg?rand(2,5):2*rand(2,5),h=3*rand(2,4);const AG=keg?PI*a*a:a*a,VS=keg?nr1(AG)*h:AG*h,V=VS/3;
+  return{text:keg?`Ein Kegel hat r = ${a} cm und h = ${h} cm. Wie groß ist sein Volumen?`:`Eine quadratische Pyramide hat a = ${a} cm und h = ${h} cm. Wie groß ist ihr Volumen?`,
+   steps:[{art:"zahl",q:`Zuerst die passende Säule: Wie groß ist das Volumen ${keg?"des Zylinders":"des Prismas"} mit derselben Grundfläche und Höhe?`,label:"V =",num:VS,unit:"cm³",tol:Math.max(.6,VS*.006),ex:keg?`V<sub>Zylinder</sub> = π · (${a} cm)² · ${h} cm ≈ ${d1(VS)} cm³`:`V<sub>Prisma</sub> = (${a} cm)² · ${h} cm = ${VS} cm³`,tip:"Grundfläche mal Höhe."},
+    {art:"knopf",q:`Schütte den ${keg?"Kegel":"die Pyramide"} voll Wasser in die Säule.`,label:"füllen und ausschütten",n:3,ex:"3-mal – dann ist die Säule voll."},
+    {art:"zahl",q:`Also: Wie groß ist das Volumen ${keg?"des Kegels":"der Pyramide"}?`,label:"V =",num:V,unit:"cm³",tol:Math.max(.4,V*.006),ex:`V = ${DRITTEL} · ${d1(VS)} cm³ ≈ ${d1(V)} cm³`,tip:"Dreimal passt er hinein. Also ein Drittel."}],
+   schluss:`Merke: ${keg?`V = ${DRITTEL} · π · r² · h`:`V = ${DRITTEL} · A<sub>G</sub> · h`}`,svg:S=>schuettSvg(S,keg,a,h)}}
+ if(typ===2){const T=misch([[3,4,5],[6,8,10],[5,12,13],[9,12,15]])[0];const [r,h,s]=T;const AM=PI*r*s,AG=PI*r*r;
+  return{text:`Ein Kegel hat r = ${r} cm und h = ${h} cm. Wie groß ist seine Oberfläche?`,
+   steps:[{art:"regler",q:"Stelle den Kegel ein.",regler:[RG("r","Radius r",1,12,1,r,"cm",2),RG("h","Höhe h",1,15,1,h,"cm",3)],ex:`r = ${r} cm, h = ${h} cm`,tip:"Lies die Werte aus der Aufgabe ab."},
+    {art:"zahl",q:"r, h und s bilden ein rechtwinkliges Dreieck (gelb). Wie lang ist s?",label:"s =",num:s,unit:"cm",tol:.05,ex:`s² = r² + h² = (${r} cm)² + (${h} cm)² → s = ${s} cm`,tip:"s ist die Hypotenuse: s² = r² + h²"},
+    {art:"knopf",q:"Klappe den Kegel auf.",label:"aufklappen",n:1,ex:"Netz: Kreis + Kreisausschnitt."},
+    {art:"zahl",q:"Wie groß ist der Mantel (Kreisausschnitt)?",label:"A<sub>M</sub> =",num:AM,unit:"cm²",ex:`A<sub>M</sub> = π · r · s = π · ${r} cm · ${s} cm ≈ ${d1(AM)} cm²`,tip:"Tafelwerk: π · r · s"},
+    {art:"zahl",q:"Und die ganze Oberfläche?",label:"A<sub>O</sub> =",num:AM+AG,unit:"cm²",tol:Math.max(.6,(AM+AG)*.006),ex:`A<sub>O</sub> = π · (${r} cm)² + ${d1(AM)} cm² ≈ ${d1(AM+AG)} cm²`,tip:"Kreis plus Mantel."}],
+   schluss:`Der Kegel hat etwa ${d1(AM+AG)} cm² Oberfläche.`,svg:S=>kegSvgU(S,s)}}
+ const r=rand(2,4),hz=rand(6,10),hk=3*rand(1,2);const Vz=PI*r*r*hz,Vk=PI*r*r*hk/3;
+ return{text:`Ein Turm besteht aus einem Zylinder (r = ${r} m, h = ${hz} m) und einem Kegeldach (h = ${hk} m). Wie groß ist sein Volumen?`,
+  steps:[{art:"wahl",q:"Aus welchen Körpern besteht der Turm?",opts:["Zylinder + Kegel","Prisma + Pyramide","Zylinder + Halbkugel"],ans:0,ex:"Zylinder + Kegel",tip:"Unten rund, oben spitz."},
+   {art:"zahl",q:"Volumen des Zylinders:",label:"V<sub>Z</sub> =",num:Vz,unit:"m³",ex:`π · (${r} m)² · ${hz} m ≈ ${d1(Vz)} m³`,tip:"π · r² · h"},
+   {art:"zahl",q:"Volumen des Kegeldachs:",label:"V<sub>K</sub> =",num:Vk,unit:"m³",ex:`${DRITTEL} · π · (${r} m)² · ${hk} m ≈ ${d1(Vk)} m³`,tip:"Das Drittel nicht vergessen."},
+   {art:"zahl",q:"Volumen des ganzen Turms:",label:"V =",num:nr1(Vz)+nr1(Vk),unit:"m³",tol:.15,ex:`${d1(Vz)} m³ + ${d1(Vk)} m³ ≈ ${d1(nr1(Vz)+nr1(Vk))} m³`,tip:"Addieren."}],
+  schluss:`Der Turm hat etwa ${d1(nr1(Vz)+nr1(Vk))} m³ umbauten Raum.`,svg:S=>{const sc=14,R=r*sc,Z=hz*sc,K=hk*sc,cx=R+40,top=K+30;let s=`<rect x="${cx-R}" y="${top}" width="${2*R}" height="${Z}" fill="${S.i>=2?"rgba(21,101,192,.35)":"#fff"}" stroke="#222" stroke-width="2"/><ellipse cx="${cx}" cy="${top+Z}" rx="${R}" ry="${R*.3}" fill="${S.i>=2?"rgba(21,101,192,.35)":"#fff"}" stroke="#222" stroke-width="2"/><polygon points="${cx-R},${top} ${cx+R},${top} ${cx},${top-K}" fill="${S.i>=3?"rgba(194,65,12,.4)":"#fff"}" stroke="#222" stroke-width="2"/>`;
+   if(S.i>=1)s+=`<text x="${cx+R+8}" y="${top+Z/2}" font-weight="bold" fill="${BLAU}">Zylinder</text><text x="${cx+R+8}" y="${top-K/2}" font-weight="bold" fill="${ORANGE}">Kegel</text>`;return `<svg viewBox="0 0 ${2*R+160} ${top+Z+R*.3+20}" width="100%">${s}</svg>`}}},
+ "Erst die passende Säule, dann der Spitzkörper. Die Zeichnung zeigt jeden Schritt.")}
+function schuettSvg(S,keg,a,h){const sc=Math.min(14,170/h,90/a),W=a*sc*(keg?2:1),H=h*sc,x0=30,y0=30;const voll=S.i>=2?3:S.i===1?S.k:0;let s="";
+ const sa=keg?`<path d="M${x0},${y0} L${x0},${y0+H} A${W/2},${W/2*.3} 0 0 0 ${x0+W},${y0+H} L${x0+W},${y0}" fill="#fff" stroke="#222" stroke-width="2"/><ellipse cx="${x0+W/2}" cy="${y0}" rx="${W/2}" ry="${W/2*.3}" fill="none" stroke="#222" stroke-width="2"/>`:`<rect x="${x0}" y="${y0}" width="${W}" height="${H}" fill="#fff" stroke="#222" stroke-width="2"/>`;
+ s+=sa+`<rect x="${x0+1}" y="${y0+H-H*voll/3}" width="${W-2}" height="${H*voll/3}" fill="rgba(30,136,229,.45)"/>`+[1,2].map(k=>`<line x1="${x0}" y1="${y0+H-H*k/3}" x2="${x0+W}" y2="${y0+H-H*k/3}" stroke="#90A4AE" stroke-dasharray="4 4"/>`).join("");
+ const x1=x0+W+50;s+=keg?`<path d="M${x1},${y0+H} L${x1+W/2},${y0} L${x1+W},${y0+H} A${W/2},${W/2*.3} 0 0 1 ${x1},${y0+H}" fill="${S.i===1&&S.k<3?"rgba(30,136,229,.45)":FMo}" stroke="#222" stroke-width="2"/>`:`<polygon points="${x1},${y0+H} ${x1+W},${y0+H} ${x1+W/2},${y0}" fill="${S.i===1&&S.k<3?"rgba(30,136,229,.45)":FMo}" stroke="#222" stroke-width="2"/>`;
+ s+=`<text x="${x0+W/2}" y="${y0+H+34}" text-anchor="middle" font-weight="bold">${keg?"Zylinder":"Prisma"}</text><text x="${x1+W/2}" y="${y0+H+34}" text-anchor="middle" font-weight="bold">${keg?"Kegel":"Pyramide"}</text><text x="${x0+W/2}" y="${y0-14}" text-anchor="middle" font-weight="bold" fill="#0d47a1">${voll}/3 voll</text>`;
+ return `<svg viewBox="0 0 ${x1+W+30} ${y0+H+50}" width="100%">${s}</svg>`}
+function kegSvgU(S,sl){const r=S.w.r||2,h=S.w.h||3,sc=Math.min(26,170/Math.max(h,1),95/Math.max(r,1)),R=r*sc,Hh=h*sc,cx=R+110,by=Hh+30;let s=`<path d="M${cx-R},${by} L${cx},${by-Hh} L${cx+R},${by} A${R},${R*.3} 0 0 1 ${cx-R},${by}" fill="${FMo}" stroke="#222" stroke-width="2"/><path d="M${cx-R},${by} A${R},${R*.3} 0 0 1 ${cx+R},${by}" fill="none" stroke="#777" stroke-dasharray="5 4"/>`;
+ s+=`<polygon points="${cx},${by-Hh} ${cx},${by} ${cx+R},${by}" fill="${S.i>=1?"rgba(255,235,59,.6)":"none"}"/><line x1="${cx}" y1="${by-Hh}" x2="${cx}" y2="${by}" stroke="${GRUEN}" stroke-width="3"/><line x1="${cx}" y1="${by}" x2="${cx+R}" y2="${by}" stroke="${BLAU}" stroke-width="3"/><line x1="${cx}" y1="${by-Hh}" x2="${cx+R}" y2="${by}" stroke="${LILA}" stroke-width="3"/>
+  <text x="${cx-R-8}" y="${by-Hh/2}" text-anchor="end" font-weight="bold" fill="${GRUEN}">h = ${h}</text><line x1="${cx-R-4}" y1="${by-Hh/2-5}" x2="${cx-3}" y2="${by-Hh/2-5}" stroke="${GRUEN}" stroke-dasharray="3 3"/><text x="${cx+R/2}" y="${by+R*.3+20}" text-anchor="middle" font-weight="bold" fill="${BLAU}">r = ${r}</text><text x="${cx+R/2+12}" y="${by-Hh/2}" font-weight="bold" fill="${LILA}">s = ${S.i>=2?sl:"?"}</text>`;
+ let W=cx+R+90,H=by+R*.3+40;
+ if(S.i>=3){const ang=360*r/sl,a0=(90-ang/2)*PI/180,a1=(90+ang/2)*PI/180,SS=sl*sc*.6,px=W+SS+10,py=30+SS;const p0=[px+SS*Math.cos(a0),py+SS*Math.sin(a0)],p1=[px+SS*Math.cos(a1),py+SS*Math.sin(a1)];
+  s+=`<path d="M${px},${py} L${p0[0]},${p0[1]} A${SS},${SS} 0 ${ang>180?1:0} 1 ${p1[0]},${p1[1]} Z" fill="${S.i>=4?"rgba(194,65,12,.4)":FMo}" stroke="${ORANGE}" stroke-width="2"/><circle cx="${px}" cy="${py+SS+R*.6+4}" r="${R*.6}" fill="${FBo}" stroke="${BLAU}" stroke-width="2"/><text x="${px}" y="${py-SS-8>14?py-SS-8:py+6}" text-anchor="middle" font-weight="bold" fill="${ORANGE}">${S.i>=4?"A<tspan baseline-shift='sub' font-size='70%'>M</tspan>":"Mantel"}</text>`;W=px+SS+20;H=Math.max(H,py+SS+2*R*.6+24)}
+ return `<svg viewBox="0 0 ${W} ${H}" width="100%">${s}</svg>`}
+/* =====================================================
+   WOCHE 5 · ÜBEN
+   ===================================================== */
+function k5bau(){schritt("k5bau","1) Kugel im Zylinder",st=>{
+ const typ=st===1?0:st===2?rand(0,1):rand(1,2);
+ if(typ===0){const d=2*rand(2,6),r=d/2;const VZ=PI*r*r*2*r,V=2/3*VZ;
+  return{text:`Ein Ball hat d = ${d} cm. Wie groß ist sein Volumen?`,
+   steps:[{art:"regler",q:"Stelle die Kugel ein (Regler = Radius).",regler:[RG("r","Radius r",1,8,.5,r,"cm",1)],ex:`r = ${d} cm : 2 = ${d1(r)} cm`,tip:"Der Durchmesser ist doppelt so lang wie der Radius."},
+    {art:"zahl",q:`Die Kugel passt genau in einen Zylinder (r = ${d1(r)} cm, h = ${d} cm). Wie groß ist sein Volumen?`,label:"V<sub>Z</sub> =",num:VZ,unit:"cm³",ex:`π · (${d1(r)} cm)² · ${d} cm ≈ ${d1(VZ)} cm³`,tip:"π · r² · h mit h = d."},
+    {art:"knopf",q:"Lege die Kugel in den randvollen Zylinder.",label:"hineinlegen",n:1,ex:`Es läuft Wasser über – die Kugel nimmt ${fr_(2,3)} des Zylinders ein (Archimedes).`},
+    {art:"zahl",q:"Wie groß ist das Volumen der Kugel?",label:"V =",num:V,unit:"cm³",tol:Math.max(.4,V*.006),ex:`V = ${fr_(2,3)} · ${d1(VZ)} cm³ ≈ ${d1(V)} cm³ – genauso mit ${VD} · π · r³`,tip:"Zwei Drittel des Zylinders."}],
+   schluss:`Merke: V = ${VD} · π · r³ (das sind ${fr_(2,3)} des Zylinders).`,svg:S=>archSvg(S)}}
+ if(typ===1){const r=rand(2,6);const A=PI*r*r;
+  return{text:`Eine Kugel hat r = ${r} cm. Wie groß ist ihre Oberfläche?`,
+   steps:[{art:"regler",q:"Stelle die Kugel ein.",regler:[RG("r","Radius r",1,8,.5,r,"cm",1)],ex:`r = ${r} cm`,tip:"Lies r aus der Aufgabe ab."},
+    {art:"zahl",q:"Wie groß ist ein Kreis mit demselben Radius?",label:"A =",num:A,unit:"cm²",ex:`π · (${r} cm)² ≈ ${d1(A)} cm²`,tip:"π · r²"},
+    {art:"knopf",q:"Wie viele solche Kreise braucht man, um die Kugel zu bekleben?",label:"Kreis dazulegen",n:4,ex:"Genau 4 Kreise."},
+    {art:"zahl",q:"Wie groß ist die Oberfläche?",label:"A<sub>O</sub> =",num:4*A,unit:"cm²",tol:Math.max(.6,4*A*.006),ex:`A<sub>O</sub> = 4 · π · r² ≈ ${d1(4*A)} cm²`,tip:"4 Kreise."}],
+   schluss:`Die Oberfläche ist so groß wie 4 Kreise: ${d1(4*A)} cm².`,svg:S=>vierSvg(S)}}
+ const r=pick([2,2.5,3]),hk=pick([8,10,12]);const Vk=PI*r*r*hk/3,Vh=2/3*PI*r**3;
+ return{text:`Eine Waffel (Kegel, r = ${d1(r)} cm, h = ${hk} cm) ist randvoll mit Eis, oben sitzt eine Halbkugel Eis. Wie viel Eis ist es?`,
+  steps:[{art:"wahl",q:"Woraus besteht das Eis?",opts:["Kegel + Halbkugel","Kegel + Kugel","Zylinder + Halbkugel"],ans:0,ex:"Kegel + Halbkugel",tip:"Oben nur eine halbe Kugel."},
+   {art:"zahl",q:"Eis in der Waffel (Kegel):",label:"V<sub>K</sub> =",num:Vk,unit:"cm³",ex:`${DRITTEL} · π · (${d1(r)} cm)² · ${hk} cm ≈ ${d1(Vk)} cm³`,tip:"Kegel: ein Drittel."},
+   {art:"zahl",q:"Eis in der Haube (Halbkugel):",label:"V<sub>H</sub> =",num:Vh,unit:"cm³",ex:`${HALB} · ${VD} · π · (${d1(r)} cm)³ ≈ ${d1(Vh)} cm³`,tip:"Halbe Kugel."},
+   {art:"zahl",q:"Eis insgesamt:",label:"V =",num:nr1(Vk)+nr1(Vh),unit:"cm³",tol:.15,ex:`${d1(Vk)} cm³ + ${d1(Vh)} cm³ ≈ ${d1(nr1(Vk)+nr1(Vh))} cm³`,tip:"Addieren."}],
+  schluss:`Das sind etwa ${d1(nr1(Vk)+nr1(Vh))} ml Eis.`,svg:S=>{const cx=110,top=120,R=70;let s=`<polygon points="${cx-R},${top} ${cx+R},${top} ${cx},${top+210}" fill="${S.i>=2?"rgba(21,101,192,.35)":"#E8C48A"}" stroke="#222" stroke-width="2"/><path d="M${cx-R},${top} A${R},${R} 0 0 1 ${cx+R},${top}" fill="${S.i>=3?"rgba(194,65,12,.4)":"#F8BBD0"}" stroke="#222" stroke-width="2"/><ellipse cx="${cx}" cy="${top}" rx="${R}" ry="14" fill="#F48FB1" stroke="#222"/>`;
+   if(S.i>=1)s+=`<text x="${cx+R+8}" y="${top+90}" font-weight="bold" fill="${BLAU}">Kegel</text><text x="${cx+R+8}" y="${top-30}" font-weight="bold" fill="${ORANGE}">Halbkugel</text>`;return `<svg viewBox="0 0 300 350" width="100%">${s}</svg>`}}},
+ "Archimedes hat herausgefunden: Eine Kugel füllt zwei Drittel des Zylinders, in den sie genau passt.")}
+function archSvg(S){const r=S.w.r||1,sc=Math.min(18,130/(2*r)),R=r*sc,cx=R+40,top=40;let s="";
+ if(S.i>=1){s+=`<rect x="${cx-R}" y="${top}" width="${2*R}" height="${2*R}" fill="${S.i>=2?"rgba(30,136,229,.35)":"rgba(30,136,229,.15)"}" stroke="#222" stroke-width="2"/>`}
+ s+=`<circle cx="${cx}" cy="${top+R}" r="${R}" fill="${FBo}" stroke="#222" stroke-width="2.5" opacity="${S.i>=2||S.i===0?1:.9}"/><line x1="${cx}" y1="${top+R}" x2="${cx+R}" y2="${top+R}" stroke="${BLAU}" stroke-width="3"/><text x="${cx+R/2}" y="${top+R-8}" text-anchor="middle" font-weight="bold" fill="${BLAU}">r = ${d1(r)}</text>`;
+ if(S.i>=3){s+=`<rect x="${2*R+90}" y="${top+2*R-2*R/3}" width="60" height="${2*R/3}" fill="rgba(30,136,229,.45)" stroke="${BLAU}"/><rect x="${2*R+90}" y="${top}" width="60" height="${2*R}" fill="none" stroke="#999" stroke-dasharray="5 4"/><text x="${2*R+120}" y="${top+2*R+22}" text-anchor="middle" font-weight="bold" font-size="14">übergelaufen: ${fr_t(1,3)}</text><text x="${cx}" y="${top+2*R+22}" text-anchor="middle" font-weight="bold" font-size="14">Kugel: ${fr_t(2,3)}</text>`}
+ return `<svg viewBox="0 0 ${2*R+200} ${top+2*R+40}" width="100%">${s}</svg>`}
+const fr_t=(a,b)=>`${a}/${b}`;
+function vierSvg(S){const r=S.w.r||1,sc=Math.min(14,70/r),R=r*sc;let s=`<circle cx="${R+20}" cy="${R+20}" r="${R}" fill="${FBo}" stroke="#222" stroke-width="2.5"/><line x1="${R+20}" y1="${R+20}" x2="${2*R+20}" y2="${R+20}" stroke="${BLAU}" stroke-width="3"/><text x="${1.5*R+20}" y="${R+12}" text-anchor="middle" font-weight="bold" font-size="18" fill="${BLAU}">r</text>`;
+ const n=S.i>=3?4:S.i===2?S.k:S.i===1?0:0;
+ if(S.i>=1)s+=`<circle cx="${3*R+60}" cy="${R+20}" r="${R}" fill="rgba(21,101,192,.35)" stroke="${BLAU}" stroke-width="2"/><text x="${3*R+60}" y="${R+26}" text-anchor="middle" font-weight="bold" font-size="20">π · r²</text>`;
+ for(let k=0;k<n;k++)s+=`<circle cx="${R+20+k*(2*R+12)}" cy="${3*R+60}" r="${R}" fill="rgba(194,65,12,.3)" stroke="${ORANGE}" stroke-width="2"/><text x="${R+20+k*(2*R+12)}" y="${3*R+66}" text-anchor="middle" font-weight="bold" font-size="22">${k+1}</text>`;
+ return `<svg viewBox="0 0 ${Math.max(4*R+100,4*(2*R+12)+20)} ${4*R+90}" width="100%">${s}</svg>`}
+/* Formeln zuordnen: Körperbild auf Formel ziehen */
+function k5form(){const id="k5form",el=$("#"+id);if(!el)return;const S=ST[id]??={st:stdStern(),nr:1,fertig:false,a:null};
+ const F={Zylinder:"V = π · r² · h",Kegel:`V = ${DRITTEL} · π · r² · h`,Kugel:`V = ${VD} · π · r³`,Pyramide:`V = ${DRITTEL} · A<sub>G</sub> · h`,Halbkugel:`V = ${HALB} · ${VD} · π · r³`};
+ const BILD={Zylinder:zylZ(30,50),Kegel:kegZ(32,60),Kugel:kugZ(34),Pyramide:pyrZ(70,70),Halbkugel:kugZ(34,{halb:true})};
+ const neu=()=>{const k=S.st===1?["Zylinder","Kegel","Kugel"]:["Zylinder","Kegel","Kugel","Pyramide","Halbkugel"];S.a=misch(k);S.got={};S.fb=""};
+ if(!S.a)neu();const r=()=>k5form();
+ if(S.fertig){el.innerHTML=boxH("2) Welche Formel gehört zu welchem Körper?",sterneHTML(S.st,id)+fertigBox(1));el.querySelector("[data-nochmal]").onclick=()=>{S.nr=1;S.fertig=false;neu();r()};sterneBinden(el,S,neu,r);return}
+ const alle=S.a.every(k=>S.got[k]);
+ el.innerHTML=boxH("2) Welche Formel gehört zu welchem Körper?",`${sterneHTML(S.st,id)}<p class="aufg">Ziehe jede Formel auf den passenden Körper.</p>
+  <div style="display:grid;grid-template-columns:repeat(${S.a.length},minmax(0,1fr));gap:10px">${S.a.map(k=>`<div data-zone="${k}" class="zone" style="flex-direction:column;align-items:center;padding:6px;min-height:200px;${S.got[k]?"outline-color:#2E7D32":""}"><div class="k5bild" style="width:100%;height:120px;display:flex;justify-content:center;align-items:center">${BILD[k]}</div><b>${k}</b>${S.got[k]?`<span class="karte gut" style="font-size:1rem">${F[k]}</span>`:""}</div>`).join("")}</div>
+  <div class="chips">${misch(S.a.filter(k=>!S.got[k])).map(k=>`<span class="karte" data-f="${k}" style="font-size:1.05rem">${F[k]}</span>`).join("")}</div>${S.fb}
+  ${alle?`<div class="fb ok">Alles richtig zugeordnet! Spitzkörper haben ein Drittel, die Kugel ${VD}.</div><button class="knopf voll" id="k5fn">Fertig</button>`:""}`);
+ el.querySelectorAll(".karte[data-f]").forEach(k=>ziehbar(k,z=>{if(!z)return;if(z===k.dataset.f){S.got[z]=true;S.fb=""}else S.fb=`<div class="fb tip">Passt nicht. ${z==="Kugel"||z==="Halbkugel"?"Die Kugel hat keine Höhe h, nur r – und r hoch drei.":z==="Kegel"||z==="Pyramide"?"Spitzkörper: ein Drittel der Säule.":"Säule: Grundfläche mal Höhe."}</div>`;r()}));
+ const nb=$("#k5fn");if(nb)nb.onclick=()=>{S.fertig=true;r()};sterneBinden(el,S,neu,r)}
+
 /* ---------- Wochen und Anzeige ---------- */
 const WOCHEN=["Körper erkennen","Netze und Schrägbilder","Zylinder","Pyramide und Kegel","Kugel"];
 const ENT={1:[["k1e1",k1e1],["k1e2",k1e2]],2:[["k2e1",k2e1]],3:[["k3e1",k3e1],["k3e2",k3e2]],4:[["k4e1",k4e1],["k4e2",k4e2]],5:[["k5e1",k5e1],["k5e2",k5e2]]};
-const UEB={1:[["k1u1",k1u1],["k1u2",k1u2]],2:[["k2e1",k2e1]],3:[["k3u1",k3u1]],4:[["k4u1",k4u1]],5:[["k5u1",k5u1],["k5u2",k5u2]]};
+const UEB={1:[["k1bau",k1bau],["k1zer",k1zer]],2:[["k2e1",k2e1]],3:[["k3dose",k3dose]],4:[["k4bau",k4bau]],5:[["k5bau",k5bau],["k5form",k5form]]};
 let woche=1;try{const h=location.hash.match(/woche([1-5])/);if(h)woche=+h[1]}catch(e){}
 let reiter="ent";
 function wochenNav(){$("#wochen").innerHTML=[1,2,3,4,5].map(n=>`<button data-w="${n}" class="${n===woche?"on":""}">Woche ${n}: ${WOCHEN[n-1]}</button>`).join("");
