@@ -343,6 +343,8 @@
   svg.tab g.tel.sicht, svg.tab path.tel.sicht { opacity: 1; }
   .gefunden { display: inline-flex; transform-origin: left center; }
   .zt.gefunden { background: #fff6cc; border-radius: 10px; box-shadow: 0 0 0 6px #fff6cc; }
+  .gk { font-size: 1.6em; font-weight: 300; line-height: 1; margin: 0 .02em; }
+  .nochmal-bsp + .nochmal-bsp { margin-top: 10px; }
 </style>
 <style>
 /* Lern-Lounge: Zurück-Knopf */
@@ -381,13 +383,48 @@ const rot = t => `<span class="rotw">${t}</span>`;
 const lcd = (oben, unten) => `<div class="lcd"><small>${oben}</small><b>${unten}</b></div>`;
 const pille = (t, f) => `<span class="pille"${f ? ` style="--pf:${f}"` : ''}>${t}</span>`;
 const ergebnis = t => `<div class="antwort"><b>Ergebnis:</b> ${t}</div>`;
+const kl = t => `<span class="gk">(</span>${t}<span class="gk">)</span>`;
 
-const P1 = '#C2410C', P2 = '#0E8A8A';
+const P1 = '#C2410C', P2 = '#0E8A8A', P3 = '#1565C0';
+const fa = (t, f) => `<span style="color:${f}">${t}</span>`;
 const K = {
   titel: 'Der Sinussatz',
   klasse: 'Klasse 10',
   unter: 'Seiten und Winkel in jedem Dreieck berechnen',
   teile: {
+    V: {
+      name: 'Aufstellen', pf: '#0E8A8A', station: 'Paare und Brüche', chip: 'Wie stelle ich den Sinussatz auf?',
+      kapTitel: 'Den Sinussatz aufstellen',
+      aufg: 'Der Sinussatz gilt in jedem Dreieck, nicht nur im rechtwinkligen. Er verbindet jede Seite mit dem Winkel, der ihr gegenüberliegt.',
+      lab: 'Frage:',
+      frage: 'Wie stelle ich den Sinussatz auf?',
+      miniP: 'Seite und Gegenwinkel bilden ein Paar.',
+      merke: `Merke: ${br('a', 'sin α')} = ${br('b', 'sin β')} = ${br('c', 'sin γ')}`,
+      liste: ['Seite und Gegenwinkel bilden ein Paar', 'jedes Paar: Seite durch Sinus', 'alle Brüche sind gleich', 'zum Rechnen zwei Brüche nehmen'],
+      kurz: [`${br('a', 'sin α')} = ${br('b', 'sin β')} = ${br('c', 'sin γ')}`, `${br('sin α', 'a')} = ${br('sin β', 'b')} = ${br('sin γ', 'c')}`],
+      tipp: 'Ein Paar muss vollständig bekannt sein. Ist ein Winkel gesucht, steht der Sinus oben.',
+      dreieck: {
+        P: { A: [0, 0], B: [7, 0], C: [4.6, 4.2] }, box: [90, 170, 330, 250],
+        teile: [
+          { id: 'pa', art: 'linie', von: 'B', bis: 'C', farbe: P1 },
+          { id: 'pb', art: 'linie', von: 'C', bis: 'A', farbe: P3 },
+          { id: 'pc', art: 'linie', von: 'A', bis: 'B', farbe: P2 },
+          { id: 'wa', art: 'winkel', bei: 'A', text: 'α', farbe: P1 },
+          { id: 'wb', art: 'winkel', bei: 'B', text: 'β', farbe: P3 },
+          { id: 'wc', art: 'winkel', bei: 'C', text: 'γ', farbe: P2 },
+          { id: 'sa', art: 'seite', von: 'B', bis: 'C', text: 'a' },
+          { id: 'sb', art: 'seite', von: 'C', bis: 'A', text: 'b' },
+          { id: 'sc', art: 'seite', von: 'A', bis: 'B', text: 'c' }
+        ]
+      },
+      notiz: 'top:500px',
+      start: ['dreieck', 'ecken', 'sa', 'sb', 'sc'],
+      spalte: { x: 470, y: 150, einzug: 0, fs: 34 },
+      zeilen: [
+        { teile: [['q1', br(fa('a', P1), fa('sin α', P1))], ['e1', '&nbsp;=&nbsp;'], ['q2', br(fa('b', P3), fa('sin β', P3))], ['e2', '&nbsp;=&nbsp;'], ['q3', br(fa('c', P2), fa('sin γ', P2))]], abstand: 60 },
+        { teile: [['um', `${br(fa('sin α', P1), fa('a', P1))} = ${br(fa('sin β', P3), fa('b', P3))} = ${br(fa('sin γ', P2), fa('c', P2))}`]] }
+      ]
+    },
     A: {
       name: 'Seite', pf: '#1565C0', station: 'eine Seite berechnen', chip: 'Eine Seite berechnen',
       kapTitel: 'Eine Seite berechnen',
@@ -439,13 +476,13 @@ const K = {
       miniP: 'Ein volles Paar ist bekannt.',
       merke: 'Merke: Ist ein Winkel gesucht, steht der Sinus oben.',
       liste: ['volles Paar suchen', 'Sinussatz mit dem Sinus oben aufschreiben', 'nach sin β umstellen', 'einsetzen und ausrechnen', 'mit SHIFT und SIN den Winkel holen'],
-      kurz: [`${br('sin β', 'b')} = ${br('sin α', 'a')}`, `sin β = ${br('5 cm · sin 80°', '7 cm')} ≈ 0,7034`, 'β = sin⁻¹(0,7034) ≈ 45°'],
+      kurz: [`${br('sin β', 'b')} = ${br('sin α', 'a')}`, `sin β = ${br('5 cm · sin 80°', '7 cm')} &nbsp;| sin⁻¹`, `β = sin⁻¹${kl(br('5 cm · sin 80°', '7 cm'))} ≈ 45°`],
       tipp: 'sin⁻¹ liefert immer den spitzen Winkel. Er passt, wenn der Winkel gegenüber der kürzeren Seite liegt.',
       dreieck: {
         P: { A: [0, 0], B: [5.843, 0], C: [0.868, 4.924] }, box: [130, 160, 300, 270],
         teile: [
           { id: 'pa', art: 'linie', von: 'B', bis: 'C', farbe: P1 },
-          { id: 'pb', art: 'linie', von: 'A', bis: 'C', farbe: P2 },
+          { id: 'pb', art: 'linie', von: 'A', bis: 'C', farbe: P3 },
           { id: 'wa', art: 'winkel', bei: 'A', text: '80°', farbe: P1 },
           { id: 'wb', art: 'winkel', bei: 'B', text: 'β', ges: true },
           { id: 'erg', art: 'winkel', bei: 'B', text: '45°', erg: true, dist: 150 },
@@ -456,7 +493,7 @@ const K = {
       },
       legende: [
         { id: 'lpa', x: 60, y: 484, farbe: P1, text: 'Paar: a und α' },
-        { id: 'lpb', x: 60, y: 530, farbe: P2, text: 'Paar: b und β' }
+        { id: 'lpb', x: 60, y: 530, farbe: P3, text: 'Paar: b und β' }
       ],
       notiz: 'top:590px',
       start: ['dreieck', 'ecken', 'wa', 'wat', 'wb', 'wbt', 'sa', 'sb', 'sc'],
@@ -466,13 +503,27 @@ const K = {
         { h: 46, teile: [['ges', `${GES} β in °`]] },
         { h: 86, teile: [['s1', `${LSG} ${br('sin β', 'b')} = ${br('sin α', 'a')}`], ['u1', umf('· b')]] },
         { h: 86, ein: 1, teile: [['s2', `sin β = ${br('b · sin α', 'a')}`]] },
-        { h: 86, ein: 1, teile: [['e1', `sin β = ${br('5 cm · sin 80°', '7 cm')}`]] },
-        { h: 46, ein: 1, teile: [['e2', 'sin β ≈ 0,7034'], ['u2', umf('sin⁻¹')]] },
+        { h: 86, ein: 1, teile: [['e1', `sin β = ${br('5 cm · sin 80°', '7 cm')}`], ['u2', umf('sin⁻¹')]] },
+        { h: 86, ein: 1, teile: [['e2', `β = sin⁻¹${kl(br('5 cm · sin 80°', '7 cm'))}`]] },
         { h: 46, ein: 1, teile: [['e3', `β ≈ ${rot('45°')}`]] }
       ]
     }
   },
   schritte: {
+    V: [
+      { titel: 'Seite und Gegenwinkel', teile: [
+        { t: 'Gegenüber der Seite a liegt der Winkel α. Die beiden bilden ein Paar.', add: ['pa', 'wa', 'wat'] },
+        { t: 'b und β bilden das zweite Paar.', add: ['pb', 'wb', 'wbt'] },
+        { t: 'c und γ bilden das dritte Paar.', add: ['pc', 'wc', 'wct'] } ] },
+      { titel: 'Jedes Paar wird ein Bruch', teile: [
+        { t: 'Schreibe die Seite oben und den Sinus ihres Gegenwinkels unten.', add: ['q1'] },
+        { t: 'Genauso für die beiden anderen Paare.', add: ['q2', 'q3'] } ] },
+      { titel: 'Alle Brüche sind gleich', teile: [
+        { t: 'In jedem Dreieck haben diese drei Brüche denselben Wert. Das ist der Sinussatz.', add: ['e1', 'e2'], notiz: pille('Sinussatz') } ] },
+      { titel: 'So rechnest du damit', teile: [
+        { t: 'Zum Rechnen nimmst du nur zwei Brüche: den mit der gesuchten Größe und ein volles Paar.', notiz: '<div class="kasten">Ein Paar muss vollständig<br>bekannt sein.</div>' },
+        { t: 'Ist ein Winkel gesucht, drehst du alle Brüche um. Dann steht der Sinus oben.', add: ['um'] } ] }
+    ],
     A: [
       { titel: 'Gegeben und gesucht', teile: [
         { t: 'Gegeben sind die Seite c und die Winkel α und β.', add: ['geg'], blick: ['sc', 'wat', 'wbt'] },
@@ -489,7 +540,7 @@ const K = {
         { t: 'Jetzt steht a allein.', add: ['s2'] } ] },
       { titel: 'Einsetzen und ausrechnen', teile: [
         { t: 'Setze c, α und γ ein.', add: ['e1'], blick: ['geg', 'g2'] },
-        { t: 'Tippe es in den Taschenrechner.', notiz: lcd('8 × sin(50) ÷ sin(60)', '7,076436…') },
+        { t: 'Tippe es in den Taschenrechner.', notiz: lcd(br('8 × sin(50)', 'sin(60)'), '7,076436…') },
         { t: 'Runde auf mm. Jetzt hast du die gesuchte Seite gefunden!', add: ['e2', 'erg'], gefunden: ['e2'], notiz: ergebnis('a ≈ 7,1 cm') } ] }
     ],
     B: [
@@ -504,11 +555,12 @@ const K = {
       { titel: 'Nach sin β umstellen', teile: [
         { t: 'Multipliziere beide Seiten mit b.', add: ['u1'] },
         { t: 'Jetzt steht sin β allein.', add: ['s2'] } ] },
-      { titel: 'Einsetzen und ausrechnen', teile: [
-        { t: 'Setze b, α und a ein.', add: ['e1'], blick: ['geg'] },
-        { t: 'Rechne den Bruch mit dem Taschenrechner aus.', add: ['e2'], notiz: lcd('5 × sin(80) ÷ 7', '0,703434…') } ] },
+      { titel: 'Einsetzen', teile: [
+        { t: 'Setze b, α und a mit Einheiten ein.', add: ['e1'], blick: ['geg'] } ] },
       { titel: 'Den Winkel berechnen', teile: [
-        { t: 'Für den Winkel brauchst du sin⁻¹. Drücke SHIFT und dann SIN.', add: ['u2'], notiz: lcd('sin⁻¹(0,703434)', '44,700…') },
+        { t: 'Für den Winkel brauchst du sin⁻¹.', add: ['u2'] },
+        { t: 'Der ganze Bruch kommt in die Klammer hinter sin⁻¹.', add: ['e2'] },
+        { t: 'Taschenrechner: Drücke SHIFT und dann SIN.', notiz: lcd(`sin⁻¹${kl(br('5 × sin(80)', '7'))}`, '44,700…') },
         { t: 'β liegt gegenüber der kürzeren Seite b. Darum passt der spitze Winkel.', blick: ['sb'] },
         { t: 'Runde auf ganze Grad. Jetzt hast du den gesuchten Winkel gefunden!', add: ['e3', 'erg', 'ergt'], gefunden: ['e3'], notiz: ergebnis('β ≈ 45°') } ] }
     ]
@@ -518,7 +570,11 @@ const K = {
 /* ================= Präsentations-Gerüst (aus „Das Bogenmaß“ abgeleitet) ================= */
 const TEILE = Object.keys(K.teile);
 const TEIL = K.teile;
-TEILE.forEach((k, i) => { TEIL[k].nr = i + 1; });
+const KOPF = TEILE.filter(k => !TEIL[k].teilVon);
+TEILE.forEach(k => { const h = TEIL[k].teilVon || k; TEIL[k].kopf = h; });
+const GLIEDER = h => TEILE.filter(k => TEIL[k].kopf === h);
+TEILE.forEach(k => { const t = TEIL[k], h = TEIL[t.kopf]; t.nr = KOPF.indexOf(t.kopf) + 1; t.bspNr = GLIEDER(t.kopf).indexOf(k) + 1;
+  ['name', 'pf'].forEach(f => { if (t[f] === undefined) t[f] = h[f]; }); });
 
 const HAKEN = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const PFEIL = '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';
@@ -589,18 +645,19 @@ function dreieck(d, mini) {
       const farbe = t.farbe || GRAD;
       let g = '';
       if (t.art === 'recht') {
-        const q = mini ? 16 : 24;
-        g = `<path d="M${V[0] + d1[0] * q},${V[1] + d1[1] * q} L${V[0] + (d1[0] + d2[0]) * q},${V[1] + (d1[1] + d2[1]) * q} L${V[0] + d2[0] * q},${V[1] + d2[1] * q}" fill="#dbe9f8" stroke="${GRAD}" stroke-width="2.5"/><circle cx="${V[0] + (d1[0] + d2[0]) * q / 2}" cy="${V[1] + (d1[1] + d2[1]) * q / 2}" r="${mini ? 2.5 : 3.5}" fill="${GRAD}"/>`;
+        const q = mini ? 18 : 30, bis = norm(d1[0] + d2[0], d1[1] + d2[1]);
+        g = `<path d="M${V[0].toFixed(1)},${V[1].toFixed(1)} L${(V[0] + d1[0] * q).toFixed(1)},${(V[1] + d1[1] * q).toFixed(1)} A${q},${q} 0 0 ${d1[0] * d2[1] - d1[1] * d2[0] > 0 ? 1 : 0} ${(V[0] + d2[0] * q).toFixed(1)},${(V[1] + d2[1] * q).toFixed(1)} Z" fill="#dbe9f8" stroke="${GRAD}" stroke-width="2.5"/><circle cx="${(V[0] + bis[0] * q / 2).toFixed(1)}" cy="${(V[1] + bis[1] * q / 2).toFixed(1)}" r="${mini ? 2.5 : 3.5}" fill="${GRAD}"/>`;
       } else {
-        const r = mini ? 24 : (t.r || 38), kreuz = d1[0] * d2[1] - d1[1] * d2[0];
+        const kreuz = d1[0] * d2[1] - d1[1] * d2[0];
+        const theta = Math.acos(Math.max(-1, Math.min(1, d1[0] * d2[0] + d1[1] * d2[1])));
+        const bis = norm(d1[0] + d2[0], d1[1] + d2[1]), w = breite(t.text || '', fs - 2);
+        const dist = t.dist || Math.max(28, (w / 2 + 6) / Math.sin(theta / 2));
+        const r = mini ? 24 : (t.r || (t.text ? dist + 22 : 38));
         const fuell = t.ges ? '#ffc9d9' : '#dbe9f8', rand = t.ges ? ROT : farbe;
-        g = t.erg ? '' : `<path d="M${V[0].toFixed(1)},${V[1].toFixed(1)} L${(V[0] + d1[0] * r).toFixed(1)},${(V[1] + d1[1] * r).toFixed(1)} A${r},${r} 0 0 ${kreuz > 0 ? 1 : 0} ${(V[0] + d2[0] * r).toFixed(1)},${(V[1] + d2[1] * r).toFixed(1)} Z" fill="${fuell}" stroke="${rand}" stroke-width="2.5"/>`;
+        g = t.erg ? '' : `<path d="M${V[0].toFixed(1)},${V[1].toFixed(1)} L${(V[0] + d1[0] * r).toFixed(1)},${(V[1] + d1[1] * r).toFixed(1)} A${r},${r} 0 0 ${kreuz > 0 ? 1 : 0} ${(V[0] + d2[0] * r).toFixed(1)},${(V[1] + d2[1] * r).toFixed(1)} Z" fill="${fuell}" fill-opacity="${t.ges ? 1 : .75}" stroke="${rand}" stroke-width="2.5"/>`;
         if (!mini && t.text) {
-          const theta = Math.acos(Math.max(-1, Math.min(1, d1[0] * d2[0] + d1[1] * d2[1])));
-          const bis = norm(d1[0] + d2[0], d1[1] + d2[1]), w = breite(t.text, fs - 2);
-          const dist = t.dist || Math.max(r + 30, (w / 2 + 12) / Math.sin(theta / 2));
           const x = V[0] + bis[0] * dist, y = V[1] + bis[1] * dist;
-          schrift += `<g ${tel(t.id + 't')}>${t.ges ? rosaBox(x, y, t.text, fs - 2) : ''}${textSVG(x, y, t.text, fs - 2, t.ges ? ROT : t.erg ? ROT : farbe, t.ges ? 'stroke-width="0"' : '')}</g>`;
+          schrift += `<g ${tel(t.id + 't')}>${textSVG(x, y, t.text, fs - 2, t.ges || t.erg ? ROT : farbe, t.ges ? 'stroke="#ffc9d9"' : 'stroke="#dbe9f8"')}</g>`;
         }
       }
       unten += `<g ${tel(t.id)}>${g}</g>`;
@@ -608,7 +665,7 @@ function dreieck(d, mini) {
       const [a, b] = [P[t.von], P[t.bis]], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
       const u = norm(b[0] - a[0], b[1] - a[1]), n = [-u[1], u[0]], L = mini ? 9 : 14;
       let g = '';
-      for (let i = 0; i < (t.n || 1); i++) { const o = (i - ((t.n || 1) - 1) / 2) * 9; const c = [m[0] + u[0] * o, m[1] + u[1] * o]; g += `<line x1="${c[0] - n[0] * L}" y1="${c[1] - n[1] * L}" x2="${c[0] + n[0] * L}" y2="${c[1] + n[1] * L}" stroke="#1d1d22" stroke-width="${mini ? 2.5 : 3.5}"/>`; }
+      for (let i = 0; i < (t.n || 1); i++) { const o = (i - ((t.n || 1) - 1) / 2) * 12; const c = [m[0] + u[0] * o, m[1] + u[1] * o]; g += `<line x1="${c[0] - n[0] * L}" y1="${c[1] - n[1] * L}" x2="${c[0] + n[0] * L}" y2="${c[1] + n[1] * L}" stroke="#1d1d22" stroke-width="${mini ? 2.5 : 3.5}"/>`; }
       oben += `<g ${tel(t.id)}>${g}</g>`;
     } else if (t.art === 'seite' && !mini) {
       const [a, b] = [P[t.von], P[t.bis]], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
@@ -645,7 +702,8 @@ const FOLIEN = [{ art: 'titel' }];
 TEILE.forEach(k => {
   FOLIEN.push({ art: 'kapitel', teil: k });
   K.schritte[k].forEach(s => FOLIEN.push({ art: 'schritt', g: k, titel: s.titel, schritte: s.teile }));
-  FOLIEN.push({ art: 'schluss', teil: k });
+  const gl = GLIEDER(TEIL[k].kopf);
+  if (gl[gl.length - 1] === k) FOLIEN.push({ art: 'schluss', teil: TEIL[k].kopf });
 });
 const teilVon = f => f.teil || f.g;
 const farbeVon = f => TEIL[teilVon(f)].pf;
@@ -666,21 +724,21 @@ FOLIEN.forEach(f => {
         <h1>${K.titel} <span>Schritt für Schritt</span></h1>
         <div class="unter">${K.unter}</div>
         <div class="fluss">
-          ${TEILE.map((k, i) => `${i ? '<div class="strecke"></div>' : ''}<div class="station"><div class="kachel" style="background:#fff;border:3px solid ${TEIL[k].pf}">${miniSVG(k)}</div><b>${TEIL[k].name}</b><span>${TEIL[k].station}</span></div>`).join('')}
+          ${KOPF.map((k, i) => `${i ? '<div class="strecke"></div>' : ''}<div class="station"><div class="kachel" style="background:#fff;border:3px solid ${TEIL[k].pf}">${miniSVG(k)}</div><b>${TEIL[k].name}</b><span>${TEIL[k].station}</span></div>`).join('')}
         </div>
         <div class="startwahl">
-          ${TEILE.map(k => `<button class="start" data-ziel="${k}" style="--c:${TEIL[k].pf}">${TEIL[k].name} ${PFEIL}</button>`).join('')}
+          ${KOPF.map(k => `<button class="start" data-ziel="${k}" style="--c:${TEIL[k].pf}">${TEIL[k].name} ${PFEIL}</button>`).join('')}
         </div>
       </div>`;
   } else if (f.art === 'kapitel') {
     const t = TEIL[f.teil], farbe = t.pf;
     el.classList.add('hell');
     el.innerHTML = `<div class="kapitel" style="--c:${farbe};background:radial-gradient(circle at 80% 30%, rgba(255,255,255,.14), transparent 55%), ${farbe}">
-      <div class="zahl">${t.nr}</div>
-      <div class="teil">Teil ${t.nr} von ${TEILE.length}</div>
+      <div class="zahl">${GLIEDER(t.kopf).length > 1 ? t.bspNr : t.nr}</div>
+      <div class="teil">${GLIEDER(t.kopf).length > 1 ? `${t.name} – Beispiel ${t.bspNr} von ${GLIEDER(t.kopf).length}` : `Teil ${t.nr} von ${KOPF.length}`}</div>
       <h2>${t.kapTitel}</h2>
       <div class="aufg"><span>${nb(t.aufg)}</span>${lautKnopf(t.aufg)}</div>
-      <div class="marke">${TEILE.map((_, n) => `<i class="${n < t.nr ? 'voll' : ''}"></i>`).join('')}</div>
+      <div class="marke">${KOPF.map((_, n) => `<i class="${n < t.nr ? 'voll' : ''}"></i>`).join('')}</div>
       <div class="mini">${miniSVG(f.teil)}<p>${t.miniP}</p></div>
     </div>`;
   } else if (f.art === 'schritt') {
@@ -707,7 +765,7 @@ FOLIEN.forEach(f => {
         </div>
       </div>`;
   } else if (f.art === 'schluss') {
-    const t = TEIL[f.teil], i = TEILE.indexOf(f.teil), naechster = TEILE[i + 1];
+    const t = TEIL[f.teil], i = KOPF.indexOf(f.teil), naechster = KOPF[i + 1], gl = GLIEDER(f.teil);
     el.classList.add('hell');
     const sprung = (ziel, klein, vor) => `<button class="sprung ${klein ? 'klein' : ''}" data-ziel="${ziel}" style="--c:${TEIL[ziel].pf}"><small>${vor}</small>${TEIL[ziel].name} ${PFEIL}</button>`;
     el.innerHTML = `<div class="schlussgrund" style="--s:${t.pf}"></div>
@@ -716,14 +774,14 @@ FOLIEN.forEach(f => {
         <div class="karte" style="--c:${t.pf}">
           <h3><i></i>So gehst du vor</h3>
           <div class="kinnen">${miniSVG(f.teil)}<ol class="liste eng">${t.liste.map((z, j) => `<li><b class="n">${j + 1}</b><span>${z}</span></li>`).join('')}</ol></div>
-          <button class="nochmal-bsp" data-kap="${f.teil}" style="--c:${t.pf}">Beispiel nochmal ansehen ${PFEIL}</button>
+          ${gl.map((k, j) => `<button class="nochmal-bsp" data-kap="${k}" style="--c:${t.pf}">Beispiel ${gl.length > 1 ? (j + 1) + ' ' : ''}nochmal ansehen ${PFEIL}</button>`).join('')}
         </div>
         <div class="karte" style="--c:${t.pf}">
           <h3><i></i>Die Lösung</h3>
           <div class="formeln">${t.kurz.map(z => `<div class="rechnung">${z}</div>`).join('')}</div>
           <div class="klein">${t.tipp}</div>
         </div>
-        <div class="sprungzeile">${naechster ? sprung(naechster, false, 'Weiter geht’s mit') : sprung(TEILE[0], true, 'Nochmal von vorn')}</div>
+        <div class="sprungzeile">${naechster ? sprung(naechster, false, 'Weiter geht’s mit') : sprung(KOPF[0], true, 'Nochmal von vorn')}</div>
       </div>`;
   }
   ablage.appendChild(el);

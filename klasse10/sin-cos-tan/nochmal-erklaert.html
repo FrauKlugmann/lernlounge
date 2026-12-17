@@ -343,6 +343,8 @@
   svg.tab g.tel.sicht, svg.tab path.tel.sicht { opacity: 1; }
   .gefunden { display: inline-flex; transform-origin: left center; }
   .zt.gefunden { background: #fff6cc; border-radius: 10px; box-shadow: 0 0 0 6px #fff6cc; }
+  .gk { font-size: 1.6em; font-weight: 300; line-height: 1; margin: 0 .02em; }
+  .nochmal-bsp + .nochmal-bsp { margin-top: 10px; }
 </style>
 <style>
 /* Lern-Lounge: Zurück-Knopf */
@@ -381,12 +383,14 @@ const rot = t => `<span class="rotw">${t}</span>`;
 const lcd = (oben, unten) => `<div class="lcd"><small>${oben}</small><b>${unten}</b></div>`;
 const pille = (t, f) => `<span class="pille"${f ? ` style="--pf:${f}"` : ''}>${t}</span>`;
 const ergebnis = t => `<div class="antwort"><b>Ergebnis:</b> ${t}</div>`;
+const kl = t => `<span class="gk">(</span>${t}<span class="gk">)</span>`;
 
-const HYP = '#7B3FA0', GK = '#C2410C', AK = '#1565C0';
+const HYP = '#C62828', GK = '#1565C0', AK = '#2E7D32';
+const hy = t => `<span style="color:${HYP}">${t}</span>`, gk = t => `<span style="color:${GK}">${t}</span>`, ak = t => `<span style="color:${AK}">${t}</span>`;
 const seitenNamen = (g, a) => [
-  { id: 'lh', x: 60, y: 484, farbe: HYP, text: 'Hypotenuse c' },
-  { id: 'lg', x: 60, y: 530, farbe: GK, text: `Gegenkathete ${g}` },
-  { id: 'la', x: 60, y: 576, farbe: AK, text: `Ankathete ${a}` }
+  { id: 'lh', x: 60, y: 462, farbe: HYP, text: 'Hypotenuse c' },
+  { id: 'lg', x: 60, y: 506, farbe: GK, text: `Gegenkathete ${g}` },
+  { id: 'la', x: 60, y: 550, farbe: AK, text: `Ankathete ${a}` }
 ];
 const benennen = { titel: 'Die Seiten benennen', teile: [
   { t: 'Die Hypotenuse liegt gegenüber vom rechten Winkel.', add: ['hyp', 'lh'] },
@@ -397,6 +401,46 @@ const K = {
   klasse: 'Klasse 10',
   unter: 'Seiten und Winkel im rechtwinkligen Dreieck',
   teile: {
+    V: {
+      name: 'Aufstellen', pf: '#5A3E9E', station: 'sin, cos und tan am Winkel', chip: 'Was ist sin, cos und tan?',
+      kapTitel: 'Sinus, Kosinus und Tangens aufstellen',
+      aufg: 'Im rechtwinkligen Dreieck gehören zu jedem spitzen Winkel drei Brüche aus Seiten. Sie heißen Sinus, Kosinus und Tangens.',
+      lab: 'Frage:',
+      frage: 'Wie stelle ich sin α, cos α und tan α auf?',
+      miniP: 'Alles hängt vom Winkel ab.',
+      merke: 'Merke: Erst den Winkel suchen, dann die Seiten benennen.',
+      liste: ['rechter Winkel → gegenüber die Hypotenuse', 'gegenüber vom Winkel: Gegenkathete', 'am Winkel: Ankathete', 'Brüche für sin, cos und tan aufstellen'],
+      kurz: [`sin α = ${br(gk('Gegenkathete'), hy('Hypotenuse'))}`, `cos α = ${br(ak('Ankathete'), hy('Hypotenuse'))}`, `tan α = ${br(gk('Gegenkathete'), ak('Ankathete'))}`],
+      tipp: 'Für den anderen spitzen Winkel tauschen Gegenkathete und Ankathete die Rollen. Die Hypotenuse bleibt.',
+      dreieck: {
+        P: { A: [0, 0], B: [5, 0], C: [3.2, 2.4] }, box: [150, 200, 300, 230],
+        teile: [
+          { id: 'hyp', art: 'linie', von: 'A', bis: 'B', farbe: HYP },
+          { id: 'gk', art: 'linie', von: 'B', bis: 'C', farbe: GK },
+          { id: 'ak', art: 'linie', von: 'A', bis: 'C', farbe: AK },
+          { id: 'rw', art: 'recht', bei: 'C' },
+          { id: 'wa', art: 'winkel', bei: 'A', text: 'α' },
+          { id: 'wb', art: 'winkel', bei: 'B', text: 'β', farbe: '#C2410C' },
+          { id: 'sa', art: 'seite', von: 'B', bis: 'C', text: 'a' },
+          { id: 'sb', art: 'seite', von: 'C', bis: 'A', text: 'b' },
+          { id: 'sc', art: 'seite', von: 'A', bis: 'B', text: 'c' },
+          { id: 'nh', art: 'seite', von: 'A', bis: 'B', text: 'Hypotenuse', farbe: HYP, weiter: 30 },
+          { id: 'ng', art: 'seite', von: 'B', bis: 'C', text: 'Gegenkathete', farbe: GK, weiter: 26 },
+          { id: 'na', art: 'seite', von: 'C', bis: 'A', text: 'Ankathete', farbe: AK, weiter: 26 }
+        ]
+      },
+      notiz: 'top:520px',
+      start: ['dreieck', 'ecken', 'rw', 'wa', 'wat', 'sa', 'sb', 'sc'],
+      spalte: { x: 620, y: 128, einzug: 0, fs: 28, hb: 78, abstand: 4 },
+      zeilen: [
+        { teile: [['s1', `sin α = ${br(gk('Gegenkathete'), hy('Hypotenuse'))}`], ['s2', `&nbsp;= ${br(gk('a'), hy('c'))}`]] },
+        { teile: [['c1', `cos α = ${br(ak('Ankathete'), hy('Hypotenuse'))}`], ['c2', `&nbsp;= ${br(ak('b'), hy('c'))}`]] },
+        { teile: [['t1', `tan α = ${br(gk('Gegenkathete'), ak('Ankathete'))}`], ['t2', `&nbsp;= ${br(gk('a'), ak('b'))}`]], abstand: 34 },
+        { teile: [['b1', `sin β = ${br(gk('b'), hy('c'))}`]] },
+        { teile: [['b2', `cos β = ${br(ak('a'), hy('c'))}`]] },
+        { teile: [['b3', `tan β = ${br(gk('b'), ak('a'))}`]] }
+      ]
+    },
     A: {
       name: 'Seite', pf: '#0E8A8A', station: 'eine Seite berechnen', chip: 'Eine Seite berechnen',
       kapTitel: 'Eine Seite berechnen',
@@ -408,7 +452,7 @@ const K = {
       kurz: [`sin α = ${br('a', 'c')}`, 'a = c · sin α', 'a = 8 cm · sin 35° ≈ 4,6 cm'],
       tipp: 'Der Taschenrechner muss auf D stehen. Längen in cm rundest du auf mm.',
       dreieck: {
-        P: { A: [0, 0], C: [6.553, 0], B: [6.553, 4.589] }, box: [90, 170, 260, 230],
+        P: { A: [0, 0], B: [8, 0], C: [5.368, 3.759] }, box: [110, 170, 330, 220],
         teile: [
           { id: 'hyp', art: 'linie', von: 'A', bis: 'B', farbe: HYP },
           { id: 'gk', art: 'linie', von: 'B', bis: 'C', farbe: GK },
@@ -416,13 +460,13 @@ const K = {
           { id: 'rw', art: 'recht', bei: 'C' },
           { id: 'wa', art: 'winkel', bei: 'A', text: '35°' },
           { id: 'sa', art: 'seite', von: 'B', bis: 'C', text: 'a', ges: true },
-          { id: 'sb', art: 'seite', von: 'A', bis: 'C', text: 'b' },
+          { id: 'sb', art: 'seite', von: 'C', bis: 'A', text: 'b' },
           { id: 'sc', art: 'seite', von: 'A', bis: 'B', text: 'c = 8 cm' },
-          { id: 'erg', art: 'seite', von: 'B', bis: 'C', text: '4,6 cm', erg: true, dy: 40 }
+          { id: 'erg', art: 'seite', von: 'B', bis: 'C', text: '4,6 cm', erg: true, weiter: 34 }
         ]
       },
       legende: seitenNamen('a', 'b'),
-      notiz: 'top:622px',
+      notiz: 'top:604px',
       start: ['dreieck', 'ecken', 'rw', 'wa', 'wat', 'sa', 'sb', 'sc'],
       zeilen: [
         { teile: [['geg', `${GEG} α = 35°, c = 8 cm`]] },
@@ -440,39 +484,57 @@ const K = {
       frage: 'Rechter Winkel bei C, b = 4 cm, c = 5 cm. Berechne α.',
       miniP: 'Zwei Seiten sind bekannt.',
       merke: 'Merke: Den Winkel bekommst du mit sin⁻¹, cos⁻¹ oder tan⁻¹.',
-      liste: ['Seiten zum Winkel benennen', 'sin, cos oder tan wählen', 'Bruch einsetzen und ausrechnen', 'mit SHIFT den Winkel holen', 'auf ganze Grad runden'],
-      kurz: [`cos α = ${br('b', 'c')}`, `cos α = ${br('4 cm', '5 cm')} = 0,8`, 'α = cos⁻¹(0,8) ≈ 37°'],
+      liste: ['Seiten zum Winkel benennen', 'sin, cos oder tan wählen', 'Seiten einsetzen', 'mit cos⁻¹ (SHIFT und COS) den Winkel holen', 'auf ganze Grad runden'],
+      kurz: [`cos α = ${br('b', 'c')}`, `cos α = ${br('4 cm', '5 cm')} &nbsp;| cos⁻¹`, `α = cos⁻¹${kl(br('4 cm', '5 cm'))} ≈ 37°`],
       tipp: 'Taschenrechner: SHIFT und dann COS drücken. Winkel rundest du auf ganze Grad.',
       dreieck: {
-        P: { A: [0, 0], C: [4, 0], B: [4, 3] }, box: [120, 160, 320, 250],
+        P: { A: [0, 0], B: [5, 0], C: [3.2, 2.4] }, box: [100, 170, 340, 230],
         teile: [
           { id: 'hyp', art: 'linie', von: 'A', bis: 'B', farbe: HYP },
           { id: 'gk', art: 'linie', von: 'B', bis: 'C', farbe: GK },
           { id: 'ak', art: 'linie', von: 'A', bis: 'C', farbe: AK },
           { id: 'rw', art: 'recht', bei: 'C' },
           { id: 'wa', art: 'winkel', bei: 'A', text: 'α', ges: true },
-          { id: 'erg', art: 'winkel', bei: 'A', text: '37°', erg: true, dist: 150 },
+          { id: 'erg', art: 'winkel', bei: 'A', text: '37°', erg: true, dist: 118 },
           { id: 'sa', art: 'seite', von: 'B', bis: 'C', text: 'a' },
-          { id: 'sb', art: 'seite', von: 'A', bis: 'C', text: 'b = 4 cm' },
+          { id: 'sb', art: 'seite', von: 'C', bis: 'A', text: 'b = 4 cm' },
           { id: 'sc', art: 'seite', von: 'A', bis: 'B', text: 'c = 5 cm' }
         ]
       },
       legende: seitenNamen('a', 'b'),
-      notiz: 'top:622px',
+      notiz: 'top:604px',
       start: ['dreieck', 'ecken', 'rw', 'wa', 'wat', 'sa', 'sb', 'sc'],
       spalte: { x: 500, y: 136, einzug: 98 },
       zeilen: [
         { teile: [['geg', `${GEG} b = 4 cm, c = 5 cm`]] },
         { teile: [['ges', `${GES} α in °`]] },
         { teile: [['f', `${LSG} cos α = ${br('b', 'c')}`]] },
-        { ein: 1, teile: [['e1', `cos α = ${br('4 cm', '5 cm')}`]] },
-        { ein: 1, teile: [['e2', 'cos α = 0,8'], ['u1', umf('cos⁻¹')]] },
-        { ein: 1, teile: [['e3', 'α = cos⁻¹(0,8)']] },
-        { ein: 1, teile: [['e4', `α ≈ ${rot('37°')}`]] }
+        { ein: 1, teile: [['e1', `cos α = ${br('4 cm', '5 cm')}`], ['u1', umf('cos⁻¹')]] },
+        { ein: 1, teile: [['e2', `α = cos⁻¹${kl(br('4 cm', '5 cm'))}`]] },
+        { ein: 1, teile: [['e3', `α ≈ ${rot('37°')}`]] }
       ]
     }
   },
   schritte: {
+    V: [
+      { titel: 'Die Seiten am Winkel α', teile: [
+        { t: 'Der rechte Winkel liegt bei C. Ihm gegenüber liegt die Hypotenuse.', add: ['hyp', 'nh'] },
+        { t: 'Die Gegenkathete liegt dem Winkel α gegenüber.', add: ['gk', 'ng'] },
+        { t: 'Die Ankathete liegt am Winkel α an.', add: ['ak', 'na'] } ] },
+      { titel: 'Der Sinus', teile: [
+        { t: 'Der Sinus von α ist Gegenkathete durch Hypotenuse.', add: ['s1'], blick: ['ng', 'nh'] },
+        { t: 'Im Dreieck ABC sind das die Seiten a und c.', add: ['s2'], blick: ['sa', 'sc'] } ] },
+      { titel: 'Der Kosinus', teile: [
+        { t: 'Der Kosinus von α ist Ankathete durch Hypotenuse.', add: ['c1'], blick: ['na', 'nh'] },
+        { t: 'Im Dreieck ABC sind das die Seiten b und c.', add: ['c2'], blick: ['sb', 'sc'] } ] },
+      { titel: 'Der Tangens', teile: [
+        { t: 'Der Tangens von α ist Gegenkathete durch Ankathete.', add: ['t1'], blick: ['ng', 'na'] },
+        { t: 'Im Dreieck ABC sind das die Seiten a und b. Die Hypotenuse kommt nicht vor.', add: ['t2'], blick: ['sa', 'sb'] } ] },
+      { titel: 'Und für den Winkel β?', teile: [
+        { t: 'Schau jetzt auf den anderen spitzen Winkel β bei B.', add: ['wb', 'wbt'] },
+        { t: 'Für β liegt b gegenüber und a am Winkel an. Die Hypotenuse bleibt c.', notiz: '<div class="kasten">Für β ist b die Gegenkathete<br>und a die Ankathete.</div>' },
+        { t: 'Darum tauschen a und b in den Brüchen die Plätze.', add: ['b1', 'b2', 'b3'] } ] }
+    ],
     A: [
       benennen,
       { titel: 'Gegeben und gesucht', teile: [
@@ -480,7 +542,7 @@ const K = {
         { t: 'Gesucht ist die Seite a in cm.', add: ['ges'], blick: ['sa'] } ] },
       { titel: 'Die Formel wählen', teile: [
         { t: 'Welche zwei Seiten kommen vor? Die Gegenkathete und die Hypotenuse.', blick: ['lg', 'lh'] },
-        { t: 'Gegenkathete und Hypotenuse: Das ist der Sinus.', add: ['f'], notiz: `<div class="kasten">sin α = ${br('Gegenkathete', 'Hypotenuse')}</div>` } ] },
+        { t: 'Gegenkathete und Hypotenuse: Das ist der Sinus.', add: ['f'], notiz: `<div class="kasten">sin α = ${br(gk('Gegenkathete'), hy('Hypotenuse'))}</div>` } ] },
       { titel: 'Nach a umstellen', teile: [
         { t: 'a steht im Zähler. Multipliziere beide Seiten mit c.', add: ['u1'] },
         { t: 'Jetzt steht a allein.', add: ['f2'] } ] },
@@ -496,14 +558,14 @@ const K = {
         { t: 'Gesucht ist der Winkel α in Grad.', add: ['ges'], blick: ['wat'] } ] },
       { titel: 'Die Formel wählen', teile: [
         { t: 'Welche zwei Seiten kommen vor? Die Ankathete und die Hypotenuse.', blick: ['la', 'lh'] },
-        { t: 'Ankathete und Hypotenuse: Das ist der Kosinus.', add: ['f'], notiz: `<div class="kasten">cos α = ${br('Ankathete', 'Hypotenuse')}</div>` } ] },
+        { t: 'Ankathete und Hypotenuse: Das ist der Kosinus.', add: ['f'], notiz: `<div class="kasten">cos α = ${br(ak('Ankathete'), hy('Hypotenuse'))}</div>` } ] },
       { titel: 'Einsetzen', teile: [
-        { t: 'Setze b und c ein.', add: ['e1'], blick: ['geg'] },
-        { t: 'Rechne den Bruch aus. Die Einheiten kürzen sich weg.', add: ['e2'] } ] },
+        { t: 'Setze b und c ein.', add: ['e1'], blick: ['geg'] } ] },
       { titel: 'Den Winkel berechnen', teile: [
-        { t: 'Für den Winkel brauchst du cos⁻¹.', add: ['u1', 'e3'] },
-        { t: 'Taschenrechner: Drücke SHIFT und dann COS.', notiz: lcd('cos⁻¹(0,8)', '36,869897…') },
-        { t: 'Runde auf ganze Grad. Jetzt hast du den gesuchten Winkel gefunden!', add: ['e4', 'erg', 'ergt'], gefunden: ['e4'], notiz: ergebnis('α ≈ 37°') } ] }
+        { t: 'Für den Winkel brauchst du cos⁻¹.', add: ['u1'] },
+        { t: 'Der ganze Bruch kommt in die Klammer hinter cos⁻¹.', add: ['e2'] },
+        { t: 'Taschenrechner: Drücke SHIFT und dann COS.', notiz: lcd(`cos⁻¹${kl(br('4', '5'))}`, '36,869897…') },
+        { t: 'Runde auf ganze Grad. Jetzt hast du den gesuchten Winkel gefunden!', add: ['e3', 'erg', 'ergt'], gefunden: ['e3'], notiz: ergebnis('α ≈ 37°') } ] }
     ]
   }
 };
@@ -511,7 +573,11 @@ const K = {
 /* ================= Präsentations-Gerüst (aus „Das Bogenmaß“ abgeleitet) ================= */
 const TEILE = Object.keys(K.teile);
 const TEIL = K.teile;
-TEILE.forEach((k, i) => { TEIL[k].nr = i + 1; });
+const KOPF = TEILE.filter(k => !TEIL[k].teilVon);
+TEILE.forEach(k => { const h = TEIL[k].teilVon || k; TEIL[k].kopf = h; });
+const GLIEDER = h => TEILE.filter(k => TEIL[k].kopf === h);
+TEILE.forEach(k => { const t = TEIL[k], h = TEIL[t.kopf]; t.nr = KOPF.indexOf(t.kopf) + 1; t.bspNr = GLIEDER(t.kopf).indexOf(k) + 1;
+  ['name', 'pf'].forEach(f => { if (t[f] === undefined) t[f] = h[f]; }); });
 
 const HAKEN = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const PFEIL = '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';
@@ -582,18 +648,19 @@ function dreieck(d, mini) {
       const farbe = t.farbe || GRAD;
       let g = '';
       if (t.art === 'recht') {
-        const q = mini ? 16 : 24;
-        g = `<path d="M${V[0] + d1[0] * q},${V[1] + d1[1] * q} L${V[0] + (d1[0] + d2[0]) * q},${V[1] + (d1[1] + d2[1]) * q} L${V[0] + d2[0] * q},${V[1] + d2[1] * q}" fill="#dbe9f8" stroke="${GRAD}" stroke-width="2.5"/><circle cx="${V[0] + (d1[0] + d2[0]) * q / 2}" cy="${V[1] + (d1[1] + d2[1]) * q / 2}" r="${mini ? 2.5 : 3.5}" fill="${GRAD}"/>`;
+        const q = mini ? 18 : 30, bis = norm(d1[0] + d2[0], d1[1] + d2[1]);
+        g = `<path d="M${V[0].toFixed(1)},${V[1].toFixed(1)} L${(V[0] + d1[0] * q).toFixed(1)},${(V[1] + d1[1] * q).toFixed(1)} A${q},${q} 0 0 ${d1[0] * d2[1] - d1[1] * d2[0] > 0 ? 1 : 0} ${(V[0] + d2[0] * q).toFixed(1)},${(V[1] + d2[1] * q).toFixed(1)} Z" fill="#dbe9f8" stroke="${GRAD}" stroke-width="2.5"/><circle cx="${(V[0] + bis[0] * q / 2).toFixed(1)}" cy="${(V[1] + bis[1] * q / 2).toFixed(1)}" r="${mini ? 2.5 : 3.5}" fill="${GRAD}"/>`;
       } else {
-        const r = mini ? 24 : (t.r || 38), kreuz = d1[0] * d2[1] - d1[1] * d2[0];
+        const kreuz = d1[0] * d2[1] - d1[1] * d2[0];
+        const theta = Math.acos(Math.max(-1, Math.min(1, d1[0] * d2[0] + d1[1] * d2[1])));
+        const bis = norm(d1[0] + d2[0], d1[1] + d2[1]), w = breite(t.text || '', fs - 2);
+        const dist = t.dist || Math.max(28, (w / 2 + 6) / Math.sin(theta / 2));
+        const r = mini ? 24 : (t.r || (t.text ? dist + 22 : 38));
         const fuell = t.ges ? '#ffc9d9' : '#dbe9f8', rand = t.ges ? ROT : farbe;
-        g = t.erg ? '' : `<path d="M${V[0].toFixed(1)},${V[1].toFixed(1)} L${(V[0] + d1[0] * r).toFixed(1)},${(V[1] + d1[1] * r).toFixed(1)} A${r},${r} 0 0 ${kreuz > 0 ? 1 : 0} ${(V[0] + d2[0] * r).toFixed(1)},${(V[1] + d2[1] * r).toFixed(1)} Z" fill="${fuell}" stroke="${rand}" stroke-width="2.5"/>`;
+        g = t.erg ? '' : `<path d="M${V[0].toFixed(1)},${V[1].toFixed(1)} L${(V[0] + d1[0] * r).toFixed(1)},${(V[1] + d1[1] * r).toFixed(1)} A${r},${r} 0 0 ${kreuz > 0 ? 1 : 0} ${(V[0] + d2[0] * r).toFixed(1)},${(V[1] + d2[1] * r).toFixed(1)} Z" fill="${fuell}" fill-opacity="${t.ges ? 1 : .75}" stroke="${rand}" stroke-width="2.5"/>`;
         if (!mini && t.text) {
-          const theta = Math.acos(Math.max(-1, Math.min(1, d1[0] * d2[0] + d1[1] * d2[1])));
-          const bis = norm(d1[0] + d2[0], d1[1] + d2[1]), w = breite(t.text, fs - 2);
-          const dist = t.dist || Math.max(r + 30, (w / 2 + 12) / Math.sin(theta / 2));
           const x = V[0] + bis[0] * dist, y = V[1] + bis[1] * dist;
-          schrift += `<g ${tel(t.id + 't')}>${t.ges ? rosaBox(x, y, t.text, fs - 2) : ''}${textSVG(x, y, t.text, fs - 2, t.ges ? ROT : t.erg ? ROT : farbe, t.ges ? 'stroke-width="0"' : '')}</g>`;
+          schrift += `<g ${tel(t.id + 't')}>${textSVG(x, y, t.text, fs - 2, t.ges || t.erg ? ROT : farbe, t.ges ? 'stroke="#ffc9d9"' : 'stroke="#dbe9f8"')}</g>`;
         }
       }
       unten += `<g ${tel(t.id)}>${g}</g>`;
@@ -601,7 +668,7 @@ function dreieck(d, mini) {
       const [a, b] = [P[t.von], P[t.bis]], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
       const u = norm(b[0] - a[0], b[1] - a[1]), n = [-u[1], u[0]], L = mini ? 9 : 14;
       let g = '';
-      for (let i = 0; i < (t.n || 1); i++) { const o = (i - ((t.n || 1) - 1) / 2) * 9; const c = [m[0] + u[0] * o, m[1] + u[1] * o]; g += `<line x1="${c[0] - n[0] * L}" y1="${c[1] - n[1] * L}" x2="${c[0] + n[0] * L}" y2="${c[1] + n[1] * L}" stroke="#1d1d22" stroke-width="${mini ? 2.5 : 3.5}"/>`; }
+      for (let i = 0; i < (t.n || 1); i++) { const o = (i - ((t.n || 1) - 1) / 2) * 12; const c = [m[0] + u[0] * o, m[1] + u[1] * o]; g += `<line x1="${c[0] - n[0] * L}" y1="${c[1] - n[1] * L}" x2="${c[0] + n[0] * L}" y2="${c[1] + n[1] * L}" stroke="#1d1d22" stroke-width="${mini ? 2.5 : 3.5}"/>`; }
       oben += `<g ${tel(t.id)}>${g}</g>`;
     } else if (t.art === 'seite' && !mini) {
       const [a, b] = [P[t.von], P[t.bis]], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
@@ -638,7 +705,8 @@ const FOLIEN = [{ art: 'titel' }];
 TEILE.forEach(k => {
   FOLIEN.push({ art: 'kapitel', teil: k });
   K.schritte[k].forEach(s => FOLIEN.push({ art: 'schritt', g: k, titel: s.titel, schritte: s.teile }));
-  FOLIEN.push({ art: 'schluss', teil: k });
+  const gl = GLIEDER(TEIL[k].kopf);
+  if (gl[gl.length - 1] === k) FOLIEN.push({ art: 'schluss', teil: TEIL[k].kopf });
 });
 const teilVon = f => f.teil || f.g;
 const farbeVon = f => TEIL[teilVon(f)].pf;
@@ -659,21 +727,21 @@ FOLIEN.forEach(f => {
         <h1>${K.titel} <span>Schritt für Schritt</span></h1>
         <div class="unter">${K.unter}</div>
         <div class="fluss">
-          ${TEILE.map((k, i) => `${i ? '<div class="strecke"></div>' : ''}<div class="station"><div class="kachel" style="background:#fff;border:3px solid ${TEIL[k].pf}">${miniSVG(k)}</div><b>${TEIL[k].name}</b><span>${TEIL[k].station}</span></div>`).join('')}
+          ${KOPF.map((k, i) => `${i ? '<div class="strecke"></div>' : ''}<div class="station"><div class="kachel" style="background:#fff;border:3px solid ${TEIL[k].pf}">${miniSVG(k)}</div><b>${TEIL[k].name}</b><span>${TEIL[k].station}</span></div>`).join('')}
         </div>
         <div class="startwahl">
-          ${TEILE.map(k => `<button class="start" data-ziel="${k}" style="--c:${TEIL[k].pf}">${TEIL[k].name} ${PFEIL}</button>`).join('')}
+          ${KOPF.map(k => `<button class="start" data-ziel="${k}" style="--c:${TEIL[k].pf}">${TEIL[k].name} ${PFEIL}</button>`).join('')}
         </div>
       </div>`;
   } else if (f.art === 'kapitel') {
     const t = TEIL[f.teil], farbe = t.pf;
     el.classList.add('hell');
     el.innerHTML = `<div class="kapitel" style="--c:${farbe};background:radial-gradient(circle at 80% 30%, rgba(255,255,255,.14), transparent 55%), ${farbe}">
-      <div class="zahl">${t.nr}</div>
-      <div class="teil">Teil ${t.nr} von ${TEILE.length}</div>
+      <div class="zahl">${GLIEDER(t.kopf).length > 1 ? t.bspNr : t.nr}</div>
+      <div class="teil">${GLIEDER(t.kopf).length > 1 ? `${t.name} – Beispiel ${t.bspNr} von ${GLIEDER(t.kopf).length}` : `Teil ${t.nr} von ${KOPF.length}`}</div>
       <h2>${t.kapTitel}</h2>
       <div class="aufg"><span>${nb(t.aufg)}</span>${lautKnopf(t.aufg)}</div>
-      <div class="marke">${TEILE.map((_, n) => `<i class="${n < t.nr ? 'voll' : ''}"></i>`).join('')}</div>
+      <div class="marke">${KOPF.map((_, n) => `<i class="${n < t.nr ? 'voll' : ''}"></i>`).join('')}</div>
       <div class="mini">${miniSVG(f.teil)}<p>${t.miniP}</p></div>
     </div>`;
   } else if (f.art === 'schritt') {
@@ -700,7 +768,7 @@ FOLIEN.forEach(f => {
         </div>
       </div>`;
   } else if (f.art === 'schluss') {
-    const t = TEIL[f.teil], i = TEILE.indexOf(f.teil), naechster = TEILE[i + 1];
+    const t = TEIL[f.teil], i = KOPF.indexOf(f.teil), naechster = KOPF[i + 1], gl = GLIEDER(f.teil);
     el.classList.add('hell');
     const sprung = (ziel, klein, vor) => `<button class="sprung ${klein ? 'klein' : ''}" data-ziel="${ziel}" style="--c:${TEIL[ziel].pf}"><small>${vor}</small>${TEIL[ziel].name} ${PFEIL}</button>`;
     el.innerHTML = `<div class="schlussgrund" style="--s:${t.pf}"></div>
@@ -709,14 +777,14 @@ FOLIEN.forEach(f => {
         <div class="karte" style="--c:${t.pf}">
           <h3><i></i>So gehst du vor</h3>
           <div class="kinnen">${miniSVG(f.teil)}<ol class="liste eng">${t.liste.map((z, j) => `<li><b class="n">${j + 1}</b><span>${z}</span></li>`).join('')}</ol></div>
-          <button class="nochmal-bsp" data-kap="${f.teil}" style="--c:${t.pf}">Beispiel nochmal ansehen ${PFEIL}</button>
+          ${gl.map((k, j) => `<button class="nochmal-bsp" data-kap="${k}" style="--c:${t.pf}">Beispiel ${gl.length > 1 ? (j + 1) + ' ' : ''}nochmal ansehen ${PFEIL}</button>`).join('')}
         </div>
         <div class="karte" style="--c:${t.pf}">
           <h3><i></i>Die Lösung</h3>
           <div class="formeln">${t.kurz.map(z => `<div class="rechnung">${z}</div>`).join('')}</div>
           <div class="klein">${t.tipp}</div>
         </div>
-        <div class="sprungzeile">${naechster ? sprung(naechster, false, 'Weiter geht’s mit') : sprung(TEILE[0], true, 'Nochmal von vorn')}</div>
+        <div class="sprungzeile">${naechster ? sprung(naechster, false, 'Weiter geht’s mit') : sprung(KOPF[0], true, 'Nochmal von vorn')}</div>
       </div>`;
   }
   ablage.appendChild(el);

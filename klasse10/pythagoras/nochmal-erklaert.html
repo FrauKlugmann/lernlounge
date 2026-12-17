@@ -343,6 +343,8 @@
   svg.tab g.tel.sicht, svg.tab path.tel.sicht { opacity: 1; }
   .gefunden { display: inline-flex; transform-origin: left center; }
   .zt.gefunden { background: #fff6cc; border-radius: 10px; box-shadow: 0 0 0 6px #fff6cc; }
+  .gk { font-size: 1.6em; font-weight: 300; line-height: 1; margin: 0 .02em; }
+  .nochmal-bsp + .nochmal-bsp { margin-top: 10px; }
 </style>
 <style>
 /* Lern-Lounge: Zurück-Knopf */
@@ -381,8 +383,9 @@ const rot = t => `<span class="rotw">${t}</span>`;
 const lcd = (oben, unten) => `<div class="lcd"><small>${oben}</small><b>${unten}</b></div>`;
 const pille = (t, f) => `<span class="pille"${f ? ` style="--pf:${f}"` : ''}>${t}</span>`;
 const ergebnis = t => `<div class="antwort"><b>Ergebnis:</b> ${t}</div>`;
+const kl = t => `<span class="gk">(</span>${t}<span class="gk">)</span>`;
 
-const HYP = '#7B3FA0', KAT = '#1565C0';
+const HYP = '#C62828', KAT = '#1565C0';
 const K = {
   titel: 'Der Satz des Pythagoras',
   klasse: 'Klasse 10',
@@ -396,10 +399,10 @@ const K = {
       miniP: 'Gesucht ist die längste Seite.',
       merke: 'Merke: Hypotenuse² = Kathete² + Kathete²',
       liste: ['Rechten Winkel suchen', 'Hypotenuse liegt gegenüber', 'c² = a² + b² aufschreiben', 'Wurzel ziehen', 'Einsetzen und ausrechnen'],
-      kurz: [`c² = a² + b²`, `c = ${wu('a² + b²')}`, `c = ${wu('36 cm² + 64 cm²')} = 10 cm`],
+      kurz: [`c² = a² + b²`, `c = ${wu('a² + b²')}`, `c = ${wu('(6 cm)² + (8 cm)²')} = 10 cm`],
       tipp: 'Ist die Hypotenuse gesucht, werden die Quadrate addiert.',
       dreieck: {
-        P: { A: [8, 0], B: [0, 6], C: [0, 0] }, box: [150, 160, 300, 290],
+        P: { A: [0, 0], B: [10, 0], C: [6.4, 4.8] }, box: [90, 190, 340, 230],
         teile: [
           { id: 'hyp', art: 'linie', von: 'A', bis: 'B', farbe: HYP },
           { id: 'ka', art: 'linie', von: 'B', bis: 'C', farbe: KAT },
@@ -408,7 +411,7 @@ const K = {
           { id: 'sa', art: 'seite', von: 'B', bis: 'C', text: 'a = 6 cm' },
           { id: 'sb', art: 'seite', von: 'C', bis: 'A', text: 'b = 8 cm' },
           { id: 'sc', art: 'seite', von: 'A', bis: 'B', text: 'c', ges: true },
-          { id: 'erg', art: 'seite', von: 'A', bis: 'B', text: '10 cm', erg: true, weiter: 40 }
+          { id: 'erg', art: 'seite', von: 'A', bis: 'B', text: '10 cm', erg: true, weiter: 34 }
         ]
       },
       legende: [
@@ -423,8 +426,6 @@ const K = {
         { teile: [['f', `${LSG} c² = a² + b²`], ['u1', umf('√')]] },
         { ein: 1, teile: [['f2', `c = ${wu('a² + b²')}`]] },
         { ein: 1, teile: [['e1', `c = ${wu('(6 cm)² + (8 cm)²')}`]] },
-        { ein: 1, teile: [['e2', `c = ${wu('36 cm² + 64 cm²')}`]] },
-        { ein: 1, teile: [['e3', `c = ${wu('100 cm²')}`]] },
         { ein: 1, teile: [['e4', `c = ${rot('10 cm')}`]] }
       ]
     },
@@ -436,10 +437,10 @@ const K = {
       miniP: 'Gesucht ist eine kürzere Seite.',
       merke: 'Merke: Ist eine Kathete gesucht, wird subtrahiert.',
       liste: ['Hypotenuse finden', 'c² = a² + b² aufschreiben', 'minus a² rechnen', 'Wurzel ziehen', 'Einsetzen und ausrechnen'],
-      kurz: [`b² = c² − a²`, `b = ${wu('c² − a²')}`, `b = ${wu('169 cm² − 25 cm²')} = 12 cm`],
+      kurz: [`b² = c² − a²`, `b = ${wu('c² − a²')}`, `b = ${wu('(13 cm)² − (5 cm)²')} = 12 cm`],
       tipp: 'Die Hypotenuse steht immer allein. Ist eine Kathete gesucht, rechnest du Hypotenuse² minus Kathete².',
       dreieck: {
-        P: { A: [12, 0], B: [0, 5], C: [0, 0] }, box: [150, 200, 300, 200],
+        P: { A: [0, 0], B: [13, 0], C: [11.077, 4.615] }, box: [60, 220, 320, 180],
         teile: [
           { id: 'hyp', art: 'linie', von: 'A', bis: 'B', farbe: HYP },
           { id: 'ka', art: 'linie', von: 'B', bis: 'C', farbe: KAT },
@@ -448,7 +449,7 @@ const K = {
           { id: 'sa', art: 'seite', von: 'B', bis: 'C', text: 'a = 5 cm' },
           { id: 'sb', art: 'seite', von: 'C', bis: 'A', text: 'b', ges: true },
           { id: 'sc', art: 'seite', von: 'A', bis: 'B', text: 'c = 13 cm' },
-          { id: 'erg', art: 'seite', von: 'C', bis: 'A', text: '12 cm', erg: true, weiter: 38 }
+          { id: 'erg', art: 'seite', von: 'C', bis: 'A', text: '12 cm', erg: true, weiter: 36 }
         ]
       },
       legende: [
@@ -457,7 +458,7 @@ const K = {
       ],
       notiz: 'top:610px',
       start: ['dreieck', 'ecken', 'sa', 'sb', 'sc'],
-      spalte: { x: 500, y: 132, einzug: 92, fs: 30 },
+      spalte: { x: 500, y: 140, einzug: 92, fs: 30 },
       zeilen: [
         { h: 46, teile: [['geg', `${GEG} a = 5 cm, c = 13 cm`]] },
         { h: 46, teile: [['ges', `${GES} b in cm`]] },
@@ -466,8 +467,6 @@ const K = {
         { h: 46, ein: 1, teile: [['f3', `b² = c² − a²`], ['u2', umf('√')]] },
         { h: 46, ein: 1, teile: [['f4', `b = ${wu('c² − a²')}`]] },
         { h: 46, ein: 1, teile: [['e1', `b = ${wu('(13 cm)² − (5 cm)²')}`]] },
-        { h: 46, ein: 1, teile: [['e2', `b = ${wu('169 cm² − 25 cm²')}`]] },
-        { h: 46, ein: 1, teile: [['e3', `b = ${wu('144 cm²')}`]] },
         { h: 46, ein: 1, teile: [['e4', `b = ${rot('12 cm')}`]] }
       ]
     }
@@ -488,9 +487,8 @@ const K = {
         { t: 'Jetzt steht c allein auf der linken Seite.', add: ['f2'] } ] },
       { titel: 'Einsetzen und ausrechnen', teile: [
         { t: 'Setze die Katheten mit ihren Einheiten ein.', add: ['e1'], blick: ['geg'] },
-        { t: 'Quadriere die Zahlen und die Einheiten.', add: ['e2'] },
-        { t: 'Addiere unter der Wurzel.', add: ['e3'] },
-        { t: 'Ziehe die Wurzel. Jetzt hast du die gesuchte Seite gefunden!', add: ['e4', 'erg'], gefunden: ['e4'], notiz: ergebnis('c = 10 cm') } ] }
+        { t: 'Tippe den ganzen Ausdruck in den Taschenrechner.', notiz: lcd(wu('6² + 8²'), '10') },
+        { t: 'Schreibe das Ergebnis mit Einheit auf. Jetzt hast du die gesuchte Seite gefunden!', add: ['e4', 'erg'], gefunden: ['e4'], notiz: ergebnis('c = 10 cm') } ] }
     ],
     B: [
       { titel: 'Die Hypotenuse finden', teile: [
@@ -509,9 +507,8 @@ const K = {
         { t: 'Ziehe die Wurzel. Jetzt steht b allein.', add: ['u2', 'f4'] } ] },
       { titel: 'Einsetzen und ausrechnen', teile: [
         { t: 'Setze c und a mit ihren Einheiten ein.', add: ['e1'], blick: ['geg'] },
-        { t: 'Quadriere die Zahlen und die Einheiten.', add: ['e2'] },
-        { t: 'Subtrahiere unter der Wurzel.', add: ['e3'] },
-        { t: 'Ziehe die Wurzel. Jetzt hast du die gesuchte Seite gefunden!', add: ['e4', 'erg'], gefunden: ['e4'], notiz: ergebnis('b = 12 cm') } ] }
+        { t: 'Tippe den ganzen Ausdruck in den Taschenrechner.', notiz: lcd(wu('13² − 5²'), '12') },
+        { t: 'Schreibe das Ergebnis mit Einheit auf. Jetzt hast du die gesuchte Seite gefunden!', add: ['e4', 'erg'], gefunden: ['e4'], notiz: ergebnis('b = 12 cm') } ] }
     ]
   }
 };
@@ -519,7 +516,11 @@ const K = {
 /* ================= Präsentations-Gerüst (aus „Das Bogenmaß“ abgeleitet) ================= */
 const TEILE = Object.keys(K.teile);
 const TEIL = K.teile;
-TEILE.forEach((k, i) => { TEIL[k].nr = i + 1; });
+const KOPF = TEILE.filter(k => !TEIL[k].teilVon);
+TEILE.forEach(k => { const h = TEIL[k].teilVon || k; TEIL[k].kopf = h; });
+const GLIEDER = h => TEILE.filter(k => TEIL[k].kopf === h);
+TEILE.forEach(k => { const t = TEIL[k], h = TEIL[t.kopf]; t.nr = KOPF.indexOf(t.kopf) + 1; t.bspNr = GLIEDER(t.kopf).indexOf(k) + 1;
+  ['name', 'pf'].forEach(f => { if (t[f] === undefined) t[f] = h[f]; }); });
 
 const HAKEN = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const PFEIL = '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';
@@ -590,18 +591,19 @@ function dreieck(d, mini) {
       const farbe = t.farbe || GRAD;
       let g = '';
       if (t.art === 'recht') {
-        const q = mini ? 16 : 24;
-        g = `<path d="M${V[0] + d1[0] * q},${V[1] + d1[1] * q} L${V[0] + (d1[0] + d2[0]) * q},${V[1] + (d1[1] + d2[1]) * q} L${V[0] + d2[0] * q},${V[1] + d2[1] * q}" fill="#dbe9f8" stroke="${GRAD}" stroke-width="2.5"/><circle cx="${V[0] + (d1[0] + d2[0]) * q / 2}" cy="${V[1] + (d1[1] + d2[1]) * q / 2}" r="${mini ? 2.5 : 3.5}" fill="${GRAD}"/>`;
+        const q = mini ? 18 : 30, bis = norm(d1[0] + d2[0], d1[1] + d2[1]);
+        g = `<path d="M${V[0].toFixed(1)},${V[1].toFixed(1)} L${(V[0] + d1[0] * q).toFixed(1)},${(V[1] + d1[1] * q).toFixed(1)} A${q},${q} 0 0 ${d1[0] * d2[1] - d1[1] * d2[0] > 0 ? 1 : 0} ${(V[0] + d2[0] * q).toFixed(1)},${(V[1] + d2[1] * q).toFixed(1)} Z" fill="#dbe9f8" stroke="${GRAD}" stroke-width="2.5"/><circle cx="${(V[0] + bis[0] * q / 2).toFixed(1)}" cy="${(V[1] + bis[1] * q / 2).toFixed(1)}" r="${mini ? 2.5 : 3.5}" fill="${GRAD}"/>`;
       } else {
-        const r = mini ? 24 : (t.r || 38), kreuz = d1[0] * d2[1] - d1[1] * d2[0];
+        const kreuz = d1[0] * d2[1] - d1[1] * d2[0];
+        const theta = Math.acos(Math.max(-1, Math.min(1, d1[0] * d2[0] + d1[1] * d2[1])));
+        const bis = norm(d1[0] + d2[0], d1[1] + d2[1]), w = breite(t.text || '', fs - 2);
+        const dist = t.dist || Math.max(28, (w / 2 + 6) / Math.sin(theta / 2));
+        const r = mini ? 24 : (t.r || (t.text ? dist + 22 : 38));
         const fuell = t.ges ? '#ffc9d9' : '#dbe9f8', rand = t.ges ? ROT : farbe;
-        g = t.erg ? '' : `<path d="M${V[0].toFixed(1)},${V[1].toFixed(1)} L${(V[0] + d1[0] * r).toFixed(1)},${(V[1] + d1[1] * r).toFixed(1)} A${r},${r} 0 0 ${kreuz > 0 ? 1 : 0} ${(V[0] + d2[0] * r).toFixed(1)},${(V[1] + d2[1] * r).toFixed(1)} Z" fill="${fuell}" stroke="${rand}" stroke-width="2.5"/>`;
+        g = t.erg ? '' : `<path d="M${V[0].toFixed(1)},${V[1].toFixed(1)} L${(V[0] + d1[0] * r).toFixed(1)},${(V[1] + d1[1] * r).toFixed(1)} A${r},${r} 0 0 ${kreuz > 0 ? 1 : 0} ${(V[0] + d2[0] * r).toFixed(1)},${(V[1] + d2[1] * r).toFixed(1)} Z" fill="${fuell}" fill-opacity="${t.ges ? 1 : .75}" stroke="${rand}" stroke-width="2.5"/>`;
         if (!mini && t.text) {
-          const theta = Math.acos(Math.max(-1, Math.min(1, d1[0] * d2[0] + d1[1] * d2[1])));
-          const bis = norm(d1[0] + d2[0], d1[1] + d2[1]), w = breite(t.text, fs - 2);
-          const dist = t.dist || Math.max(r + 30, (w / 2 + 12) / Math.sin(theta / 2));
           const x = V[0] + bis[0] * dist, y = V[1] + bis[1] * dist;
-          schrift += `<g ${tel(t.id + 't')}>${t.ges ? rosaBox(x, y, t.text, fs - 2) : ''}${textSVG(x, y, t.text, fs - 2, t.ges ? ROT : t.erg ? ROT : farbe, t.ges ? 'stroke-width="0"' : '')}</g>`;
+          schrift += `<g ${tel(t.id + 't')}>${textSVG(x, y, t.text, fs - 2, t.ges || t.erg ? ROT : farbe, t.ges ? 'stroke="#ffc9d9"' : 'stroke="#dbe9f8"')}</g>`;
         }
       }
       unten += `<g ${tel(t.id)}>${g}</g>`;
@@ -609,7 +611,7 @@ function dreieck(d, mini) {
       const [a, b] = [P[t.von], P[t.bis]], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
       const u = norm(b[0] - a[0], b[1] - a[1]), n = [-u[1], u[0]], L = mini ? 9 : 14;
       let g = '';
-      for (let i = 0; i < (t.n || 1); i++) { const o = (i - ((t.n || 1) - 1) / 2) * 9; const c = [m[0] + u[0] * o, m[1] + u[1] * o]; g += `<line x1="${c[0] - n[0] * L}" y1="${c[1] - n[1] * L}" x2="${c[0] + n[0] * L}" y2="${c[1] + n[1] * L}" stroke="#1d1d22" stroke-width="${mini ? 2.5 : 3.5}"/>`; }
+      for (let i = 0; i < (t.n || 1); i++) { const o = (i - ((t.n || 1) - 1) / 2) * 12; const c = [m[0] + u[0] * o, m[1] + u[1] * o]; g += `<line x1="${c[0] - n[0] * L}" y1="${c[1] - n[1] * L}" x2="${c[0] + n[0] * L}" y2="${c[1] + n[1] * L}" stroke="#1d1d22" stroke-width="${mini ? 2.5 : 3.5}"/>`; }
       oben += `<g ${tel(t.id)}>${g}</g>`;
     } else if (t.art === 'seite' && !mini) {
       const [a, b] = [P[t.von], P[t.bis]], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
@@ -646,7 +648,8 @@ const FOLIEN = [{ art: 'titel' }];
 TEILE.forEach(k => {
   FOLIEN.push({ art: 'kapitel', teil: k });
   K.schritte[k].forEach(s => FOLIEN.push({ art: 'schritt', g: k, titel: s.titel, schritte: s.teile }));
-  FOLIEN.push({ art: 'schluss', teil: k });
+  const gl = GLIEDER(TEIL[k].kopf);
+  if (gl[gl.length - 1] === k) FOLIEN.push({ art: 'schluss', teil: TEIL[k].kopf });
 });
 const teilVon = f => f.teil || f.g;
 const farbeVon = f => TEIL[teilVon(f)].pf;
@@ -667,21 +670,21 @@ FOLIEN.forEach(f => {
         <h1>${K.titel} <span>Schritt für Schritt</span></h1>
         <div class="unter">${K.unter}</div>
         <div class="fluss">
-          ${TEILE.map((k, i) => `${i ? '<div class="strecke"></div>' : ''}<div class="station"><div class="kachel" style="background:#fff;border:3px solid ${TEIL[k].pf}">${miniSVG(k)}</div><b>${TEIL[k].name}</b><span>${TEIL[k].station}</span></div>`).join('')}
+          ${KOPF.map((k, i) => `${i ? '<div class="strecke"></div>' : ''}<div class="station"><div class="kachel" style="background:#fff;border:3px solid ${TEIL[k].pf}">${miniSVG(k)}</div><b>${TEIL[k].name}</b><span>${TEIL[k].station}</span></div>`).join('')}
         </div>
         <div class="startwahl">
-          ${TEILE.map(k => `<button class="start" data-ziel="${k}" style="--c:${TEIL[k].pf}">${TEIL[k].name} ${PFEIL}</button>`).join('')}
+          ${KOPF.map(k => `<button class="start" data-ziel="${k}" style="--c:${TEIL[k].pf}">${TEIL[k].name} ${PFEIL}</button>`).join('')}
         </div>
       </div>`;
   } else if (f.art === 'kapitel') {
     const t = TEIL[f.teil], farbe = t.pf;
     el.classList.add('hell');
     el.innerHTML = `<div class="kapitel" style="--c:${farbe};background:radial-gradient(circle at 80% 30%, rgba(255,255,255,.14), transparent 55%), ${farbe}">
-      <div class="zahl">${t.nr}</div>
-      <div class="teil">Teil ${t.nr} von ${TEILE.length}</div>
+      <div class="zahl">${GLIEDER(t.kopf).length > 1 ? t.bspNr : t.nr}</div>
+      <div class="teil">${GLIEDER(t.kopf).length > 1 ? `${t.name} – Beispiel ${t.bspNr} von ${GLIEDER(t.kopf).length}` : `Teil ${t.nr} von ${KOPF.length}`}</div>
       <h2>${t.kapTitel}</h2>
       <div class="aufg"><span>${nb(t.aufg)}</span>${lautKnopf(t.aufg)}</div>
-      <div class="marke">${TEILE.map((_, n) => `<i class="${n < t.nr ? 'voll' : ''}"></i>`).join('')}</div>
+      <div class="marke">${KOPF.map((_, n) => `<i class="${n < t.nr ? 'voll' : ''}"></i>`).join('')}</div>
       <div class="mini">${miniSVG(f.teil)}<p>${t.miniP}</p></div>
     </div>`;
   } else if (f.art === 'schritt') {
@@ -708,7 +711,7 @@ FOLIEN.forEach(f => {
         </div>
       </div>`;
   } else if (f.art === 'schluss') {
-    const t = TEIL[f.teil], i = TEILE.indexOf(f.teil), naechster = TEILE[i + 1];
+    const t = TEIL[f.teil], i = KOPF.indexOf(f.teil), naechster = KOPF[i + 1], gl = GLIEDER(f.teil);
     el.classList.add('hell');
     const sprung = (ziel, klein, vor) => `<button class="sprung ${klein ? 'klein' : ''}" data-ziel="${ziel}" style="--c:${TEIL[ziel].pf}"><small>${vor}</small>${TEIL[ziel].name} ${PFEIL}</button>`;
     el.innerHTML = `<div class="schlussgrund" style="--s:${t.pf}"></div>
@@ -717,14 +720,14 @@ FOLIEN.forEach(f => {
         <div class="karte" style="--c:${t.pf}">
           <h3><i></i>So gehst du vor</h3>
           <div class="kinnen">${miniSVG(f.teil)}<ol class="liste eng">${t.liste.map((z, j) => `<li><b class="n">${j + 1}</b><span>${z}</span></li>`).join('')}</ol></div>
-          <button class="nochmal-bsp" data-kap="${f.teil}" style="--c:${t.pf}">Beispiel nochmal ansehen ${PFEIL}</button>
+          ${gl.map((k, j) => `<button class="nochmal-bsp" data-kap="${k}" style="--c:${t.pf}">Beispiel ${gl.length > 1 ? (j + 1) + ' ' : ''}nochmal ansehen ${PFEIL}</button>`).join('')}
         </div>
         <div class="karte" style="--c:${t.pf}">
           <h3><i></i>Die Lösung</h3>
           <div class="formeln">${t.kurz.map(z => `<div class="rechnung">${z}</div>`).join('')}</div>
           <div class="klein">${t.tipp}</div>
         </div>
-        <div class="sprungzeile">${naechster ? sprung(naechster, false, 'Weiter geht’s mit') : sprung(TEILE[0], true, 'Nochmal von vorn')}</div>
+        <div class="sprungzeile">${naechster ? sprung(naechster, false, 'Weiter geht’s mit') : sprung(KOPF[0], true, 'Nochmal von vorn')}</div>
       </div>`;
   }
   ablage.appendChild(el);

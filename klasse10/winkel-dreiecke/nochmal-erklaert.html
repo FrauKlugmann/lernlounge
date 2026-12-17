@@ -343,6 +343,8 @@
   svg.tab g.tel.sicht, svg.tab path.tel.sicht { opacity: 1; }
   .gefunden { display: inline-flex; transform-origin: left center; }
   .zt.gefunden { background: #fff6cc; border-radius: 10px; box-shadow: 0 0 0 6px #fff6cc; }
+  .gk { font-size: 1.6em; font-weight: 300; line-height: 1; margin: 0 .02em; }
+  .nochmal-bsp + .nochmal-bsp { margin-top: 10px; }
 </style>
 <style>
 /* Lern-Lounge: Zurück-Knopf */
@@ -381,6 +383,7 @@ const rot = t => `<span class="rotw">${t}</span>`;
 const lcd = (oben, unten) => `<div class="lcd"><small>${oben}</small><b>${unten}</b></div>`;
 const pille = (t, f) => `<span class="pille"${f ? ` style="--pf:${f}"` : ''}>${t}</span>`;
 const ergebnis = t => `<div class="antwort"><b>Ergebnis:</b> ${t}</div>`;
+const kl = t => `<span class="gk">(</span>${t}<span class="gk">)</span>`;
 
 const K = {
   titel: 'Winkel und Dreiecke',
@@ -395,8 +398,8 @@ const K = {
       frage: 'Welche Art von Dreieck ist das?',
       miniP: 'Erst die Winkel, dann die Seiten',
       merke: 'Merke: Ordne nach Winkeln und nach Seiten ein.',
-      liste: ['Winkel ansehen: spitz, recht oder stumpf?', 'größter Winkel entscheidet', 'Seiten ansehen: gleich lang?', 'beide Namen nennen'],
-      kurz: ['spitzwinklig: alle Winkel spitz', 'rechtwinklig: ein rechter Winkel', 'stumpfwinklig: ein stumpfer Winkel', 'gleichschenklig: zwei Seiten gleich lang'],
+      liste: ['Winkel ansehen: spitz, recht oder stumpf?', 'der größte Winkel entscheidet', 'Seiten vergleichen: gleich lang?', 'beide Namen nennen'],
+      kurz: ['spitzwinklig: alle Winkel spitz', 'rechtwinklig: ein rechter Winkel', 'stumpfwinklig: ein stumpfer Winkel', 'gleichschenklig: zwei Seiten gleich lang', 'ungleichseitig: alle Seiten verschieden lang'],
       tipp: 'Sind alle drei Seiten gleich lang, heißt das Dreieck gleichseitig.',
       dreieck: {
         P: { A: [0, 0], B: [6, 0], C: [3, 6.434] }, box: [140, 150, 320, 320],
@@ -404,10 +407,10 @@ const K = {
           { id: 'wa', art: 'winkel', bei: 'A', text: '65°' },
           { id: 'wb', art: 'winkel', bei: 'B', text: '65°' },
           { id: 'wc', art: 'winkel', bei: 'C', text: '50°' },
-          { id: 'ta', art: 'striche', von: 'B', bis: 'C', n: 1 },
-          { id: 'tb', art: 'striche', von: 'A', bis: 'C', n: 1 },
-          { id: 'sa', art: 'seite', von: 'B', bis: 'C', text: 'a', weiter: 14 },
-          { id: 'sb', art: 'seite', von: 'C', bis: 'A', text: 'b', weiter: 14 },
+          { id: 'ta', art: 'striche', von: 'B', bis: 'C', n: 2 },
+          { id: 'tb', art: 'striche', von: 'A', bis: 'C', n: 2 },
+          { id: 'sa', art: 'seite', von: 'B', bis: 'C', text: 'a', weiter: 16 },
+          { id: 'sb', art: 'seite', von: 'C', bis: 'A', text: 'b', weiter: 16 },
           { id: 'sc', art: 'seite', von: 'A', bis: 'B', text: 'c' }
         ]
       },
@@ -421,6 +424,36 @@ const K = {
         { teile: [['k2', '<b>nach Seiten:</b>']] },
         { ein: 1, teile: [['s1', 'a = b']] },
         { ein: 1, teile: [['s2', '→ <span style="color:#0E8A8A">gleichschenklig</span>']] }
+      ]
+    },
+    A2: {
+      teilVon: 'A', chip: 'Beispiel 2',
+      kapTitel: 'Noch ein Dreieck einordnen',
+      aufg: 'Welche Art von Dreieck ist das? Ordne auch dieses Dreieck nach seinen Winkeln und nach seinen Seiten ein.',
+      lab: 'Frage:',
+      frage: 'Welche Art von Dreieck ist das?',
+      miniP: 'Achte auf den Winkel bei C.',
+      dreieck: {
+        P: { A: [0, 0], B: [6, 0], C: [4.026, 2.819] }, box: [110, 170, 330, 250],
+        teile: [
+          { id: 'wa', art: 'winkel', bei: 'A', text: '35°' },
+          { id: 'wb', art: 'winkel', bei: 'B', text: '55°' },
+          { id: 'rw', art: 'recht', bei: 'C' },
+          { id: 'sa', art: 'seite', von: 'B', bis: 'C', text: 'a = 3,4 cm' },
+          { id: 'sb', art: 'seite', von: 'C', bis: 'A', text: 'b = 4,9 cm' },
+          { id: 'sc', art: 'seite', von: 'A', bis: 'B', text: 'c = 6 cm' }
+        ]
+      },
+      notiz: 'top:500px',
+      start: ['dreieck', 'ecken', 'wa', 'wb', 'wat', 'wbt', 'rw', 'sa', 'sb', 'sc'],
+      zeilen: [
+        { teile: [['k1', '<b>nach Winkeln:</b>']] },
+        { ein: 1, teile: [['w', 'α = 35°, β = 55°, γ = 90°']] },
+        { ein: 1, teile: [['w2', 'γ ist ein rechter Winkel']] },
+        { ein: 1, teile: [['w3', '→ <span style="color:#0E8A8A">rechtwinklig</span>']], abstand: 30 },
+        { teile: [['k2', '<b>nach Seiten:</b>']] },
+        { ein: 1, teile: [['s1', 'a, b und c verschieden lang']] },
+        { ein: 1, teile: [['s2', '→ <span style="color:#0E8A8A">ungleichseitig</span>']] }
       ]
     },
     B: {
@@ -469,6 +502,17 @@ const K = {
         { t: 'Darum heißt das Dreieck gleichschenklig.', add: ['s2'], gefunden: ['s2'],
           notiz: '<div class="kasten"><b>Ergebnis:</b><br>spitzwinklig und<br>gleichschenklig</div>' } ] }
     ],
+    A2: [
+      { titel: 'Nach Winkeln einordnen', teile: [
+        { t: 'Schau dir alle drei Winkel an.', add: ['k1', 'w'], blick: ['wat', 'wbt', 'rw'] },
+        { t: 'Bei C ist ein rechter Winkel. Das zeigt der Bogen mit dem Punkt.', add: ['w2'], blick: ['rw'] },
+        { t: 'Ein rechter Winkel reicht: Das Dreieck heißt rechtwinklig.', add: ['w3'], notiz: pille('rechtwinklig') } ] },
+      { titel: 'Nach Seiten einordnen', teile: [
+        { t: 'Vergleiche die drei Seitenlängen.', add: ['k2'], blick: ['sa', 'sb', 'sc'] },
+        { t: 'Keine Seite ist so lang wie eine andere.', add: ['s1'] },
+        { t: 'Darum heißt das Dreieck ungleichseitig.', add: ['s2'], gefunden: ['s2'],
+          notiz: '<div class="kasten"><b>Ergebnis:</b><br>rechtwinklig und<br>ungleichseitig</div>' } ] }
+    ],
     B: [
       { titel: 'Gegeben und gesucht', teile: [
         { t: 'Gegeben sind die Winkel α und β.', add: ['geg'], blick: ['wat', 'wbt'] },
@@ -491,7 +535,11 @@ const K = {
 /* ================= Präsentations-Gerüst (aus „Das Bogenmaß“ abgeleitet) ================= */
 const TEILE = Object.keys(K.teile);
 const TEIL = K.teile;
-TEILE.forEach((k, i) => { TEIL[k].nr = i + 1; });
+const KOPF = TEILE.filter(k => !TEIL[k].teilVon);
+TEILE.forEach(k => { const h = TEIL[k].teilVon || k; TEIL[k].kopf = h; });
+const GLIEDER = h => TEILE.filter(k => TEIL[k].kopf === h);
+TEILE.forEach(k => { const t = TEIL[k], h = TEIL[t.kopf]; t.nr = KOPF.indexOf(t.kopf) + 1; t.bspNr = GLIEDER(t.kopf).indexOf(k) + 1;
+  ['name', 'pf'].forEach(f => { if (t[f] === undefined) t[f] = h[f]; }); });
 
 const HAKEN = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const PFEIL = '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';
@@ -562,18 +610,19 @@ function dreieck(d, mini) {
       const farbe = t.farbe || GRAD;
       let g = '';
       if (t.art === 'recht') {
-        const q = mini ? 16 : 24;
-        g = `<path d="M${V[0] + d1[0] * q},${V[1] + d1[1] * q} L${V[0] + (d1[0] + d2[0]) * q},${V[1] + (d1[1] + d2[1]) * q} L${V[0] + d2[0] * q},${V[1] + d2[1] * q}" fill="#dbe9f8" stroke="${GRAD}" stroke-width="2.5"/><circle cx="${V[0] + (d1[0] + d2[0]) * q / 2}" cy="${V[1] + (d1[1] + d2[1]) * q / 2}" r="${mini ? 2.5 : 3.5}" fill="${GRAD}"/>`;
+        const q = mini ? 18 : 30, bis = norm(d1[0] + d2[0], d1[1] + d2[1]);
+        g = `<path d="M${V[0].toFixed(1)},${V[1].toFixed(1)} L${(V[0] + d1[0] * q).toFixed(1)},${(V[1] + d1[1] * q).toFixed(1)} A${q},${q} 0 0 ${d1[0] * d2[1] - d1[1] * d2[0] > 0 ? 1 : 0} ${(V[0] + d2[0] * q).toFixed(1)},${(V[1] + d2[1] * q).toFixed(1)} Z" fill="#dbe9f8" stroke="${GRAD}" stroke-width="2.5"/><circle cx="${(V[0] + bis[0] * q / 2).toFixed(1)}" cy="${(V[1] + bis[1] * q / 2).toFixed(1)}" r="${mini ? 2.5 : 3.5}" fill="${GRAD}"/>`;
       } else {
-        const r = mini ? 24 : (t.r || 38), kreuz = d1[0] * d2[1] - d1[1] * d2[0];
+        const kreuz = d1[0] * d2[1] - d1[1] * d2[0];
+        const theta = Math.acos(Math.max(-1, Math.min(1, d1[0] * d2[0] + d1[1] * d2[1])));
+        const bis = norm(d1[0] + d2[0], d1[1] + d2[1]), w = breite(t.text || '', fs - 2);
+        const dist = t.dist || Math.max(28, (w / 2 + 6) / Math.sin(theta / 2));
+        const r = mini ? 24 : (t.r || (t.text ? dist + 22 : 38));
         const fuell = t.ges ? '#ffc9d9' : '#dbe9f8', rand = t.ges ? ROT : farbe;
-        g = t.erg ? '' : `<path d="M${V[0].toFixed(1)},${V[1].toFixed(1)} L${(V[0] + d1[0] * r).toFixed(1)},${(V[1] + d1[1] * r).toFixed(1)} A${r},${r} 0 0 ${kreuz > 0 ? 1 : 0} ${(V[0] + d2[0] * r).toFixed(1)},${(V[1] + d2[1] * r).toFixed(1)} Z" fill="${fuell}" stroke="${rand}" stroke-width="2.5"/>`;
+        g = t.erg ? '' : `<path d="M${V[0].toFixed(1)},${V[1].toFixed(1)} L${(V[0] + d1[0] * r).toFixed(1)},${(V[1] + d1[1] * r).toFixed(1)} A${r},${r} 0 0 ${kreuz > 0 ? 1 : 0} ${(V[0] + d2[0] * r).toFixed(1)},${(V[1] + d2[1] * r).toFixed(1)} Z" fill="${fuell}" fill-opacity="${t.ges ? 1 : .75}" stroke="${rand}" stroke-width="2.5"/>`;
         if (!mini && t.text) {
-          const theta = Math.acos(Math.max(-1, Math.min(1, d1[0] * d2[0] + d1[1] * d2[1])));
-          const bis = norm(d1[0] + d2[0], d1[1] + d2[1]), w = breite(t.text, fs - 2);
-          const dist = t.dist || Math.max(r + 30, (w / 2 + 12) / Math.sin(theta / 2));
           const x = V[0] + bis[0] * dist, y = V[1] + bis[1] * dist;
-          schrift += `<g ${tel(t.id + 't')}>${t.ges ? rosaBox(x, y, t.text, fs - 2) : ''}${textSVG(x, y, t.text, fs - 2, t.ges ? ROT : t.erg ? ROT : farbe, t.ges ? 'stroke-width="0"' : '')}</g>`;
+          schrift += `<g ${tel(t.id + 't')}>${textSVG(x, y, t.text, fs - 2, t.ges || t.erg ? ROT : farbe, t.ges ? 'stroke="#ffc9d9"' : 'stroke="#dbe9f8"')}</g>`;
         }
       }
       unten += `<g ${tel(t.id)}>${g}</g>`;
@@ -581,7 +630,7 @@ function dreieck(d, mini) {
       const [a, b] = [P[t.von], P[t.bis]], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
       const u = norm(b[0] - a[0], b[1] - a[1]), n = [-u[1], u[0]], L = mini ? 9 : 14;
       let g = '';
-      for (let i = 0; i < (t.n || 1); i++) { const o = (i - ((t.n || 1) - 1) / 2) * 9; const c = [m[0] + u[0] * o, m[1] + u[1] * o]; g += `<line x1="${c[0] - n[0] * L}" y1="${c[1] - n[1] * L}" x2="${c[0] + n[0] * L}" y2="${c[1] + n[1] * L}" stroke="#1d1d22" stroke-width="${mini ? 2.5 : 3.5}"/>`; }
+      for (let i = 0; i < (t.n || 1); i++) { const o = (i - ((t.n || 1) - 1) / 2) * 12; const c = [m[0] + u[0] * o, m[1] + u[1] * o]; g += `<line x1="${c[0] - n[0] * L}" y1="${c[1] - n[1] * L}" x2="${c[0] + n[0] * L}" y2="${c[1] + n[1] * L}" stroke="#1d1d22" stroke-width="${mini ? 2.5 : 3.5}"/>`; }
       oben += `<g ${tel(t.id)}>${g}</g>`;
     } else if (t.art === 'seite' && !mini) {
       const [a, b] = [P[t.von], P[t.bis]], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
@@ -618,7 +667,8 @@ const FOLIEN = [{ art: 'titel' }];
 TEILE.forEach(k => {
   FOLIEN.push({ art: 'kapitel', teil: k });
   K.schritte[k].forEach(s => FOLIEN.push({ art: 'schritt', g: k, titel: s.titel, schritte: s.teile }));
-  FOLIEN.push({ art: 'schluss', teil: k });
+  const gl = GLIEDER(TEIL[k].kopf);
+  if (gl[gl.length - 1] === k) FOLIEN.push({ art: 'schluss', teil: TEIL[k].kopf });
 });
 const teilVon = f => f.teil || f.g;
 const farbeVon = f => TEIL[teilVon(f)].pf;
@@ -639,21 +689,21 @@ FOLIEN.forEach(f => {
         <h1>${K.titel} <span>Schritt für Schritt</span></h1>
         <div class="unter">${K.unter}</div>
         <div class="fluss">
-          ${TEILE.map((k, i) => `${i ? '<div class="strecke"></div>' : ''}<div class="station"><div class="kachel" style="background:#fff;border:3px solid ${TEIL[k].pf}">${miniSVG(k)}</div><b>${TEIL[k].name}</b><span>${TEIL[k].station}</span></div>`).join('')}
+          ${KOPF.map((k, i) => `${i ? '<div class="strecke"></div>' : ''}<div class="station"><div class="kachel" style="background:#fff;border:3px solid ${TEIL[k].pf}">${miniSVG(k)}</div><b>${TEIL[k].name}</b><span>${TEIL[k].station}</span></div>`).join('')}
         </div>
         <div class="startwahl">
-          ${TEILE.map(k => `<button class="start" data-ziel="${k}" style="--c:${TEIL[k].pf}">${TEIL[k].name} ${PFEIL}</button>`).join('')}
+          ${KOPF.map(k => `<button class="start" data-ziel="${k}" style="--c:${TEIL[k].pf}">${TEIL[k].name} ${PFEIL}</button>`).join('')}
         </div>
       </div>`;
   } else if (f.art === 'kapitel') {
     const t = TEIL[f.teil], farbe = t.pf;
     el.classList.add('hell');
     el.innerHTML = `<div class="kapitel" style="--c:${farbe};background:radial-gradient(circle at 80% 30%, rgba(255,255,255,.14), transparent 55%), ${farbe}">
-      <div class="zahl">${t.nr}</div>
-      <div class="teil">Teil ${t.nr} von ${TEILE.length}</div>
+      <div class="zahl">${GLIEDER(t.kopf).length > 1 ? t.bspNr : t.nr}</div>
+      <div class="teil">${GLIEDER(t.kopf).length > 1 ? `${t.name} – Beispiel ${t.bspNr} von ${GLIEDER(t.kopf).length}` : `Teil ${t.nr} von ${KOPF.length}`}</div>
       <h2>${t.kapTitel}</h2>
       <div class="aufg"><span>${nb(t.aufg)}</span>${lautKnopf(t.aufg)}</div>
-      <div class="marke">${TEILE.map((_, n) => `<i class="${n < t.nr ? 'voll' : ''}"></i>`).join('')}</div>
+      <div class="marke">${KOPF.map((_, n) => `<i class="${n < t.nr ? 'voll' : ''}"></i>`).join('')}</div>
       <div class="mini">${miniSVG(f.teil)}<p>${t.miniP}</p></div>
     </div>`;
   } else if (f.art === 'schritt') {
@@ -680,7 +730,7 @@ FOLIEN.forEach(f => {
         </div>
       </div>`;
   } else if (f.art === 'schluss') {
-    const t = TEIL[f.teil], i = TEILE.indexOf(f.teil), naechster = TEILE[i + 1];
+    const t = TEIL[f.teil], i = KOPF.indexOf(f.teil), naechster = KOPF[i + 1], gl = GLIEDER(f.teil);
     el.classList.add('hell');
     const sprung = (ziel, klein, vor) => `<button class="sprung ${klein ? 'klein' : ''}" data-ziel="${ziel}" style="--c:${TEIL[ziel].pf}"><small>${vor}</small>${TEIL[ziel].name} ${PFEIL}</button>`;
     el.innerHTML = `<div class="schlussgrund" style="--s:${t.pf}"></div>
@@ -689,14 +739,14 @@ FOLIEN.forEach(f => {
         <div class="karte" style="--c:${t.pf}">
           <h3><i></i>So gehst du vor</h3>
           <div class="kinnen">${miniSVG(f.teil)}<ol class="liste eng">${t.liste.map((z, j) => `<li><b class="n">${j + 1}</b><span>${z}</span></li>`).join('')}</ol></div>
-          <button class="nochmal-bsp" data-kap="${f.teil}" style="--c:${t.pf}">Beispiel nochmal ansehen ${PFEIL}</button>
+          ${gl.map((k, j) => `<button class="nochmal-bsp" data-kap="${k}" style="--c:${t.pf}">Beispiel ${gl.length > 1 ? (j + 1) + ' ' : ''}nochmal ansehen ${PFEIL}</button>`).join('')}
         </div>
         <div class="karte" style="--c:${t.pf}">
           <h3><i></i>Die Lösung</h3>
           <div class="formeln">${t.kurz.map(z => `<div class="rechnung">${z}</div>`).join('')}</div>
           <div class="klein">${t.tipp}</div>
         </div>
-        <div class="sprungzeile">${naechster ? sprung(naechster, false, 'Weiter geht’s mit') : sprung(TEILE[0], true, 'Nochmal von vorn')}</div>
+        <div class="sprungzeile">${naechster ? sprung(naechster, false, 'Weiter geht’s mit') : sprung(KOPF[0], true, 'Nochmal von vorn')}</div>
       </div>`;
   }
   ablage.appendChild(el);
