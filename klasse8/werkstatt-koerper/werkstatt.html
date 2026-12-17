@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Körper-Werkstatt</title>
+<meta name="claude:search" content="Körper-Werkstatt für die Lernhäuser Klasse 8: Prisma wird Pyramide und Zylinder wird Kegel, Ecken Kanten Flächen zählen, Münzstapel und Etikett abrollen beim Zylinder, Schüttversuch für Pyramide und Kegel, Pythagoras im Kegel, Archimedes und die Kugel, Üben mit Sternen.">
+<style>
+:root{--t:#0E9C94;--td:#0A6F69;--tl:#E3F6F4;--q:#1565C0;--m:#6A1B9A;--z:#C2410C;--w:#2E7D32}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#fff;color:#111}
+header{background:var(--t);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font-size:1.5rem;flex:1}
+.lounge{color:#fff;text-decoration:none;border:2px solid #fff;border-radius:10px;padding:6px 12px;font-weight:bold}
+.lhbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 16px;background:#fff;border-bottom:1px solid #cfe9e6;font-weight:bold;color:var(--td)}
+.lhbar button{font:inherit;font-weight:bold;padding:6px 14px;border-radius:999px;border:2px solid var(--t);background:#fff;color:var(--td);cursor:pointer}
+.lhbar button.on{background:var(--t);color:#fff}
+.lhbar .hin{font-weight:normal;color:#555;font-size:.9rem}
+.wochen{display:flex;gap:6px;padding:10px 16px;flex-wrap:wrap;background:var(--tl)}
+.wochen button{font:inherit;font-weight:bold;padding:8px 12px;border-radius:10px;border:2px solid var(--t);background:#fff;color:var(--td);cursor:pointer}
+.wochen button.on{background:var(--t);color:#fff}
+.wochen button:disabled{border-style:dashed;color:#999;border-color:#bbb;cursor:default}
+.reiter{display:flex;gap:6px;padding:12px 16px 0}
+.reiter button{font:inherit;font-weight:bold;padding:9px 18px;border:2px solid var(--t);border-bottom:none;border-radius:10px 10px 0 0;background:#fff;color:var(--td);cursor:pointer}
+.reiter button.on{background:var(--t);color:#fff}
+main{border-top:3px solid var(--t);padding:14px 16px 30px;max-width:1050px;margin:0 auto}
+.box{border:2px solid var(--t);border-radius:12px;margin:0 0 16px;overflow:hidden}
+.box h2{margin:0;background:var(--tl);font-size:1.1rem;padding:8px 12px;color:var(--td);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.box h2 .lhs{margin-left:auto;background:#fff;color:var(--td);border-radius:999px;padding:3px 12px;font-size:.85rem;border:1.5px solid var(--t)}
+.inner{padding:12px}
+.zwei{display:grid;grid-template-columns:minmax(260px,auto) 1fr;gap:18px;align-items:start}
+@media(max-width:760px){.zwei{grid-template-columns:1fr}}
+.knopf{font:inherit;font-weight:bold;padding:8px 14px;border-radius:9px;border:2px solid var(--t);background:#fff;color:var(--td);cursor:pointer;margin:3px}
+.knopf.voll{background:var(--t);color:#fff}
+.knopf:disabled{opacity:.4;cursor:default}
+.regler{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:1.1rem;margin:4px 0}
+.regler b{min-width:2.2em;display:inline-block}
+input[type=range]{width:180px;accent-color:var(--t)}
+.cq{color:var(--q)}.cm{color:var(--m)}.cz{color:var(--z)}.cw{color:var(--w)}
+.glz{border-collapse:collapse;font-size:1.4rem;font-weight:bold;margin:8px 0}
+.glz td{padding:4px 5px;vertical-align:middle}
+.glz .l{text-align:right}.glz .h{color:#777;font-size:1.05rem;font-weight:normal;padding-left:18px}
+.glz .leer{color:#bbb}
+.fuchs{display:flex;gap:10px;align-items:flex-start;background:#FFF8E6;border:1.5px solid #E9B72B;border-radius:10px;padding:8px 12px;margin:10px 0}
+.fuchs .f{font-size:2rem;line-height:1}
+.falle{border:2px dashed #C62828;border-radius:10px;padding:8px 12px;margin:10px 0;color:#7f1d1d;background:#fff6f6}
+svg text{font-family:Arial;font-weight:bold}
+.gruppe{transition:transform .6s}
+.ein{font:inherit;font-size:1.25rem;font-weight:bold;padding:6px 10px;border:2px solid var(--t);border-radius:9px;width:7em;text-align:center}
+.fb{margin-top:8px;padding:8px 12px;border-radius:9px;font-weight:bold}
+.fb.ok{background:#E6F4EA;color:var(--w)}.fb.tip{background:#FFF8E6;color:#7a5200}
+.waage{max-width:640px;margin:10px 0}
+.balken{height:8px;background:#444;border-radius:4px;margin:0 30px}
+.fuss{width:0;height:0;border-left:26px solid transparent;border-right:26px solid transparent;border-bottom:36px solid #666;margin:0 auto}
+.teller{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:end;min-height:80px}
+.schale{display:flex;flex-wrap:wrap;gap:4px;align-items:flex-end;justify-content:center;border-bottom:6px solid #444;border-radius:0 0 14px 14px;padding:6px;min-height:60px}
+.kq{width:46px;height:46px;background:var(--q);color:#fff;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;font-weight:bold}
+.km{width:16px;height:46px;background:var(--m);color:#fff;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-weight:bold;font-size:.8rem}
+.kg{min-width:40px;height:34px;padding:0 8px;background:var(--z);color:#fff;border-radius:6px 6px 3px 3px;display:inline-flex;align-items:center;justify-content:center;font-weight:bold}
+.paket{border:2.5px dashed var(--td);border-radius:10px;padding:8px 10px;background:#f2fbfa;font-weight:bold;font-size:1.1rem;color:var(--td)}
+.wahl{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.wahl button{font:inherit;font-weight:bold;padding:7px 12px;border-radius:9px;border:2px solid var(--t);background:#fff;color:var(--td);cursor:pointer}
+.wahl button.on{background:var(--td);color:#fff}
+.bald{color:#555;font-size:1.1rem}
+.sterne{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.sterne button{font:inherit;font-weight:bold;padding:7px 14px;border-radius:9px;border:2px solid var(--t);background:#fff;color:var(--td);cursor:pointer}
+.sterne button.on{background:var(--t);color:#fff}
+.stand{font-weight:bold;color:var(--td);margin:4px 0}
+.aufg{font-size:1.15rem;margin:8px 0}
+.ein.lang{width:13em}
+.fb.no{background:#FDECEA;color:#C62828}
+.rbau{display:grid;gap:0;align-items:start;justify-items:start;margin:6px 0}
+.rbau .lab{font-weight:bold;font-size:1.2rem;align-self:center;justify-self:center}
+.zone{display:flex;flex-wrap:wrap;align-content:flex-start;outline:2.5px dashed #9cc;outline-offset:-2px;background:#fafefe;touch-action:none}
+.zone.frei{min-width:24px;min-height:24px;width:100%;height:100%}
+.zone.ecke{outline:none;background:none}
+.zone.ueber{outline:3px solid #E9B72B;background:#FFF8E6}
+.bk{display:inline-flex;align-items:center;justify-content:center;font-weight:bold;border:1.5px solid;flex:none;font-size:.8rem;cursor:pointer;user-select:none;-webkit-user-select:none}
+.bq{background:#BBDEFB;border-color:var(--q);color:var(--q);font-size:1.2rem}
+.bm{background:#E1BEE7;border-color:var(--m);color:var(--m)}
+.bz{background:#FFCCBC;border-color:var(--z);color:var(--z);font-size:.7rem}
+.pal{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;padding:10px;border:2px solid #ddd;border-radius:12px;background:#fff}
+.pal .lab2{width:100%;font-size:.95rem;color:#444}
+.quelle{touch-action:none;cursor:grab;display:inline-flex}
+.zieh{pointer-events:none;opacity:.9;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.haufen{display:flex;flex-wrap:wrap;gap:2px;max-width:200px}
+.luecke{display:inline-block;border:2px dashed var(--m);border-radius:6px;padding:0 10px;color:var(--m)}
+body.ziehen,.rbau,.pal,.schale{-webkit-user-select:none;user-select:none}
+.tl{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 6px}
+.tk{font:inherit;font-weight:bold;font-size:1.2rem;min-width:46px;height:44px;border:0;border-radius:10px;background:#1F4E8C;color:#fff;cursor:pointer}
+.kq.tipp{cursor:pointer;box-shadow:0 0 0 3px #E9B72B}.kq.mark{opacity:.35}
+.km,.kg{cursor:default}
+.kg.neg{background:#fff;color:var(--z);border:3px dashed var(--z)}
+.wack{animation:wack .45s}@keyframes wack{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.br{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.15;margin:0 3px}
+.br>span:first-child{border-bottom:2.5px solid currentColor;padding:0 4px 1px}.br>span:last-child{padding:1px 4px 0}
+.langbr .br>span:first-child{border-bottom:4px solid var(--w)}
+.unter{font-size:1.05rem;color:var(--td);margin:14px 0 6px;border-top:1.5px solid #cfe9e6;padding-top:10px}
+.mtab{display:grid;grid-template-columns:60px 130px 100px;grid-template-rows:44px 130px 100px;gap:4px;margin:8px 0}
+.mh{display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:1.3rem}
+.mz{display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:1.4rem;border:2.5px solid;border-radius:6px;position:relative}
+.mz.zq{background:#BBDEFB;border-color:var(--q);color:var(--q)}.mz.zm{background:#E1BEE7;border-color:var(--m);color:var(--m)}.mz.zz{background:#FFCCBC;border-color:var(--z);color:var(--z)}
+.mz.neg{background:#fff;border-style:dashed}.leer2{border:2px dashed #ddd;border-radius:6px}
+.mz.weg::after{content:"";position:absolute;left:8%;right:8%;top:50%;border-top:4px solid #C62828;transform:rotate(-20deg)}
+.durch{text-decoration:line-through;text-decoration-color:#C62828;text-decoration-thickness:3px}
+.flow{display:flex;flex-direction:column;gap:6px;margin:8px 0}.fk{border:2px solid var(--t);border-radius:10px;padding:8px 12px;background:#f6fcfb;font-size:1.1rem;animation:rein .4s}
+@keyframes rein{from{opacity:0;transform:translateY(-6px)}}
+.pdet{margin-top:10px;border:2px solid #E9B72B;border-radius:10px;padding:8px 12px}.pdet summary{font-weight:bold;cursor:pointer;display:flex;gap:10px;align-items:center}
+.pdet .lhs{background:#fff;color:var(--td);border-radius:999px;padding:2px 10px;font-size:.8rem;border:1.5px solid var(--t)}
+.pascal{display:flex;flex-direction:column;gap:4px;margin-top:6px}.prow{display:flex;align-items:center;gap:18px;cursor:pointer;padding:2px 6px;border-radius:8px}
+.prow.on{background:#FFF8E6}.pz{display:flex;gap:6px;justify-content:center;min-width:260px}.pz span{width:34px;height:34px;border-radius:50%;background:#E3F6F4;display:inline-flex;align-items:center;justify-content:center;font-weight:bold}
+.pf{font-weight:bold;font-size:1.15rem;color:var(--td)}
+.ukarten{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.uk{font:inherit;border:3px solid var(--t);border-radius:14px;background:#fff;padding:14px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:120px;transition:transform .4s}
+.uk.um{background:var(--tl);transform:rotateY(360deg)}.ukop{font-size:2rem;font-weight:bold;color:var(--td)}.ukb{font-size:.9rem;color:#444;text-align:center}
+.tok{cursor:pointer;padding:0 3px;border-radius:999px}.tok.kreis,.kreis{border:2.5px solid #C62828;border-radius:999px;padding:0 6px}.tok.stoer{background:#FFF2BD;box-shadow:0 0 0 2px #E9B72B}
+.schale.schrift{font-size:1.3rem;font-weight:bold;min-height:64px;align-items:center}
+.teller.tausch .schale{animation:tausch .7s}@keyframes tausch{50%{transform:translateY(-14px);opacity:.3}}
+.schrittl{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.schrittl span{border:1.5px solid #bbb;border-radius:999px;padding:3px 10px;font-size:.9rem;color:#777}
+.schrittl span.on{border-color:var(--t);background:var(--t);color:#fff;font-weight:bold}.schrittl span.ok{border-color:var(--w);color:var(--w)}
+.stapel2{display:flex;gap:10px;flex-wrap:wrap;min-height:56px;padding:8px;border:2px dashed #ccc;border-radius:12px;margin:6px 0}
+.karte{display:inline-flex;align-items:center;padding:8px 14px;border:2.5px solid #333;border-radius:10px;background:#fff;font-weight:bold;font-size:1.2rem;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.karte.gross{font-size:1.6rem;padding:10px 20px}.karte.gut{border-color:var(--w);cursor:default}.karte.rot{border-color:#C62828;color:#C62828;cursor:default}
+.faecher{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:8px}
+.fach{min-height:110px;border:3px dashed;border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:6px}.fach h4{margin:0;font-size:1rem}.fach h4 span{font-weight:normal;color:#444}
+.fach .inh{display:flex;flex-wrap:wrap;gap:6px}.fach.f1{border-color:var(--q);background:#eef4fc}.fach.f2{border-color:var(--m);background:#f6eefa}.fach.f3{border-color:var(--z);background:#fdf1ea}.fach.f0{border-color:#777;background:#f4f4f4}
+.fach.ueber{outline:4px solid #E9B72B}
+.ein.kurz{width:4.5em}.spiegel{color:#555}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.chip,.wkarte{display:inline-flex;align-items:center;padding:8px 14px;border-radius:999px;background:#1F4E8C;color:#fff;font-weight:bold;font-size:1.15rem;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.wkarte{border-radius:10px;background:#C2410C}
+.slot2{display:inline-block;border:2.5px dashed var(--t);border-radius:8px;padding:2px 10px;color:var(--td);min-width:70px}
+.slot{display:inline-block;border:2.5px dashed var(--z);border-radius:8px;padding:0 8px;color:var(--z);min-width:40px;text-align:center}.slot.voll{border-style:solid;background:#fdf1ea}
+.slot.ueber,.slot2.ueber,.leer3.ueber{outline:3px solid #E9B72B;background:#FFF8E6}
+.cr{color:#C62828}
+.summe{font-size:1.2rem;line-height:2;margin:10px 0;padding:6px 12px;border:2px dashed var(--t);border-radius:10px;background:#f6fcfb}.summe .ein{width:5em}
+.luecke2{color:#999;font-weight:bold}.summe span{white-space:nowrap}
+.sach{background:#f6fcfb;border-left:5px solid var(--t);padding:8px 12px;border-radius:6px;font-size:1.1rem;margin:6px 0}
+.wahl.gross button{font-size:1.25rem;padding:10px 16px}
+.masch{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 0}
+.mbox{min-width:84px;min-height:64px;border:3px solid #555;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 8px;background:#fff}
+.mbox.klein{min-width:60px;min-height:44px}.mbox.an{border-color:var(--w);background:#E6F4EA}.mn{font-weight:bold;color:#555}.mv{font-weight:bold;font-size:1.2rem;color:var(--w)}
+.mop{min-width:90px;padding:10px 12px;border-radius:16px;background:#1F4E8C;color:#fff;font-weight:bold;text-align:center;font-size:1.1rem}
+.mop.inv{background:var(--td)}.mop.aktiv{box-shadow:0 0 0 4px #E9B72B;animation:wack .45s}.mop.rotr{background:#C62828}.mop.leer3{background:#fff;color:#999;border:3px dashed var(--t)}
+.mpf{font-size:1.4rem;color:#777}.masch.klein2 .mbox{min-height:44px}
+
+.zwei{grid-template-columns:minmax(300px,460px) 1fr}
+@media(max-width:900px){.zwei{grid-template-columns:1fr}.d3{max-width:460px}}
+.d3{width:100%;border:1.5px solid #cfe9e6;border-radius:12px;background:#fff;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;max-width:440px}
+.dreh{font-size:.85rem;color:#666;margin:3px 0 0 4px}
+.sterne .sthin{align-self:center;color:#666;font-size:.85rem;margin-left:6px}
+.pk{display:inline-flex;flex-direction:column;align-items:center;width:150px;border:2.5px solid #333;border-radius:12px;background:#fff;padding:4px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.pk svg{width:140px;height:auto}.pk span{font-weight:bold;font-size:.85rem;text-align:center;min-height:1.2em}
+.pk.gut{border-color:var(--w);cursor:default}.pk.rot{border-color:#C62828;cursor:default}
+.pkst{min-height:170px}
+.fach .inh .pk{width:120px}.fach .inh .pk svg{width:110px}
+.netzfeld{border:1.5px solid #cfe9e6;border-radius:12px;padding:8px;background:#fff;overflow-x:auto}
+.netzfeld rect[data-zone].ueber{fill:#FFF2BD;stroke:#E9B72B;stroke-width:3}
+.pal .quelle svg{display:block}
+.anz{font-size:1.1rem;margin:8px 0;line-height:1.7}
+.balken2{height:12px;background:#eee;border-radius:6px;overflow:hidden;max-width:320px}.balken2 span{display:block;height:100%}
+select.ein{font-size:1.05rem;text-align:left}
+.cr{color:#C62828}
+footer{text-align:right;font-size:.85rem;color:#444;padding:10px 16px}
+@media print{header,.lhbar,.wochen,.reiter{display:none}}
+.frk{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.05;margin:0 2px;font-size:.9em}.frk>span:first-child{border-bottom:1.5px solid currentColor;padding:0 2px}
+</style>
+
+<style>/* Zurück-Knopf links oben (Dez. 2026) */header>a.lounge,header>a.zur{margin-left:0!important;margin-right:14px;order:-1;flex:none;white-space:nowrap}header>a.lounge~*,header>a.zur~*{margin-left:0}</style>
+</head>
+<body>
+<header><a class="lounge" href="../index.html">← Lern-Lounge</a><h1>Körper-Werkstatt</h1></header>
+<div class="lhbar">Mein Lernhaus:
+ <button data-lh="1">LH 1</button><button data-lh="2">LH 2</button><button data-lh="3">LH 3</button><button data-lh="0">Alle zeigen</button>
+ <span class="hin" id="lhhin"></span></div>
+<nav class="wochen" id="wochen"></nav>
+<nav class="reiter"><button class="on" data-r="ent">Entdecken</button><button data-r="ueb">Üben</button></nav>
+<main id="main"></main>
+<footer>Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</footer>
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+const de=(n,d=2)=>{const r=Math.round(n*10**d)/10**d;return (r<0?"−":"")+String(Math.abs(r)).replace(".",",")};
+const rand=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const misch=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
+const zahl=s=>{const t=String(s).replace(/\s/g,"").replace(/cm.*$|l$|ml$/,"").replace(",",".");return t===""?NaN:+t};
+const fx=t=>`<div class="fuchs"><span class="f">🦊</span><div>${t}</div></div>`;
+const BLAU="#1565C0",ORANGE="#C2410C",GRUEN="#2E7D32";
+const FB="rgba(21,101,192,.30)",FM="rgba(194,65,12,.16)",GRAU="rgba(120,132,148,.16)";
+const FBo="#C9DBF0",FMo="#F7DCCF";
+const PAAR=["#8E24AA","#E0A000","#00838F","#D81B60","#6D4C41","#5E35B1","#7CB342","#3949AB","#F4511E","#00ACC1","#C0CA33","#8D6E63","#EC407A","#26A69A"];
+const NAME=["","","","dreiseitiges","vierseitiges","fünfseitiges","sechsseitiges","siebenseitiges","achtseitiges"];
+const ZAHL=5;
+
+/* ---------- Lernhaus ---------- */
+let LH=0;try{LH=+(localStorage.getItem("werkstatt-koerper-lh")||0)}catch(e){}
+const maxStern=()=>LH===3?1:LH===2?2:3;
+const stdStern=()=>LH===2?2:LH===1?3:1;
+let ST={};
+function lhBar(){document.querySelectorAll(".lhbar button").forEach(b=>b.classList.toggle("on",+b.dataset.lh===LH));
+ $("#lhhin").textContent=LH===3?"Für dich reichen die Aufgaben mit ★.":LH===2?"Für dich: Aufgaben mit ★ und ★★.":LH===1?"Für dich: Aufgaben mit ★, ★★ und ★★★.":"Tippe auf dein Lernhaus, dann stellt sich die Werkstatt auf dich ein."}
+document.querySelectorAll(".lhbar button").forEach(b=>b.onclick=()=>{LH=+b.dataset.lh;try{localStorage.setItem("werkstatt-koerper-lh",LH)}catch(e){};ST={};lhBar();zeige()});
+const schild=()=>'<span class="lhs">Für alle</span>';
+const boxH=(titel,inner)=>`<div class="box"><h2>${titel} ${schild()}</h2><div class="inner">${inner}</div></div>`;
+function sterneHTML(akt,id){const n=["★","★★","★★★"];return `<div class="sterne">${n.slice(0,maxStern()).map((w,i)=>`<button data-st="${id}:${i+1}" class="${akt===i+1?"on":""}">${w}</button>`).join("")}<span class="sthin">★ alle · ★★ LH 1 und LH 2 · ★★★ LH 1</span></div>`}
+function sterneBinden(el,S,neu,r){el.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{S.st=+b.dataset.st.split(":")[1];S.nr=1;S.fertig=false;neu();r()})}
+const fertigBox=(n)=>`<div class="fb ok">Station geschafft: ${n||ZAHL} Beispiele gelöst!</div><button class="knopf voll" data-nochmal="1">Noch einmal</button>`;
+const wackeln=el=>{if(!el)return;el.classList.remove("wack");void el.offsetWidth;el.classList.add("wack")};
+
+/* ---------- Ziehen ---------- */
+function ziehbar(el,onDrop){el.addEventListener("pointerdown",e=>{e.preventDefault();document.body.classList.add("ziehen");const r=el.getBoundingClientRect(),c=el.cloneNode(true);c.classList.add("zieh");
+ Object.assign(c.style,{position:"fixed",left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px",zIndex:99,margin:0});document.body.appendChild(c);
+ const dx=e.clientX-r.left,dy=e.clientY-r.top;let alt=null;
+ const finde=(x,y)=>{c.style.display="none";const t=document.elementFromPoint(x,y);c.style.display="";return t&&t.closest("[data-zone]")};
+ const mv=ev=>{c.style.left=(ev.clientX-dx)+"px";c.style.top=(ev.clientY-dy)+"px";const z=finde(ev.clientX,ev.clientY);if(alt&&alt!==z)alt.classList.remove("ueber");if(z)z.classList.add("ueber");alt=z};
+ const up=ev=>{document.removeEventListener("pointermove",mv);document.removeEventListener("pointerup",up);document.body.classList.remove("ziehen");try{getSelection().removeAllRanges()}catch(x){};const z=finde(ev.clientX,ev.clientY);c.remove();if(alt)alt.classList.remove("ueber");
+  onDrop(z?z.getAttribute("data-zone"):null,z)};
+ document.addEventListener("pointermove",mv);document.addEventListener("pointerup",up)})}
+
+/* =====================================================
+   3D-MOTOR
+   ===================================================== */
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],mul=(a,k)=>[a[0]*k,a[1]*k,a[2]*k];
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const len=a=>Math.hypot(a[0],a[1],a[2]),norm=a=>mul(a,1/len(a));
+const mittel=ps=>mul(ps.reduce((s,p)=>add(s,p),[0,0,0]),1/ps.length);
+function rot(p,V){const c=Math.cos(V.yaw),s=Math.sin(V.yaw);const x=c*p[0]+s*p[2],z=-s*p[0]+c*p[2],y=p[1];
+ const c2=Math.cos(V.pitch),s2=Math.sin(V.pitch);return [x,c2*y-s2*z,s2*y+c2*z]}
+function normale(p){for(let i=1;i<p.length-1;i++){const n=cross(sub(p[i],p[0]),sub(p[i+1],p[0]));if(len(n)>1e-7)return norm(n)}return null}
+function koerper(fl,ordnen){const all=fl.flatMap(f=>f.p),C=mittel(all);
+ return fl.map(f=>{let p=f.p.filter((q,i,a)=>len(sub(q,a[(i+a.length-1)%a.length]))>1e-7);if(p.length<3)return null;let n=normale(p);if(!n)return null;const c=mittel(p);if(dot(n,sub(c,C))<0)n=mul(n,-1);
+  if(ordnen){const u=norm(sub(p[0],c)),w=cross(n,u);p=[...p].sort((a,b)=>Math.atan2(dot(sub(a,c),w),dot(sub(a,c),u))-Math.atan2(dot(sub(b,c),w),dot(sub(b,c),u)))}
+  return {...f,p,n,c}}).filter(Boolean)}
+function rahmen(...listen){const all=listen.flat().flatMap(f=>f.p);const lo=[0,1,2].map(i=>Math.min(...all.map(p=>p[i]))),hi=[0,1,2].map(i=>Math.max(...all.map(p=>p[i])));
+ const M=mul(add(lo,hi),.5);return {M,R:Math.max(...all.map(p=>len(sub(p,M))))}}
+function zeichne3D(fl,V,o){
+ const W=o.W||440,H=o.H||320,S=Math.min(W,H)*.47/o.R*(o.zoom||1),M=o.M;
+ const P=p=>{const r=rot(sub(p,M),V);return [W/2+S*r[0],H/2-S*r[1],r[2]]};
+ const pts=a=>a.map(p=>{const q=P(p);return q[0].toFixed(1)+","+q[1].toFixed(1)}).join(" ");
+ const lin=(l)=>{const a=P(l.a),b=P(l.b);return `<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${l.c}" stroke-width="${l.w||2}" ${l.d?`stroke-dasharray="${l.d}"`:""} stroke-linecap="round" pointer-events="none"/>`};
+ let hid="",vis=[],sicht={};
+ fl.forEach((f,i)=>{const pp=f.p.map(P),z=pp.reduce((s,q)=>s+q[2],0)/pp.length;let ok=true;
+  if(o.konvex)ok=rot(f.n,V)[2]>1e-6;sicht[i]=ok;
+  if(!ok){if(o.versteckt!==false)hid+=`<polygon points="${pts(f.p)}" fill="none" stroke="${f.skv||"#555"}" stroke-width="1.5" stroke-dasharray="6 5" stroke-linejoin="round" pointer-events="none"/>`;(f.linienV||[]).forEach(l=>hid+=lin({...l,d:"5 5",w:1.6}))}
+  else vis.push({f,i,z})});
+ vis.sort((a,b)=>a.z-b.z);
+ let s=(o.vorher||"")+hid;
+ vis.forEach(({f,i})=>{s+=`<polygon data-f="${i}" points="${pts(f.p)}" fill="${f.fill}" stroke="${f.sk||"#222"}" stroke-width="${f.sw||2}" stroke-linejoin="round"${f.cls?` class="${f.cls}"`:""}/>`;(f.linien||[]).forEach(l=>s+=lin(l));(f.linienV||[]).forEach(l=>s+=lin(l))});
+ (o.linien||[]).forEach(l=>s+=lin(l));
+ (o.punkte||[]).forEach(p=>{const q=P(p.p);s+=`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="${p.r||6}" fill="${p.c||"#C62828"}" stroke="#fff" stroke-width="1.5" pointer-events="none"/>`});
+ (o.texte||[]).forEach(t=>{if(t.f!=null&&!sicht[t.f])return;const q=P(t.p);s+=`<text x="${q[0].toFixed(1)}" y="${q[1].toFixed(1)}" fill="${t.c||"#111"}" font-size="${t.fs||17}" text-anchor="middle" dominant-baseline="central" paint-order="stroke" stroke="#fff" stroke-width="4" pointer-events="none">${t.t}</text>`});
+ return {svg:`<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px;display:block" xmlns="http://www.w3.org/2000/svg">${s}</svg>`,sicht,P}}
+function drehbar(el,V,male,tap){let st=null;el.style.touchAction="none";
+ el.onpointerdown=e=>{st={x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,moved:false};try{el.setPointerCapture(e.pointerId)}catch(x){};e.preventDefault()};
+ el.onpointermove=e=>{if(!st)return;const dx=e.clientX-st.lx,dy=e.clientY-st.ly;st.lx=e.clientX;st.ly=e.clientY;if(Math.abs(e.clientX-st.x)+Math.abs(e.clientY-st.y)>7)st.moved=true;if(st.moved){V.yaw+=dx*.012;V.pitch=Math.max(-1.35,Math.min(1.35,V.pitch+dy*.012));male()}};
+ el.onpointerup=e=>{const s=st;st=null;try{el.releasePointerCapture(e.pointerId)}catch(x){};if(s&&!s.moved&&tap){const t=document.elementFromPoint(e.clientX,e.clientY),f=t&&t.closest("[data-f]");tap(f?+f.getAttribute("data-f"):null)}};
+ el.onpointercancel=()=>{st=null}}
+const drehHin='<div class="dreh">↻ Zum Drehen mit dem Finger ziehen</div>';
+
+/* ---------- Grundflächen ---------- */
+const regelm=(n,r)=>{const a0=-Math.PI/2-Math.PI/n;return Array.from({length:n},(_,k)=>[r*Math.cos(a0+2*Math.PI*k/n),r*Math.sin(a0+2*Math.PI*k/n)])};
+const flaeche2=p=>p.reduce((s,q,i)=>{const r=p[(i+1)%p.length];return s+q[0]*r[1]-r[0]*q[1]},0)/2;
+const ccw=p=>flaeche2(p)<0?[...p].reverse():p;
+const mittel2=p=>[p.reduce((s,q)=>s+q[0],0)/p.length,p.reduce((s,q)=>s+q[1],0)/p.length];
+function prismaFl(pts,h,o={}){pts=ccw(pts);const n=pts.length,s=o.s??1,c=mittel2(pts);
+ const B=pts.map(q=>[q[0],0,q[1]]),T=pts.map(q=>[c[0]+(q[0]-c[0])*s,h,c[1]+(q[1]-c[1])*s]);
+ let fl=[{p:[...B],typ:"g"},{p:[...T],typ:"d"}];
+ for(let i=0;i<n;i++){const j=(i+1)%n;fl.push({p:[B[i],B[j],T[j],T[i]],typ:"m",k:i})}
+ if(o.lieg)fl.forEach(f=>f.p=f.p.map(q=>[q[0],q[2],-q[1]]));
+ fl=koerper(fl);
+ fl.forEach(f=>{f.fill=o.grau?GRAU:(f.typ==="m"?FM:FB)});return fl}
+/* Kennwerte eines Polygons für Netze */
+function polyInfo(pts){pts=ccw(pts);const n=pts.length,s=[],e=[],eps=[],loc=[];
+ for(let k=0;k<n;k++){const a=pts[k],b=pts[(k+1)%n],d=[b[0]-a[0],b[1]-a[1]],l=Math.hypot(d[0],d[1]);s.push(l);e.push([d[0]/l,d[1]/l])}
+ for(let k=0;k<n;k++){const a=e[k],b=e[(k+1)%n];eps.push(Math.atan2(a[0]*b[1]-a[1]*b[0],a[0]*b[0]+a[1]*b[1]))}
+ for(let k=0;k<n;k++){const u=[-e[k][1],e[k][0]];loc.push(pts.map(V=>{const d=[V[0]-pts[k][0],V[1]-pts[k][1]];return [d[0]*e[k][0]+d[1]*e[k][1],d[0]*u[0]+d[1]*u[1]]}))}
+ return {pts,n,s,e,eps,loc,u:s.reduce((a,b)=>a+b,0),A:flaeche2(pts)}}
+/* Netz falten: f=1 zu, f=0 offen; j = Rechteck mit Grundfläche, jt = Rechteck mit Deckfläche */
+function netzFl(I,h,f,j,jt,o={}){const n=I.n,P=new Array(n+1);P[j]=[0,0];let th=0;
+ for(let k=j;k<n;k++){P[k+1]=[P[k][0]+I.s[k]*Math.cos(th),P[k][1]+I.s[k]*Math.sin(th)];th+=I.eps[k]*f}
+ th=Math.PI;for(let k=j-1;k>=0;k--){th-=I.eps[k]*f;P[k]=[P[k+1][0]+I.s[k]*Math.cos(th),P[k+1][1]+I.s[k]*Math.sin(th)]}
+ const A=k=>[P[k][0],0,P[k][1]],fl=[],ex=[],ux=[];
+ for(let k=0;k<n;k++){const a=A(k),b=A(k+1),e=norm(sub(b,a));ex.push(e);ux.push([-e[2],0,e[0]]);
+  fl.push({p:[a,b,add(b,[0,h,0]),add(a,[0,h,0])],typ:"m",k,fill:o.fm||FMo,linien:[]})}
+ const phi=o.phi!=null?o.phi:(1-f)*Math.PI/2,cp=Math.cos(phi),sp=Math.sin(phi);
+ const gp=I.loc[j].map(([a,d])=>add(add(A(j),mul(ex[j],a)),add(mul(ux[j],d*cp),[0,-d*sp,0])));
+ const dp=I.loc[jt].map(([a,d])=>add(add(add(A(jt),[0,h,0]),mul(ex[jt],a)),add(mul(ux[jt],d*cp),[0,d*sp,0])));
+ const G={p:gp,typ:"g",fill:o.fb||FBo,linien:[]},D={p:dp,typ:"d",fill:o.fb||FBo,linien:[]};
+ if(o.paare){let c=0;fl[0].linien.push({a:fl[0].p[0],b:fl[0].p[3],c:GRUEN,w:6});fl[n-1].linien.push({a:fl[n-1].p[1],b:fl[n-1].p[2],c:GRUEN,w:6});
+  for(let m=0;m<n;m++){if(m===j)continue;const col=PAAR[c++%PAAR.length];G.linien.push({a:gp[m],b:gp[(m+1)%n],c:col,w:6});fl[m].linien.push({a:fl[m].p[0],b:fl[m].p[1],c:col,w:6})}
+  for(let m=0;m<n;m++){if(m===jt)continue;const col=PAAR[c++%PAAR.length];D.linien.push({a:dp[m],b:dp[(m+1)%n],c:col,w:6});fl[m].linien.push({a:fl[m].p[3],b:fl[m].p[2],c:col,w:6})}}
+ return [...fl,G,D]}
+function netzRahmen(I,h,j,jt){return rahmen(netzFl(I,h,0,j,jt),netzFl(I,h,1,j,jt))}
+
+/* ---------- Formen ---------- */
+const FORMEN={
+ dreieck:{name:"Dreieck",p:()=>regelm(3,1.25),h:2.3},
+ quader:{name:"Rechteck",p:()=>[[0,0],[2.2,0],[2.2,1.4],[0,1.4]],h:2},
+ rw:{name:"rechtwinkliges Dreieck",p:()=>[[0,0],[2,0],[0,1.5]],h:2.2},
+ trapez:{name:"Trapez",p:()=>[[0,0],[3,0],[2.1,1.2],[0.9,1.2]],h:2},
+ fuenf:{name:"Fünfeck",p:()=>regelm(5,1.15),h:2},
+ sechs:{name:"Sechseck",p:()=>regelm(6,1.1),h:2}};
+
+/* =====================================================
+   KÖRPER-WERKSTATT
+   ===================================================== */
+const PI=Math.PI, LILA="#6A1B9A";
+const d1=x=>de(x,1);
+const fr_=(a,b)=>`<span class="frk"><span>${a}</span><span>${b}</span></span>`;
+const DRITTEL=fr_(1,3),VD=fr_(4,3),HALB=fr_(1,2);
+/* ---------- Station mit Sternen (allgemein) ---------- */
+function station(id,titel,gen,intro){const el=$("#"+id);if(!el)return;const S=ST[id]??={st:stdStern(),nr:1,fertig:false,a:null,fb:"",vers:0,ok:false,ein:""};
+ const neu=()=>{S.a=gen(S.st);S.fb="";S.vers=0;S.ok=false;S.ein=""};if(!S.a)neu();
+ const r=()=>station(id,titel,gen,intro);
+ if(S.fertig){el.innerHTML=boxH(titel,sterneHTML(S.st,id)+fertigBox());el.querySelector("[data-nochmal]").onclick=()=>{S.nr=1;S.fertig=false;neu();r()};sterneBinden(el,S,neu,r);return}
+ const a=S.a;let feld;
+ if(a.opts)feld=`<div class="wahl">${a.opts.map((o,i)=>`<button data-o="${i}" ${S.ok?"disabled":""} class="${S.ok&&i===a.ans?"on":""}">${o}</button>`).join("")}</div>`;
+ else feld=`<div class="regler">${a.label||""} <input class="ein" id="${id}e" inputmode="decimal" value="${S.ein}" ${S.ok?"disabled":""}> ${a.unit||""}</div>${S.ok?"":`<button class="knopf voll" id="${id}p">Prüfen</button>`}`;
+ el.innerHTML=boxH(titel,`${sterneHTML(S.st,id)}${intro?fx(intro):""}<p class="sthin">Beispiel ${S.nr} von ${ZAHL}</p><div class="zwei"><div>${a.svg||""}</div><div><p class="aufg">${a.q}</p>${feld}${S.fb}
+  ${S.ok?`<button class="knopf voll" id="${id}n">${S.nr>=ZAHL?"Fertig":"Nächstes Beispiel"}</button>`:""}</div></div>`);
+ const loes=ok=>{if(ok){S.ok=true;S.fb=`<div class="fb ok">Richtig! ${a.ex}</div>`}else{S.vers++;if(S.vers<2){S.fb=`<div class="fb tip">Noch nicht. ${a.tip||"Prüfe deine Rechnung noch einmal."}</div>`}else{S.ok=true;S.fb=`<div class="fb no">So geht es: ${a.ex}</div>`}}r()};
+ el.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{if(+b.dataset.o===a.ans)loes(true);else{wackeln(b);loes(false)}});
+ const p=$("#"+id+"p");if(p){const go=()=>{S.ein=$("#"+id+"e").value;const z=zahl(S.ein);loes(isFinite(z)&&Math.abs(z-a.num)<=(a.tol??Math.max(.051,Math.abs(a.num)*.004)))};p.onclick=go;$("#"+id+"e").onkeydown=e=>{if(e.key==="Enter")go()}}
+ const n=$("#"+id+"n");if(n)n.onclick=()=>{if(S.nr>=ZAHL)S.fertig=true;else{S.nr++;neu()}r()};
+ sterneBinden(el,S,neu,r)}
+const W=(q,opts,ri,ex,svg)=>{const o=misch(opts);return{q,opts:o,ans:o.indexOf(ri),ex,svg}};
+const N=(q,num,unit,ex,svg,tip)=>({q,num:Math.round(num*10)/10,unit,ex,svg,tip,tol:Math.max(.051,Math.abs(num)*.004)});
+const RND=" Runde auf eine Nachkommastelle.";
+/* ---------- 2D-Zeichnungen ---------- */
+function zylZ(r,h,o={}){const R=r,H=h,ry=Math.max(6,R*.28),cx=o.cx??(R+40),top=o.top??(ry+24),bot=top+H;const w=o.W??(2*R+120),hh=o.Hh??(bot+ry+34);
+ return `<svg viewBox="0 0 ${w} ${hh}" width="100%" style="max-width:${w}px"><path d="M${cx-R},${top} L${cx-R},${bot} A${R},${ry} 0 0 0 ${cx+R},${bot} L${cx+R},${top}" fill="${o.mantel||FMo}" stroke="#222" stroke-width="2"/>
+ <path d="M${cx-R},${bot} A${R},${ry} 0 0 1 ${cx+R},${bot}" fill="none" stroke="#777" stroke-dasharray="5 4"/>${o.innen||""}<ellipse cx="${cx}" cy="${top}" rx="${R}" ry="${ry}" fill="${o.deckel||FBo}" stroke="#222" stroke-width="2"/>
+ ${o.lr?`<line x1="${cx}" y1="${top}" x2="${cx+R}" y2="${top}" stroke="${BLAU}" stroke-width="3"/><circle cx="${cx}" cy="${top}" r="3"/><text x="${cx+R/2}" y="${top-ry-6}" text-anchor="middle" font-weight="bold" fill="${BLAU}">${o.lr}</text>`:""}
+ ${o.lh?`<line x1="${cx+R+12}" y1="${top}" x2="${cx+R+12}" y2="${bot}" stroke="${GRUEN}" stroke-width="2.5"/><text x="${cx+R+18}" y="${(top+bot)/2+5}" font-weight="bold" fill="${GRUEN}">${o.lh}</text>`:""}</svg>`}
+function kegZ(r,h,o={}){const R=r,ry=Math.max(6,R*.28),cx=o.cx??(R+40),sy=24,by=sy+h,w=o.W??(2*R+130),hh=by+ry+30;
+ return `<svg viewBox="0 0 ${w} ${hh}" width="100%" style="max-width:${w}px"><path d="M${cx-R},${by} L${cx},${sy} L${cx+R},${by} A${R},${ry} 0 0 1 ${cx-R},${by}" fill="${FMo}" stroke="#222" stroke-width="2"/><path d="M${cx-R},${by} A${R},${ry} 0 0 1 ${cx+R},${by}" fill="none" stroke="#777" stroke-dasharray="5 4"/>
+ ${o.lh?`<line x1="${cx}" y1="${sy}" x2="${cx}" y2="${by}" stroke="${GRUEN}" stroke-width="2.5" stroke-dasharray="7 5"/><text x="${cx-8}" y="${(sy+by)/2}" text-anchor="end" font-weight="bold" fill="${GRUEN}">${o.lh}</text>`:""}
+ ${o.lr?`<line x1="${cx}" y1="${by}" x2="${cx+R}" y2="${by}" stroke="${BLAU}" stroke-width="3"/><text x="${cx+R/2}" y="${by+ry+20}" text-anchor="middle" font-weight="bold" fill="${BLAU}">${o.lr}</text>`:""}
+ ${o.ls?`<line x1="${cx}" y1="${sy}" x2="${cx+R}" y2="${by}" stroke="${LILA}" stroke-width="3"/><text x="${cx+R/2+12}" y="${(sy+by)/2}" font-weight="bold" fill="${LILA}">${o.ls}</text>`:""}</svg>`}
+function pyrZ(a,h,o={}){const A=a,T=a*.5*.7,ox=60,by=h+40,P=(x,z,y)=>[ox+x+z*.7,by-y-z*.7];
+ const p=[P(0,0,0),P(A,0,0),P(A,T/.7,0),P(0,T/.7,0)],S=P(A/2,T/1.4,h),M=P(A/2,T/1.4,0);const pt=q=>q.join(",");const w=ox+A+T+130,hh=by+40;
+ return `<svg viewBox="0 0 ${w} ${hh}" width="100%" style="max-width:${w}px"><polygon points="${p.map(pt).join(" ")}" fill="${FBo}" stroke="none"/><polygon points="${pt(p[0])} ${pt(p[1])} ${pt(S)}" fill="${FMo}"/><polygon points="${pt(p[1])} ${pt(p[2])} ${pt(S)}" fill="${FMo}"/>
+ <line x1="${p[0][0]}" y1="${p[0][1]}" x2="${p[3][0]}" y2="${p[3][1]}" stroke="#777" stroke-dasharray="5 4"/><line x1="${p[3][0]}" y1="${p[3][1]}" x2="${p[2][0]}" y2="${p[2][1]}" stroke="#777" stroke-dasharray="5 4"/><line x1="${p[3][0]}" y1="${p[3][1]}" x2="${S[0]}" y2="${S[1]}" stroke="#777" stroke-dasharray="5 4"/>
+ <polyline points="${pt(p[0])} ${pt(p[1])} ${pt(p[2])}" fill="none" stroke="#222" stroke-width="2"/><polyline points="${pt(p[0])} ${pt(S)} ${pt(p[1])}" fill="none" stroke="#222" stroke-width="2"/><line x1="${p[2][0]}" y1="${p[2][1]}" x2="${S[0]}" y2="${S[1]}" stroke="#222" stroke-width="2"/>
+ ${o.lh?`<line x1="${S[0]}" y1="${S[1]}" x2="${M[0]}" y2="${M[1]}" stroke="${GRUEN}" stroke-width="2.5" stroke-dasharray="7 5"/><text x="${M[0]+8}" y="${(S[1]+M[1])/2}" font-weight="bold" fill="${GRUEN}">${o.lh}</text>`:""}
+ ${o.la?`<text x="${(p[0][0]+p[1][0])/2}" y="${p[0][1]+22}" text-anchor="middle" font-weight="bold" fill="${BLAU}">${o.la}</text>`:""}
+ ${o.lhs?`<line x1="${S[0]}" y1="${S[1]}" x2="${(p[0][0]+p[1][0])/2}" y2="${p[0][1]}" stroke="${LILA}" stroke-width="3"/><text x="${(p[0][0]+p[1][0])/2-10}" y="${(S[1]+p[0][1])/2+10}" text-anchor="end" font-weight="bold" fill="${LILA}">${o.lhs}</text>`:""}</svg>`}
+function kugZ(r,o={}){const cx=r+30,cy=r+20;return `<svg viewBox="0 0 ${2*r+150} ${2*r+40}" width="100%" style="max-width:${2*r+150}px">${o.halb?`<path d="M${cx-r},${cy} A${r},${r} 0 0 1 ${cx+r},${cy}" fill="${FBo}" stroke="#222" stroke-width="2"/><ellipse cx="${cx}" cy="${cy}" rx="${r}" ry="${r*.25}" fill="#dfe9f5" stroke="#222" stroke-width="2"/>`:`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${FBo}" stroke="#222" stroke-width="2.5"/><path d="M${cx-r},${cy} A${r},${r*.25} 0 0 0 ${cx+r},${cy}" fill="none" stroke="#222" stroke-width="1.5"/><path d="M${cx-r},${cy} A${r},${r*.25} 0 0 1 ${cx+r},${cy}" fill="none" stroke="#777" stroke-dasharray="5 4"/>`}
+ <line x1="${cx}" y1="${cy}" x2="${cx+r}" y2="${cy}" stroke="${BLAU}" stroke-width="3"/><circle cx="${cx}" cy="${cy}" r="3"/>${o.lr?`<text x="${cx+r+8}" y="${cy+5}" font-weight="bold" fill="${BLAU}">${o.lr}</text>`:""}</svg>`}
+/* =====================================================
+   WOCHE 1 · ENTDECKEN
+   ===================================================== */
+function kegelFl(n,r,h,s){/* Prisma/Pyramide/Zylinder/Kegel über regelm. n-Eck, Deckfläche s (0..1) */return prismaFl(regelm(n,r),h,{s:Math.max(s,.0001)})}
+function k1e1(){const el=$("#k1e1");if(!el)return;const S=ST.k1e1??={rund:false,n:4,s:100,V:{yaw:-.5,pitch:.4}};
+ const n=S.rund?40:S.n;
+ const male=()=>{const f=kegelFl(n,1.3,2.4,S.s/100);if(S.rund)f.forEach(x=>{if(x.typ==="m"){x.sk=x.fill==="none"?"#222":"rgba(194,65,12,.25)";x.sw=1}});
+  $("#k1e1v").innerHTML=zeichne3D(f,S.V,{...rahmen(kegelFl(n,1.3,2.4,1)),konvex:true}).svg};
+ let name,txt;
+ if(S.rund){name=S.s===100?"Zylinder":S.s===0?"Kegel":"Kegelstumpf";txt=S.s===100?"Zwei gleich große Kreise und ein gekrümmter Mantel: ein <b>Zylinder</b> (eine runde Säule).":S.s===0?"Ein Kreis und eine Spitze: ein <b>Kegel</b>.":"Oben ein kleinerer Kreis, keine Spitze: ein <b>Kegelstumpf</b> – kein Kegel!"}
+ else{name=S.s===100?"Prisma":S.s===0?"Pyramide":"Pyramidenstumpf";const E=S.s===0?S.n+1:2*S.n,K=S.s===0?2*S.n:3*S.n,F=S.s===0?S.n+1:S.n+2;
+  txt=`<b>${S.s===0?NAME[S.n].replace("es","e")+" Pyramide":S.s===100?NAME[S.n]+" Prisma":"Pyramidenstumpf"}</b><br>Ecken E = ${E} · Kanten K = ${K} · Flächen F = ${F}${S.s===0?"<br>Seitenflächen: Dreiecke, oben eine Spitze.":""}`}
+ el.innerHTML=boxH("1) Aus der Säule wird ein Spitzkörper",`<div class="zwei"><div><div id="k1e1v" class="d3"></div>${drehHin}</div><div>
+  <div class="wahl"><button data-r="0" class="${S.rund?"":"on"}">Vieleck</button><button data-r="1" class="${S.rund?"on":""}">Kreis</button></div>
+  ${S.rund?"":`<div class="regler">Ecken der Grundfläche n: <input type="range" id="k1n" min="3" max="8" value="${S.n}"><b>${S.n}</b></div>`}
+  <div class="regler">Größe der Deckfläche: <input type="range" id="k1s" min="0" max="100" step="5" value="${S.s}"><b>${S.s} %</b></div>
+  <p class="aufg">Das ist ein <b>${name}</b>.</p><div class="fb tip" style="font-weight:normal">${txt}</div>
+  ${fx("Schiebe die Deckfläche auf 0 %. Aus dem Prisma wird eine <b>Pyramide</b>, aus dem Zylinder ein <b>Kegel</b>. Säule oder Spitze – daran erkennst du die Körper.")}</div></div>`);
+ male();drehbar($("#k1e1v"),S.V,male);
+ el.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{S.rund=b.dataset.r==="1";k1e1()});
+ const nn=$("#k1n");if(nn)nn.oninput=e=>{S.n=+e.target.value;k1e1();$("#k1n").focus()};
+ $("#k1s").oninput=e=>{S.s=+e.target.value;k1e1();$("#k1s").focus()}}
+function k1e2(){const el=$("#k1e2");if(!el)return;const S=ST.k1e2??={n:5,E:"",K:"",F:"",fb:"",ok:false,V:{yaw:-.4,pitch:.45}};
+ const male=()=>{const f=kegelFl(S.n,1.3,2.2,0);$("#k1e2v").innerHTML=zeichne3D(f,S.V,{...rahmen(f),konvex:true,punkte:f.filter(x=>x.typ==="g").flatMap(x=>x.p).map(p=>({p})).concat([{p:[0,2.2,0],c:"#E9B72B"}])}).svg};
+ el.innerHTML=boxH("2) Pyramiden zählen",`<div class="zwei"><div><div id="k1e2v" class="d3"></div>${drehHin}</div><div>
+  <div class="regler">Ecken der Grundfläche n: <input type="range" id="k2n" min="3" max="10" value="${S.n}"><b>${S.n}</b></div>
+  <p class="aufg">Zähle bei der ${NAME[S.n]?NAME[S.n].replace("es","e"):S.n+"-seitige"} Pyramide:</p>
+  <div class="regler">E = <input class="ein kurz" id="k2E" value="${S.E}" ${S.ok?"disabled":""}> K = <input class="ein kurz" id="k2K" value="${S.K}" ${S.ok?"disabled":""}> F = <input class="ein kurz" id="k2F" value="${S.F}" ${S.ok?"disabled":""}></div>
+  ${S.ok?"":'<button class="knopf voll" id="k2p">Prüfen</button>'}${S.fb}
+  ${S.ok?fx(`Für jede Pyramide mit n Ecken in der Grundfläche gilt:<br><b>E = n + 1</b> (n unten und die Spitze) · <b>K = 2 · n</b> (n unten, n zur Spitze) · <b>F = n + 1</b> (n Dreiecke und die Grundfläche)${LH===1||LH===0?"<br>★★★ Rechne E + F − K. Was fällt dir auf? Es kommt immer 2 heraus (Satz von Euler).":""}`):""}</div></div>`);
+ male();drehbar($("#k1e2v"),S.V,male);
+ $("#k2n").oninput=e=>{S.n=+e.target.value;S.E=S.K=S.F="";S.fb="";S.ok=false;k1e2();$("#k2n").focus()};
+ const p=$("#k2p");if(p)p.onclick=()=>{S.E=$("#k2E").value;S.K=$("#k2K").value;S.F=$("#k2F").value;const f=[zahl(S.E)===S.n+1,zahl(S.K)===2*S.n,zahl(S.F)===S.n+1];
+  if(f.every(Boolean)){S.ok=true;S.fb='<div class="fb ok">Richtig gezählt!</div>'}else S.fb=`<div class="fb tip">Noch nicht ganz: ${["Ecken","Kanten","Flächen"].filter((x,i)=>!f[i]).join(", ")}. Drehe die Pyramide und zähle die Punkte.</div>`;k1e2()}}
+/* W1 Üben */
+const KOERPERN=["Pyramide","Prisma","Zylinder","Kegel","Kugel"];
+function k1bild(name){const V={yaw:-.4+Math.random()*.6,pitch:.35+Math.random()*.25};const R=x=>zeichne3D(x,V,{...rahmen(x),konvex:true,W:240,H:190}).svg;
+ if(name==="Pyramide")return R(kegelFl(rand(3,6),1.2,2,0));if(name==="Prisma")return R(kegelFl(rand(3,6),1.2,2,1));
+ if(name==="Zylinder"){const f=kegelFl(40,1.1,2,1);f.forEach(x=>{if(x.typ==="m"){x.sk="rgba(194,65,12,.25)";x.sw=1}});return R(f)}
+ if(name==="Kegel"){const f=kegelFl(40,1.2,2.2,0);f.forEach(x=>{if(x.typ==="m"){x.sk="rgba(194,65,12,.25)";x.sw=1}});return R(f)}
+ if(name==="Kegelstumpf"){const f=kegelFl(40,1.2,1.6,.5);f.forEach(x=>{if(x.typ==="m"){x.sk="rgba(194,65,12,.25)";x.sw=1}});return R(f)}
+ if(name==="Pyramidenstumpf")return R(kegelFl(4,1.2,1.6,.5));
+ if(name==="Halbkugel")return kugZ(70,{halb:true});return kugZ(70)}
+function k1u1(){station("k1u1","1) Welcher Körper ist das?",st=>{
+ if(st===1){const k=misch(KOERPERN)[0];return W("Wie heißt der Körper?",KOERPERN,k,`Das ist ${k==="Kugel"||k==="Pyramide"?"eine":"ein"} ${k}.`,k1bild(k))}
+ if(st===2){const k=misch(["Pyramide","Kegel","Kegelstumpf","Pyramidenstumpf","Halbkugel","Zylinder"])[0];return W("Wie heißt der Körper?",["Pyramide","Kegel","Kegelstumpf","Pyramidenstumpf","Halbkugel","Zylinder"],k,k.includes("stumpf")?"Oben fehlt die Spitze – es ist ein Stumpf.":`Das ist ${k==="Halbkugel"||k==="Pyramide"?"eine":"ein"} ${k}.`,k1bild(k))}
+ const n=rand(5,12),w=misch(["E","K","F"])[0];const v=w==="K"?2*n:n+1;return N(`Eine Pyramide hat ein ${n}-Eck als Grundfläche. Wie viele ${{E:"Ecken",K:"Kanten",F:"Flächen"}[w]} hat sie?`,v,"",`E = n + 1 = ${n+1}, K = 2 · n = ${2*n}, F = n + 1 = ${n+1}.`)},
+ "Erkenne den Körper. ★★ Achtung: Auch Stümpfe sind dabei!")}
+function k1u2(){station("k1u2","2) Körper im Alltag",st=>{
+ const L=st===1?[["Eine Konservendose","Zylinder"],["Ein Partyhut","Kegel"],["Ein Tennisball","Kugel"],["Ein Zeltdach aus vier Dreiecken","Pyramide"],["Eine Litfaßsäule","Zylinder"],["Eine Eiswaffel","Kegel"]]:
+  st===2?[["Ein Blumentopf","Kegelstumpf"],["Eine Kuppel","Halbkugel"],["Ein Eimer","Kegelstumpf"],["Ein Iglu","Halbkugel"],["Ein Bleistift ohne Spitze (sechskantig)","Prisma"],["Ein Lampenschirm","Kegelstumpf"]]:
+  [["Ein Leuchtturm mit spitzem Dach","Zylinder und Kegel"],["Ein Silo mit Kuppeldach","Zylinder und Halbkugel"],["Ein Haus mit Walmdach","Quader und Pyramide"],["Eine Rakete","Zylinder und Kegel"],["Eine Eistüte mit einer Kugel Eis","Kegel und Kugel"]];
+ const [d,k]=misch(L)[0];const opts=st===3?["Zylinder und Kegel","Zylinder und Halbkugel","Quader und Pyramide","Kegel und Kugel"]:st===2?["Kegelstumpf","Halbkugel","Prisma","Kegel","Kugel"]:KOERPERN;
+ return W(`${d} – welche Form hat das?`,opts,k,`${d}: ${k}.`)})}
+/* =====================================================
+   WOCHE 2 · ZEICHENWERKSTATT
+   ===================================================== */
+function k2e1(){const el=$("#k2e1");if(!el)return;el.innerHTML=boxH("Netze und Schrägbilder zeichnen",`${fx("Für Netze und Schrägbilder gibt es die <b>Zeichenwerkstatt</b>. Dort zeichnest du auf Karopapier mit Lineal und Geodreieck und bekommst einen Code für deine Lehrerin.")}
+ <p class="aufg">Passende Codes in der Zeichenwerkstatt: <b>NC</b> Zylindernetz · <b>NH</b> Pyramidennetz mit hₛ · <b>NR</b>, <b>SR</b>, <b>ZR</b> Pyramide mit Rechteck ★★ · Endung <b>2</b> = Maßstab 1 : 2 ★★</p>
+ <a class="knopf voll" style="display:inline-block;text-decoration:none" href="../../zeichenwerkstatt/" target="_blank" rel="noopener">✏️ Zeichenwerkstatt öffnen</a>`)}
+/* =====================================================
+   WOCHE 3 · ZYLINDER
+   ===================================================== */
+function k3e1(){const el=$("#k3e1");if(!el)return;const S=ST.k3e1??={r:3,n:20};
+ const h=S.n*.2,V=PI*S.r*S.r*h;const R=S.r*14,ry=R*.28,top=30,dh=4.2;let m="";
+ for(let i=S.n-1;i>=0;i--){const y=top+i*dh;m+=`<ellipse cx="${R+30}" cy="${y+ry}" rx="${R}" ry="${ry}" fill="${i%2?"#e9c46a":"#f4d58d"}" stroke="#a07b1a" stroke-width="1"/>`}
+ const svg=`<svg viewBox="0 0 ${2*R+160} ${top+S.n*dh+2*ry+30}" width="100%" style="max-width:${2*R+160}px">${m}<line x1="${2*R+45}" y1="${top+ry}" x2="${2*R+45}" y2="${top+(S.n-1)*dh+ry}" stroke="${GRUEN}" stroke-width="2.5"/><text x="${2*R+52}" y="${top+S.n*dh/2+ry}" font-weight="bold" fill="${GRUEN}">h = ${d1(h)} cm</text></svg>`;
+ el.innerHTML=boxH("1) Der Münzstapel",`<div class="zwei"><div>${svg}</div><div>
+  <div class="regler">Radius r: <input type="range" id="k3r" min="1" max="5" step=".5" value="${S.r}"><b>${d1(S.r)} cm</b></div>
+  <div class="regler">Anzahl Münzen: <input type="range" id="k3n" min="1" max="40" value="${S.n}"><b>${S.n}</b></div>
+  <p class="aufg">Jede Münze ist 2 mm = 0,2 cm dick.</p>
+  <div class="fb tip" style="font-weight:normal;font-size:1.1rem">Grundfläche: A<sub>G</sub> = π · r² = π · (${d1(S.r)} cm)² ≈ ${d1(PI*S.r*S.r)} cm²<br>Höhe: h = ${S.n} · 0,2 cm = ${d1(h)} cm<br><b>V = A<sub>G</sub> · h ≈ ${d1(V)} cm³</b></div>
+  ${fx("Jede Münze ist eine dünne Kreisscheibe. Der Stapel ist ein Zylinder: Grundfläche mal Höhe, also <b>V = π · r² · h</b> – wie beim Prisma.")}</div></div>`);
+ $("#k3r").oninput=e=>{S.r=+e.target.value;k3e1();$("#k3r").focus()};$("#k3n").oninput=e=>{S.n=+e.target.value;k3e1();$("#k3n").focus()}}
+function k3e2(){const el=$("#k3e2");if(!el)return;const S=ST.k3e2??={d:4,h:5,t:0};
+ const sc=16,R=S.d/2*sc,H=S.h*sc,u=PI*S.d,L=u*sc*S.t,ry=R*.28,x0=2*R+70,top=ry+20;
+ const svg=`<svg viewBox="0 0 ${x0+PI*6*sc+30} ${top+H+ry+60}" width="100%">
+  <path d="M30,${top} L30,${top+H} A${R},${ry} 0 0 0 ${30+2*R},${top+H} L${30+2*R},${top}" fill="${S.t>0.98?"#fff":FMo}" stroke="#222" stroke-width="2"/><ellipse cx="${30+R}" cy="${top}" rx="${R}" ry="${ry}" fill="${FBo}" stroke="#222" stroke-width="2"/>
+  <rect x="${x0}" y="${top}" width="${L}" height="${H}" fill="${FMo}" stroke="${ORANGE}" stroke-width="2"/>
+  ${S.t>0.98?`<text x="${x0+L/2}" y="${top+H+24}" text-anchor="middle" font-weight="bold" fill="${ORANGE}">u = π · d ≈ ${d1(u)} cm</text><text x="${x0+L+6}" y="${top+H/2}" font-weight="bold" fill="${GRUEN}">h = ${S.h} cm</text>`:""}</svg>`;
+ el.innerHTML=boxH("2) Das Etikett abrollen",`${svg}<div class="regler">abrollen: <input type="range" id="k3t" min="0" max="1" step=".02" value="${S.t}"></div>
+  <div class="regler">Durchmesser d: <input type="range" id="k3d" min="2" max="6" step=".5" value="${S.d}"><b>${d1(S.d)} cm</b> Höhe h: <input type="range" id="k3h" min="2" max="7" value="${S.h}"><b>${S.h} cm</b></div>
+  ${S.t>0.98?`<div class="fb ok" style="font-size:1.1rem">Das Etikett ist ein Rechteck: A<sub>M</sub> = u · h = π · d · h = 2 · π · r · h ≈ ${d1(u*S.h)} cm²</div>${fx("Für die ganze Oberfläche kommen noch die zwei Kreise dazu: <b>A<sub>O</sub> = 2 · π · r² + 2 · π · r · h</b>")}`:fx("Schiebe den Regler „abrollen“ ganz nach rechts. Wie lang wird das Etikett?")}`);
+ $("#k3t").oninput=e=>{S.t=+e.target.value;k3e2();$("#k3t").focus()};$("#k3d").oninput=e=>{S.d=+e.target.value;k3e2();$("#k3d").focus()};$("#k3h").oninput=e=>{S.h=+e.target.value;k3e2();$("#k3h").focus()}}
+function k3u1(){station("k3u1","1) Volumen und Oberfläche",st=>{const r=st===1?rand(2,6):rand(15,60)/10,h=st===1?rand(3,12):rand(25,150)/10;const ad=st>1&&Math.random()<.5;const g=ad?`d = ${d1(2*r)} cm`:`r = ${d1(r)} cm`;const vorr=ad?`r = ${d1(r)} cm. `:"";
+ const sv=zylZ(55,90,{lr:ad?"d":"r",lh:"h"});
+ if(st===3){const t=rand(0,1);const V=rand(3,8)*100;const rr=rand(3,6);const hh=V/(PI*rr*rr);
+  if(t===0)return N(`Ein Zylinder mit r = ${rr} cm soll ${V} ml fassen. Wie hoch muss er sein?`+RND,hh,"cm",`h = V : (π · r²) = ${V} cm³ : (π · (${rr} cm)²) ≈ ${d1(hh)} cm`,sv,"Stelle V = π · r² · h nach h um.");
+  const ra=rand(4,8),ri=ra-rand(1,2),L=rand(10,40);const Vh=PI*(ra*ra-ri*ri)*L;return N(`Ein Rohr ist ${L} cm lang, außen r = ${ra} cm, innen r = ${ri} cm. Wie viel Material steckt darin?`+RND,Vh,"cm³",`V = π · ((${ra} cm)² − (${ri} cm)²) · ${L} cm ≈ ${d1(Vh)} cm³`,"","Großer Zylinder minus kleiner Zylinder.")}
+ if(Math.random()<.5){const V=PI*r*r*h;return N(`Zylinder mit ${g} und h = ${d1(h)} cm. Berechne das Volumen.`+RND,V,"cm³",`${vorr}V = π · r² · h = π · (${d1(r)} cm)² · ${d1(h)} cm ≈ ${d1(V)} cm³`,sv,"V = π · r² · h")}
+ const A=2*PI*r*r+2*PI*r*h;return N(`Zylinder mit ${g} und h = ${d1(h)} cm. Berechne den Oberflächeninhalt.`+RND,A,"cm²",`${vorr}A<sub>O</sub> = 2 · π · (${d1(r)} cm)² + 2 · π · ${d1(r)} cm · ${d1(h)} cm ≈ ${d1(A)} cm²`,sv,"A<sub>O</sub> = 2 · π · r² + 2 · π · r · h")})}
+/* =====================================================
+   WOCHE 4 · PYRAMIDE UND KEGEL
+   ===================================================== */
+function k4e1(){const el=$("#k4e1");if(!el)return;const S=ST.k4e1??={art:"kegel",f:0};
+ const W_=120,H_=150,x0=40,y0=30;let saeule,spitz;
+ const wasser=S.f/3*H_;
+ if(S.art==="kegel"){const ry=16;saeule=`<path d="M${x0},${y0} L${x0},${y0+H_} A60,${ry} 0 0 0 ${x0+W_},${y0+H_} L${x0+W_},${y0}" fill="#fff" stroke="#222" stroke-width="2"/><rect x="${x0}" y="${y0+H_-wasser}" width="${W_}" height="${wasser}" fill="rgba(30,136,229,.45)"/><path d="M${x0},${y0+H_} A60,${ry} 0 0 0 ${x0+W_},${y0+H_}" fill="rgba(30,136,229,.45)" stroke="#222" stroke-width="2"/><ellipse cx="${x0+60}" cy="${y0}" rx="60" ry="${ry}" fill="none" stroke="#222" stroke-width="2"/>`;
+  spitz=`<g transform="translate(240,0)"><path d="M${x0},${y0+H_} L${x0+60},${y0} L${x0+W_},${y0+H_} A60,16 0 0 1 ${x0},${y0+H_}" fill="${S.f<3?"rgba(30,136,229,.45)":"#fff"}" stroke="#222" stroke-width="2"/><ellipse cx="${x0+60}" cy="${y0+H_}" rx="60" ry="16" fill="none" stroke="#777" stroke-dasharray="5 4"/></g>`}
+ else{saeule=`<rect x="${x0}" y="${y0}" width="${W_}" height="${H_}" fill="#fff" stroke="#222" stroke-width="2"/><rect x="${x0}" y="${y0+H_-wasser}" width="${W_}" height="${wasser}" fill="rgba(30,136,229,.45)" stroke="#222" stroke-width="2"/>`;
+  spitz=`<g transform="translate(240,0)"><polygon points="${x0},${y0+H_} ${x0+W_},${y0+H_} ${x0+60},${y0}" fill="${S.f<3?"rgba(30,136,229,.45)":"#fff"}" stroke="#222" stroke-width="2"/></g>`}
+ const svg=`<svg viewBox="0 0 440 ${y0+H_+40}" width="100%" style="max-width:440px">${saeule}${spitz}<text x="${x0+60}" y="${y0+H_+34}" text-anchor="middle" font-weight="bold">${S.art==="kegel"?"Zylinder":"Prisma"}</text><text x="${300}" y="${y0+H_+34}" text-anchor="middle" font-weight="bold">${S.art==="kegel"?"Kegel":"Pyramide"}</text></svg>`;
+ el.innerHTML=boxH("1) Der Schüttversuch",`<div class="wahl"><button data-a="kegel" class="${S.art==="kegel"?"on":""}">Kegel und Zylinder</button><button data-a="pyr" class="${S.art==="pyr"?"on":""}">Pyramide und Prisma</button></div>
+  ${svg}<p class="aufg">Gleiche Grundfläche, gleiche Höhe. Wie oft musst du den ${S.art==="kegel"?"Kegel":"die Pyramide"} ausleeren, bis ${S.art==="kegel"?"der Zylinder":"das Prisma"} voll ist?</p>
+  <button class="knopf voll" id="k4f" ${S.f>=3?"disabled":""}>${S.art==="kegel"?"Kegel":"Pyramide"} füllen und ausleeren (${S.f} von 3)</button><button class="knopf" id="k4z">Von vorn</button>
+  ${S.f>=3?`<div class="fb ok" style="font-size:1.1rem">Genau 3-mal! Der Spitzkörper hat ein Drittel des Volumens: ${S.art==="kegel"?`V = ${DRITTEL} · π · r² · h`:`V = ${DRITTEL} · A<sub>G</sub> · h`}</div>`:""}`);
+ el.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{S.art=b.dataset.a;S.f=0;k4e1()});
+ $("#k4f").onclick=()=>{S.f++;k4e1()};$("#k4z").onclick=()=>{S.f=0;k4e1()}}
+function k4e2(){const el=$("#k4e2");if(!el)return;const S=ST.k4e2??={r:3,h:4};const s=Math.hypot(S.r,S.h),sc=24;
+ const R=S.r*sc,H=S.h*sc,cx=R+40,sy=24,by=sy+H;
+ const svg=`<svg viewBox="0 0 ${2*R+200} ${by+R*.28+30}" width="100%" style="max-width:${2*R+200}px"><path d="M${cx-R},${by} L${cx},${sy} L${cx+R},${by} A${R},${R*.28} 0 0 1 ${cx-R},${by}" fill="${FMo}" stroke="#222" stroke-width="2"/><polygon points="${cx},${sy} ${cx},${by} ${cx+R},${by}" fill="rgba(255,235,59,.45)" stroke="none"/>
+  <line x1="${cx}" y1="${sy}" x2="${cx}" y2="${by}" stroke="${GRUEN}" stroke-width="3"/><line x1="${cx}" y1="${by}" x2="${cx+R}" y2="${by}" stroke="${BLAU}" stroke-width="3"/><line x1="${cx}" y1="${sy}" x2="${cx+R}" y2="${by}" stroke="${LILA}" stroke-width="3"/>
+  <path d="M${cx+12},${by} A12,12 0 0 0 ${cx},${by-12}" fill="none" stroke="#222"/><circle cx="${cx+5}" cy="${by-5}" r="1.8"/>
+  <text x="${cx-6}" y="${(sy+by)/2}" text-anchor="end" font-weight="bold" fill="${GRUEN}">h = ${S.h} cm</text><text x="${cx+R/2}" y="${by+24}" text-anchor="middle" font-weight="bold" fill="${BLAU}">r = ${S.r} cm</text><text x="${cx+R/2+14}" y="${(sy+by)/2}" font-weight="bold" fill="${LILA}">s ≈ ${d1(s)} cm</text></svg>`;
+ el.innerHTML=boxH("2) Pythagoras im Kegel",`<div class="zwei"><div>${svg}</div><div>
+  <div class="regler">Radius r: <input type="range" id="k4r" min="1" max="6" value="${S.r}"><b>${S.r} cm</b></div><div class="regler">Höhe h: <input type="range" id="k4h" min="2" max="8" value="${S.h}"><b>${S.h} cm</b></div>
+  <div class="fb tip" style="font-weight:normal;font-size:1.1rem">r, h und s bilden ein <b>rechtwinkliges Dreieck</b> (gelb). s ist die Hypotenuse:<br><b>s² = r² + h²</b> → s = √((${S.r} cm)² + (${S.h} cm)²) ≈ ${d1(s)} cm</div>
+  ${fx("Bei der Pyramide ist es genauso: h, a : 2 und hₛ bilden ein rechtwinkliges Dreieck. Finde Werte, bei denen s eine ganze Zahl ist!")}</div></div>`);
+ $("#k4r").oninput=e=>{S.r=+e.target.value;k4e2();$("#k4r").focus()};$("#k4h").oninput=e=>{S.h=+e.target.value;k4e2();$("#k4h").focus()}}
+function k4u1(){station("k4u1","1) Pyramide und Kegel berechnen",st=>{const t=rand(0,1);
+ if(st===1){if(t===0){const a=rand(3,10),h=3*rand(1,4);return N(`Quadratische Pyramide: a = ${a} cm, h = ${h} cm. Berechne das Volumen.`,a*a*h/3,"cm³",`V = ${DRITTEL} · (${a} cm)² · ${h} cm = ${a*a*h/3} cm³`,pyrZ(100,110,{la:"a",lh:"h"}),`V = ${DRITTEL} · A<sub>G</sub> · h`)}
+  const r=rand(2,6),h=rand(3,12);const V=PI*r*r*h/3;return N(`Kegel: r = ${r} cm, h = ${h} cm. Berechne das Volumen.`+RND,V,"cm³",`V = ${DRITTEL} · π · (${r} cm)² · ${h} cm ≈ ${d1(V)} cm³`,kegZ(55,110,{lr:"r",lh:"h"}),`V = ${DRITTEL} · π · r² · h`)}
+ if(st===2){const TR=[[3,4,5],[6,8,10],[5,12,13],[8,15,17],[9,12,15]];const [x,y,z]=misch(TR)[0];
+  if(t===0)return N(`Kegel: r = ${x} cm, h = ${y} cm. Berechne s.`,z,"cm",`s² = r² + h² = ${x*x} cm² + ${y*y} cm² = ${z*z} cm² → s = ${z} cm`,kegZ(55,110,{lr:"r",lh:"h",ls:"s"}),"s ist die Hypotenuse.");
+  const A=2*x*2*x+2*2*x*z;return N(`Quadratische Pyramide: a = ${2*x} cm, h = ${y} cm. Berechne erst hₛ, dann A<sub>O</sub>.`,A,"cm²",`hₛ = √((${y} cm)² + (${x} cm)²) = ${z} cm. A<sub>O</sub> = (${2*x} cm)² + 4 · ${HALB} · ${2*x} cm · ${z} cm = ${A} cm²`,pyrZ(100,110,{la:"a",lh:"h"}),"hₛ² = h² + (a : 2)²")}
+ const r=rand(2,4),hz=rand(5,10),hk=rand(2,4);const V=PI*r*r*hz+PI*r*r*hk/3;return N(`Ein Turm: Zylinder (r = ${r} m, h = ${hz} m) mit Kegeldach (h = ${hk} m). Berechne das Volumen.`+RND,V,"m³",`V = π · (${r} m)² · ${hz} m + ${DRITTEL} · π · (${r} m)² · ${hk} m ≈ ${d1(V)} m³`,"","Zylinder plus Kegel.")})}
+/* =====================================================
+   WOCHE 5 · KUGEL
+   ===================================================== */
+function k5e1(){const el=$("#k5e1");if(!el)return;const S=ST.k5e1??={k:null};const r=50,x0=60,top=40,H=2*r;
+ const anteil={kegel:1/3,halb:2/3*.5*3/3,kugel:2/3}[S.k]??0;const A={kegel:1/3,kugel:2/3,halb:1/3}[S.k]??0;
+ const wasser=H*(1-A);
+ const body=S.k==="kegel"?`<polygon points="${x0},${top+H} ${x0+2*r},${top+H} ${x0+r},${top}" fill="${FMo}" stroke="#222" stroke-width="2"/>`:S.k==="kugel"?`<circle cx="${x0+r}" cy="${top+r}" r="${r}" fill="${FBo}" stroke="#222" stroke-width="2"/>`:S.k==="halb"?`<path d="M${x0},${top+H} A${r},${r} 0 0 1 ${x0+2*r},${top+H}Z" fill="${FBo}" stroke="#222" stroke-width="2"/>`:"";
+ const svg=`<svg viewBox="0 0 400 ${top+H+50}" width="100%" style="max-width:400px"><rect x="${x0}" y="${top+H-wasser}" width="${2*r}" height="${wasser}" fill="rgba(30,136,229,.4)"/>${body}<rect x="${x0}" y="${top}" width="${2*r}" height="${H}" fill="none" stroke="#222" stroke-width="2.5"/>
+  <rect x="250" y="${top+H-H*A}" width="70" height="${H*A}" fill="rgba(30,136,229,.4)" stroke="#1565C0"/><rect x="250" y="${top}" width="70" height="${H}" fill="none" stroke="#777" stroke-dasharray="5 4"/><text x="285" y="${top+H+22}" text-anchor="middle" font-size="14">übergelaufen</text>
+  <text x="${x0+r}" y="${top+H+22}" text-anchor="middle" font-size="14">Zylinder r = h : 2</text></svg>`;
+ el.innerHTML=boxH("1) Archimedes und sein Grabstein",`<div class="zwei"><div>${svg}</div><div><p class="aufg">Der Zylinder ist randvoll mit Wasser. Lege einen Körper hinein. Wie viel Wasser läuft über?</p>
+  <div class="wahl"><button data-k="kegel" class="${S.k==="kegel"?"on":""}">Kegel</button><button data-k="kugel" class="${S.k==="kugel"?"on":""}">Kugel</button></div>
+  ${S.k?`<div class="fb ok" style="font-size:1.1rem">${S.k==="kegel"?`Ein Drittel läuft über: V<sub>Kegel</sub> = ${DRITTEL} · V<sub>Zylinder</sub>`:`Zwei Drittel laufen über: V<sub>Kugel</sub> = ${fr_(2,3)} · V<sub>Zylinder</sub>`}</div>`:""}
+  ${S.k==="kugel"?fx(`Der Zylinder hat V = π · r² · 2r = 2 · π · r³. Zwei Drittel davon: <b>V<sub>Kugel</sub> = ${VD} · π · r³</b>. Archimedes war so stolz darauf, dass Kugel und Zylinder auf seinen Grabstein kamen.`):fx("Probiere beide Körper aus. Kegel : Kugel : Zylinder = 1 : 2 : 3")}</div></div>`);
+ el.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{S.k=b.dataset.k;k5e1()})}
+function k5e2(){const el=$("#k5e2");if(!el)return;const S=ST.k5e2??={r:2};const V=4/3*PI*S.r**3,A=4*PI*S.r**2;
+ el.innerHTML=boxH("2) Die Kugel aufblasen",`<div class="zwei"><div>${kugZ(S.r*18+10,{lr:`r = ${d1(S.r)} cm`})}</div><div>
+  <div class="regler">Radius r: <input type="range" id="k5r" min="1" max="6" step=".5" value="${S.r}"><b>${d1(S.r)} cm</b></div>
+  <div class="fb tip" style="font-weight:normal;font-size:1.1rem">V = ${VD} · π · r³ ≈ <b>${d1(V)} cm³</b><br>A<sub>O</sub> = 4 · π · r² ≈ <b>${d1(A)} cm²</b></div>
+  ${fx("Stelle r = 2 cm ein und merke dir V. Dann r = 4 cm: Der Radius ist doppelt so groß – aber das Volumen ist <b>8-mal</b> so groß! (2 · 2 · 2 = 8)")}</div></div>`);
+ $("#k5r").oninput=e=>{S.r=+e.target.value;k5e2();$("#k5r").focus()}}
+function k5u1(){station("k5u1","1) Kugel berechnen",st=>{const r=st===1?rand(2,9):rand(15,100)/10;const ad=st>1&&Math.random()<.5;const g=ad?`d = ${d1(2*r)} cm`:`r = ${d1(r)} cm`;const vr=ad?`r = ${d1(r)} cm. `:"";
+ if(st===3){const t=rand(0,1);const R=3*rand(1,3);if(t===0)return N(`Kugel mit r = ${R} cm: Gib V als Vielfaches von π an. Wie viel mal π?`,4/3*R**3,"",`V = ${VD} · π · (${R} cm)³ = ${4/3*R**3}π cm³`,kugZ(70,{lr:`r = ${R} cm`}),`${VD} · ${R**3} = ?`);
+  const rr=rand(2,4),h=rand(6,12);const V=PI*rr*rr*h/3+2/3*PI*rr**3;return N(`Eiswaffel (Kegel, r = ${rr} cm, h = ${h} cm) mit einer Halbkugel Eis obendrauf (r = ${rr} cm). Wie viel Eis ist das insgesamt?`+RND,V,"cm³",`Kegel ${d1(PI*rr*rr*h/3)} cm³ + Halbkugel ${d1(2/3*PI*rr**3)} cm³ ≈ ${d1(V)} cm³`,"","Kegel plus halbe Kugel.")}
+ if(Math.random()<.5){const V=4/3*PI*r**3;return N(`Kugel mit ${g}. Berechne das Volumen (Tafelwerk).`+RND,V,"cm³",`${vr}V = ${VD} · π · (${d1(r)} cm)³ ≈ ${d1(V)} cm³`,kugZ(70,{lr:ad?"d":"r"}),"r hoch drei!")}
+ const A=4*PI*r*r;return N(`Kugel mit ${g}. Berechne den Oberflächeninhalt (Tafelwerk).`+RND,A,"cm²",`${vr}A<sub>O</sub> = 4 · π · (${d1(r)} cm)² ≈ ${d1(A)} cm²`,kugZ(70,{lr:ad?"d":"r"}),"A<sub>O</sub> = 4 · π · r²")})}
+function k5u2(){station("k5u2","2) Welche Formel?",st=>{const L=[["Kerze","Zylinder","V = π · r² · h"],["Partyhut","Kegel",`V = ${DRITTEL} · π · r² · h`],["Murmel","Kugel",`V = ${VD} · π · r³`],["Zeltdach mit vier Dreiecken","Pyramide",`V = ${DRITTEL} · A<sub>G</sub> · h`],["Kuppel","Halbkugel",`V = ${HALB} · ${VD} · π · r³`],["Regentonne","Zylinder","V = π · r² · h"],["Eiswaffel","Kegel",`V = ${DRITTEL} · π · r² · h`]];
+ const [d,k,f]=misch(L)[0];return W(`${d}: Mit welcher Formel berechnest du das Volumen?`,[...new Set(L.map(x=>x[2]))],f,`${d} = ${k}: ${f}`)})}
+/* ---------- Wochen und Anzeige ---------- */
+const WOCHEN=["Körper erkennen","Netze und Schrägbilder","Zylinder","Pyramide und Kegel","Kugel"];
+const ENT={1:[["k1e1",k1e1],["k1e2",k1e2]],2:[["k2e1",k2e1]],3:[["k3e1",k3e1],["k3e2",k3e2]],4:[["k4e1",k4e1],["k4e2",k4e2]],5:[["k5e1",k5e1],["k5e2",k5e2]]};
+const UEB={1:[["k1u1",k1u1],["k1u2",k1u2]],2:[["k2e1",k2e1]],3:[["k3u1",k3u1]],4:[["k4u1",k4u1]],5:[["k5u1",k5u1],["k5u2",k5u2]]};
+let woche=1;try{const h=location.hash.match(/woche([1-5])/);if(h)woche=+h[1]}catch(e){}
+let reiter="ent";
+function wochenNav(){$("#wochen").innerHTML=[1,2,3,4,5].map(n=>`<button data-w="${n}" class="${n===woche?"on":""}">Woche ${n}: ${WOCHEN[n-1]}</button>`).join("");
+ document.querySelectorAll("#wochen button").forEach(b=>b.onclick=()=>{woche=+b.dataset.w;try{history.replaceState(null,"","#woche"+woche)}catch(e){}wochenNav();zeige();window.scrollTo(0,0)})}
+document.querySelectorAll(".reiter button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".reiter button").forEach(x=>x.classList.toggle("on",x===b));reiter=b.dataset.r;zeige()});
+function zeige(){const us=(reiter==="ueb"?UEB:ENT)[woche];$("#main").innerHTML=us.map(u=>`<div id="${u[0]}"></div>`).join("");us.forEach(u=>u[1]())}
+window.__W={setze:(w,r)=>{woche=w;reiter=r;document.querySelectorAll(".reiter button").forEach(x=>x.classList.toggle("on",x.dataset.r===r));wochenNav();zeige()},ST:()=>ST};
+lhBar();wochenNav();zeige();
+})();
+
+</script>
+</body>
+</html>
