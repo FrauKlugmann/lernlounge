@@ -345,6 +345,9 @@
   .zt.gefunden { background: #fff6cc; border-radius: 10px; box-shadow: 0 0 0 6px #fff6cc; }
   .gk { font-size: 1.6em; font-weight: 300; line-height: 1; margin: 0 .02em; }
   .nochmal-bsp + .nochmal-bsp { margin-top: 10px; }
+  .zt .lz { display: inline-block; flex: none; }
+  .zt .li { display: inline-flex; justify-content: flex-end; align-items: center; flex: none; }
+  .zt .gl { margin: 0 .28em; flex: none; }
 </style>
 <style>
 /* Lern-Lounge: Zurück-Knopf */
@@ -402,7 +405,7 @@ const K = {
       merke: 'Merke: c² = a² + b² − 2 · a · b · cos γ',
       liste: ['links: eine Seite zum Quadrat', 'rechts: die beiden anderen Seiten zum Quadrat addieren', 'minus 2 · beide Seiten · cos des Winkels dazwischen', 'der Winkel liegt der Seite links gegenüber'],
       kurz: ['c² = a² + b² − 2 · a · b · cos γ', 'a² = b² + c² − 2 · b · c · cos α', 'b² = a² + c² − 2 · a · c · cos β'],
-      tipp: 'Ist der Winkel 90°, wird aus dem Kosinussatz der Satz des Pythagoras, weil das Glied mit cos 90° wegfällt.',
+      tipp: 'Ist der Winkel 90°, wird aus dem Kosinussatz der Satz des Pythagoras, weil das Glied mit cos(90°) wegfällt.',
       dreieck: {
         P: { A: [0, 0], B: [7, 0], C: [4.6, 4.2] }, box: [80, 170, 290, 250],
         teile: [
@@ -422,7 +425,7 @@ const K = {
         { teile: [['k1', `${fa('c²', LI)} =`], ['k2', `&nbsp;${fa('a²', RE)} + ${fa('b²', RE)}`], ['k3', `&nbsp;− 2 · ${fa('a', RE)} · ${fa('b', RE)} · cos ${fa('γ', ZW)}`]], abstand: 44 },
         { teile: [['r2', 'a² = b² + c² − 2 · b · c · cos α']] },
         { teile: [['r3', 'b² = a² + c² − 2 · a · c · cos β']], abstand: 44 },
-        { teile: [['r4', 'γ = 90°: &nbsp;cos 90° = 0 &nbsp;→&nbsp; c² = a² + b²']] }
+        { teile: [['r4', 'γ = 90°: &nbsp;cos(90°) = 0 &nbsp;→&nbsp; c² = a² + b²']] }
       ]
     },
     A: {
@@ -436,7 +439,7 @@ const K = {
       kurz: ['c² = a² + b² − 2 · a · b · cos γ', 'c² = 39 cm² &nbsp;| √', 'c ≈ 6,2 cm'],
       tipp: 'Links steht die gesuchte Seite zum Quadrat. Der Winkel im Kosinus liegt ihr gegenüber.',
       dreieck: {
-        P: { A: [0, 0], B: [6.245, 0], C: [5.044, 4.854] }, box: [90, 170, 310, 260],
+        P: { A: [0, 0], B: [6.245, 0], C: [5.044, 4.854] }, box: [60, 180, 290, 250],
         teile: [
           { id: 'za', art: 'linie', von: 'B', bis: 'C', farbe: ZW },
           { id: 'zb', art: 'linie', von: 'C', bis: 'A', farbe: ZW },
@@ -448,17 +451,17 @@ const K = {
         ]
       },
       legende: [
-        { id: 'lz', x: 60, y: 496, farbe: ZW, text: 'zwei Seiten, Winkel dazwischen' }
+        { id: 'lz', x: 60, y: 524, farbe: ZW, text: 'zwei Seiten, Winkel dazwischen' }
       ],
-      notiz: 'top:560px',
+      notiz: 'top:590px',
       start: ['dreieck', 'ecken', 'wc', 'wct', 'sa', 'sb', 'sc'],
-      spalte: { x: 450, y: 128, einzug: 94, fs: 28, hz: 46, abstand: 8 },
+      spalte: { x: 470, y: 128, einzug: 94, fs: 28, hz: 46, abstand: 8 },
       zeilen: [
         { teile: [['geg', `${GEG} a = 5 cm, b = 7 cm, γ = 60°`]] },
         { teile: [['ges', `${GES} c in cm`]] },
         { teile: [['f', `${LSG} c² = a² + b² − 2 · a · b · cos γ`]] },
         { ein: 1, teile: [['e1', 'c² = (5 cm)² + (7 cm)²']] },
-        { ein: 1, dx: 62, teile: [['e1b', '− 2 · 5 cm · 7 cm · cos 60°']] },
+        { ein: 1, teile: [['e1b', '− 2 · 5 cm · 7 cm · cos(60°)']] },
         { ein: 1, teile: [['e3', 'c² = 39 cm²'], ['u1', umf('√')]] },
         { ein: 1, teile: [['e5', `c ≈ ${rot('6,2 cm')}`]] }
       ]
@@ -474,7 +477,7 @@ const K = {
       kurz: [`cos γ = ${br('a² + b² − c²', '2 · a · b')}`, `γ = cos⁻¹${kl(br('(3 cm)² + (5 cm)² − (7 cm)²', '2 · 3 cm · 5 cm'))} = 120°`],
       tipp: 'cos⁻¹ liefert auch stumpfe Winkel richtig. Ist der Kosinus negativ, ist der Winkel stumpf.',
       dreieck: {
-        P: { A: [0, 0], B: [7, 0], C: [4.643, 1.856] }, box: [50, 210, 240, 150],
+        P: { A: [0, 0], B: [7, 0], C: [4.643, 1.856] }, box: [58, 220, 210, 140],
         teile: [
           { id: 'wc', art: 'winkel', bei: 'C', text: 'γ', ges: true },
                     { id: 'sa', art: 'seite', von: 'B', bis: 'C', text: 'a = 3 cm', dx: 26, dy: 10 },
@@ -484,7 +487,7 @@ const K = {
       },
       notiz: 'top:430px;width:300px',
       start: ['dreieck', 'ecken', 'wc', 'wct', 'sa', 'sb', 'sc'],
-      spalte: { x: 350, y: 116, einzug: 84, fs: 26, hz: 44, hb: 78, abstand: 6 },
+      spalte: { x: 300, y: 116, einzug: 84, fs: 25, hz: 44, hb: 76, abstand: 6 },
       zeilen: [
         { teile: [['geg', `${GEG} a = 3 cm, b = 5 cm, c = 7 cm`], ['ges', `&nbsp;&nbsp;&nbsp;${GES} γ in °`]] },
         { teile: [['f', `${LSG} c² = a² + b² − 2 · a · b · cos γ`], ['u1', umf('− a² − b²')]] },
@@ -509,7 +512,7 @@ const K = {
       { titel: 'Für die anderen Seiten', teile: [
         { t: 'Genauso für a² und b². Im Kosinus steht immer der Winkel gegenüber der Seite links.', add: ['r2', 'r3'] } ] },
       { titel: 'Vergleich mit Pythagoras', teile: [
-        { t: 'Ist γ = 90°, fällt das letzte Glied weg, denn cos 90° = 0 – übrig bleibt der Satz des Pythagoras.', add: ['r4'], notiz: '<div class="kasten">Pythagoras ist ein<br>Sonderfall des Kosinussatzes.</div>' } ] }
+        { t: 'Ist γ = 90°, fällt das letzte Glied weg, denn cos(90°) = 0 – übrig bleibt der Satz des Pythagoras.', add: ['r4'], notiz: '<div class="kasten">Pythagoras ist ein<br>Sonderfall des Kosinussatzes.</div>' } ] }
     ],
     A: [
       { titel: 'Gegeben und gesucht', teile: [
@@ -670,11 +673,29 @@ const miniSVG = k => `<svg viewBox="0 0 320 250">${dreieck(TEIL[k].dreieck, true
 /* ---------- Heftblatt eines Teils ---------- */
 function blatt(k) {
   const t = TEIL[k], sp = t.spalte || { x: 500, y: 150, einzug: 98 };
-  let y = sp.y, zeilen = '';
+  let y = sp.y, zeilen = '', imLsg = false;
   (t.zeilen || []).forEach(z => {
     const h = z.h || (z.teile.some(([, h]) => h.includes('class="br"')) ? (sp.hb || 92) : (sp.hz || 52));
-    const x = sp.x + (z.ein ? sp.einzug : 0) + (z.dx || 0);
-    zeilen += `<div class="zeilebox" style="left:${x}px;top:${y}px;height:${h}px;font-size:${z.fs || sp.fs || 32}px">${z.teile.map(([id, html]) => `<span class="zt" data-id="${id}">${html}</span>`).join('')}</div>`;
+    if (z.teile[0][1].includes('class="llsg"')) imLsg = true;
+    let x = sp.x + (z.ein ? sp.einzug : 0) + (z.dx || 0), inhalt;
+    if (imLsg && !z.frei) {
+      /* Gleichheitszeichen untereinander */
+      x = sp.x;
+      inhalt = z.teile.map(([id, html], j) => {
+        if (j > 0) return `<span class="zt" data-id="${id}">${html}</span>`;
+        let lab = '';
+        html = html.replace(/^<span class="llsg">Lsg\.:<\/span>\s*/, m => { lab = m; return ''; });
+        let tiefe = 0, pos = -1, zeichen = '=';
+        for (let i = 0; i < html.length; i++) {
+          const c = html[i];
+          if (c === '<') tiefe++; else if (c === '>') tiefe--;
+          else if (!tiefe && (c === '=' || c === '≈') && html[i - 1] === ' ' && html[i + 1] === ' ') { pos = i; zeichen = c; break; }
+        }
+        const links = pos < 0 ? '' : html.slice(0, pos - 1), rechts = pos < 0 ? html : html.slice(pos + 2);
+        return `<span class="zt" data-id="${id}"><span class="lz" style="width:${sp.einzug}px">${lab}</span><span class="li">${links}</span><span class="gl"${pos < 0 ? ' style="visibility:hidden"' : ''}>${zeichen}</span>${rechts}</span>`;
+      }).join('');
+    } else inhalt = z.teile.map(([id, html]) => `<span class="zt" data-id="${id}">${html}</span>`).join('');
+    zeilen += `<div class="zeilebox" style="left:${x}px;top:${y}px;height:${h}px;font-size:${z.fs || sp.fs || 32}px">${inhalt}</div>`;
     y += h + (z.abstand || sp.abstand || 6);
   });
   const leg = (t.legende || []).map(l => `<div class="zeile leg" data-id="${l.id}" style="left:${l.x}px;top:${l.y}px;--f:${l.farbe}"><i></i>${l.text}</div>`).join('');
@@ -773,6 +794,15 @@ FOLIEN.forEach(f => {
   f.el = el;
 });
 
+/* Linke Seiten gleich breit machen, damit die Gleichheitszeichen untereinander stehen */
+function ausrichten() {
+  document.querySelectorAll('.blatt').forEach(b => {
+    const li = [...b.querySelectorAll('.li')];
+    li.forEach(e => { e.style.minWidth = ''; });
+    const w = Math.max(0, ...li.map(e => e.getBoundingClientRect().width / (skala || 1)));
+    li.forEach(e => { e.style.minWidth = w + 'px'; });
+  });
+}
 /* Fortschrittsleiste */
 const leiste = document.getElementById('fortschritt');
 FOLIEN.forEach((f, i) => {
@@ -789,6 +819,7 @@ function skaliere() {
   buehne.style.transform = `scale(${skala}) translate(-50%, -50%)`;
 }
 addEventListener('resize', skaliere); skaliere();
+ausrichten(); if (document.fonts) document.fonts.ready.then(ausrichten);
 
 /* ---------- Zustand: alles bisher Geschriebene bleibt stehen ---------- */
 function zustand(i, sub) {
@@ -799,6 +830,7 @@ function zustand(i, sub) {
     g.schritte.forEach((s, k) => {
       if (j === i && k > sub) return;
       (s.add || []).forEach(a => sicht.add(a));
+      (s.weg || []).forEach(a => sicht.delete(a));
     });
   });
   return { sicht, s: f.schritte[sub] };

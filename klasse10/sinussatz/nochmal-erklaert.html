@@ -345,6 +345,9 @@
   .zt.gefunden { background: #fff6cc; border-radius: 10px; box-shadow: 0 0 0 6px #fff6cc; }
   .gk { font-size: 1.6em; font-weight: 300; line-height: 1; margin: 0 .02em; }
   .nochmal-bsp + .nochmal-bsp { margin-top: 10px; }
+  .zt .lz { display: inline-block; flex: none; }
+  .zt .li { display: inline-flex; justify-content: flex-end; align-items: center; flex: none; }
+  .zt .gl { margin: 0 .28em; flex: none; }
 </style>
 <style>
 /* Lern-Lounge: Zurück-Knopf */
@@ -433,7 +436,7 @@ const K = {
       miniP: 'Seite und Winkel gegenüber sind ein Paar.',
       merke: `Merke: ${br('a', 'sin α')} = ${br('b', 'sin β')} = ${br('c', 'sin γ')}`,
       liste: ['Paare suchen: Seite und Winkel gegenüber', 'Ist ein Paar vollständig? Sonst Winkel ausrechnen', 'zwei Brüche aufschreiben', 'nach der Seite umstellen', 'einsetzen und runden'],
-      kurz: ['γ = 180° − 50° − 70° = 60°', `${br('a', 'sin α')} = ${br('c', 'sin γ')}`, `a = ${br('8 cm · sin 50°', 'sin 60°')} ≈ 7,1 cm`],
+      kurz: ['γ = 180° − 50° − 70° = 60°', `${br('a', 'sin α')} = ${br('c', 'sin γ')}`, `a = ${br('8 cm · sin(50°)', 'sin(60°)')} ≈ 7,1 cm`],
       tipp: 'Zum Rechnen reichen zwei Brüche. Ein Paar muss vollständig bekannt sein.',
       dreieck: {
         P: { A: [0, 0], B: [8, 0], C: [5.58, 6.65] }, box: [100, 160, 300, 270],
@@ -464,7 +467,7 @@ const K = {
         { h: 46, ein: 1, teile: [['g2', 'γ = 180° − 50° − 70° = 60°']] },
         { h: 86, ein: 1, teile: [['s1', `${br('a', 'sin α')} = ${br('c', 'sin γ')}`], ['u1', umf('· sin α')]] },
         { h: 86, ein: 1, teile: [['s2', `a = ${br('c · sin α', 'sin γ')}`]] },
-        { h: 86, ein: 1, teile: [['e1', `a = ${br('8 cm · sin 50°', 'sin 60°')}`]] },
+        { h: 86, ein: 1, teile: [['e1', `a = ${br('8 cm · sin(50°)', 'sin(60°)')}`]] },
         { h: 46, ein: 1, teile: [['e2', `a ≈ ${rot('7,1 cm')}`]] }
       ]
     },
@@ -476,7 +479,7 @@ const K = {
       miniP: 'Ein volles Paar ist bekannt.',
       merke: 'Merke: Ist ein Winkel gesucht, steht der Sinus oben.',
       liste: ['volles Paar suchen', 'Sinussatz mit dem Sinus oben aufschreiben', 'nach sin β umstellen', 'einsetzen und ausrechnen', 'mit SHIFT und SIN den Winkel holen'],
-      kurz: [`${br('sin β', 'b')} = ${br('sin α', 'a')}`, `sin β = ${br('5 cm · sin 80°', '7 cm')} &nbsp;| sin⁻¹`, `β = sin⁻¹${kl(br('5 cm · sin 80°', '7 cm'))} ≈ 45°`],
+      kurz: [`${br('sin β', 'b')} = ${br('sin α', 'a')}`, `sin β = ${br('5 cm · sin(80°)', '7 cm')} &nbsp;| sin⁻¹`, `β = sin⁻¹${kl(br('5 cm · sin(80°)', '7 cm'))} ≈ 45°`],
       tipp: 'sin⁻¹ liefert immer den spitzen Winkel. Er passt, wenn der Winkel gegenüber der kürzeren Seite liegt.',
       dreieck: {
         P: { A: [0, 0], B: [5.843, 0], C: [0.868, 4.924] }, box: [130, 160, 300, 270],
@@ -503,8 +506,8 @@ const K = {
         { h: 46, teile: [['ges', `${GES} β in °`]] },
         { h: 86, teile: [['s1', `${LSG} ${br('sin β', 'b')} = ${br('sin α', 'a')}`], ['u1', umf('· b')]] },
         { h: 86, ein: 1, teile: [['s2', `sin β = ${br('b · sin α', 'a')}`]] },
-        { h: 86, ein: 1, teile: [['e1', `sin β = ${br('5 cm · sin 80°', '7 cm')}`], ['u2', umf('sin⁻¹')]] },
-        { h: 86, ein: 1, teile: [['e2', `β = sin⁻¹${kl(br('5 cm · sin 80°', '7 cm'))}`]] },
+        { h: 86, ein: 1, teile: [['e1', `sin β = ${br('5 cm · sin(80°)', '7 cm')}`], ['u2', umf('sin⁻¹')]] },
+        { h: 86, ein: 1, teile: [['e2', `β = sin⁻¹${kl(br('5 cm · sin(80°)', '7 cm'))}`]] },
         { h: 46, ein: 1, teile: [['e3', `β ≈ ${rot('45°')}`]] }
       ]
     }
@@ -685,11 +688,29 @@ const miniSVG = k => `<svg viewBox="0 0 320 250">${dreieck(TEIL[k].dreieck, true
 /* ---------- Heftblatt eines Teils ---------- */
 function blatt(k) {
   const t = TEIL[k], sp = t.spalte || { x: 500, y: 150, einzug: 98 };
-  let y = sp.y, zeilen = '';
+  let y = sp.y, zeilen = '', imLsg = false;
   (t.zeilen || []).forEach(z => {
     const h = z.h || (z.teile.some(([, h]) => h.includes('class="br"')) ? (sp.hb || 92) : (sp.hz || 52));
-    const x = sp.x + (z.ein ? sp.einzug : 0) + (z.dx || 0);
-    zeilen += `<div class="zeilebox" style="left:${x}px;top:${y}px;height:${h}px;font-size:${z.fs || sp.fs || 32}px">${z.teile.map(([id, html]) => `<span class="zt" data-id="${id}">${html}</span>`).join('')}</div>`;
+    if (z.teile[0][1].includes('class="llsg"')) imLsg = true;
+    let x = sp.x + (z.ein ? sp.einzug : 0) + (z.dx || 0), inhalt;
+    if (imLsg && !z.frei) {
+      /* Gleichheitszeichen untereinander */
+      x = sp.x;
+      inhalt = z.teile.map(([id, html], j) => {
+        if (j > 0) return `<span class="zt" data-id="${id}">${html}</span>`;
+        let lab = '';
+        html = html.replace(/^<span class="llsg">Lsg\.:<\/span>\s*/, m => { lab = m; return ''; });
+        let tiefe = 0, pos = -1, zeichen = '=';
+        for (let i = 0; i < html.length; i++) {
+          const c = html[i];
+          if (c === '<') tiefe++; else if (c === '>') tiefe--;
+          else if (!tiefe && (c === '=' || c === '≈') && html[i - 1] === ' ' && html[i + 1] === ' ') { pos = i; zeichen = c; break; }
+        }
+        const links = pos < 0 ? '' : html.slice(0, pos - 1), rechts = pos < 0 ? html : html.slice(pos + 2);
+        return `<span class="zt" data-id="${id}"><span class="lz" style="width:${sp.einzug}px">${lab}</span><span class="li">${links}</span><span class="gl"${pos < 0 ? ' style="visibility:hidden"' : ''}>${zeichen}</span>${rechts}</span>`;
+      }).join('');
+    } else inhalt = z.teile.map(([id, html]) => `<span class="zt" data-id="${id}">${html}</span>`).join('');
+    zeilen += `<div class="zeilebox" style="left:${x}px;top:${y}px;height:${h}px;font-size:${z.fs || sp.fs || 32}px">${inhalt}</div>`;
     y += h + (z.abstand || sp.abstand || 6);
   });
   const leg = (t.legende || []).map(l => `<div class="zeile leg" data-id="${l.id}" style="left:${l.x}px;top:${l.y}px;--f:${l.farbe}"><i></i>${l.text}</div>`).join('');
@@ -788,6 +809,15 @@ FOLIEN.forEach(f => {
   f.el = el;
 });
 
+/* Linke Seiten gleich breit machen, damit die Gleichheitszeichen untereinander stehen */
+function ausrichten() {
+  document.querySelectorAll('.blatt').forEach(b => {
+    const li = [...b.querySelectorAll('.li')];
+    li.forEach(e => { e.style.minWidth = ''; });
+    const w = Math.max(0, ...li.map(e => e.getBoundingClientRect().width / (skala || 1)));
+    li.forEach(e => { e.style.minWidth = w + 'px'; });
+  });
+}
 /* Fortschrittsleiste */
 const leiste = document.getElementById('fortschritt');
 FOLIEN.forEach((f, i) => {
@@ -804,6 +834,7 @@ function skaliere() {
   buehne.style.transform = `scale(${skala}) translate(-50%, -50%)`;
 }
 addEventListener('resize', skaliere); skaliere();
+ausrichten(); if (document.fonts) document.fonts.ready.then(ausrichten);
 
 /* ---------- Zustand: alles bisher Geschriebene bleibt stehen ---------- */
 function zustand(i, sub) {
@@ -814,6 +845,7 @@ function zustand(i, sub) {
     g.schritte.forEach((s, k) => {
       if (j === i && k > sub) return;
       (s.add || []).forEach(a => sicht.add(a));
+      (s.weg || []).forEach(a => sicht.delete(a));
     });
   });
   return { sicht, s: f.schritte[sub] };
