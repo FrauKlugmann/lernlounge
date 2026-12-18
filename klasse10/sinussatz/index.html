@@ -207,8 +207,8 @@ const BLATT = {
     { reiter: "Z1 + Z2 Sinussatz", titel: "Den Sinussatz aufstellen und anwenden", aufgaben: [
       { art: "sinus", modus: "quot", name: "Entdecke den Sinussatz",
         auftrag: "Verändere die Winkel α und β und die Seite c mit den Pfeiltasten ◀ ▶. Beobachte die Tabelle unter dem Dreieck.",
-        nach: '<p><b>a)</b> Stelle α = 50°, β = 60° und c = 6 cm ein. Dann ist γ = [70]°. Lies ab: Seite ÷ Sinus ist bei a ≈ [6,39~0,011], bei b ≈ [6,39~0,011] und bei c ≈ [6,39~0,011].</p>'+
-              '<p><b>b)</b> Probiere weitere Werte aus. In jedem Dreieck sind die drei Quotienten Seite ÷ Sinus des gegenüberliegenden Winkels ((verschieden|*gleich)).</p>'+
+        nach: '<p><b>a)</b> Stelle α = 50°, β = 60° und c = 6 cm ein. Dann ist γ = [70]°. Lies ab: Seite : Sinus ist bei a ≈ [6,39~0,011], bei b ≈ [6,39~0,011] und bei c ≈ [6,39~0,011].</p>'+
+              '<p><b>b)</b> Probiere weitere Werte aus. In jedem Dreieck sind die drei Quotienten Seite : Sinus des gegenüberliegenden Winkels ((verschieden|*gleich)).</p>'+
               '<p><b>c)</b> Mache nur α größer. Die Seite a wird ((*länger|kürzer|nicht verändert)).</p>'+
               '<p><b>d)</b> Der größte Winkel liegt immer der ((kürzesten|*längsten)) Seite gegenüber.</p>' },
       { art: "auswahl", name: "Paare finden", auftrag: "Welche Seite liegt dem Winkel gegenüber? Tippe an.", bildoben: true,
@@ -222,10 +222,10 @@ const BLATT = {
                 "Dreieck b): {m/sin&#40;((κ|λ|*μ))&#41;} = {k/sin&#40;((*κ|λ|μ))&#41;} = {l/sin&#40;((κ|*λ|μ))&#41;}",
                 "Dreieck c): {((r|*s|t))/sin(σ)} = {((*r|s|t))/sin(ρ)} = {((r|s|*t))/sin(τ)}"] },
       { art: "auswahl", name: "Welche Gleichung stimmt?", auftrag: "Hier gibt es keine Zeichnung. Tippe die richtige Gleichung an.",
-        items: [["Dreieck ABC:","a ÷ sin(α) = c ÷ sin(γ)",["a ÷ sin(α) = c ÷ sin(γ)","a ÷ sin(γ) = c ÷ sin(α)","a ÷ sin(β) = c ÷ sin(γ)"]],
-                ["Dreieck RST:","s ÷ sin(σ) = t ÷ sin(τ)",["s ÷ sin(τ) = t ÷ sin(σ)","s ÷ sin(σ) = t ÷ sin(τ)","r ÷ sin(σ) = s ÷ sin(ρ)"]],
-                ["Dreieck DEF:","sin(ε) ÷ e = sin(φ) ÷ f",["sin(ε) ÷ e = sin(φ) ÷ f","sin(ε) ÷ f = sin(φ) ÷ e","sin(δ) ÷ e = sin(ε) ÷ d"]],
-                ["Dreieck KLM:","k ÷ sin(κ) = m ÷ sin(μ)",["k ÷ sin(λ) = m ÷ sin(μ)","k ÷ sin(κ) = m ÷ sin(μ)","k ÷ sin(μ) = m ÷ sin(κ)"]]] },
+        items: [["Dreieck ABC:","a : sin(α) = c : sin(γ)",["a : sin(α) = c : sin(γ)","a : sin(γ) = c : sin(α)","a : sin(β) = c : sin(γ)"]],
+                ["Dreieck RST:","s : sin(σ) = t : sin(τ)",["s : sin(τ) = t : sin(σ)","s : sin(σ) = t : sin(τ)","r : sin(σ) = s : sin(ρ)"]],
+                ["Dreieck DEF:","sin(ε) : e = sin(φ) : f",["sin(ε) : e = sin(φ) : f","sin(ε) : f = sin(φ) : e","sin(δ) : e = sin(ε) : d"]],
+                ["Dreieck KLM:","k : sin(κ) = m : sin(μ)",["k : sin(λ) = m : sin(μ)","k : sin(κ) = m : sin(μ)","k : sin(μ) = m : sin(κ)"]]] },
       { art: "luecke", name: "Seiten berechnen", auftrag: "Berechne die Seite mit dem Sinussatz. Runde cm auf mm und m auf cm.", bild: ABCg, spalten: 1,
         items: ["a = 5 cm, α = 30°, β = 90° → b = [10] cm",
                 "a = 6 cm, α = 40°, β = 75° → b ≈ [9~0,06] cm",
@@ -241,7 +241,7 @@ const BLATT = {
         items: [["sin(150°) = sin(30°)", true],
                 ["sin⁻¹(0,5) liefert 30° und 150°.", false],
                 ["Für den Sinussatz muss ein Paar aus Seite und gegenüberliegendem Winkel vollständig bekannt sein.", true],
-                ["Im Dreieck DEF gilt: d ÷ sin(δ) = e ÷ sin(φ).", false],
+                ["Im Dreieck DEF gilt: d : sin(δ) = e : sin(φ).", false],
                 ["Gegeben sind a = 7 cm, b = 5 cm und α. Dann berechnet man sicher eindeutig den Winkel β.", true]] }
     ]},
     { reiter: "Z3 Sachaufgaben", titel: "Sachaufgaben mit dem Sinussatz lösen", aufgaben: [
@@ -640,7 +640,7 @@ function binde(B){
       Object.keys(g).forEach(k=>{P.querySelector('[data-z="'+k+'"]').textContent=gZ(g[k],1);});
       if(m==="quot"){const ga=180-g.al-g.be,a=g.c*sn(g.al)/sn(ga),b=g.c*sn(g.be)/sn(ga);
         bild.innerHTML=gdSvg({e:["A","B","C"],al:g.al,be:g.be,s:{a:"a ≈ "+z2(a)+" cm",b:"b ≈ "+z2(b)+" cm",c:"c = "+gZ(g.c,1)+" cm"},wk:{0:g.al+"°",1:g.be+"°",2:ga+"°"},bw:440,w:440})+
-          '<table class="tab"><tr><th>Paar</th><th>Seite</th><th>Sinus des gegenüberliegenden Winkels</th><th>Seite ÷ Sinus</th></tr>'+
+          '<table class="tab"><tr><th>Paar</th><th>Seite</th><th>Sinus des gegenüberliegenden Winkels</th><th>Seite : Sinus</th></tr>'+
           [["a und α",a,g.al],["b und β",b,g.be],["c und γ",g.c,ga]].map(([n,s,w])=>'<tr><td>'+n+'</td><td>'+z2(s)+' cm</td><td>sin('+w+'°) ≈ '+z4(sn(w))+'</td><td><b>'+z2(s/sn(w))+'</b></td></tr>').join("")+'</table>';}
       else if(m==="drohne"){const ga=180-g.al-g.be,b=g.d*sn(g.be)/sn(ga),a=g.d*sn(g.al)/sn(ga);
         bild.innerHTML=gdSvg({e:["A","B","C"],vn:["Ben","Lea","Drohne"],al:g.al,be:g.be,s:{c:"d = "+g.d+" m",b:"≈ "+z2(b)+" m",a:"≈ "+z2(a)+" m"},wk:{0:g.al+"°",1:g.be+"°",2:ga+"°"},bw:460,w:460});}
