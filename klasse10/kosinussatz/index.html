@@ -231,7 +231,7 @@ const BLATT = {
         items: [["Der Satz des Pythagoras ist ein Sonderfall des Kosinussatzes.", true],
                 ["Im Dreieck ABC mit γ = 70° gilt c² = a² + b².", false],
                 ["Im Kosinussatz für die Seite a steht der Winkel α.", true],
-                ["cos 90° = 1", false],
+                ["cos(90°) = 1", false],
                 ["Im Kosinussatz kommen immer alle drei Seiten vor.", true]] }
     ]},
     { reiter: "Z2 Seiten berechnen", titel: "Mit dem Kosinussatz Seiten berechnen", aufgaben: [
@@ -649,16 +649,16 @@ function binde(B){
       if(m==="quot"){const ga=180-g.al-g.be,a=g.c*sn(g.al)/sn(ga),b=g.c*sn(g.be)/sn(ga);
         bild.innerHTML=gdSvg({e:["A","B","C"],al:g.al,be:g.be,s:{a:"a ≈ "+z2(a)+" cm",b:"b ≈ "+z2(b)+" cm",c:"c = "+gZ(g.c,1)+" cm"},wk:{0:g.al+"°",1:g.be+"°",2:ga+"°"},bw:440,w:440})+
           '<table class="tab"><tr><th>Paar</th><th>Seite</th><th>Sinus des gegenüberliegenden Winkels</th><th>Seite ÷ Sinus</th></tr>'+
-          [["a und α",a,g.al],["b und β",b,g.be],["c und γ",g.c,ga]].map(([n,s,w])=>'<tr><td>'+n+'</td><td>'+z2(s)+' cm</td><td>sin '+w+'° ≈ '+z4(sn(w))+'</td><td><b>'+z2(s/sn(w))+'</b></td></tr>').join("")+'</table>';}
+          [["a und α",a,g.al],["b und β",b,g.be],["c und γ",g.c,ga]].map(([n,s,w])=>'<tr><td>'+n+'</td><td>'+z2(s)+' cm</td><td>sin('+w+'°) ≈ '+z4(sn(w))+'</td><td><b>'+z2(s/sn(w))+'</b></td></tr>').join("")+'</table>';}
       else if(m==="drohne"){const ga=180-g.al-g.be,b=g.d*sn(g.be)/sn(ga),a=g.d*sn(g.al)/sn(ga);
         bild.innerHTML=gdSvg({e:["A","B","C"],vn:["Ben","Lea","Drohne"],al:g.al,be:g.be,s:{c:"d = "+g.d+" m",b:"≈ "+z2(b)+" m",a:"≈ "+z2(a)+" m"},wk:{0:g.al+"°",1:g.be+"°",2:ga+"°"},bw:460,w:460});}
       else if(m==="kosinus"){const cs=Math.cos(g.ga*rd),q=g.a*g.a+g.b*g.b,hz=2*g.a*g.b*cs,c2=q-hz,c=Math.sqrt(c2),al=Math.acos(Math.max(-1,Math.min(1,(g.b*g.b+c2-g.a*g.a)/(2*g.b*c))))/rd,py=Math.sqrt(q);
-        const kc=Math.abs(cs)<1e-9?0:cs,tx=g.ga===90?'<b style="color:#2e7d32">γ = 90°: cos 90° = 0 → der hintere Teil fällt weg → Pythagoras!</b>':(g.ga<90?'γ ist spitz: cos γ ist positiv → c ist <b>kürzer</b> als mit Pythagoras ('+z2(py)+' cm).':'γ ist stumpf: cos γ ist negativ → c ist <b>länger</b> als mit Pythagoras ('+z2(py)+' cm).');
+        const kc=Math.abs(cs)<1e-9?0:cs,tx=g.ga===90?'<b style="color:#2e7d32">γ = 90°: cos(90°) = 0 → der hintere Teil fällt weg → Pythagoras!</b>':(g.ga<90?'γ ist spitz: cos γ ist positiv → c ist <b>kürzer</b> als mit Pythagoras ('+z2(py)+' cm).':'γ ist stumpf: cos γ ist negativ → c ist <b>länger</b> als mit Pythagoras ('+z2(py)+' cm).');
         bild.innerHTML=gdSvg({e:["A","B","C"],al:al,be:180-al-g.ga,c:c,fix:24,org:[110,236],bw:560,bh:272,w:520,s:{a:"a = "+gZ(g.a,1)+" cm",b:"b = "+gZ(g.b,1)+" cm",c:"c ≈ "+z2(c)+" cm"},wk:{2:g.ga+"°"}})+
           '<table class="tab"><tr><th>a² + b²</th><th>cos γ</th><th>− 2 · a · b · cos γ</th><th>c²</th><th>c</th></tr><tr><td>'+z2(q)+'</td><td>'+z4(kc)+'</td><td>'+(hz>=0?'− ':'+ ')+z2(Math.abs(hz))+'</td><td>'+z2(c2)+'</td><td><b>'+z2(c)+' cm</b></td></tr></table><p class="summe">'+tx+'</p>';}
       else{const c=Math.sqrt(g.a*g.a+g.b*g.b-2*g.a*g.b*Math.cos(g.ga*rd)),al=Math.acos(Math.max(-1,Math.min(1,(g.b*g.b+c*c-g.a*g.a)/(2*g.b*c))))/rd,A=g.a*g.b*sn(g.ga)/2;
         bild.innerHTML=gdSvg({e:["A","B","C"],al:al,be:180-al-g.ga,c:c,fix:26,org:[110,232],bw:560,bh:255,w:520,hoehe:true,s:{a:"a = "+gZ(g.a,1)+" cm",b:"b = "+gZ(g.b,1)+" cm",c:""},wk:{2:g.ga+"°"}})+
-          '<p class="summe">sin '+g.ga+'° ≈ '+z4(sn(g.ga))+' · Höhe h ≈ '+z2(g.b*sn(g.ga))+' cm · <b>Flächeninhalt A ≈ '+z2(A)+' cm²</b></p>';}
+          '<p class="summe">sin('+g.ga+'°) ≈ '+z4(sn(g.ga))+' · Höhe h ≈ '+z2(g.b*sn(g.ga))+' cm · <b>Flächeninhalt A ≈ '+z2(A)+' cm²</b></p>';}
     };
     P.addEventListener("input",upd);upd();});
   B.querySelectorAll("[data-aufgabe]").forEach(k=>k.querySelector(".pruefen").addEventListener("click",()=>pruefe(k)));
