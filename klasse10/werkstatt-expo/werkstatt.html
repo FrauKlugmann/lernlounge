@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Werkstatt · Wachstumslabor (Exponentialfunktionen)</title>
+<style>
+:root{--t:#22D3EE;--td:#67E8F9;--tl:rgba(34,211,238,.1);--sin:#38BDF8;--cos:#4ADE80;--tan:#C084FC;--bog:#FB923C;--ink:#E6EDF3;--glass:rgba(255,255,255,.05);--line:rgba(255,255,255,.1)}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Helvetica,Arial,sans-serif;color:var(--ink);background:#0B1220;
+  background-image:radial-gradient(circle at 12% 0%,rgba(34,211,238,.16),transparent 40%),radial-gradient(circle at 92% 100%,rgba(168,85,247,.14),transparent 45%);background-attachment:fixed;min-height:100vh}
+header{padding:18px 22px 8px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;max-width:1100px;margin:0 auto}
+.back{color:#67E8F9;text-decoration:none;border:1px solid rgba(34,211,238,.5);border-radius:999px;padding:6px 14px;font-size:13px;white-space:nowrap}
+.back:hover{background:rgba(34,211,238,.12)}
+header h1{margin:0;font-size:26px;letter-spacing:.3px;font-weight:700}
+header h1 span{color:#22D3EE;text-shadow:0 0 14px rgba(34,211,238,.7)}
+header .sub{font-size:12px;color:#8BA3B8;letter-spacing:1px;text-transform:uppercase}
+.tabs{display:flex;gap:4px;max-width:1100px;margin:6px auto 0;padding:0 22px}
+.tabsin{display:inline-flex;background:var(--glass);border:1px solid var(--line);border-radius:12px;padding:4px}
+.tab{border:none;background:none;color:#9FB3C8;padding:8px 18px;border-radius:9px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit}
+.tab.on{background:#22D3EE;color:#05202A;box-shadow:0 0 16px rgba(34,211,238,.55)}
+.panel{display:none;max-width:1100px;margin:0 auto;padding:14px 22px}
+.panel.on{display:block}
+.stations{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.st{border:1px solid rgba(255,255,255,.14);background:none;color:#C9D6E2;border-radius:999px;padding:7px 14px;cursor:pointer;font-size:14px;font-family:inherit}
+.st.on{border-color:#22D3EE;color:#22D3EE;background:rgba(34,211,238,.08);box-shadow:0 0 12px rgba(34,211,238,.25)}
+.station{display:none}
+.station.on{display:block}
+.card{background:var(--glass);border:1px solid var(--line);border-radius:16px;margin-bottom:14px;overflow:hidden;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.card h2{margin:0;color:#8BA3B8;font-size:12px;letter-spacing:1.2px;text-transform:uppercase;font-weight:600;padding:12px 16px 4px}
+.card .in{padding:8px 16px 14px}
+svg{width:100%;height:auto;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+svg path[stroke-width="3"],svg path[stroke-width="3.2"],svg path[stroke-width="6"],svg line[stroke-width="4"]{filter:drop-shadow(0 0 4px rgba(255,255,255,.28))}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid rgba(34,211,238,.5);background:rgba(255,255,255,.03);color:#67E8F9;border-radius:10px;padding:6px 13px;cursor:pointer;font-size:14px;font-family:inherit}
+.btn:hover{background:rgba(34,211,238,.1)}
+.btn.on{background:#22D3EE;color:#05202A;border-color:#22D3EE;box-shadow:0 0 14px rgba(34,211,238,.5)}
+.btn:disabled{opacity:.35;cursor:default}
+.btn.sin{border-color:var(--sin);color:var(--sin)} .btn.sin.on{background:var(--sin);color:#05202A!important;box-shadow:0 0 14px rgba(56,189,248,.55)}
+.btn.cos{border-color:var(--cos);color:var(--cos)} .btn.cos.on{background:var(--cos);color:#05202A!important;box-shadow:0 0 14px rgba(74,222,128,.5)}
+.btn.tan{border-color:var(--tan);color:var(--tan)} .btn.tan.on{background:var(--tan);color:#1E0533!important;box-shadow:0 0 14px rgba(192,132,252,.5)}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.1;margin:0 2px}
+.frac>span:first-child{border-bottom:1.6px solid currentColor;padding:0 3px}
+.frac>span:last-child{padding:0 3px}
+.fox{margin:2px 0 12px}
+.fox .bub{border-left:3px solid #22D3EE;background:rgba(34,211,238,.06);border-radius:0;padding:8px 14px;font-size:15px;color:#C9D6E2;max-width:820px}
+.fox .bub b{color:#fff}
+.read{font-size:17px;line-height:2;font-variant-numeric:tabular-nums}
+.read b{color:#8BA3B8;font-weight:600}
+.eqbox{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-size:18px;display:inline-block;margin:4px 0}
+.merke{border:1px dashed rgba(34,211,238,.6);border-radius:12px;padding:8px 14px;cursor:pointer;background:rgba(34,211,238,.04);margin-top:10px}
+.merke .q{color:#22D3EE;font-weight:600}
+.merke .q::after{content:"  ▸ antippen";font-weight:normal;font-size:12px;color:#64748B}
+.merke.open .q::after{content:""}
+.merke .hid{display:none;margin-top:6px;font-size:16px;line-height:1.9}
+.merke.open .hid{display:block}
+label.ck{display:inline-flex;align-items:center;gap:6px;font-size:14px;cursor:pointer;color:#C9D6E2}
+input[type=checkbox]{accent-color:#22D3EE}
+input[type=range]{width:220px;accent-color:#22D3EE}
+input[type=number]{background:rgba(255,255,255,.06);color:#E6EDF3;border:1px solid rgba(34,211,238,.5);border-radius:8px;padding:4px 8px;font-family:inherit}
+.slrow{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:16px}
+.slrow .nm{width:26px;font-weight:700;font-size:20px;text-align:center;color:#22D3EE}
+.slrow .val{min-width:70px;font-weight:700}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}}
+.sb{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:rgba(255,255,255,.03)}
+.sb .tt{font-weight:700;color:#E6EDF3;margin-bottom:2px}
+.sb .ans{display:none;font-size:16px;margin-top:6px;line-height:1.9;color:#67E8F9}
+.sb.open .ans{display:block}
+.chips{display:flex;gap:6px;flex-wrap:wrap;min-height:28px;align-items:center}
+.chip{background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.3);border-radius:14px;padding:2px 10px;font-size:15px}
+.chip.empty{background:none;border:none;color:#64748B;font-size:13px}
+.scope{background:#050B08;border-radius:12px;display:block;width:100%;max-width:420px;height:auto;border:1px solid rgba(92,255,138,.25)}
+.foundmsg{font-weight:600;min-height:26px}
+.ph{color:#8BA3B8;font-size:16px}
+.star{color:#FACC15}
+header{padding:12px 22px 4px}
+.fox{margin:0 0 10px}.fox .bub{padding:6px 14px;font-size:14px}
+.stations{margin-bottom:10px}
+.vizwrap{position:relative;margin:0 auto}
+.s1wrap{width:min(100%,calc((100vh - 290px)*2.2778));aspect-ratio:820/360}
+.s1wrap svg{width:100%;height:100%}
+.s2wrap{width:min(100%,calc((100vh - 360px)*3.0625))}
+.bigread{position:absolute;left:39%;top:4%;display:flex;align-items:center;gap:12px;pointer-events:none}
+.bigread .tile{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;padding:6px 16px;min-width:120px}
+.bigread .k{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:#8BA3B8}
+.bigread .v{font-size:clamp(24px,3.2vw,40px);font-weight:700;font-variant-numeric:tabular-nums;line-height:1.25}
+.bigread .deg .v{color:#F472B6;text-shadow:0 0 14px rgba(244,114,182,.45)}
+.bigread .rad .v{color:#FB923C;text-shadow:0 0 14px rgba(251,146,60,.45)}
+.bigread .rad .v small{font-size:.5em;color:#FDBA74;font-weight:600}
+.bigread .eqsign{font-size:30px;color:#CBD5E1}
+.pops{position:absolute;right:1%;top:31%;display:flex;flex-direction:column;gap:7px;align-items:flex-end;z-index:6}
+.btn.pink{border-color:#F472B6;color:#F472B6}.btn.pink.on{background:#F472B6;color:#2A0616;border-color:#F472B6;box-shadow:0 0 14px rgba(244,114,182,.5)}
+.dg{color:#F472B6;font-weight:700}.bg{color:#FB923C;font-weight:700}.weak{color:#8BA3B8;font-size:.85em;font-weight:400}
+.keybox{border-color:rgba(251,146,60,.7)!important;box-shadow:0 0 16px rgba(251,146,60,.35)}
+.bigfrac{font-size:30px;padding:14px 22px}
+.popbtn{border:1px solid rgba(34,211,238,.45);background:rgba(11,18,32,.75);color:#67E8F9;border-radius:999px;padding:6px 14px;font-size:13px;cursor:pointer;font-family:inherit;backdrop-filter:blur(6px)}
+.popbtn::after{content:" ▾";opacity:.7}
+.popbtn.on{background:#22D3EE;color:#05202A;box-shadow:0 0 14px rgba(34,211,238,.5)}
+.popbtn.on::after{content:" ▴"}
+.pop{position:absolute;right:2%;top:28%;width:min(580px,66%);max-height:70%;overflow:auto;display:none;z-index:7;background:rgba(13,20,36,.95);border:1px solid rgba(34,211,238,.45);border-radius:14px;padding:10px 14px;box-shadow:0 14px 40px rgba(0,0,0,.55);backdrop-filter:blur(10px);font-size:15px}
+.pop.on{display:block;animation:popin .18s ease-out}
+@keyframes popin{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}
+.pop h3{margin:0 0 6px;font-size:15px;color:#22D3EE}
+.pop .eqbox{font-size:17px}
+.pop .x{float:right;border:none;background:none;color:#8BA3B8;font-size:18px;cursor:pointer}
+.split{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(290px,1fr);gap:14px;align-items:start}
+@media(max-width:900px){.split{grid-template-columns:1fr}}
+.split .card{margin-bottom:0}
+.dhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.dhead .ttl{font-weight:700;font-size:16px}
+.prog{display:none!important;font-size:13px;color:#8BA3B8;display:flex;align-items:center;gap:8px}
+.prog .bar{width:90px;height:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden}
+.prog .bar i{display:block;height:100%;background:linear-gradient(90deg,#22D3EE,#A855F7);transition:width .4s}
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.dt{display:flex;justify-content:space-between;align-items:center;gap:6px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:#C9D6E2;border-radius:10px;padding:7px 10px;font-size:13.5px;cursor:pointer;font-family:inherit;text-align:left}
+.dt b{font-size:12px;color:#8BA3B8;background:rgba(255,255,255,.07);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.dt.sel{border-color:#22D3EE;box-shadow:0 0 0 1px #22D3EE inset;color:#fff}
+.dt.done b{background:rgba(74,222,128,.18);color:#4ADE80}
+.ddetail{margin-top:10px;border-top:1px solid var(--line);padding-top:10px;min-height:150px}
+.ddetail .q{color:#8BA3B8;font-size:14px;margin-bottom:6px}
+.ddetail .ans{font-size:17px;line-height:1.9;color:#67E8F9;margin-top:8px;animation:popin .25s}
+.stamp{display:inline-block;border:2px solid #4ADE80;color:#4ADE80;border-radius:8px;padding:2px 10px;font-weight:800;letter-spacing:1px;transform:rotate(-4deg);margin-bottom:8px;text-shadow:0 0 10px rgba(74,222,128,.5)}
+details.snd{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:6px 10px;background:rgba(255,255,255,.02)}
+details.snd summary{cursor:pointer;color:#67E8F9;font-size:14px;padding:4px 0}
+.s4side .slrow input[type=range]{flex:1;width:auto}
+#s4info{font-size:15px;line-height:1.8}
+.utask{font-size:17px;line-height:1.8;margin-bottom:12px}
+.fb{margin-top:10px;min-height:28px;font-size:16px;line-height:1.9}
+.fb.ok{color:#4ADE80}.fb.warn{color:#FACC15}.fb.bad{color:#F87171}.fb.info{color:#8BA3B8}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin-top:10px;font-size:18px}
+.pgrid label{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.pin{width:90px;font-size:18px;background:rgba(255,255,255,.06);color:#E6EDF3;border:1px solid rgba(34,211,238,.5);border-radius:8px;padding:4px 8px;font-family:inherit}
+.pv{color:#FB923C}
+.btn.key{padding:5px 10px;min-width:38px}
+.steps{margin:4px 0 8px;padding-left:22px;color:#64748B;line-height:1.8;font-size:15px}
+.steps li.cur{color:#22D3EE;font-weight:700}.steps li.done{color:#4ADE80}.steps li.done::after{content:" ✓"}
+.inst{font-size:16px;line-height:1.7;margin-bottom:8px}
+.stp{font-weight:700;color:#22D3EE;margin:4px 0 6px}
+table.mp{border-collapse:collapse}
+table.mp th{color:#8BA3B8;font-weight:600;font-size:14px;padding:2px 6px}
+table.mp td{padding:3px 4px}
+table.mp td:first-child{color:#8BA3B8;font-size:13px}
+table.mp input{width:110px;font-size:17px;background:rgba(255,255,255,.06);color:#E6EDF3;border:1px solid rgba(34,211,238,.5);border-radius:8px;padding:3px 8px;font-family:inherit}
+table.mp input.w{border-color:#FACC15;background:rgba(250,204,21,.12)}
+table.mp input.r{border-color:#F87171;color:#F87171}
+table.mp input.g{border-color:#4ADE80}
+#printsheet{display:none}
+@media print{@page{size:A4 landscape;margin:12mm}body{background:#fff!important}body>*:not(#printsheet){display:none!important}#printsheet{display:block!important;color:#000;font-family:Arial,sans-serif}}
+footer{text-align:right;font-size:12px;color:#64748B;padding:14px 22px;max-width:1100px;margin:0 auto}
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="../index.html">← Lern-Lounge</a>
+  <div>
+    <h1>Wachstums<span>labor</span></h1>
+    <div class="sub">Werkstatt Exponentialfunktionen · Klasse 10 · Emil-Petri-Schule Arnstadt</div>
+  </div>
+</header>
+<div class="tabs"><div class="tabsin">
+  <button class="tab on" data-p="erk">Erkunden</button>
+  <button class="tab" data-p="ueb">Üben</button>
+</div></div>
+
+<!-- ======================= ERKUNDEN ======================= -->
+<div class="panel on" id="p-erk">
+  <div class="stations">
+    <button class="st on" data-s="1">01 Petrischale</button>
+    <button class="st" data-s="2">02 Der Graph</button>
+    <button class="st" data-s="3">03 Parameter</button>
+    <button class="st" data-s="4">04 Potenzleiter</button>
+    <button class="st" data-s="5">05 Zerfall &amp; Zinsuhr</button>
+  </div>
+
+  <div class="station on" id="s-1">
+    <div class="fox"><div class="bub">Zwei Schalen, zwei Arten zu wachsen. In der linken kommen jede Stunde gleich viele Kolonien <b>dazu</b>, in der rechten wird jede Stunde mit dem gleichen Faktor <b>malgenommen</b>. Tippe auf „Eine Stunde weiter“.</div></div>
+    <div class="grid2">
+      <div class="card"><h2>Schale A · linear</h2><div class="in"><svg id="s1a" viewBox="0 0 300 220"></svg><div class="read" id="s1ta"></div></div></div>
+      <div class="card"><h2>Schale B · exponentiell</h2><div class="in"><svg id="s1b" viewBox="0 0 300 220"></svg><div class="read" id="s1tb"></div></div></div>
+    </div>
+    <div class="card"><div class="in">
+      <div class="row">
+        <button class="btn on" id="s1go">Eine Stunde weiter</button><button class="btn" id="s1reset">Neu starten</button>
+        <span class="slrow" style="margin:0"><span>Wachstum in B:</span><input type="range" id="s1p" min="10" max="100" step="10" value="50"><span class="val" id="s1pv"></span></span>
+      </div>
+      <svg id="s1g" viewBox="0 0 820 260" style="margin-top:8px"></svg>
+      <div class="merke"><div class="q">Merke</div><div class="hid">Linear: immer der gleiche <b>Summand</b> (gleiche Differenzen).<br>Exponentiell: immer der gleiche <b>Faktor</b> q (gleiche Quotienten). Zunahme um p %: q = 1 + p : 100.</div></div>
+    </div></div>
+  </div>
+
+  <div class="station" id="s-2">
+    <div class="fox"><div class="bub">Schieb an <b>a</b> und <b>b</b>. Was bleibt immer gleich? Tipp: Schau auf die y-Achse und ganz nach links.</div></div>
+    <div class="split">
+      <div class="card"><div class="in"><svg id="s2g" viewBox="0 0 560 420"></svg></div></div>
+      <div class="card"><div class="in">
+        <div class="slrow"><span class="nm" style="color:#F87171">a</span><input type="range" id="s2a" min="0.5" max="4" step="0.5" value="1"><span class="val" id="s2av"></span></div>
+        <div class="slrow"><span class="nm" style="color:#FB923C">b</span><input type="range" id="s2b" min="0" max="12" step="1" value="7"><span class="val" id="s2bv"></span></div>
+        <div class="eqbox" id="s2eq"></div>
+        <div class="row" style="margin:8px 0"><label class="ck"><input type="checkbox" id="s2sp"> Spiegelbild (1 : b)<sup>x</sup> zeigen</label></div>
+        <table class="mp" id="s2t"></table>
+        <div class="read" id="s2r" style="font-size:15px;line-height:1.8;margin-top:6px"></div>
+        <div class="merke"><div class="q">Merke</div><div class="hid">Jeder Graph von a · b<sup>x</sup> geht durch (0 | a). Asymptote y = 0, keine Nullstelle.<br>b &gt; 1: steigend (Wachstum), 0 &lt; b &lt; 1: fallend (Abnahme).</div></div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="station" id="s-3">
+    <div class="fox"><div class="bub">Grau ist 2<sup>x</sup>. Mit <b>d</b> schiebst du nach links und rechts, mit <b>c</b> nach oben und unten. Achte auf die gestrichelte Asymptote!</div></div>
+    <div class="split">
+      <div class="card"><div class="in"><svg id="s3g" viewBox="0 0 560 420"></svg></div></div>
+      <div class="card"><div class="in">
+        <div class="slrow"><span class="nm" style="color:#F87171">a</span><input type="range" id="s3a" min="-2" max="2" step="0.5" value="1"><span class="val" id="s3av"></span></div>
+        <div class="slrow"><span class="nm" style="color:#60A5FA">d</span><input type="range" id="s3d" min="-3" max="3" step="1" value="0"><span class="val" id="s3dv"></span></div>
+        <div class="slrow"><span class="nm" style="color:#22D3EE">c</span><input type="range" id="s3c" min="-4" max="3" step="1" value="0"><span class="val" id="s3cv"></span></div>
+        <div class="eqbox" id="s3eq"></div>
+        <div class="read" id="s3r" style="font-size:15px;line-height:1.8;margin-top:6px"></div>
+        <div class="merke"><div class="q">Merke</div><div class="hid">f(x) = a · 2<sup>(x + d)</sup> + c<br>d: Verschiebung in x-Richtung, <b>Plus heißt links</b>.<br>c: Verschiebung in y-Richtung, Asymptote y = c.<br>a &lt; 0: Spiegelung an der Asymptote.</div></div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="station" id="s-4">
+    <div class="fox"><div class="bub">Wie oft muss ich mit b malnehmen, bis die Zielzahl erreicht ist? Jede Stufe ist ein Mal mehr. Die Zahl der Stufen ist der <b>Logarithmus</b>.</div></div>
+    <div class="card"><div class="in">
+      <div class="row">
+        <span class="slrow" style="margin:0"><span class="nm" style="color:#FB923C">b</span><input type="range" id="s4b" min="2" max="10" step="1" value="2"><span class="val" id="s4bv"></span></span>
+        <span class="slrow" style="margin:0"><span>Ziel:</span><select id="s4z" style="background:#0F1A2B;color:#E6EDF3;border:1px solid rgba(34,211,238,.5);border-radius:8px;padding:4px 8px;font-size:16px"></select></span>
+        <button class="btn on" id="s4go">Eine Stufe höher</button><button class="btn" id="s4r">Von vorn</button>
+      </div>
+      <svg id="s4g" viewBox="0 0 820 300" style="margin-top:8px"></svg>
+      <div class="read" id="s4t"></div>
+      <div class="merke"><div class="q">Merke</div><div class="hid">b<sup>x</sup> = c &nbsp;⇔&nbsp; x = log<sub>b</sub> c &nbsp;(„b hoch wie viel ergibt c?“)<br>Ist c keine Stufe der Leiter, liegt x zwischen zwei Stufen: Dann hilft der Taschenrechner, z. B. log(2,10) ≈ 3,32.</div></div>
+    </div></div>
+  </div>
+
+  <div class="station" id="s-5">
+    <div class="fox"><div class="bub">100 Würfel sind 100 Atome. Bei jedem Wurf „zerfallen“ alle Würfel mit einer Sechs. Würfle Runde für Runde und vergleiche mit dem Modell.</div></div>
+    <div class="split">
+      <div class="card"><div class="in"><svg id="s5w" viewBox="0 0 520 260"></svg><svg id="s5g" viewBox="0 0 520 260" style="margin-top:6px"></svg></div></div>
+      <div class="card"><div class="in">
+        <div class="row"><button class="btn on" id="s5go">Würfeln</button><button class="btn" id="s5x10">10 Runden</button><button class="btn" id="s5r">Neu</button></div>
+        <div class="read" id="s5t" style="font-size:15px;line-height:1.8;margin-top:6px"></div>
+        <div class="merke"><div class="q">Merke</div><div class="hid">Pro Runde bleiben etwa <span class="frac"><span>5</span><span>6</span></span> übrig: N(n) = 100 · (<span class="frac"><span>5</span><span>6</span></span>)<sup>n</sup>.<br>Halbwertszeit: (<span class="frac"><span>5</span><span>6</span></span>)<sup>n</sup> = 0,5 → n = log<sub>5/6</sub> 0,5 ≈ 3,8 Runden.</div></div>
+        <details class="snd" open><summary>Zinsuhr: Wann verdoppelt sich das Geld?</summary>
+          <div class="slrow"><span>Zinssatz</span><input type="range" id="s5p" min="1" max="12" step="1" value="5"><span class="val" id="s5pv"></span></div>
+          <div class="read" id="s5z" style="font-size:15px;line-height:1.8"></div>
+        </details>
+      </div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= ÜBEN ======================= -->
+<div class="panel" id="p-ueb">
+  <div class="stations">
+    <button class="st on" data-u="1">01 Faktor erkennen</button>
+    <button class="st" data-u="2">02 Gleichung ablesen</button>
+    <button class="st" data-u="3">03 Zielgraph treffen</button>
+    <button class="st" data-u="4">04 Logarithmus</button>
+    <button class="st" data-u="5">05 Halbwertszeit</button>
+  </div>
+  <div class="station on" id="u-1"><div class="split">
+    <div class="card"><div class="in"><div id="u1vis"></div></div></div>
+    <div class="card"><div class="in"><div class="utask" id="u1task"></div><div id="u1in" class="pgrid"></div>
+      <div class="row" style="margin-top:10px"><button class="btn on" id="u1chk">Prüfen</button><button class="btn" id="u1nxt">Nächstes Beispiel</button></div><div class="fb" id="u1fb"></div></div></div>
+  </div></div>
+  <div class="station" id="u-2"><div class="split">
+    <div class="card"><div class="in"><svg id="u2g" viewBox="0 0 560 420"></svg></div></div>
+    <div class="card"><div class="in"><div class="utask" id="u2task"></div>
+      <div class="pgrid"><label>a = <input id="u2a" class="pin" autocomplete="off"></label><label>b = <input id="u2b" class="pin" autocomplete="off"></label></div>
+      <div class="row" style="margin-top:10px"><button class="btn on" id="u2chk">Prüfen</button><button class="btn" id="u2nxt">Nächstes Beispiel</button></div><div class="fb" id="u2fb"></div></div></div>
+  </div></div>
+  <div class="station" id="u-3"><div class="split">
+    <div class="card"><div class="in"><svg id="u3g" viewBox="0 0 560 420"></svg><div style="font-size:13px;color:#8BA3B8"><span style="color:#CBD5E1">- - -</span> Zielgraph</div></div></div>
+    <div class="card"><div class="in"><div class="utask" id="u3task"></div>
+      <div class="slrow"><span class="nm" style="color:#F87171">a</span><input type="range" id="u3a" min="-2" max="2" step="0.5" value="1"><span class="val" id="u3av"></span></div>
+      <div class="slrow"><span class="nm" style="color:#60A5FA">d</span><input type="range" id="u3d" min="-3" max="3" step="1" value="0"><span class="val" id="u3dv"></span></div>
+      <div class="slrow"><span class="nm" style="color:#22D3EE">c</span><input type="range" id="u3c" min="-4" max="3" step="1" value="0"><span class="val" id="u3cv"></span></div>
+      <div class="eqbox" id="u3eq"></div>
+      <div class="row" style="margin-top:10px"><button class="btn on" id="u3chk">Prüfen</button><button class="btn" id="u3nxt">Nächstes Beispiel</button></div><div class="fb" id="u3fb"></div></div></div>
+  </div></div>
+  <div class="station" id="u-4"><div class="split">
+    <div class="card"><div class="in"><svg id="u4g" viewBox="0 0 560 300"></svg></div></div>
+    <div class="card"><div class="in"><div class="utask" id="u4task"></div>
+      <div class="pgrid"><label>x = <input id="u4x" class="pin" autocomplete="off"></label></div>
+      <div class="row" style="margin-top:10px"><button class="btn on" id="u4chk">Prüfen</button><button class="btn" id="u4nxt">Nächstes Beispiel</button></div><div class="fb" id="u4fb"></div></div></div>
+  </div></div>
+  <div class="station" id="u-5"><div class="split">
+    <div class="card"><div class="in"><svg id="u5g" viewBox="0 0 560 360"></svg></div></div>
+    <div class="card"><div class="in"><div class="utask" id="u5task"></div>
+      <div class="pgrid"><label><span id="u5lab">T</span> = <input id="u5x" class="pin" autocomplete="off"> <span id="u5ein"></span></label></div>
+      <div class="row" style="margin-top:10px"><button class="btn on" id="u5chk">Prüfen</button><button class="btn" id="u5nxt">Nächstes Beispiel</button></div><div class="fb" id="u5fb"></div></div></div>
+  </div></div>
+</div>
+
+<footer>Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</footer>
+<script>
+"use strict";
+const NS="http://www.w3.org/2000/svg",$=id=>document.getElementById(id);
+const C={a:"#F87171",b:"#FB923C",x:"#4ADE80",c:"#22D3EE",d:"#60A5FA",g:"#64748B",w:"#E6EDF3"};
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+function tx(p,x,y,s,a={}){const t=el('text',Object.assign({x,y,'font-size':13,'text-anchor':'middle','font-family':'Arial',fill:'#CBD5E1'},a),p);t.textContent=s;return t;}
+const fmt=(v,d=2)=>{if(Math.abs(v)<.5*10**-d)v=0;return v.toLocaleString('de-DE',{maximumFractionDigits:d}).replace('-','−');};
+const zahl=s=>{s=String(s).trim().replace(/\s/g,'').replace(',','.').replace('−','-');if(/^-?\d+\/\d+$/.test(s)){const[a,b]=s.split('/');return a/b;}return s===''?NaN:Number(s);};
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
+const frac=(a,b)=>`<span class="frac"><span>${a}</span><span>${b}</span></span>`;
+/* Koordinatensystem */
+function KS(svg,x0,x1,y0,y1,o={}){svg.innerHTML='';const vb=svg.viewBox.baseVal,W=vb.width,H=vb.height,p=o.p||34;
+  const X=x=>p+(x-x0)/(x1-x0)*(W-2*p),Y=y=>H-p-(y-y0)/(y1-y0)*(H-2*p);const sx=o.sx||1,sy=o.sy||1;
+  for(let x=Math.ceil(x0/sx)*sx;x<=x1;x+=sx)el('line',{x1:X(x),x2:X(x),y1:Y(y0),y2:Y(y1),stroke:'rgba(255,255,255,.07)'},svg);
+  for(let y=Math.ceil(y0/sy)*sy;y<=y1;y+=sy)el('line',{x1:X(x0),x2:X(x1),y1:Y(y),y2:Y(y),stroke:'rgba(255,255,255,.07)'},svg);
+  el('line',{x1:X(x0),x2:X(x1)+8,y1:Y(0),y2:Y(0),stroke:'#94A3B8','stroke-width':1.5},svg);el('line',{x1:X(0),x2:X(0),y1:Y(y0),y2:Y(y1)-8,stroke:'#94A3B8','stroke-width':1.5},svg);
+  el('path',{d:`M${X(x1)+12},${Y(0)} l-9,-4 v8z`,fill:'#94A3B8'},svg);el('path',{d:`M${X(0)},${Y(y1)-12} l-4,9 h8z`,fill:'#94A3B8'},svg);
+  for(let x=Math.ceil(x0/sx)*sx;x<=x1;x+=sx)if(x)tx(svg,X(x),Y(0)+16,fmt(x),{fill:'#8BA3B8','font-size':12});
+  for(let y=Math.ceil(y0/sy)*sy;y<=y1;y+=sy)if(y)tx(svg,X(0)-6,Y(y)+4,fmt(y),{fill:'#8BA3B8','font-size':12,'text-anchor':'end'});
+  tx(svg,X(x1)+6,Y(0)-8,o.nx||'x',{fill:'#8BA3B8'});tx(svg,X(0)+12,Y(y1)-2,o.ny||'y',{fill:'#8BA3B8'});
+  return{X,Y,kurve(f,c,w=3,dash){let d='',pen=false;for(let i=0;i<=400;i++){const x=x0+(x1-x0)*i/400,y=f(x);if(!isFinite(y)||y<y0-1||y>y1+1){pen=false;continue;}d+=(pen?'L':'M')+X(x).toFixed(1)+' '+Y(Math.max(y0-.5,Math.min(y1+.5,y))).toFixed(1);pen=true;}
+    return el('path',Object.assign({d,fill:'none',stroke:c,'stroke-width':w,'stroke-linecap':'round'},dash?{'stroke-dasharray':dash}:{}),svg);},
+    hl(y,c,t){el('line',{x1:X(x0),x2:X(x1),y1:Y(y),y2:Y(y),stroke:c,'stroke-width':2,'stroke-dasharray':'7 5'},svg);if(t)tx(svg,X(x1)-4,Y(y)-6,t,{fill:c,'text-anchor':'end'});},
+    pt(x,y,c,t,dx=8,dy=-8){el('circle',{cx:X(x),cy:Y(y),r:5.5,fill:c,stroke:'#0B1220','stroke-width':2},svg);if(t)tx(svg,X(x)+dx,Y(y)+dy,t,{fill:c,'text-anchor':'start','font-weight':'bold'});}};}
+/* Tabs, Stationen, Merke */
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+t.dataset.p));});
+function station(kind,n){document.querySelectorAll(`[data-${kind}]`).forEach(b=>b.classList.toggle('on',b.dataset[kind]==n));document.querySelectorAll(kind==='s'?'#p-erk .station':'#p-ueb .station').forEach(s=>s.classList.toggle('on',s.id===(kind==='s'?'s-':'u-')+n));}
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>station('s',b.dataset.s));
+document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>station('u',b.dataset.u));
+document.querySelectorAll('.merke').forEach(m=>m.onclick=()=>m.classList.toggle('open'));
+function fb(id,k,t){const e=$(id);e.className='fb '+k;e.innerHTML=t;}
+
+/* ═══ 01 Petrischale ═══ */
+const S1={n:0};
+function kolonien(svg,anz,farbe){svg.innerHTML='';el('ellipse',{cx:150,cy:115,rx:135,ry:95,fill:'rgba(200,230,255,.06)',stroke:'rgba(200,230,255,.5)','stroke-width':3},svg);
+  let seed=7;const r=()=>(seed=(seed*9301+49297)%233280)/233280;const n=Math.min(anz,400);
+  for(let i=0;i<n;i++){const a=r()*6.283,q=Math.sqrt(r());el('circle',{cx:150+Math.cos(a)*q*120,cy:115+Math.sin(a)*q*82,r:anz>200?3:4.5,fill:farbe,opacity:.85},svg);}
+  tx(svg,150,214,anz>400?anz+' Kolonien (gezeigt: 400)':anz+' Kolonien',{fill:'#C9D6E2','font-size':14});}
+function s1(){const q=1+$('s1p').value/100,n=S1.n,lin=k=>4+4*k,ex=k=>4*q**k;$('s1pv').textContent='+'+$('s1p').value+' %';
+  kolonien($('s1a'),lin(n),C.d);kolonien($('s1b'),Math.round(ex(n)),C.x);
+  const reihe=f=>{let s='';for(let k=0;k<=n;k++)s+=(k?' → ':'')+fmt(f(k),1);return s;};
+  $('s1ta').innerHTML=`<b>Stunde 0 bis ${n}:</b> ${reihe(lin)}<br>immer <span style="color:${C.d}">+ 4</span>`;
+  $('s1tb').innerHTML=`<b>Stunde 0 bis ${n}:</b> ${reihe(ex)}<br>immer <span style="color:${C.b}">· ${fmt(q)}</span> (q = 1 + ${$('s1p').value} : 100)`;
+  const ym=Math.max(lin(8),4*q**8)*1.1,K=KS($('s1g'),0,8.5,0,ym,{sy:Math.pow(10,Math.floor(Math.log10(ym)))/(ym>50?1:2),nx:'Stunden',ny:'Kolonien'});
+  K.kurve(lin,C.d,2.5,'6 5');K.kurve(x=>4*q**x,C.x,2.5,'6 5');for(let k=0;k<=n;k++){K.pt(k,lin(k),C.d);K.pt(k,ex(k),C.x);}}
+$('s1go').onclick=()=>{if(S1.n<8){S1.n++;s1();}};$('s1reset').onclick=()=>{S1.n=0;s1();};$('s1p').oninput=s1;
+
+/* ═══ 02 Graph ═══ */
+const B2=[.2,.25,1/3,.5,.8,1.25,1.5,2,2.5,3,4,5,10];
+const bTxt=b=>Math.abs(b-1/3)<1e-9?frac(1,3):fmt(b);
+function s2(){const a=+$('s2a').value,b=B2[+$('s2b').value]||2,sp=$('s2sp').checked;$('s2b').max=B2.length-1;
+  $('s2av').textContent=fmt(a);$('s2bv').innerHTML=bTxt(b);
+  $('s2eq').innerHTML=`f(x) = <b style="color:${C.a}">${fmt(a)}</b> · <b style="color:${C.b}">${bTxt(b)}</b><sup>x</sup>`;
+  const K=KS($('s2g'),-4,4,-1,10);K.kurve(x=>2**x,C.g,2);if(sp)K.kurve(x=>a*(1/b)**x,'#C084FC',3,'8 6');K.kurve(x=>a*b**x,C.x,3.5);K.hl(0,C.c,'Asymptote y = 0');K.pt(0,a,C.a,`(0 | ${fmt(a)})`);
+  let t='<tr><th>x</th>'+[-2,-1,0,1,2].map(x=>`<th>${fmt(x)}</th>`).join('')+'</tr><tr><td>f(x)</td>'+[-2,-1,0,1,2].map(x=>`<td style="text-align:center">${fmt(a*b**x,3)}</td>`).join('')+'</tr>';$('s2t').innerHTML=t;
+  $('s2r').innerHTML=`D = ℝ · W = (0; ∞) · S<sub>y</sub>(0 | ${fmt(a)}) · keine Nullstelle<br>${b>1?'streng monoton <b style="color:#4ADE80">steigend</b>: Wachstum':b<1?'streng monoton <b style="color:#F87171">fallend</b>: Abnahme':'konstant'}${sp?`<br><span style="color:#C084FC">${fmt(a)} · (1 : ${bTxt(b)})<sup>x</sup> ist das Spiegelbild an der y-Achse.</span>`:''}`;}
+['s2a','s2b','s2sp'].forEach(i=>$(i).oninput=s2);
+
+/* ═══ 03 Parameter ═══ */
+const vz=(v,s)=>v===0?'':(v>0?' + ':' − ')+fmt(Math.abs(v))+(s||'');
+function gl3(a,d,c){const aT=a===1?'':a===-1?'−':`<b style="color:${C.a}">${fmt(a)}</b> · `;return `f(x) = ${aT}2<sup>${d?`(x<b style="color:${C.d}">${vz(d)}</b>)`:'x'}</sup>${c?`<b style="color:${C.c}">${vz(c)}</b>`:''}`;}
+function s3(){const a=+$('s3a').value,d=+$('s3d').value,c=+$('s3c').value;$('s3av').textContent=fmt(a);$('s3dv').textContent=fmt(d);$('s3cv').textContent=fmt(c);
+  $('s3eq').innerHTML=a===0?'a = 0 ergibt keine Exponentialfunktion':gl3(a,d,c);
+  const K=KS($('s3g'),-5,4,-6,8);K.kurve(x=>2**x,C.g,2);if(a){K.kurve(x=>a*2**(x+d)+c,C.x,3.5);K.hl(c,C.c,'y = '+fmt(c));K.pt(-d,a+c,C.d,`(${fmt(-d)} | ${fmt(a+c)})`);}
+  $('s3r').innerHTML=a===0?'':`${d?`${Math.abs(d)} nach ${d>0?'links':'rechts'}`:'keine Verschiebung in x-Richtung'} · ${c?`${Math.abs(c)} nach ${c>0?'oben':'unten'}`:'keine Verschiebung in y-Richtung'}<br>Asymptote y = ${fmt(c)} · W = ${a>0?`(${fmt(c)}; ∞)`:`(−∞; ${fmt(c)})`} · S<sub>y</sub>(0 | ${fmt(a*2**d+c,3)})<br>Der Punkt (0 | 1) von 2<sup>x</sup> landet bei (${fmt(-d)} | ${fmt(a+c)}).`;}
+['s3a','s3d','s3c'].forEach(i=>$(i).oninput=s3);
+
+/* ═══ 04 Potenzleiter ═══ */
+const S4={k:0};
+function s4ziele(){const b=+$('s4b').value,z=[];for(let k=1;b**k<=1e6&&k<=12;k++)z.push(b**k);z.push(b===2?1000:b===10?50:100);
+  $('s4z').innerHTML=z.map(v=>`<option value="${v}">${v.toLocaleString('de-DE')}</option>`).join('');$('s4z').value=String(b**Math.min(5,z.length-2));S4.k=0;}
+function s4(){const b=+$('s4b').value,z=+$('s4z').value,k=S4.k,svg=$('s4g');$('s4bv').textContent=b;svg.innerHTML='';
+  const n=Math.max(k,Math.ceil(Math.log(z)/Math.log(b)))+1,w=Math.min(70,760/n);
+  for(let i=1;i<=k;i++){const h=40+220*i/n,v=b**i,ok=v>=z;el('rect',{x:30+(i-1)*w,y:280-h,width:w-6,height:h,rx:6,fill:ok?'#166534':'#7C2D12',stroke:ok?C.x:C.b,'stroke-width':2},svg);
+    tx(svg,30+(i-1)*w+(w-6)/2,272-h,v.toLocaleString('de-DE'),{fill:C.w,'font-size':Math.min(14,w/4.5),'font-weight':'bold'});{const t=tx(svg,30+(i-1)*w+(w-6)/2,296,String(b),{fill:'#8BA3B8','font-size':13});const u=el('tspan',{dy:-6,'font-size':10},t);u.textContent=i;}}
+  const L=Math.log(z)/Math.log(b),ganz=Math.abs(L-Math.round(L))<1e-9;
+  $('s4t').innerHTML=k===0?`Ziel: ${z.toLocaleString('de-DE')}. Wie viele Stufen brauchst du?`:b**k>=z?(ganz?`<b style="color:#4ADE80">Genau getroffen mit ${k} Stufen!</b> ${b}<sup>${k}</sup> = ${z.toLocaleString('de-DE')} &nbsp;→&nbsp; log<sub>${b}</sub> ${z.toLocaleString('de-DE')} = ${k}`:
+    `<b style="color:#FACC15">Übers Ziel!</b> ${b}<sup>${k-1}</sup> &lt; ${z.toLocaleString('de-DE')} &lt; ${b}<sup>${k}</sup>, also liegt log<sub>${b}</sub> ${z.toLocaleString('de-DE')} zwischen ${k-1} und ${k}. Taschenrechner: log(${b},${z}) ≈ ${fmt(L)}`):`${k} ${k===1?'Stufe':'Stufen'}: ${b}<sup>${k}</sup> = ${(b**k).toLocaleString('de-DE')}`;}
+$('s4b').oninput=()=>{s4ziele();s4();};$('s4z').onchange=()=>{S4.k=0;s4();};$('s4go').onclick=()=>{if(($('s4b').value**S4.k)<+$('s4z').value){S4.k++;s4();}};$('s4r').onclick=()=>{S4.k=0;s4();};
+
+/* ═══ 05 Zerfall und Zinsuhr ═══ */
+const S5={atome:[],verlauf:[100],w:[]};
+function s5reset(){S5.atome=Array(100).fill(true);S5.verlauf=[100];S5.w=Array(100).fill(1);s5();}
+function s5wurf(){if(S5.verlauf.length>15)return;S5.w=S5.atome.map(a=>a?rnd(1,6):0);S5.atome=S5.atome.map((a,i)=>a&&S5.w[i]!==6);S5.verlauf.push(S5.atome.filter(Boolean).length);}
+function s5(){const sv=$('s5w');sv.innerHTML='';S5.atome.forEach((a,i)=>{const x=14+(i%20)*25,y=14+Math.floor(i/20)*48;
+    el('rect',{x,y,width:20,height:20,rx:4,fill:a?'#14532D':'rgba(255,255,255,.04)',stroke:a?C.x:'rgba(255,255,255,.15)'},sv);if(S5.w[i]&&S5.verlauf.length>1)tx(sv,x+10,y+15,S5.w[i],{fill:S5.w[i]===6?'#F87171':'#E6EDF3','font-size':12,'font-weight':'bold'});});
+  const K=KS($('s5g'),0,15.5,0,105,{sy:20,nx:'Runde',ny:'Atome'});K.kurve(n=>100*(5/6)**n,C.b,2.5,'7 5');S5.verlauf.forEach((v,n)=>K.pt(n,v,C.x));K.hl(50,'#8BA3B8','Hälfte');
+  const n=S5.verlauf.length-1;$('s5t').innerHTML=`Runde ${n}: noch <b style="color:#4ADE80">${S5.verlauf[n]}</b> Atome · Modell: 100 · (${frac(5,6)})<sup>${n}</sup> ≈ ${fmt(100*(5/6)**n,1)}<br><span style="color:#FB923C">- - -</span> Modell &nbsp; <span style="color:#4ADE80">●</span> deine Würfe`;}
+$('s5go').onclick=()=>{s5wurf();s5();};$('s5x10').onclick=()=>{for(let i=0;i<10;i++)s5wurf();s5();};$('s5r').onclick=s5reset;
+function s5z(){const p=+$('s5p').value,q=1+p/100,T=Math.log(2)/Math.log(q);$('s5pv').textContent=p+' %';
+  $('s5z').innerHTML=`q = ${fmt(q,2)} · T<sub>D</sub> = log<sub>${fmt(q,2)}</sub> 2 ≈ <b style="color:#FB923C">${fmt(T)}</b> Jahre<br>Nach ${Math.ceil(T)} Jahren ist das Geld mindestens doppelt so viel (Zinsen gibt es am Jahresende).`;}
+$('s5p').oninput=s5z;
+
+/* ═══ Üben ═══ */
+/* 01 Faktor erkennen */
+let U1;
+function u1neu(){const t=rnd(0,2);fb('u1fb','','');
+  if(t===0){const a=pick([2,3,5,4,10]),q=pick([2,3,1.5,.5]),ys=[0,1,2,3].map(k=>a*q**k);U1={t,q};
+    $('u1vis').innerHTML=`<table class="mp" style="font-size:18px"><tr><th>x</th><th>0</th><th>1</th><th>2</th><th>3</th></tr><tr><td>y</td>${ys.map(y=>`<td style="text-align:center;padding:4px 12px">${fmt(y,3)}</td>`).join('')}</tr></table>`;
+    $('u1task').innerHTML='Die Tabelle wächst exponentiell. Wie groß ist der Faktor q von Spalte zu Spalte?';$('u1in').innerHTML='<label>q = <input id="u1x" class="pin" autocomplete="off"></label>';}
+  else if(t===1){const p=pick([3,4,5,8,12,15,20,25,30]),ab=rnd(0,1)===1;U1={t,q:ab?1-p/100:1+p/100};
+    $('u1vis').innerHTML=`<div class="eqbox" style="font-size:22px">${ab?'Abnahme':'Zunahme'} um ${p} %</div>`;$('u1task').innerHTML='Bestimme den Wachstumsfaktor q.';$('u1in').innerHTML='<label>q = <input id="u1x" class="pin" autocomplete="off"></label>';}
+  else{const lin=rnd(0,1)===1,a=rnd(2,6),k=rnd(2,5),ys=[0,1,2,3].map(i=>lin?a+k*i:a*k**i);U1={t,lin};
+    $('u1vis').innerHTML=`<table class="mp" style="font-size:18px"><tr><th>x</th><th>0</th><th>1</th><th>2</th><th>3</th></tr><tr><td>y</td>${ys.map(y=>`<td style="text-align:center;padding:4px 12px">${y}</td>`).join('')}</tr></table>`;
+    $('u1task').innerHTML='Wächst die Tabelle linear oder exponentiell?';$('u1in').innerHTML='<div class="row"><button class="btn ch" data-c="lin">linear</button><button class="btn ch" data-c="exp">exponentiell</button></div>';
+    $('u1in').querySelectorAll('.ch').forEach(b=>b.onclick=()=>{$('u1in').querySelectorAll('.ch').forEach(x=>x.classList.toggle('on',x===b));U1.wahl=b.dataset.c;});}}
+$('u1chk').onclick=()=>{if(U1.t===2){if(!U1.wahl)return fb('u1fb','info','Wähle zuerst.');const ok=(U1.wahl==='lin')===U1.lin;return fb('u1fb',ok?'ok':'bad',ok?'Richtig! '+(U1.lin?'Gleiche Differenzen.':'Gleiche Quotienten.'):'Nicht ganz: '+(U1.lin?'Die Differenzen sind gleich – linear.':'Die Quotienten sind gleich – exponentiell.'));}
+  const v=zahl($('u1x').value);if(isNaN(v))return fb('u1fb','info','Trage eine Zahl ein.');const ok=Math.abs(v-U1.q)<1e-6;fb('u1fb',ok?'ok':'bad',ok?'Richtig!':`Richtig ist q = ${fmt(U1.q,3)}.`);};
+$('u1nxt').onclick=u1neu;
+/* 02 Gleichung ablesen */
+let U2;
+function u2neu(){const a=pick([1,2,3,4,.5]),b=pick([2,3,.5,1.5]);U2={a,b};$('u2a').value='';$('u2b').value='';fb('u2fb','','');
+  const ym=Math.max(a*b**2,a/b**1,a*b**-2)*1.15,K=KS($('u2g'),-3,3,-1,Math.max(6,Math.ceil(ym)),{sy:ym>12?2:1});K.kurve(x=>a*b**x,C.x,3.5);K.pt(0,a,C.a,'',0,0);K.pt(1,a*b,C.b,'',0,0);
+  $('u2task').innerHTML='Lies am Graphen ab: f(x) = a · b<sup>x</sup>. Die Punkte bei x = 0 und x = 1 sind markiert.';}
+$('u2chk').onclick=()=>{const va=zahl($('u2a').value),vb=zahl($('u2b').value);if(isNaN(va)||isNaN(vb))return fb('u2fb','info','Trage a und b ein.');
+  const oa=Math.abs(va-U2.a)<1e-6,ob=Math.abs(vb-U2.b)<1e-6;fb('u2fb',oa&&ob?'ok':'bad',oa&&ob?`Richtig! f(x) = ${fmt(U2.a)} · ${fmt(U2.b)}<sup>x</sup>`:`a = f(0) = ${fmt(U2.a)}, b = f(1) : f(0) = ${fmt(U2.a*U2.b)} : ${fmt(U2.a)} = ${fmt(U2.b)}`);};
+$('u2nxt').onclick=u2neu;
+/* 03 Zielgraph */
+let U3;
+function u3draw(){const a=+$('u3a').value,d=+$('u3d').value,c=+$('u3c').value;$('u3av').textContent=fmt(a);$('u3dv').textContent=fmt(d);$('u3cv').textContent=fmt(c);$('u3eq').innerHTML=a?gl3(a,d,c):'a = 0 geht nicht';
+  const K=KS($('u3g'),-5,4,-6,8);K.kurve(x=>U3.a*2**(x+U3.d)+U3.c,'#CBD5E1',3,'9 7');if(a)K.kurve(x=>a*2**(x+d)+c,C.x,3.5);}
+function u3neu(){U3={a:pick([1,1,-1,.5,2]),d:rnd(-3,3),c:rnd(-3,3)};$('u3a').value=1;$('u3d').value=0;$('u3c').value=0;fb('u3fb','','');
+  $('u3task').innerHTML='Stelle a, d und c so ein, dass deine Kurve genau auf dem gestrichelten Zielgraphen liegt.';u3draw();}
+['u3a','u3d','u3c'].forEach(i=>$(i).oninput=u3draw);
+$('u3chk').onclick=()=>{const ok=+$('u3a').value===U3.a&&+$('u3d').value===U3.d&&+$('u3c').value===U3.c;fb('u3fb',ok?'ok':'warn',ok?'Volltreffer! '+gl3(U3.a,U3.d,U3.c):'Noch nicht. Tipp: Zuerst die Asymptote (c), dann den Punkt, der 1 · a über der Asymptote liegt (d).');};
+$('u3nxt').onclick=u3neu;
+/* 04 Logarithmus */
+let U4;
+function u4neu(){const t=rnd(0,2);fb('u4fb','','');$('u4x').value='';
+  if(t<2){const b=pick([2,3,4,5,10]),k=t===0?rnd(1,b===10?6:b===2?10:5):-rnd(1,3);U4={x:k,tol:0};
+    $('u4task').innerHTML=t===0?`Berechne ohne Taschenrechner: log<sub>${b}</sub> ${(b**k).toLocaleString('de-DE')}`:`Berechne ohne Taschenrechner: log<sub>${b}</sub> ${frac(1,(b**-k).toLocaleString('de-DE'))}`;U4.b=b;U4.c=b**k;}
+  else{const b=pick([1.05,1.1,1.5,2,3]),c=pick([2,3,5,10]);U4={x:Math.log(c)/Math.log(b),tol:.006,b,c};$('u4task').innerHTML=`Löse mit dem Taschenrechner und runde auf zwei Stellen: ${fmt(b)}<sup>x</sup> = ${c}`;}
+  const svg=$('u4g'),K=KS(svg,-3,Math.max(4,Math.ceil(U4.x)+1),-1,Math.max(8,U4.c*1.2),{sy:U4.c>40?Math.ceil(U4.c/40)*5:1});K.kurve(x=>U4.b**x,C.x,3);K.hl(U4.c,C.b,'y = '+fmt(U4.c,4));}
+$('u4chk').onclick=()=>{const v=zahl($('u4x').value);if(isNaN(v))return fb('u4fb','info','Trage x ein.');const ok=Math.abs(v-U4.x)<=U4.tol+1e-9;
+  fb('u4fb',ok?'ok':'bad',(ok?'Richtig! ':'Richtig ist ')+`x = log<sub>${fmt(U4.b)}</sub> ${fmt(U4.c,4)} ${U4.tol?'≈':'='} ${fmt(U4.x)}`+(U4.tol?'':` , denn ${fmt(U4.b)}<sup>${fmt(U4.x)}</sup> = ${fmt(U4.c,4)}`));};
+$('u4nxt').onclick=u4neu;
+/* 05 Halbwertszeit */
+let U5;
+function u5neu(){const t=rnd(0,1);fb('u5fb','','');$('u5x').value='';
+  if(t===0){const T=pick([2,3,4,5,6]),m=pick([80,120,160,200]);U5={x:T,tol:0};$('u5lab').innerHTML='T<sub>H</sub>';$('u5ein').textContent='h';
+    $('u5task').innerHTML='Ein Stoff zerfällt. Lies die Halbwertszeit am Graphen ab.';const K=KS($('u5g'),0,4*T+1,0,m*1.1,{sx:T>3?T:1,sy:m/4,nx:'t in h',ny:'m in mg'});K.kurve(x=>m*.5**(x/T),C.x,3.5);K.hl(m/2,'#8BA3B8','Hälfte');}
+  else{const b=pick([1.08,1.12,1.2,1.25,1.5]);U5={x:Math.log(2)/Math.log(b),tol:.006};$('u5lab').innerHTML='T<sub>D</sub>';$('u5ein').textContent='h';
+    $('u5task').innerHTML=`Bakterien: N(t) = 500 · ${fmt(b)}<sup>t</sup> (t in Stunden). Berechne die Verdopplungszeit und runde auf zwei Stellen.`;const K=KS($('u5g'),0,10,0,500*b**10*1.05,{sy:Math.ceil(500*b**10/5/100)*100,nx:'t in h',ny:'N'});K.kurve(x=>500*b**x,C.x,3.5);K.hl(1000,'#8BA3B8','doppelt');}}
+$('u5chk').onclick=()=>{const v=zahl($('u5x').value);if(isNaN(v))return fb('u5fb','info','Trage einen Wert ein.');const ok=Math.abs(v-U5.x)<=U5.tol+1e-9;fb('u5fb',ok?'ok':'bad',(ok?'Richtig! ':'Richtig ist ')+fmt(U5.x)+' h');};
+$('u5nxt').onclick=u5neu;
+
+/* Start, Sprung aus der Lern-Lounge (#woche1 … #woche5) */
+s1();s2();s3();s4ziele();s4();s5reset();s5z();u1neu();u2neu();u3neu();u4neu();u5neu();
+function hash(){const m=location.hash.match(/woche(\d)/);if(m)station('s',m[1]),station('u',m[1]);}
+window.addEventListener('hashchange',hash);hash();
+</script>
+<script src="../../fortschritt.js" data-fertig-sel="#u1task,#u2task,#u3task,#u4task,#u5task" data-fertig-text="Stark, geschafft!"></script>
+</body>
+</html>
