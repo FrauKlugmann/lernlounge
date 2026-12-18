@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spickzettel · Anwendungen und Modellieren</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#000;font-family:Arial,"Liberation Sans",Helvetica,sans-serif;font-size:17px;line-height:1.4}
+.wrap{max-width:1000px;margin:0 auto;padding:14px 16px 20px}
+.kopf{background:#B3261E;color:#fff;text-align:center;font-weight:bold;border-radius:6px;padding:10px 12px 12px;margin-bottom:12px}
+.kopf small{display:block;font-size:.78em;letter-spacing:.18em;text-transform:uppercase;opacity:.95}
+.kopf div{font-size:1.75em;line-height:1.15}
+.spalten{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.k{border:2px solid #B3261E;border-radius:6px;margin-bottom:12px;break-inside:avoid}
+.k h2{margin:0;background:#FBE3E1;font-size:1em;padding:5px 10px;border-bottom:2px solid #B3261E}
+.k .in{padding:8px 10px}
+.k p{margin:.3em 0}
+.fig{text-align:center}.fig svg{max-width:100%;height:auto}
+.formel{background:#F2F2F2;border-radius:6px;padding:8px;text-align:center;font-weight:bold;font-size:1.12em;line-height:1.9;margin:.4em 0}
+.gross{font-size:1.6em;line-height:1.3}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.15;margin:0 .15em}
+.fr span:first-child{border-bottom:2px solid currentColor;padding:0 .2em}
+.merk{border:1.5px dashed #B3261E;border-radius:6px;padding:5px 8px;text-align:center;font-weight:bold;background:#fff8f7;margin-top:.4em}
+.cw{color:#1565C0}.cb{color:#C2410C}.cs{color:#2E7D32}.cc{color:#6A1B9A}
+.schema{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;font-size:.9em;margin:.3em 0}
+.pille{border:2px solid #000;border-radius:999px;padding:3px 10px;font-weight:bold;background:#fff;text-align:center}
+.tb{border-collapse:collapse;width:100%;font-size:.95em}
+.tb td,.tb th{border:1px solid #000;padding:3px 5px;text-align:center}.tb th{background:#F2F2F2}
+.tb .fr{font-size:.9em}
+.falle{border:2px dashed #B3261E;border-radius:6px;background:#fff8f7;padding:8px 10px}
+.falle b.t{color:#B3261E}
+.no{color:#B3261E;font-weight:bold}.ok{color:#2E7D32;font-weight:bold}
+.foot{text-align:right;font-style:italic;color:#666;font-size:.8em;margin-top:6px}
+@media (max-width:700px){.spalten{grid-template-columns:1fr}}
+@media print{body{font-size:13px}.wrap{padding:0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.pa{color:#C62828}.pe{color:#00838F}.pb{color:#E65100}.pd{color:#1565C0}.fig svg{width:var(--w)}svg .hl{paint-order:stroke;stroke:#fff;stroke-width:3px}.grund{font-size:1.35em}.px{color:#2E7D32}.pc{color:#00838F}.ex-b{color:#E65100}</style></head><body><div class="wrap">
+<div class="kopf"><small>Spickzettel · Exponentialfunktionen</small><div>Anwendungen und Modellieren</div></div>
+<div class="formel grund">K<sub>n</sub> = K<sub>0</sub> · q<sup>n</sup></div><div class="spalten"><div><div class="k"><h2>Zinseszins rückwärts</h2><div class="in"><table class="tb"><tr><th>gesucht</th><th>Formel</th></tr><tr><td>K<sub>0</sub></td><td>K<sub>0</sub> = K<sub>n</sub> : q<sup>n</sup></td></tr><tr><td>n</td><td>n = log<sub>q</sub> (K<sub>n</sub> : K<sub>0</sub>)</td></tr><tr><td>q</td><td>q = <sup>n</sup>√(K<sub>n</sub> : K<sub>0</sub>)</td></tr></table><p class="merk">n keine ganze Zahl → auf ganze Jahre aufrunden</p></div></div><div class="k"><h2>Verdopplung und Halbwertszeit</h2><div class="in"><table class="tb"><tr><td>Verdopplungszeit</td><td>T<sub>D</sub> = log<sub>b</sub> 2</td></tr><tr><td>Halbwertszeit</td><td>T<sub>H</sub> = log<sub>b</sub> 0,5</td></tr><tr><td>T<sub>H</sub> bekannt</td><td>Menge = Anfang · 0,5<sup>(t : T<sub>H</sub>)</sup></td></tr></table><p>Iod-131, T<sub>H</sub> = 8 Tage: 80 mg · 0,5<sup>(24 : 8)</sup> = 10 mg</p></div></div></div><div><div class="k"><h2>Modellieren mit dem ClassPad</h2><div class="in"><div class="schema"><span class="pille">① Statistik: list1 = x, list2 = y</span><span class="pille">② Streudiagramm</span><span class="pille">③ Regression abExponential → y = a · b<sup>x</sup></span><span class="pille">④ r prüfen</span></div><p class="merk">r nahe 1 oder −1 → Modell passt gut<br>(r &gt; 0: Wachstum, r &lt; 0: Abnahme)</p><p>Bewerten: Wie lange kann das Wachstum so weitergehen? Platz, Futter und Geld sind begrenzt.</p></div></div></div></div><div class="falle"><b class="t">Achtung, Falle:</b><p><span class="no">✗</span> n ≈ 10,34 → nach 10 Jahren. &nbsp; <span class="ok">✓</span> Zinsen gibt es am Jahresende → nach 11 Jahren.</p><p><span class="no">✗</span> Das Modell gilt auch in 50 Jahren. &nbsp; <span class="ok">✓</span> Vorhersagen weit in die Zukunft sind unsicher.</p></div><p class="foot">Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</p>
+</div><script src="../../fortschritt.js"></script>
+</body></html>

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spickzettel · Wachstum mit Prozenten</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#000;font-family:Arial,"Liberation Sans",Helvetica,sans-serif;font-size:17px;line-height:1.4}
+.wrap{max-width:1000px;margin:0 auto;padding:14px 16px 20px}
+.kopf{background:#B3261E;color:#fff;text-align:center;font-weight:bold;border-radius:6px;padding:10px 12px 12px;margin-bottom:12px}
+.kopf small{display:block;font-size:.78em;letter-spacing:.18em;text-transform:uppercase;opacity:.95}
+.kopf div{font-size:1.75em;line-height:1.15}
+.spalten{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.k{border:2px solid #B3261E;border-radius:6px;margin-bottom:12px;break-inside:avoid}
+.k h2{margin:0;background:#FBE3E1;font-size:1em;padding:5px 10px;border-bottom:2px solid #B3261E}
+.k .in{padding:8px 10px}
+.k p{margin:.3em 0}
+.fig{text-align:center}.fig svg{max-width:100%;height:auto}
+.formel{background:#F2F2F2;border-radius:6px;padding:8px;text-align:center;font-weight:bold;font-size:1.12em;line-height:1.9;margin:.4em 0}
+.gross{font-size:1.6em;line-height:1.3}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.15;margin:0 .15em}
+.fr span:first-child{border-bottom:2px solid currentColor;padding:0 .2em}
+.merk{border:1.5px dashed #B3261E;border-radius:6px;padding:5px 8px;text-align:center;font-weight:bold;background:#fff8f7;margin-top:.4em}
+.cw{color:#1565C0}.cb{color:#C2410C}.cs{color:#2E7D32}.cc{color:#6A1B9A}
+.schema{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;font-size:.9em;margin:.3em 0}
+.pille{border:2px solid #000;border-radius:999px;padding:3px 10px;font-weight:bold;background:#fff;text-align:center}
+.tb{border-collapse:collapse;width:100%;font-size:.95em}
+.tb td,.tb th{border:1px solid #000;padding:3px 5px;text-align:center}.tb th{background:#F2F2F2}
+.tb .fr{font-size:.9em}
+.falle{border:2px dashed #B3261E;border-radius:6px;background:#fff8f7;padding:8px 10px}
+.falle b.t{color:#B3261E}
+.no{color:#B3261E;font-weight:bold}.ok{color:#2E7D32;font-weight:bold}
+.foot{text-align:right;font-style:italic;color:#666;font-size:.8em;margin-top:6px}
+@media (max-width:700px){.spalten{grid-template-columns:1fr}}
+@media print{body{font-size:13px}.wrap{padding:0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.pa{color:#C62828}.pe{color:#00838F}.pb{color:#E65100}.pd{color:#1565C0}.fig svg{width:var(--w)}svg .hl{paint-order:stroke;stroke:#fff;stroke-width:3px}.grund{font-size:1.35em}.px{color:#2E7D32}.pc{color:#00838F}.ex-b{color:#E65100}</style></head><body><div class="wrap">
+<div class="kopf"><small>Spickzettel · Exponentialfunktionen</small><div>Wachstum mit Prozenten</div></div>
+<div class="spalten"><div><div class="k"><h2>Linear oder exponentiell?</h2><div class="in"><table class="tb"><tr><th>linear</th><th>exponentiell</th></tr><tr><td>3; 5; 7; 9</td><td>3; 6; 12; 24</td></tr><tr><td>immer <b>+ 2</b></td><td>immer <b>· 2</b></td></tr><tr><td>gleiche Differenzen</td><td>gleiche Quotienten</td></tr></table><p class="merk">Prüfen: Nachbarwert : Wert. Immer gleich? → exponentiell</p></div></div><div class="k"><h2>Wachstumsfaktor q</h2><div class="in"><div class="formel">Zunahme um p %: <b class="pb">q</b> = 1 + <span class="fr"><span class="nu">p</span><span class="de">100</span></span><br>Abnahme um p %: <b class="pb">q</b> = 1 − <span class="fr"><span class="nu">p</span><span class="de">100</span></span></div><table class="tb"><tr><th>Änderung</th><th>q</th></tr><tr><td>+ 7 %</td><td>1,07</td></tr><tr><td>− 30 %</td><td>0,7</td></tr><tr><td>verdoppeln</td><td>2</td></tr></table><p class="merk"><b class="pb">q</b> &gt; 1: Zunahme · 0 &lt; <b class="pb">q</b> &lt; 1: Abnahme</p></div></div></div><div><div class="k"><h2>Zinseszins</h2><div class="in"><div class="formel gross">K<sub>n</sub> = <b class="pa">K<sub>0</sub></b> · <b class="pb">q</b><sup><b class="px">n</b></sup></div><p><b class="pa">K<sub>0</sub></b> Anfangskapital · <b class="pb">q</b> Zinsfaktor · <b class="px">n</b> Jahre</p><div class="schema"><span class="pille">geg.: K<sub>0</sub> = 2000 €; q = 1,03; n = 5</span><span>→</span><span class="pille">K<sub>5</sub> = 2000 € · 1,03<sup>5</sup> ≈ 2318,55 €</span></div><p class="merk">Einfache Zinsen: Zinsen werden abgehoben, jedes Jahr gleich viel.<br>Zinseszins: Zinsen werden mitverzinst → exponentiell.</p></div></div><div class="k"><h2>Abnahme</h2><div class="in"><div class="formel">Wert nach <b class="px">n</b> Schritten = <b class="pa">Anfangswert</b> · <b class="pb">q</b><sup><b class="px">n</b></sup>, q &lt; 1</div><p>Handy 800 €, − 25 % pro Jahr: 800 € · 0,75<sup>3</sup> = 337,50 €</p></div></div></div></div><div class="falle"><b class="t">Achtung, Falle:</b><p><span class="no">✗</span> 25 % Verlust in 4 Jahren = 100 % weg. &nbsp; <span class="ok">✓</span> 0,75<sup>4</sup> ≈ 0,32 → 32 % sind noch da.</p><p><span class="no">✗</span> + 10 %, dann − 10 % = wie vorher. &nbsp; <span class="ok">✓</span> 1,1 · 0,9 = 0,99 → 1 % weniger.</p></div><p class="foot">Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</p>
+</div><script src="../../fortschritt.js"></script>
+</body></html>
