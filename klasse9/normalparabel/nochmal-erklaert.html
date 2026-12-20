@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nochmal erklärt – Die Normalparabel</title><meta name="claude:search" content="Nochmal erklärt, Klasse 9 Quadratische Funktionen Woche 1: Die Normalparabel">
+<style>
+  :root {
+    --tinte: #1d1d22; --grau: #5b5f6b; --papier: #f6f1e8;
+    --schiefer: #2c303a; --schiefer2: #4a4f5c;
+    --t1: #0E8A8A; --t2: #5A3E9E; --prop: #1565C0; --rot: #B3261E;
+    --ring: #FFC400; --karo: #d6e4f0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { font-family: Arial, Helvetica, sans-serif; color: var(--tinte); background: #1b2a2e; overflow: hidden; -webkit-font-smoothing: antialiased; }
+  .hinten { position: fixed; inset: 0; background: radial-gradient(circle at 30% 20%, #2f5458, #142024 70%); }
+
+  /* Bühne 1600 × 900, wird passend skaliert */
+  #buehne { position: absolute; left: 50%; top: 50%; width: 1600px; height: 900px; transform-origin: 0 0; overflow: hidden;
+    background: var(--papier); box-shadow: 0 0 60px rgba(0,0,0,.5); user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+  .folie { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity .55s ease, visibility 0s linear .55s; }
+  .folie.an { opacity: 1; visibility: visible; transition: opacity .55s ease, visibility 0s; z-index: 2; }
+
+  /* Karopapier */
+  .karo { background-color: #fff;
+    background-image: linear-gradient(var(--karo) 1.5px, transparent 1.5px), linear-gradient(90deg, var(--karo) 1.5px, transparent 1.5px);
+    background-size: 32px 32px; background-position: -1px -1px; }
+
+  /* ---------- Titelfolie ---------- */
+  .raum { position: absolute; inset: 0; overflow: hidden; transform: scale(1.06); transition: transform 9s ease-out; }
+  .folie.an .raum { transform: scale(1); }
+  .raum::after { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, rgba(14,138,138,.55), rgba(20,30,40,.55)); }
+  .raum svg.deko { position: absolute; width: 1400px; left: 120px; top: 90px; opacity: .55; transform: rotate(-6deg); }
+  .titelkarte { position: absolute; left: 50%; top: 50%; width: 1080px; transform: translate(-50%, -46%); opacity: 0; z-index: 2;
+    background: rgba(255,255,255,.95); border-radius: 34px; padding: 50px 64px 44px; box-shadow: 0 30px 80px rgba(0,0,0,.35);
+    border-top: 12px solid var(--t1); text-align: center; }
+  .folie.an .titelkarte { animation: hoch .9s .15s cubic-bezier(.2,.8,.2,1) forwards; }
+  @keyframes hoch { from { opacity: 0; transform: translate(-50%, -40%); } to { opacity: 1; transform: translate(-50%, -50%); } }
+  .dach { font-size: 18px; letter-spacing: .16em; text-transform: uppercase; color: #6b6f7a; font-weight: bold; }
+  .titelkarte h1 { font-size: 86px; line-height: 1.02; margin: 16px 0 14px; letter-spacing: -.02em; }
+  .titelkarte h1 span { color: var(--t1); display: block; font-size: 64px; margin-top: 6px; }
+  .titelkarte .unter { font-size: 28px; color: #444; line-height: 1.35; }
+  .fluss { display: flex; align-items: center; justify-content: center; margin: 38px 0 30px; }
+  .station { width: 220px; display: flex; flex-direction: column; align-items: center; gap: 12px; opacity: 0; }
+  .folie.an .station { animation: auf .6s cubic-bezier(.2,.9,.3,1.3) forwards; }
+  .folie.an .station:nth-child(1) { animation-delay: .7s; }
+  .folie.an .station:nth-child(3) { animation-delay: 1.3s; }
+  .folie.an .station:nth-child(5) { animation-delay: 1.9s; }
+  @keyframes auf { from { opacity: 0; transform: translateY(18px) scale(.85); } to { opacity: 1; transform: none; } }
+  .kachel { width: 116px; height: 116px; border-radius: 28px; display: grid; place-items: center; box-shadow: 0 10px 24px rgba(0,0,0,.18); }
+  .kachel svg { width: 70px; height: 70px; }
+  .station b { font-size: 23px; }
+  .station span { font-size: 17px; color: #666; margin-top: -6px; }
+  .strecke { width: 110px; height: 6px; border-radius: 3px; background: repeating-linear-gradient(90deg, #c9c3b8 0 12px, transparent 12px 22px); position: relative; margin-bottom: 70px; opacity: 0; }
+  .folie.an .strecke { animation: auf .4s forwards; }
+  .folie.an .strecke:nth-child(2) { animation-delay: 1.1s; }
+  .folie.an .strecke:nth-child(4) { animation-delay: 1.7s; }
+  .strecke::after { content: ""; position: absolute; top: -7px; left: 0; width: 20px; height: 20px; border-radius: 50%; background: var(--ring);
+    box-shadow: 0 0 0 5px rgba(255,196,0,.3); animation: fahrt 2.2s 2.4s infinite ease-in-out; opacity: 0; }
+  @keyframes fahrt { 0% { left: -6px; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { left: 96px; opacity: 0; } }
+  .tipp { font-size: 19px; color: #777; }
+
+  /* ---------- Kapitelfolien ---------- */
+  .kapitel { position: absolute; inset: 0; color: #fff; display: flex; flex-direction: column; justify-content: center; padding: 0 150px; overflow: hidden; }
+  .kapitel .zahl { position: absolute; right: 70px; top: 50%; transform: translateY(-50%); font-size: 640px; font-weight: bold; line-height: 1; opacity: .1; }
+  .folie.an .kapitel .zahl { animation: zahl 1.4s cubic-bezier(.2,.8,.2,1); }
+  @keyframes zahl { from { transform: translate(120px, -50%); opacity: 0; } }
+  .kapitel .teil { font-size: 26px; letter-spacing: .2em; text-transform: uppercase; font-weight: bold; opacity: .8; }
+  .kapitel h2 { font-size: 84px; line-height: 1.04; margin: 18px 0 30px; max-width: 780px; letter-spacing: -.015em; }
+  .kapitel .aufg { display: flex; align-items: center; gap: 18px; max-width: 780px; font-size: 34px; line-height: 1.35; background: rgba(255,255,255,.14);
+    border-left: 8px solid #fff; border-radius: 0 18px 18px 0; padding: 18px 24px; }
+  .kapitel > *:not(.zahl):not(.mini) { opacity: 0; }
+  .folie.an .kapitel > .teil { animation: rein .7s .1s forwards; }
+  .folie.an .kapitel > h2 { animation: rein .7s .25s forwards; }
+  .folie.an .kapitel > .aufg { animation: rein .7s .45s forwards; }
+  .folie.an .kapitel > .marke { animation: rein .7s .65s forwards; }
+  @keyframes rein { from { opacity: 0; transform: translateX(-40px); } to { opacity: 1; transform: none; } }
+  .kapitel .marke { position: absolute; left: 150px; bottom: 110px; display: flex; gap: 14px; }
+  .kapitel .marke i { width: 54px; height: 10px; border-radius: 5px; background: rgba(255,255,255,.35); }
+  .kapitel .marke i.voll { background: #fff; }
+  .mini { position: absolute; right: 80px; top: 50%; width: 460px; transform: translateY(-50%); background: #fff; color: var(--tinte); border-radius: 28px;
+    padding: 26px 28px 24px; box-shadow: 0 24px 60px rgba(0,0,0,.3); opacity: 0; }
+  .folie.an .mini { animation: miniauf .8s .8s cubic-bezier(.2,.9,.3,1.2) forwards; }
+  @keyframes miniauf { from { opacity: 0; transform: translateY(-40%) scale(.9) rotate(3deg); } to { opacity: 1; transform: translateY(-50%); } }
+  .mini svg { width: 100%; display: block; }
+  .mini p { font-size: 23px; line-height: 1.3; margin-top: 12px; text-align: center; font-weight: bold; }
+
+  /* ---------- Schrittfolien ---------- */
+  .kopf { position: absolute; left: 44px; right: 44px; top: 30px; height: 52px; display: flex; align-items: center; gap: 18px; }
+  .chip { display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 20px 0 14px; border-radius: 999px; color: #fff; font-weight: bold; font-size: 19px; }
+  .chip .pkt { width: 24px; height: 24px; border-radius: 50%; background: rgba(255,255,255,.3); display: grid; place-items: center; font-size: 14px; }
+  .kopf .zaehler { margin-left: auto; font-size: 19px; color: var(--grau); font-weight: bold; letter-spacing: .03em; }
+  .kopf .zaehler b { color: var(--tinte); font-size: 24px; }
+
+  .blatt { position: absolute; left: 44px; top: 104px; width: 1080px; height: 724px; border-radius: 18px; overflow: hidden;
+    box-shadow: 0 18px 50px rgba(40,30,10,.18), 0 2px 6px rgba(40,30,10,.08); }
+  .folie .blatt { opacity: 0; transform: translateY(16px) scale(.985); transition: opacity .6s .1s, transform .7s .1s cubic-bezier(.2,.8,.2,1); }
+  .folie.an .blatt { opacity: 1; transform: none; }
+  .blatt::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 10px; background: var(--c); }
+  .aufgabe { position: absolute; left: 44px; right: 40px; top: 30px; font-size: 34px; line-height: 1.3; background: #fff; padding: 12px 18px;
+    border: 3px solid var(--c); border-radius: 14px; display: flex; gap: 14px; align-items: baseline; }
+  .aufgabe .lab { font-weight: bold; color: var(--c); flex: none; }
+  .aufgabe .m { border-radius: 6px; transition: background .4s, box-shadow .4s, color .4s; }
+  .aufgabe .m.mg { background: #b8f0c4; box-shadow: 0 0 0 4px #b8f0c4; }
+  .aufgabe .m.ms { color: var(--rot); font-weight: bold; background: #ffc9d9; box-shadow: 0 0 0 4px #ffc9d9; }
+
+  svg.tab { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .tel { opacity: 0; transition: opacity .3s; }
+  .tel.sicht { opacity: 1; }
+  path.tel.zeichne { stroke-dasharray: 160; stroke-dashoffset: 160; animation: zieh .8s ease-out forwards; filter: drop-shadow(0 0 6px rgba(255,196,0,.95)); }
+  path.tel.glimm { filter: drop-shadow(0 0 6px rgba(255,196,0,.95)); }
+  @keyframes zieh { to { stroke-dashoffset: 0; } }
+  .zelle, .op { position: absolute; display: grid; place-items: center; opacity: 0; }
+  .zelle.sicht, .op.sicht { opacity: 1; }
+  .zelle { font-size: 48px; font-weight: bold; }
+  .zelle.kz { font-size: 25px; }
+  .zelle.x { background: #ffc9d9; }
+  .op { width: 110px; height: 52px; font-size: 34px; font-weight: bold; color: var(--pf); white-space: nowrap; }
+  .schreib { animation: schreib .55s steps(12, end) both; }
+  @keyframes schreib { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+  .gefunden { animation: gefunden .9s cubic-bezier(.2,.9,.3,1.4) both; }
+  @keyframes gefunden { 0% { transform: scale(.3); opacity: 0; } 60% { transform: scale(1.25); opacity: 1; } 100% { transform: none; } }
+
+  .notiz { position: absolute; left: 44px; right: 40px; top: 486px; bottom: 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
+  .notiz.mitte { top: 150px; }
+  .notiz > * { animation: notizrein .55s .15s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes notizrein { from { opacity: 0; transform: translateY(14px); } }
+  .rechnung { font-size: 44px; font-weight: bold; background: #fff; border: 3px solid var(--tinte); border-radius: 14px; padding: 8px 30px; white-space: nowrap;
+    box-shadow: 0 8px 0 rgba(0,0,0,.08); }
+  .rechnung b { color: var(--pf); }
+  .kasten { font-size: 36px; background: #fff; border: 3px solid var(--pf); border-radius: 16px; padding: 14px 28px; text-align: center; line-height: 1.3; }
+  .kasten b { color: var(--pf); }
+  .kasten .luecke { display: inline-block; min-width: 150px; border-bottom: 4px solid var(--pf); }
+  .notiz.mitte .kasten { font-size: 44px; }
+  .pille { display: inline-block; background: var(--pf); color: #fff; font-weight: bold; font-size: 32px; padding: 10px 30px; border-radius: 999px;
+    box-shadow: 0 6px 16px rgba(0,0,0,.2); }
+  .antwort { font-size: 40px; background: #fff; border: 3px solid var(--c); border-radius: 16px; padding: 16px 32px; box-shadow: 0 10px 24px rgba(0,0,0,.1); }
+  .antwort b { color: var(--c); }
+  .chips { display: flex; gap: 40px; font-size: 32px; }
+  .chips span { display: flex; align-items: center; gap: 14px; }
+  .chips i { font-style: normal; font-weight: bold; font-size: 24px; padding: 6px 16px; border-radius: 10px; }
+  .chips .g { background: #b8f0c4; }
+  .chips .s { color: var(--rot); background: #ffc9d9; }
+  .groessen { display: flex; align-items: center; gap: 28px; }
+  .gr { background: #fff; border: 3px solid var(--tinte); border-radius: 18px; padding: 14px 30px 16px; text-align: center; box-shadow: 0 8px 0 rgba(0,0,0,.08); }
+  .gr small { display: block; font-size: 22px; color: var(--grau); font-weight: bold; margin-bottom: 4px; }
+  .gr b { font-size: 42px; }
+  .gpf { font-size: 64px; font-weight: bold; color: var(--pf); }
+  .tipp2 { font-size: 28px; color: var(--grau); }
+
+  .ring { position: absolute; border-radius: 14px; border: 5px solid var(--ring); opacity: 0; transform: scale(1.5); pointer-events: none;
+    box-shadow: 0 0 0 4px rgba(255,255,255,.85), 0 0 26px 6px rgba(255,196,0,.75); }
+  .ring.an { animation: ringan .45s cubic-bezier(.2,.9,.3,1.4) forwards, puls 1.6s .45s infinite ease-in-out; }
+  @keyframes ringan { to { opacity: 1; transform: scale(1); } }
+  @keyframes puls { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 1; transform: scale(1.06); box-shadow: 0 0 0 4px rgba(255,255,255,.85), 0 0 40px 14px rgba(255,196,0,.95); } }
+  .blick { position: absolute; border-radius: 14px; border: 4px dashed var(--ring); opacity: 0; transform: scale(1.04); transition: opacity .5s, transform .5s;
+    box-shadow: 0 0 22px rgba(255,196,0,.45); pointer-events: none; }
+  .blick.an { opacity: 1; transform: none; }
+  .stift { position: absolute; left: 0; top: 0; width: 70px; height: 70px; opacity: 0; pointer-events: none; z-index: 5; filter: drop-shadow(0 6px 6px rgba(0,0,0,.35)); }
+
+  .text { position: absolute; left: 1164px; top: 104px; width: 392px; height: 660px; display: flex; flex-direction: column; }
+  .titelzeile { display: flex; align-items: center; gap: 18px; }
+  .nr { flex: none; width: 92px; height: 92px; border-radius: 26px; color: #fff; display: grid; place-items: center; font-size: 46px; font-weight: bold;
+    box-shadow: 0 10px 24px rgba(0,0,0,.18); transform: scale(.6) rotate(-8deg); opacity: 0; transition: transform .6s .15s cubic-bezier(.2,.9,.3,1.4), opacity .4s .15s; }
+  .folie.an .nr { transform: none; opacity: 1; }
+  .titelzeile h3 { font-size: 27px; line-height: 1.15; }
+  .schritte { margin-top: 30px; display: flex; flex-direction: column; gap: 20px; }
+  .satz { font-size: 21px; line-height: 1.32; color: #8a8a8a; display: flex; gap: 14px; transition: all .45s; }
+  .satz .hk { flex: none; width: 28px; height: 28px; border-radius: 50%; border: 3px solid #cfc8bb; margin-top: 3px; display: grid; place-items: center; transition: all .35s; }
+  .satz .hk svg { width: 16px; height: 16px; opacity: 0; }
+  .satz.fertig .hk { background: #2E9E4F; border-color: #2E9E4F; }
+  .satz.fertig .hk svg { opacity: 1; }
+  .satz.jetzt { font-size: var(--g); line-height: 1.24; color: var(--tinte); font-weight: bold; animation: satzrein .55s cubic-bezier(.2,.8,.2,1); }
+  .satz.jetzt .hk { width: 34px; height: 34px; margin-top: 5px; border-color: var(--ring); background: #fff8dc; animation: hkpuls 1.4s infinite; }
+  @keyframes hkpuls { 50% { box-shadow: 0 0 0 7px rgba(255,196,0,.28); } }
+  @keyframes satzrein { from { opacity: 0; transform: translateX(26px); } }
+  .satz.spaeter { display: none; }
+  .satz .laut { display: none; }
+  .satz.jetzt .laut { display: grid; }
+  .legende { margin-top: auto; display: flex; flex-direction: column; gap: 10px; font-size: 17px; color: var(--grau); }
+  .legende div { display: flex; align-items: center; gap: 12px; }
+  .legende .lr { width: 30px; height: 22px; border-radius: 6px; border: 4px solid var(--ring); box-shadow: 0 0 10px rgba(255,196,0,.7); }
+  .legende .lb { width: 30px; height: 22px; border-radius: 6px; border: 3px dashed var(--ring); }
+  .legende .weiter { font-size: 16px; color: #9a958c; }
+
+  /* Vorlese-Knopf */
+  .laut { flex: none; width: 54px; height: 54px; border-radius: 50%; border: 3px solid var(--t1); background: #fff; color: var(--t1); cursor: pointer;
+    display: grid; place-items: center; box-shadow: 0 4px 0 #0a6666; align-self: flex-start; }
+  .laut svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+  .laut.an { background: var(--t1); color: #fff; }
+  .laut.an .w { animation: wel 1s infinite; }
+  @keyframes wel { 50% { opacity: .15; } }
+  .kapitel .laut { border-color: #fff; color: var(--c); box-shadow: 0 4px 0 rgba(0,0,0,.25); align-self: center; }
+
+  /* ---------- Schlussfolie ---------- */
+  .schlussgrund { position: absolute; inset: 0; background: radial-gradient(circle at 80% 20%, rgba(255,255,255,.16), transparent 55%), linear-gradient(150deg, var(--s), #1b2a33); }
+  .schluss { position: absolute; left: 50%; top: 50%; width: 1360px; transform: translate(-50%, -46%); opacity: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .folie.an .schluss { animation: hoch .9s .15s cubic-bezier(.2,.8,.2,1) forwards; }
+  .karte { background: rgba(255,255,255,.97); border-radius: 28px; padding: 34px 36px 40px; box-shadow: 0 24px 60px rgba(0,0,0,.35); }
+  .karte.gross { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 22px; border-top: 12px solid; padding: 26px 40px; }
+  .karte.gross h2 { font-size: 40px; color: var(--prop); letter-spacing: -.01em; }
+  .karte h3 { font-size: 30px; margin-bottom: 14px; display: flex; align-items: center; gap: 12px; }
+  .karte h3 i { width: 14px; height: 32px; border-radius: 4px; background: var(--c); }
+  .karte h3 .laut { margin-left: auto; width: 48px; height: 48px; }
+  .kinnen { display: grid; grid-template-columns: 250px 1fr; gap: 24px; align-items: center; }
+  .liste { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+  .liste li { font-size: 23px; line-height: 1.3; display: flex; gap: 12px; align-items: center; }
+  .liste li b.n { flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--ring); color: var(--tinte); display: grid; place-items: center; font-size: 19px; }
+  .startwahl { display: flex; justify-content: center; gap: 22px; }
+  .start { display: flex; align-items: center; gap: 12px; font: bold 28px Arial; color: #fff; background: var(--c); border: none; border-radius: 999px;
+    padding: 16px 34px 16px 40px; cursor: pointer; box-shadow: 0 6px 0 rgba(0,0,0,.25); }
+  .start svg, .sprung svg { width: 28px; height: 28px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .start:active, .sprung:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,.25); }
+  .sprungzeile { grid-column: 1 / -1; display: flex; justify-content: center; }
+  .sprung { display: flex; align-items: center; gap: 16px; font: bold 34px Arial; color: #fff; border: 4px solid #fff; border-radius: 999px; cursor: pointer;
+    padding: 14px 34px 14px 44px; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 80%, #fff), var(--c)); box-shadow: 0 8px 0 rgba(0,0,0,.3), 0 0 0 0 rgba(255,255,255,.6);
+    animation: lockt 2.2s 1.2s infinite; }
+  .sprung small { font-size: 20px; font-weight: bold; opacity: .9; display: block; text-align: left; margin-right: 6px; }
+  .sprung.klein { font-size: 26px; padding: 10px 28px 10px 34px; animation: none; }
+  @keyframes lockt { 0%, 60%, 100% { box-shadow: 0 8px 0 rgba(0,0,0,.3), 0 0 0 0 rgba(255,255,255,.55); } 30% { box-shadow: 0 8px 0 rgba(0,0,0,.3), 0 0 0 16px rgba(255,255,255,0); } }
+  .nochmal-bsp { margin-top: 22px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; font: bold 23px Arial; color: #fff;
+    background: var(--c); border: none; border-radius: 999px; padding: 14px 24px; cursor: pointer; box-shadow: 0 5px 0 rgba(0,0,0,.25); }
+  .nochmal-bsp svg { width: 24px; height: 24px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .nochmal-bsp:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,.25); }
+  .nochmal { grid-column: 1 / -1; justify-self: center; font: bold 22px Arial; color: #fff; border: 3px solid #fff; border-radius: 999px; padding: 12px 34px; cursor: pointer;
+    background: rgba(255,255,255,.12); }
+
+  /* ---------- Leisten ---------- */
+  .fuss { position: absolute; right: 44px; bottom: 14px; font-size: 15px; color: #6b6f7a; text-align: right; z-index: 20; font-style: italic; }
+  .fuss.hell { color: #fff; text-shadow: 0 0 4px #000, 0 1px 3px #000; }
+  #fortschritt { position: absolute; left: 0; right: 0; top: 0; height: 8px; display: flex; gap: 3px; z-index: 30; padding: 0 3px; }
+  #fortschritt i { flex: 1; background: rgba(0,0,0,.12); border-radius: 0 0 4px 4px; transition: background .4s; cursor: pointer; }
+  #steuer { position: absolute; left: 1164px; bottom: 44px; display: flex; gap: 14px; z-index: 30; align-items: center; }
+  #steuer button { width: 64px; height: 64px; border-radius: 50%; border: none; cursor: pointer; color: #fff;
+    background: linear-gradient(180deg, var(--schiefer2), var(--schiefer)); box-shadow: 0 4px 0 #15171c; display: grid; place-items: center; }
+  #steuer button.vor { width: auto; padding: 0 30px 0 34px; border-radius: 999px; font: bold 24px Arial; gap: 10px; display: flex;
+    background: linear-gradient(180deg, #ffd54a, #f5b800); color: var(--tinte); box-shadow: 0 4px 0 #b58800; }
+  #steuer button svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  #steuer button:active { transform: translateY(3px); box-shadow: 0 1px 0 #15171c; }
+  #steuer.hell button:not(.vor) { background: rgba(255,255,255,.2); box-shadow: 0 4px 0 rgba(0,0,0,.25); }
+  #steuer.unten { left: 50%; transform: translateX(-50%); bottom: 50px; }
+  #buehne.schlussan #steuer { display: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  }
+  
+  /* ---------- Zusätze Bogenmaß ---------- */
+  .gd { color: #1565C0; } .bm { color: #C2410C; } .rd { color: #1d1d22; }
+  .br { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.08; margin: 0 5px; }
+  .br > span:first-child { padding: 0 8px 3px; }
+  .br > span:last-child { border-top: .09em solid currentColor; padding: 3px 8px 0; align-self: stretch; text-align: center; }
+  .br .br { font-size: .72em; margin: 0 2px; }
+  .ek { display: inline-block; border: 3px dashed #1d1d22; border-radius: 50%; padding: 2px 14px; line-height: 1.15; }
+  .aufgabe { align-items: center; }
+  .aufgabe .br { font-size: .74em; }
+  .kapitel .aufg .br { font-size: .78em; }
+  .titelkarte h1 { font-size: 92px; }
+  .kachel svg { width: 84px; height: 84px; }
+  .mini svg { max-height: 300px; }
+
+  svg.tab .tel { transition: opacity .35s; }
+  .zelle { transition: opacity .3s; }
+  .zelle.kz { font-size: 24px; }
+  .zelle .br { font-size: .68em; }
+  .zelle.gx span { background: #ffc9d9; color: var(--rot); padding: 0 26px; border-radius: 10px; }
+  .op.gleich { height: 80px; font-size: 66px; color: var(--tinte); text-shadow: 0 0 5px #fff, 0 0 5px #fff, 0 0 9px #fff, 0 0 12px #fff; }
+  .bruch { position: absolute; width: 180px; display: flex; flex-direction: column; align-items: stretch; opacity: 0; transition: opacity .3s; }
+  .bruch.sicht { opacity: 1; }
+  .bruch .bz { height: 84px; display: grid; place-items: center; font-size: 48px; font-weight: bold; }
+  .bruch .bz .br { font-size: .68em; }
+  .bruch i { height: 6px; background: #000; border-radius: 3px; margin: 2px 6px; }
+  .xf { background: #ffc9d9; color: var(--rot); padding: 0 26px; border-radius: 10px; }
+  .kreis { position: absolute; border: 4px dashed #1d1d22; border-radius: 50%; opacity: 0; transition: opacity .3s; pointer-events: none; }
+  .kreis.sicht { opacity: 1; }
+  path.tel.zeichne { stroke-dasharray: var(--l, 160); stroke-dashoffset: var(--l, 160); }
+
+  .rechnung .br { font-size: .9em; }
+  .rechnung b { color: inherit; }
+  .antwort { font-size: 40px; white-space: nowrap; }
+  .antwort .br { font-size: .8em; }
+  .tipp2 { font-weight: bold; }
+  .merke { font-size: 32px; font-weight: bold; color: var(--pf); background: #fff; border: 3px dashed var(--pf); border-radius: 14px; padding: 14px 26px; text-align: center; line-height: 1.3; }
+  .reihe { display: flex; gap: 30px; align-items: center; }
+  .lcd { background: #c9d7bb; border: 6px solid #2c303a; border-radius: 14px; padding: 6px 18px 8px; min-width: 300px; text-align: right;
+    font-family: Arial, sans-serif; box-shadow: inset 0 3px 8px rgba(0,0,0,.18); }
+  .lcd small { display: block; text-align: left; font-size: 23px; font-weight: bold; white-space: nowrap; }
+  .lcd b { font-size: 46px; }
+  .reihe .rechnung { font-size: 38px; padding: 8px 20px; }
+
+  /* Blatt A: Kreis links, Notiz rechts daneben */
+  .bA .notiz { left: 440px; right: 36px; top: 150px; bottom: 250px; }
+  /* Blatt B: Kreis links, Tabelle rechts, Notiz unter dem Kreis */
+  .bB .notiz { left: 40px; right: auto; width: 420px; top: 560px; bottom: 30px; }
+  .bB .pille { font-size: 28px; }
+  .thead, .trow { position: absolute; display: flex; align-items: center; font-weight: bold; }
+  .thead > span, .trow > span { text-align: center; display: block; }
+  .thead { font-size: 25px; }
+  .trow { font-size: 40px; opacity: 0; transition: opacity .3s; }
+  .trow.sicht { opacity: 1; }
+  .trow .br { font-size: .66em; }
+  .trow .rd { font-size: 32px; color: #444; }
+  /* Blatt C: Rechenzeilen */
+  .bC1 .notiz { top: 500px; }
+  .bC2 .notiz { top: 566px; }
+  .zeile, .zeilebox { position: absolute; height: 110px; display: flex; align-items: center; justify-content: center; font-size: 46px; font-weight: bold; white-space: nowrap; gap: .26em; }
+  .zt { gap: .26em; }
+  .zeile { opacity: 0; transition: opacity .3s; }
+  .zeile.sicht { opacity: 1; }
+  .zeile.klein { font-size: 32px; color: #5b5f6b; }
+  .zeile .br, .zeilebox .br { font-size: .82em; }
+  .zt { opacity: 0; transition: opacity .3s; display: inline-flex; align-items: center; height: 100%; }
+  .zt.sicht { opacity: 1; }
+  .kernbox { background: #fff; border: 3px dashed var(--pf); border-radius: 14px; padding: 6px 28px; font-size: 40px; }
+  .minih span { display: inline-flex; align-items: center; gap: .26em; }
+  .minih .br span { display: block; }
+  .minih { font-size: 34px; font-weight: bold; display: flex; flex-direction: column; gap: 18px; align-items: center; padding: 14px 0 6px; white-space: nowrap; }
+  .minih .br { font-size: .85em; }
+  .formeln { display: flex; flex-direction: column; gap: 14px; align-items: flex-start; margin-bottom: 18px; }
+  .karte .rechnung b, .karte .rechnung { font-weight: bold; }
+
+  /* Schlussfolien */
+  .karte.gross h2 { text-align: center; }
+  .karte .rechnung { font-size: 31px; padding: 8px 20px; display: inline-block; }
+  .karte .klein { font-size: 24px; line-height: 1.35; }
+  .liste.eng { gap: 8px; }
+  .liste.eng li { font-size: 22px; }
+  table.quer { width: 100%; border-collapse: collapse; margin: 6px 0 4px; }
+  table.quer th, table.quer td { border: 3px solid #000; text-align: center; font-weight: bold; padding: 8px 6px; height: 76px; }
+  table.quer th { background: #F2F2F2; font-size: 24px; width: 170px; }
+  table.quer td { font-size: 36px; }
+  table.quer td .br { font-size: .7em; }
+  table.quer td.rd { font-size: 28px; color: #444; }
+
+  .zeile[data-id="kern"], .zeile[data-id="kopf"] { height: 70px; }
+.mk1,.mk2{border-radius:8px;padding:0 4px;transition:background .4s}.blatt[data-neu~="a01"] .bA .mk1,.blatt[data-neu~="a01"] .mk1,.blatt[data-neu~="b01"] .mk1{background:#BBDEFB}.blatt[data-neu~="a01"] .mk2,.blatt[data-neu~="b01"] .mk2{background:#FFE0B2}
+.lgs{display:inline-flex;flex-direction:column;vertical-align:middle;border-bottom:3px solid currentColor;padding:2px 10px 4px 2px;line-height:1.3;white-space:nowrap}.lgs b{display:inline-block;width:1.8em}
+</style>
+<style>
+/* Lern-Lounge: Zurück-Knopf */
+.ll-oben{max-width:1080px;margin:0 auto;padding:10px 16px 0;box-sizing:border-box}
+.ll-leiste{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 4px}
+.ll-zurueck{font:700 16px/1.2 Arial,Helvetica,sans-serif;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:8px 16px;border-radius:999px;cursor:pointer;text-decoration:none;box-sizing:border-box;background:#fff;color:#1b1f20;border:2px solid #5a4a8a}
+.ll-zurueck:hover{background:#f1edfb}.ll-zurueck:focus-visible{outline:3px solid #1b1f20;outline-offset:2px}
+.ll-oben.ll-fix{position:fixed;left:12px;bottom:12px;z-index:2147483000;padding:0;margin:0;max-width:none;width:auto}.ll-fix .ll-leiste{margin:0}.ll-fix .ll-zurueck{box-shadow:0 3px 12px rgba(0,0,0,.3)}
+@media print{.ll-oben{display:none!important}}
+</style>
+<style>
+.ostr{display:inline-flex;gap:8px}.ostr .oz{display:inline-flex;align-items:center;justify-content:center;width:var(--oz);height:var(--oz);border:3px solid #1565C0;border-radius:10px;color:#1565C0;background:#fff;font-weight:bold;font-size:calc(var(--oz)*.55)}
+.ostr .oz.e{background:#C2410C;border-color:#C2410C;color:#fff}.ostr .oz.g{background:#9e9e9e;border-color:#555;color:#fff}
+.bed{display:inline-block;background:#fff;border:3px solid var(--pf);border-radius:16px;padding:10px 20px;font-size:32px;line-height:1.25;text-align:center;white-space:normal}
+.minih .ostr{gap:5px}
+.bA .notiz,.bB .notiz,.bC .notiz{top:480px!important;left:44px!important;right:40px!important;bottom:26px!important;width:auto!important}
+.kinnen .minih{font-size:22px;white-space:normal;gap:10px}
+.bA .zeile,.bB .zeile,.bC .zeile{justify-content:flex-start}.klein2{font-size:.6em;color:#5b5f6b;margin-left:.6em}.minih svg{max-width:100%}
+</style><style id="wurzel-style">.wz{display:inline-block;white-space:nowrap;line-height:1.2}.wz .rz{font-size:1.12em;margin-right:-.03em}.wz .ra{display:inline-block;border-top:.07em solid currentColor;padding:.06em .15em 0 .08em;line-height:1.15}.wz .ix{font-size:.6em;margin-right:-.32em;vertical-align:1.05em;line-height:0;font-weight:bold}.wz .br{font-size:.8em}.zeile.l{justify-content:flex-start;padding-left:20px}.satz span{overflow-wrap:anywhere;hyphens:auto}.ov{text-decoration:overline}</style></head>
+<body><div class="ll-oben ll-fix"><div class="ll-leiste"><a class="ll-zurueck" id="ll-zurueck" href="../">← Lern-Lounge</a></div></div>
+
+<div class="hinten"></div>
+<div id="buehne">
+  <div id="fortschritt"></div>
+  <div id="folien"></div>
+  <div class="fuss" id="fuss">Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</div>
+  <div id="steuer">
+    <button id="zurueckBtn" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button id="weiterBtn" class="vor" aria-label="Weiter">Weiter <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+</div>
+<script>
+{
+/* ---------- Farben: Ergebnisse blau, Wahrscheinlichkeiten grün ---------- */
+const LILA = '#6A1B9A', GRUEN = '#2E7D32', BLAU = '#1565C0', ROT = '#B3261E';
+const gr = t => `<span style="color:${GRUEN}">${t}</span>`;
+const br = (a, b) => `<span class="br"><span>${a}</span><span>${b}</span></span>`;
+const TEIL = {"A": {"nr": 1, "name": "Wertetabelle", "pf": "#1565C0", "merke": "Merke: x-Wert quadrieren, Punkte mit der Schablone verbinden."}, "B": {"nr": 2, "name": "Eigenschaften", "pf": "#2E7D32", "merke": "Merke: S(0 | 0) ist der tiefste Punkt, die Parabel ist symmetrisch."}, "C": {"nr": 3, "name": "Punktprobe", "pf": "#C2410C", "merke": "Merke: Einsetzen und vergleichen: w.A. heißt, der Punkt liegt drauf."}};
+const BSP = {};
+const S = (g, titel, schritte) => ({ art: 'schritt', g, titel, schritte });
+const FOLIEN = [{"art": "titel"}, {"art": "kapitel", "teil": "A", "ziel": "A"}, {"art": "schritt", "g": "A", "titel": "f(x) = x²", "schritte": [{"t": "Wir legen eine Wertetabelle zu f von x gleich x Quadrat an.", "add": ["a0"]}, {"t": "Minus zwei in Klammern zum Quadrat ist plus vier.", "add": ["a1"]}, {"t": "Minus eins zum Quadrat ist eins.", "add": ["a2"]}, {"t": "Null zum Quadrat ist null. Bei eins und zwei kommt wieder eins und vier heraus.", "add": ["a3", "a4"]}, {"t": "Wir verbinden die Punkte mit der Schablone!", "add": ["a5"]}]}, {"art": "schluss", "teil": "A"}, {"art": "kapitel", "teil": "B", "ziel": "B"}, {"art": "schritt", "g": "B", "titel": "Eigenschaften ablesen", "schritte": [{"t": "Schau dir die Normalparabel an.", "add": ["b4"]}, {"t": "Der tiefste Punkt ist der Scheitelpunkt. Er liegt bei null null.", "add": ["b0"]}, {"t": "Die y-Achse teilt die Parabel in zwei gleiche Hälften.", "add": ["b1"]}, {"t": "Links vom Scheitelpunkt fällt sie, rechts steigt sie.", "add": ["b2"]}, {"t": "Ein Quadrat ist nie negativ. Der kleinste Wert ist null!", "add": ["b3"]}]}, {"art": "schluss", "teil": "B"}, {"art": "kapitel", "teil": "C", "ziel": "C"}, {"art": "schritt", "g": "C", "titel": "P(−1,5 | 2,25)", "schritte": [{"t": "Wir prüfen den Punkt P.", "add": ["c0"]}, {"t": "Wir schreiben die Gleichung y gleich x Quadrat hin.", "add": ["c1"]}, {"t": "Wir setzen x und y von P ein.", "add": ["c2"]}, {"t": "Minus eins Komma fünf zum Quadrat ist zwei Komma zwei fünf. Das ist eine wahre Aussage.", "add": ["c3"]}, {"t": "Also liegt P auf der Normalparabel!", "add": ["c4"]}]}, {"art": "schluss", "teil": "C"}];
+const TK = ["A", "B", "C"];
+const ICON = ["📋", "🔍", "✅"];
+const AEL = ["für AE I bis AE III", "für AE I bis AE III", "für AE II und AE III"];
+const LISTE = {"A": ["x-Werte wählen", "Jeden x-Wert quadrieren", "Negative Zahlen in Klammern", "Punkte eintragen und verbinden"], "B": ["Scheitelpunkt S(0 | 0)", "symmetrisch zur y-Achse", "links fällt sie, rechts steigt sie", "kleinster Funktionswert 0"], "C": ["Gleichung y = x² hinschreiben", "x und y einsetzen", "Beide Seiten ausrechnen", "w.A. oder f.A. entscheiden"]};
+const NAECHST = {"A": "B", "B": "C", "C": null};
+const MINI = {};
+MINI.A = () => `<div class="minih"><span>für AE I bis AE III</span></div>`;
+MINI.B = () => `<div class="minih"><span>für AE I bis AE III</span></div>`;
+MINI.C = () => `<div class="minih"><span>für AE II und AE III</span></div>`;
+const BLATT = {};
+BLATT.A = () => "<div class=\"zeile l\" data-id=\"a0\" style=\"left:30px;top:20px;width:590px;height:88px;font-size:42px;\"><span style=\"display:inline-block;white-space:nowrap\">f(x) = x²</span></div><div class=\"zeile l\" data-id=\"a1\" style=\"left:30px;top:116px;width:590px;height:88px;font-size:42px;\"><span style=\"display:inline-block;white-space:nowrap\">f(−2) = (−2)² = <span style=\"color:#1565C0\">4</span></span></div><div class=\"zeile l\" data-id=\"a2\" style=\"left:30px;top:212px;width:590px;height:88px;font-size:42px;\"><span style=\"display:inline-block;white-space:nowrap\">f(−1) = (−1)² = <span style=\"color:#1565C0\">1</span></span></div><div class=\"zeile l\" data-id=\"a3\" style=\"left:30px;top:308px;width:590px;height:88px;font-size:42px;\"><span style=\"display:inline-block;white-space:nowrap\">f(0) = 0² = <span style=\"color:#1565C0\">0</span></span></div><div class=\"zeile l\" data-id=\"a4\" style=\"left:30px;top:404px;width:590px;height:88px;font-size:42px;\"><span style=\"display:inline-block;white-space:nowrap\">f(1) = <span style=\"color:#1565C0\">1</span> &nbsp; f(2) = <span style=\"color:#1565C0\">4</span></span></div><div class=\"zeile l\" data-id=\"a5\" style=\"left:630px;top:20px;width:410px;height:420px;font-size:20px;\"><div style=\"width:390px;background:#fff;border-radius:10px;padding:6px\"><svg viewBox=\"0 0 270 262\" style=\"width:378px;max-width:100%;height:auto\" font-family=\"Arial,Liberation Sans,sans-serif\"><style>text{paint-order:stroke;stroke:#fff;stroke-width:3.5px;stroke-linejoin:round}</style><defs><clipPath id=\"c1\"><rect x=\"28.0\" y=\"20.0\" width=\"220.0\" height=\"220.0\"/></clipPath><marker id=\"m1\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto\"><path d=\"M0,0 L10,5 L0,10 z\" fill=\"#000\"/></marker></defs><path d=\"M28.0,20.0V240.0M50.0,20.0V240.0M72.0,20.0V240.0M94.0,20.0V240.0M116.0,20.0V240.0M138.0,20.0V240.0M160.0,20.0V240.0M182.0,20.0V240.0M204.0,20.0V240.0M226.0,20.0V240.0M248.0,20.0V240.0M28.0,240.0H248.0M28.0,218.0H248.0M28.0,196.0H248.0M28.0,174.0H248.0M28.0,152.0H248.0M28.0,130.0H248.0M28.0,108.0H248.0M28.0,86.0H248.0M28.0,64.0H248.0M28.0,42.0H248.0M28.0,20.0H248.0\" stroke=\"#c9d6df\" stroke-width=\"0.8\" fill=\"none\"/><line x1=\"24.0\" y1=\"218.0\" x2=\"262.0\" y2=\"218.0\" stroke=\"#000\" stroke-width=\"1.6\" marker-end=\"url(#m1)\"/><line x1=\"138.0\" y1=\"244.0\" x2=\"138.0\" y2=\"6.0\" stroke=\"#000\" stroke-width=\"1.6\" marker-end=\"url(#m1)\"/><text x=\"258.0\" y=\"234.0\" font-size=\"15\" font-style=\"italic\">x</text><text x=\"145.0\" y=\"14.0\" font-size=\"15\" font-style=\"italic\">y</text><line x1=\"50.0\" y1=\"215.0\" x2=\"50.0\" y2=\"221.0\" stroke=\"#000\" stroke-width=\"1.2\"/><text x=\"50.0\" y=\"234.0\" font-size=\"13\" text-anchor=\"middle\">−2</text><line x1=\"94.0\" y1=\"215.0\" x2=\"94.0\" y2=\"221.0\" stroke=\"#000\" stroke-width=\"1.2\"/><text x=\"94.0\" y=\"234.0\" font-size=\"13\" text-anchor=\"middle\">−1</text><line x1=\"182.0\" y1=\"215.0\" x2=\"182.0\" y2=\"221.0\" stroke=\"#000\" stroke-width=\"1.2\"/><text x=\"182.0\" y=\"234.0\" font-size=\"13\" text-anchor=\"middle\">1</text><line x1=\"226.0\" y1=\"215.0\" x2=\"226.0\" y2=\"221.0\" stroke=\"#000\" stroke-width=\"1.2\"/><text x=\"226.0\" y=\"234.0\" font-size=\"13\" text-anchor=\"middle\">2</text><line x1=\"135.0\" y1=\"174.0\" x2=\"141.0\" y2=\"174.0\" stroke=\"#000\" stroke-width=\"1.2\"/><text x=\"132.0\" y=\"178.5\" font-size=\"13\" text-anchor=\"end\">1</text><line x1=\"135.0\" y1=\"130.0\" x2=\"141.0\" y2=\"130.0\" stroke=\"#000\" stroke-width=\"1.2\"/><text x=\"132.0\" y=\"134.5\" font-size=\"13\" text-anchor=\"end\">2</text><line x1=\"135.0\" y1=\"86.0\" x2=\"141.0\" y2=\"86.0\" stroke=\"#000\" stroke-width=\"1.2\"/><text x=\"132.0\" y=\"90.5\" font-size=\"13\" text-anchor=\"end\">3</text><line x1=\"135.0\" y1=\"42.0\" x2=\"141.0\" y2=\"42.0\" stroke=\"#000\" stroke-width=\"1.2\"/><text x=\"132.0\" y=\"46.5\" font-size=\"13\" text-anchor=\"end\">4</text><text x=\"133.0\" y=\"233.0\" font-size=\"13\" text-anchor=\"end\">0</text><g><path d=\"M17.9,-109.9L18.5,-106.6L19.1,-103.2L19.7,-99.9L20.3,-96.6L21.0,-93.3L21.6,-90.1L22.2,-86.8L22.8,-83.6L23.4,-80.4L24.0,-77.2L24.7,-74.0L25.3,-70.8L25.9,-67.7L26.5,-64.5L27.1,-61.4L27.7,-58.3L28.4,-55.2L29.0,-52.2L29.6,-49.1L30.2,-46.1L30.8,-43.1L31.4,-40.1L32.0,-37.1L32.7,-34.2L33.3,-31.2L33.9,-28.3L34.5,-25.4L35.1,-22.5L35.7,-19.6L36.4,-16.8L37.0,-14.0L37.6,-11.1L38.2,-8.3L38.8,-5.5L39.4,-2.8L40.1,-0.0L40.7,2.7L41.3,5.4L41.9,8.1L42.5,10.8L43.1,13.5L43.8,16.1L44.4,18.8L45.0,21.4L45.6,24.0L46.2,26.5L46.8,29.1L47.4,31.6L48.1,34.2L48.7,36.7L49.3,39.2L49.9,41.6L50.5,44.1L51.1,46.5L51.8,49.0L52.4,51.4L53.0,53.8L53.6,56.1L54.2,58.5L54.8,60.8L55.5,63.1L56.1,65.5L56.7,67.7L57.3,70.0L57.9,72.3L58.5,74.5L59.2,76.7L59.8,78.9L60.4,81.1L61.0,83.3L61.6,85.4L62.2,87.5L62.8,89.6L63.5,91.7L64.1,93.8L64.7,95.9L65.3,97.9L65.9,99.9L66.5,102.0L67.2,103.9L67.8,105.9L68.4,107.9L69.0,109.8L69.6,111.7L70.2,113.6L70.9,115.5L71.5,117.4L72.1,119.3L72.7,121.1L73.3,122.9L73.9,124.7L74.6,126.5L75.2,128.3L75.8,130.0L76.4,131.8L77.0,133.5L77.6,135.2L78.2,136.9L78.9,138.5L79.5,140.2L80.1,141.8L80.7,143.4L81.3,145.0L81.9,146.6L82.6,148.1L83.2,149.7L83.8,151.2L84.4,152.7L85.0,154.2L85.6,155.7L86.3,157.1L86.9,158.6L87.5,160.0L88.1,161.4L88.7,162.8L89.3,164.2L90.0,165.5L90.6,166.9L91.2,168.2L91.8,169.5L92.4,170.8L93.0,172.0L93.6,173.3L94.3,174.5L94.9,175.7L95.5,176.9L96.1,178.1L96.7,179.3L97.3,180.4L98.0,181.6L98.6,182.7L99.2,183.8L99.8,184.8L100.4,185.9L101.0,187.0L101.7,188.0L102.3,189.0L102.9,190.0L103.5,191.0L104.1,191.9L104.7,192.9L105.4,193.8L106.0,194.7L106.6,195.6L107.2,196.4L107.8,197.3L108.4,198.1L109.0,198.9L109.7,199.8L110.3,200.5L110.9,201.3L111.5,202.1L112.1,202.8L112.7,203.5L113.4,204.2L114.0,204.9L114.6,205.5L115.2,206.2L115.8,206.8L116.4,207.4L117.1,208.0L117.7,208.6L118.3,209.2L118.9,209.7L119.5,210.2L120.1,210.7L120.8,211.2L121.4,211.7L122.0,212.2L122.6,212.6L123.2,213.0L123.8,213.4L124.4,213.8L125.1,214.2L125.7,214.6L126.3,214.9L126.9,215.2L127.5,215.5L128.1,215.8L128.8,216.1L129.4,216.3L130.0,216.5L130.6,216.8L131.2,217.0L131.8,217.1L132.5,217.3L133.1,217.4L133.7,217.6L134.3,217.7L134.9,217.8L135.5,217.9L136.2,217.9L136.8,218.0L137.4,218.0L138.0,218.0L138.6,218.0L139.2,218.0L139.8,217.9L140.5,217.9L141.1,217.8L141.7,217.7L142.3,217.6L142.9,217.4L143.5,217.3L144.2,217.1L144.8,217.0L145.4,216.8L146.0,216.5L146.6,216.3L147.2,216.1L147.9,215.8L148.5,215.5L149.1,215.2L149.7,214.9L150.3,214.6L150.9,214.2L151.6,213.8L152.2,213.4L152.8,213.0L153.4,212.6L154.0,212.2L154.6,211.7L155.2,211.2L155.9,210.7L156.5,210.2L157.1,209.7L157.7,209.2L158.3,208.6L158.9,208.0L159.6,207.4L160.2,206.8L160.8,206.2L161.4,205.5L162.0,204.9L162.6,204.2L163.3,203.5L163.9,202.8L164.5,202.1L165.1,201.3L165.7,200.5L166.3,199.8L167.0,198.9L167.6,198.1L168.2,197.3L168.8,196.4L169.4,195.6L170.0,194.7L170.6,193.8L171.3,192.9L171.9,191.9L172.5,191.0L173.1,190.0L173.7,189.0L174.3,188.0L175.0,187.0L175.6,185.9L176.2,184.8L176.8,183.8L177.4,182.7L178.0,181.6L178.7,180.4L179.3,179.3L179.9,178.1L180.5,176.9L181.1,175.7L181.7,174.5L182.4,173.3L183.0,172.0L183.6,170.8L184.2,169.5L184.8,168.2L185.4,166.9L186.0,165.5L186.7,164.2L187.3,162.8L187.9,161.4L188.5,160.0L189.1,158.6L189.7,157.1L190.4,155.7L191.0,154.2L191.6,152.7L192.2,151.2L192.8,149.7L193.4,148.1L194.1,146.6L194.7,145.0L195.3,143.4L195.9,141.8L196.5,140.2L197.1,138.5L197.8,136.9L198.4,135.2L199.0,133.5L199.6,131.8L200.2,130.0L200.8,128.3L201.4,126.5L202.1,124.7L202.7,122.9L203.3,121.1L203.9,119.3L204.5,117.4L205.1,115.5L205.8,113.6L206.4,111.7L207.0,109.8L207.6,107.9L208.2,105.9L208.8,103.9L209.5,102.0L210.1,99.9L210.7,97.9L211.3,95.9L211.9,93.8L212.5,91.7L213.2,89.6L213.8,87.5L214.4,85.4L215.0,83.2L215.6,81.1L216.2,78.9L216.8,76.7L217.5,74.5L218.1,72.3L218.7,70.0L219.3,67.7L219.9,65.5L220.5,63.1L221.2,60.8L221.8,58.5L222.4,56.1L223.0,53.8L223.6,51.4L224.2,49.0L224.9,46.5L225.5,44.1L226.1,41.6L226.7,39.2L227.3,36.7L227.9,34.2L228.6,31.6L229.2,29.1L229.8,26.5L230.4,24.0L231.0,21.4L231.6,18.8L232.2,16.1L232.9,13.5L233.5,10.8L234.1,8.1L234.7,5.4L235.3,2.7L235.9,-0.0L236.6,-2.8L237.2,-5.5L237.8,-8.3L238.4,-11.1L239.0,-14.0L239.6,-16.8L240.3,-19.6L240.9,-22.5L241.5,-25.4L242.1,-28.3L242.7,-31.2L243.3,-34.2L244.0,-37.1L244.6,-40.1L245.2,-43.1L245.8,-46.1L246.4,-49.1L247.0,-52.2L247.6,-55.2L248.3,-58.3L248.9,-61.4L249.5,-64.5L250.1,-67.7L250.7,-70.8L251.3,-74.0L252.0,-77.2L252.6,-80.4L253.2,-83.6L253.8,-86.8L254.4,-90.1L255.0,-93.3L255.7,-96.6L256.3,-99.9L256.9,-103.2L257.5,-106.6L258.1,-109.9\" stroke=\"#2E7D32\" stroke-width=\"2.6\" fill=\"none\" clip-path=\"url(#c1)\"/><text x=\"229.4\" y=\"72.4\" font-size=\"15\" font-weight=\"bold\" fill=\"#2E7D32\" text-anchor=\"middle\">f</text></g><circle cx=\"50.0\" cy=\"42.0\" r=\"4\" fill=\"#000\"/><circle cx=\"94.0\" cy=\"174.0\" r=\"4\" fill=\"#000\"/><circle cx=\"138.0\" cy=\"218.0\" r=\"4\" fill=\"#000\"/><circle cx=\"182.0\" cy=\"174.0\" r=\"4\" fill=\"#000\"/><circle cx=\"226.0\" cy=\"42.0\" r=\"4\" fill=\"#000\"/></svg></div></div>";
+BLATT.B = () => "<div class=\"zeile l\" data-id=\"b0\" style=\"left:30px;top:20px;width:590px;height:88px;font-size:42px;\"><span style=\"display:inline-block;white-space:nowrap\">Scheitelpunkt S(0 | 0)</span></div><div class=\"zeile l\" data-id=\"b1\" style=\"left:30px;top:116px;width:590px;height:88px;font-size:42px;\"><span style=\"display:inline-block;white-space:nowrap\">symmetrisch zur y-Achse</span></div><div class=\"zeile l\" data-id=\"b2\" style=\"left:30px;top:212px;width:590px;height:88px;font-size:42px;\"><span style=\"display:inline-block;white-space:nowrap\">x &lt; 0: fällt &nbsp;&nbsp; x &gt; 0: steigt</span></div><div class=\"zeile l\" data-id=\"b3\" style=\"left:30px;top:308px;width:590px;height:88px;font-size:42px;\"><span style=\"display:inline-block;white-space:nowrap\">kleinster Funktionswert: <span style=\"color:#1565C0\">0</span></span></div><div class=\"zeile l\" data-id=\"b4\" style=\"left:630px;top:20px;width:410px;height:420px;font-size:20px;\"><div style=\"width:390px;background:#fff;border-radius:10px;padding:6px\"><svg viewBox=\"0 0 270 262\" style=\"width:378px;max-width:100%;height:auto\" font-family=\"Arial,Liberation Sans,sans-serif\"><style>text{paint-order:stroke;stroke:#fff;stroke-width:3.5px;stroke-linejoin:round}</style><defs><clipPath id=\"c2\"><rect x=\"28.0\" y=\"20.0\" width=\"220.0\" height=\"220.0\"/></clipPath><marker id=\"m2\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto\"><path d=\"M0,0 L10,5 L0,10 z\" fill=\"#000\"/></marker></defs><path d=\"M28.0,20.0V240.0M50.0,20.0V240.0M72.0,20.0V240.0M94.0,20.0V240.0M116.0,20.0V240.0M138.0,20.0V240.0M160.0,20.0V240.0M182.0,20.0V240.0M204.0,20.0V240.0M226.0,20.0V240.0M248.0,20.0V240.0M28.0,240.0H248.0M28.0,218.0H248.0M28.0,196.0H248.0M28.0,174.0H248.0M28.0,152.0H248.0M28.0,130.0H248.0M28.0,108.0H248.0M28.0,86.0H248.0M28.0,64.0H248.0M28.0,42.0H248.0M28.0,20.0H248.0\" stroke=\"#c9d6df\" stroke-width=\"0.8\" fill=\"none\"/><line x1=\"24.0\" y1=\"218.0\" x2=\"262.0\" y2=\"218.0\" stroke=\"#000\" stroke-width=\"1.6\" marker-end=\"url(#m2)\"/><line x1=\"138.0\" y1=\"244.0\" x2=\"138.0\" y2=\"6.0\" stroke=\"#000\" stroke-width=\"1.6\" marker-end=\"url(#m2)\"/><text x=\"258.0\" y=\"234.0\" font-size=\"15\" font-style=\"italic\">x</text><text x=\"145.0\" y=\"14.0\" font-size=\"15\" font-style=\"italic\">y</text><line x1=\"50.0\" y1=\"215.0\" x2=\"50.0\" y2=\"221.0\" stroke=\"#000\" stroke-width=\"1.2\"/><text x=\"50.0\" y=\"234.0\" font-size=\"13\" text-anchor=\"middle\">−2</text><line x1=\"94.0\" y1=\"215.0\" x2=\"94.0\" y2=\"221.0\" stroke=\"#000\" stroke-width=\"1.2\"/><text x=\"94.0\" y=\"234.0\" font-size=\"13\" text-anchor=\"middle\">−1</text><line x1=\"182.0\" y1=\"215.0\" x2=\"182.0\" y2=\"221.0\" stroke=\"#000\" stroke-width=\"1.2\"/><text x=\"182.0\" y=\"234.0\" font-size=\"13\" text-anchor=\"middle\">1</text><line x1=\"226.0\" y1=\"215.0\" x2=\"226.0\" y2=\"221.0\" stroke=\"#000\" stroke-width=\"1.2\"/><text x=\"226.0\" y=\"234.0\" font-size=\"13\" text-anchor=\"middle\">2</text><line x1=\"135.0\" y1=\"174.0\" x2=\"141.0\" y2=\"174.0\" stroke=\"#000\" stroke-width=\"1.2\"/><text x=\"132.0\" y=\"178.5\" font-size=\"13\" text-anchor=\"end\">1</text><line x1=\"135.0\" y1=\"130.0\" x2=\"141.0\" y2=\"130.0\" stroke=\"#000\" stroke-width=\"1.2\"/><text x=\"132.0\" y=\"134.5\" font-size=\"13\" text-anchor=\"end\">2</text><line x1=\"135.0\" y1=\"86.0\" x2=\"141.0\" y2=\"86.0\" stroke=\"#000\" stroke-width=\"1.2\"/><text x=\"132.0\" y=\"90.5\" font-size=\"13\" text-anchor=\"end\">3</text><line x1=\"135.0\" y1=\"42.0\" x2=\"141.0\" y2=\"42.0\" stroke=\"#000\" stroke-width=\"1.2\"/><text x=\"132.0\" y=\"46.5\" font-size=\"13\" text-anchor=\"end\">4</text><text x=\"133.0\" y=\"233.0\" font-size=\"13\" text-anchor=\"end\">0</text><g><path d=\"M17.9,-109.9L18.5,-106.6L19.1,-103.2L19.7,-99.9L20.3,-96.6L21.0,-93.3L21.6,-90.1L22.2,-86.8L22.8,-83.6L23.4,-80.4L24.0,-77.2L24.7,-74.0L25.3,-70.8L25.9,-67.7L26.5,-64.5L27.1,-61.4L27.7,-58.3L28.4,-55.2L29.0,-52.2L29.6,-49.1L30.2,-46.1L30.8,-43.1L31.4,-40.1L32.0,-37.1L32.7,-34.2L33.3,-31.2L33.9,-28.3L34.5,-25.4L35.1,-22.5L35.7,-19.6L36.4,-16.8L37.0,-14.0L37.6,-11.1L38.2,-8.3L38.8,-5.5L39.4,-2.8L40.1,-0.0L40.7,2.7L41.3,5.4L41.9,8.1L42.5,10.8L43.1,13.5L43.8,16.1L44.4,18.8L45.0,21.4L45.6,24.0L46.2,26.5L46.8,29.1L47.4,31.6L48.1,34.2L48.7,36.7L49.3,39.2L49.9,41.6L50.5,44.1L51.1,46.5L51.8,49.0L52.4,51.4L53.0,53.8L53.6,56.1L54.2,58.5L54.8,60.8L55.5,63.1L56.1,65.5L56.7,67.7L57.3,70.0L57.9,72.3L58.5,74.5L59.2,76.7L59.8,78.9L60.4,81.1L61.0,83.3L61.6,85.4L62.2,87.5L62.8,89.6L63.5,91.7L64.1,93.8L64.7,95.9L65.3,97.9L65.9,99.9L66.5,102.0L67.2,103.9L67.8,105.9L68.4,107.9L69.0,109.8L69.6,111.7L70.2,113.6L70.9,115.5L71.5,117.4L72.1,119.3L72.7,121.1L73.3,122.9L73.9,124.7L74.6,126.5L75.2,128.3L75.8,130.0L76.4,131.8L77.0,133.5L77.6,135.2L78.2,136.9L78.9,138.5L79.5,140.2L80.1,141.8L80.7,143.4L81.3,145.0L81.9,146.6L82.6,148.1L83.2,149.7L83.8,151.2L84.4,152.7L85.0,154.2L85.6,155.7L86.3,157.1L86.9,158.6L87.5,160.0L88.1,161.4L88.7,162.8L89.3,164.2L90.0,165.5L90.6,166.9L91.2,168.2L91.8,169.5L92.4,170.8L93.0,172.0L93.6,173.3L94.3,174.5L94.9,175.7L95.5,176.9L96.1,178.1L96.7,179.3L97.3,180.4L98.0,181.6L98.6,182.7L99.2,183.8L99.8,184.8L100.4,185.9L101.0,187.0L101.7,188.0L102.3,189.0L102.9,190.0L103.5,191.0L104.1,191.9L104.7,192.9L105.4,193.8L106.0,194.7L106.6,195.6L107.2,196.4L107.8,197.3L108.4,198.1L109.0,198.9L109.7,199.8L110.3,200.5L110.9,201.3L111.5,202.1L112.1,202.8L112.7,203.5L113.4,204.2L114.0,204.9L114.6,205.5L115.2,206.2L115.8,206.8L116.4,207.4L117.1,208.0L117.7,208.6L118.3,209.2L118.9,209.7L119.5,210.2L120.1,210.7L120.8,211.2L121.4,211.7L122.0,212.2L122.6,212.6L123.2,213.0L123.8,213.4L124.4,213.8L125.1,214.2L125.7,214.6L126.3,214.9L126.9,215.2L127.5,215.5L128.1,215.8L128.8,216.1L129.4,216.3L130.0,216.5L130.6,216.8L131.2,217.0L131.8,217.1L132.5,217.3L133.1,217.4L133.7,217.6L134.3,217.7L134.9,217.8L135.5,217.9L136.2,217.9L136.8,218.0L137.4,218.0L138.0,218.0L138.6,218.0L139.2,218.0L139.8,217.9L140.5,217.9L141.1,217.8L141.7,217.7L142.3,217.6L142.9,217.4L143.5,217.3L144.2,217.1L144.8,217.0L145.4,216.8L146.0,216.5L146.6,216.3L147.2,216.1L147.9,215.8L148.5,215.5L149.1,215.2L149.7,214.9L150.3,214.6L150.9,214.2L151.6,213.8L152.2,213.4L152.8,213.0L153.4,212.6L154.0,212.2L154.6,211.7L155.2,211.2L155.9,210.7L156.5,210.2L157.1,209.7L157.7,209.2L158.3,208.6L158.9,208.0L159.6,207.4L160.2,206.8L160.8,206.2L161.4,205.5L162.0,204.9L162.6,204.2L163.3,203.5L163.9,202.8L164.5,202.1L165.1,201.3L165.7,200.5L166.3,199.8L167.0,198.9L167.6,198.1L168.2,197.3L168.8,196.4L169.4,195.6L170.0,194.7L170.6,193.8L171.3,192.9L171.9,191.9L172.5,191.0L173.1,190.0L173.7,189.0L174.3,188.0L175.0,187.0L175.6,185.9L176.2,184.8L176.8,183.8L177.4,182.7L178.0,181.6L178.7,180.4L179.3,179.3L179.9,178.1L180.5,176.9L181.1,175.7L181.7,174.5L182.4,173.3L183.0,172.0L183.6,170.8L184.2,169.5L184.8,168.2L185.4,166.9L186.0,165.5L186.7,164.2L187.3,162.8L187.9,161.4L188.5,160.0L189.1,158.6L189.7,157.1L190.4,155.7L191.0,154.2L191.6,152.7L192.2,151.2L192.8,149.7L193.4,148.1L194.1,146.6L194.7,145.0L195.3,143.4L195.9,141.8L196.5,140.2L197.1,138.5L197.8,136.9L198.4,135.2L199.0,133.5L199.6,131.8L200.2,130.0L200.8,128.3L201.4,126.5L202.1,124.7L202.7,122.9L203.3,121.1L203.9,119.3L204.5,117.4L205.1,115.5L205.8,113.6L206.4,111.7L207.0,109.8L207.6,107.9L208.2,105.9L208.8,103.9L209.5,102.0L210.1,99.9L210.7,97.9L211.3,95.9L211.9,93.8L212.5,91.7L213.2,89.6L213.8,87.5L214.4,85.4L215.0,83.2L215.6,81.1L216.2,78.9L216.8,76.7L217.5,74.5L218.1,72.3L218.7,70.0L219.3,67.7L219.9,65.5L220.5,63.1L221.2,60.8L221.8,58.5L222.4,56.1L223.0,53.8L223.6,51.4L224.2,49.0L224.9,46.5L225.5,44.1L226.1,41.6L226.7,39.2L227.3,36.7L227.9,34.2L228.6,31.6L229.2,29.1L229.8,26.5L230.4,24.0L231.0,21.4L231.6,18.8L232.2,16.1L232.9,13.5L233.5,10.8L234.1,8.1L234.7,5.4L235.3,2.7L235.9,-0.0L236.6,-2.8L237.2,-5.5L237.8,-8.3L238.4,-11.1L239.0,-14.0L239.6,-16.8L240.3,-19.6L240.9,-22.5L241.5,-25.4L242.1,-28.3L242.7,-31.2L243.3,-34.2L244.0,-37.1L244.6,-40.1L245.2,-43.1L245.8,-46.1L246.4,-49.1L247.0,-52.2L247.6,-55.2L248.3,-58.3L248.9,-61.4L249.5,-64.5L250.1,-67.7L250.7,-70.8L251.3,-74.0L252.0,-77.2L252.6,-80.4L253.2,-83.6L253.8,-86.8L254.4,-90.1L255.0,-93.3L255.7,-96.6L256.3,-99.9L256.9,-103.2L257.5,-106.6L258.1,-109.9\" stroke=\"#2E7D32\" stroke-width=\"2.6\" fill=\"none\" clip-path=\"url(#c2)\"/><text x=\"229.4\" y=\"72.4\" font-size=\"15\" font-weight=\"bold\" fill=\"#2E7D32\" text-anchor=\"middle\">f</text></g><circle cx=\"138.0\" cy=\"218.0\" r=\"4\" fill=\"#C62828\"/><text x=\"145.0\" y=\"211.0\" font-size=\"14\" font-weight=\"bold\" fill=\"#C62828\">S</text></svg></div></div>";
+BLATT.C = () => "<div class=\"zeile l\" data-id=\"c0\" style=\"left:30px;top:20px;width:1000px;height:88px;font-size:42px;\"><span style=\"display:inline-block;white-space:nowrap\">P(−1,5 | 2,25)</span></div><div class=\"zeile l\" data-id=\"c1\" style=\"left:30px;top:116px;width:1000px;height:88px;font-size:42px;\"><span style=\"display:inline-block;white-space:nowrap\">y = x² &nbsp;&nbsp; <span style=\"color:#6A1B9A\">| P einsetzen</span></span></div><div class=\"zeile l\" data-id=\"c2\" style=\"left:30px;top:212px;width:1000px;height:88px;font-size:42px;\"><span style=\"display:inline-block;white-space:nowrap\">2,25 = (−1,5)²</span></div><div class=\"zeile l\" data-id=\"c3\" style=\"left:30px;top:308px;width:1000px;height:88px;font-size:42px;\"><span style=\"display:inline-block;white-space:nowrap\">2,25 = 2,25 &nbsp; <span style=\"color:#1565C0\">w.A.</span></span></div><div class=\"zeile l\" data-id=\"c4\" style=\"left:30px;top:404px;width:1000px;height:88px;font-size:42px;\"><span style=\"display:inline-block;white-space:nowrap\">P liegt auf der Normalparabel.</span></div>";
+
+function setzeBogen() {} function setzeRolle() {}
+
+
+
+const PFEIL = '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';
+const STIFT = '<svg viewBox="0 0 64 64"><g transform="rotate(40 32 32)"><rect x="24" y="2" width="16" height="44" rx="3" fill="#FFC400" stroke="#1d1d22" stroke-width="2.5"/><rect x="24" y="2" width="16" height="9" rx="3" fill="#e46f9e" stroke="#1d1d22" stroke-width="2.5"/><path d="M24 46 L32 62 L40 46 Z" fill="#f3d9b1" stroke="#1d1d22" stroke-width="2.5" stroke-linejoin="round"/><path d="M29.5 57 L32 62 L34.5 57 Z" fill="#1d1d22"/></g></svg>';
+
+
+const buehne = document.getElementById('buehne');
+const ablage = document.getElementById('folien');
+const fuss = document.getElementById('fuss');
+const steuer = document.getElementById('steuer');
+
+
+/* ---------- Folien bauen ---------- */
+const teilVon = f => f.teil || f.g;
+const farbeVon = f => TEIL[teilVon(f)] ? TEIL[teilVon(f)].pf : '#334';
+const HAKEN = '<svg viewBox="0 0 24 24" width="30" height="30"><circle cx="12" cy="12" r="11" fill="#2E7D32"/><path d="M6.5 12.5 l3.5 3.5 7-8" stroke="#fff" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const KAP = {"A": ["Wie entsteht die Normalparabel?", "Quadrieren und eintragen.", ""], "B": ["Was weiß ich über die Normalparabel?", "Scheitelpunkt und Symmetrie.", ""], "C": ["Liegt der Punkt auf der Parabel?", "Einsetzen und prüfen.", ""]};
+FOLIEN.forEach(f => {
+  const el = document.createElement('section');
+  el.className = 'folie';
+  if (f.art === 'titel') {
+    el.classList.add('hell');
+    el.innerHTML = `<div class="raum karo"></div>
+      <div class="titelkarte">
+        <div class="dach">Lern-Lounge – Mathematik Klasse 9</div>
+        <h1>Die Normalparabel <span>Schritt für Schritt</span></h1>
+        <div class="unter">Wertetabelle, Eigenschaften, Punktprobe</div>
+        <div class="fluss">
+          ${TK.map((k, i) => `${i ? '<div class="strecke"></div>' : ''}<div class="station"><div class="kachel" style="background:#fff;border:3px solid ${TEIL[k].pf};font-size:30px;display:flex;align-items:center;justify-content:center">${ICON[i]}</div><b>${TEIL[k].name}</b><span>${AEL[i]}</span></div>`).join('')}
+        </div>
+        <div class="startwahl">
+          ${TK.map(k => `<button class="start" data-ziel="${k}" style="--c:${TEIL[k].pf}">${TEIL[k].name} ${PFEIL}</button>`).join('')}
+        </div>
+      </div>`;
+  } else if (f.art === 'kapitel') {
+    const t = TEIL[f.teil], farbe = farbeVon(f), K = KAP[f.teil];
+    el.classList.add('hell');
+    el.innerHTML = `<div class="kapitel" style="--c:${farbe};background:radial-gradient(circle at 80% 30%, rgba(255,255,255,.14), transparent 55%), ${farbe}">
+      <div class="zahl">${t.nr}</div>
+      <div class="teil">Teil ${t.nr} von ${TK.length}</div>
+      <h2>${K[0]}</h2>
+      <div class="aufg"><span>${K[1]}</span></div>
+      <div class="marke">${TK.map((_, q) => q + 1).map(n => `<i class="${n <= t.nr ? 'voll' : ''}"></i>`).join('')}</div>
+      <div class="mini">${MINI[f.teil]()}<p>${K[2]}</p></div>
+    </div>`;
+  } else if (f.art === 'schritt') {
+    const t = TEIL[teilVon(f)], farbe = farbeVon(f);
+    const eigene = FOLIEN.filter(s => s.art === 'schritt' && s.g === f.g);
+    f.nrImBsp = eigene.indexOf(f) + 1;
+    el.innerHTML = `
+      <div class="kopf">
+        <span class="chip" style="background:${farbe}"><span class="pkt">${t.nr}</span>${t.name}: ${KAP[f.g][0]}</span>
+        <span class="zaehler">Schritt <b>${f.nrImBsp}</b> von ${eigene.length}</span>
+      </div>
+      <div class="blatt karo b${f.g}" style="--c:${farbe};--pf:${farbe}">
+        ${BLATT[f.g]()}
+        <div class="notiz"></div>
+        <div class="ebene" style="position:absolute;inset:0;pointer-events:none"></div>
+      </div>
+      <div class="text">
+        <div class="titelzeile"><div class="nr" style="background:${farbe}">${f.nrImBsp}</div><h3>${f.titel}</h3></div>
+        <div class="schritte">${f.schritte.map(s => `<div class="satz" style="--g:${s.t.length > 100 ? 26 : s.t.length > 55 ? 29 : 34}px"><span class="hk">${HAKEN}</span><span style="flex:1">${s.t}</span></div>`).join('')}</div>
+        <div class="legende">
+          <div><span class="lr"></span>Gelber Rahmen: das ist neu</div>
+          <div><span class="lb"></span>Gestrichelt: hier hinschauen</div>
+          <div class="weiter">${f.schritte.length > 1 ? 'Dieser Schritt hat ' + f.schritte.length + ' Teile.' : '&nbsp;'}</div>
+        </div>
+      </div>`;
+  } else if (f.art === 'schluss') {
+    const t = TEIL[f.teil];
+    el.classList.add('hell');
+    const sprung = (ziel, klein, vor) => `<button class="sprung ${klein ? 'klein' : ''}" data-ziel="${ziel}" style="--c:${TEIL[ziel].pf}"><small>${vor}</small>${TEIL[ziel].name} ${PFEIL}</button>`;
+    const liste = LISTE[f.teil];
+    const naechst = NAECHST[f.teil];
+    el.innerHTML = `<div class="schlussgrund" style="--s:${t.pf}"></div>
+      <div class="schluss">
+        <div class="karte gross" style="border-top-color:${t.pf}"><h2 style="color:${t.pf}">${t.merke}</h2></div>
+        <div class="karte" style="--c:${t.pf};grid-column:1 / -1">
+          <h3><i></i>Das musst du wissen</h3>
+          <div class="kinnen">${MINI[f.teil]()}<ol class="liste">${liste.map((z, j) => `<li><b class="n">${j + 1}</b><span>${z}</span></li>`).join('')}</ol></div>
+          <button class="nochmal-bsp" data-kap="${f.teil}" style="--c:${t.pf};width:auto;padding:14px 40px">Nochmal ansehen ${PFEIL}</button>
+        </div>
+        <div class="sprungzeile">${naechst ? sprung(naechst, false, 'Weiter geht’s mit') : sprung('A', true, 'Nochmal von vorn')}</div>
+      </div>`;
+  }
+  ablage.appendChild(el);
+  f.el = el;
+});
+
+/* Fortschrittsleiste */
+const leiste = document.getElementById('fortschritt');
+FOLIEN.forEach((f, i) => {
+  const s = document.createElement('i');
+  s.addEventListener('click', e => { e.stopPropagation(); gehe(i, 0); });
+  leiste.appendChild(s);
+  f.balken = s;
+});
+
+/* ---------- Skalierung ---------- */
+let skala = 1;
+function skaliere() {
+  skala = Math.min(innerWidth / 1600, innerHeight / 900);
+  buehne.style.transform = `scale(${skala}) translate(-50%, -50%)`;
+}
+addEventListener('resize', skaliere); skaliere();
+
+/* ---------- Zustand einer Schrittfolie berechnen ---------- */
+function zustand(i, sub) {
+  const f = FOLIEN[i];
+  const sicht = new Set(), mark = new Set(); let bogen = null, roll = 0;
+  FOLIEN.forEach((g, j) => {
+    if (g.art !== 'schritt' || g.g !== f.g || j > i) return;
+    g.schritte.forEach((s, k) => {
+      if (j === i && k > sub) return;
+      (s.add || []).forEach(a => sicht.add(a));
+      (s.weg || []).forEach(a => sicht.delete(a));
+      (s.mark || []).forEach(a => mark.add(a));
+      if (s.bogen) bogen = s.bogen.bis;
+      if (s.roll !== undefined) roll = s.roll;
+    });
+  });
+  return { sicht, mark, bogen, roll, s: f.schritte[sub] };
+}
+
+/* ---------- Schritt abspielen ---------- */
+let lauf = 0;
+const warte = ms => new Promise(r => setTimeout(r, ms));
+const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function animiere(ms, id, fn) {
+  return new Promise(ok => {
+    if (ruhig) { fn(1); ok(); return; }
+    const t0 = performance.now();
+    const tick = jetzt => { if (id !== lauf) { ok(); return; } const t = Math.min(1, (jetzt - t0) / ms); fn(t); t < 1 ? requestAnimationFrame(tick) : ok(); };
+    requestAnimationFrame(tick);
+  });
+}
+
+function spiele(f, i, sub) {
+  const id = ++lauf;
+  const { sicht, mark, bogen, roll, s } = zustand(i, sub);
+  const blatt = f.el.querySelector('.blatt'), svg = blatt.querySelector('svg.tab');
+  const ebene = f.el.querySelector('.ebene'), notiz = f.el.querySelector('.notiz');
+  const teil = k => blatt.querySelector(`[data-id="${k}"]`);
+  ebene.innerHTML = '';
+  const neu = [...(s.add || [])];
+  blatt.dataset.neu = neu.join(" ");
+
+  f.el.querySelectorAll('.satz').forEach((el, j) => { el.className = 'satz ' + (j < sub ? 'fertig' : j === sub ? 'jetzt' : 'spaeter'); });
+  blatt.querySelectorAll('.aufgabe .m').forEach(m => {
+    const k = m.dataset.m;
+    m.classList.toggle('mg', mark.has(k) && k[0] === 'g');
+    m.classList.toggle('ms', mark.has(k) && k[0] === 's');
+  });
+  blatt.querySelectorAll('[data-id]').forEach(el => {
+    const k = el.dataset.id; if (k === 'aufgabe' || k === 'tabelle') return;
+    el.classList.remove('zeichne', 'glimm', 'schreib', 'gefunden');
+    el.classList.toggle('sicht', sicht.has(k) && !neu.includes(k));
+  });
+
+  /* Ausgangslage am Kreis */
+  setzeBogen(svg, s.bogen ? s.bogen.von : bogen);
+  setzeRolle(svg, s.roll ? 0 : roll, 1);
+
+  notiz.innerHTML = ''; notiz.style.opacity = 0;
+
+  const rahmen = (el, kl) => {
+    const r = el.getBoundingClientRect(), o = blatt.getBoundingClientRect();
+    const d = document.createElement('div'); d.className = kl;
+    const pad = 8;
+    Object.assign(d.style, { left: ((r.left - o.left) / skala - pad) + 'px', top: ((r.top - o.top) / skala - pad) + 'px',
+      width: (r.width / skala + 2 * pad) + 'px', height: (r.height / skala + 2 * pad) + 'px' });
+    ebene.appendChild(d);
+    requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add('an')));
+  };
+
+  const schreibe = async () => {
+    if (!neu.length) return;
+    const stift = document.createElement('div');
+    stift.className = 'stift'; stift.innerHTML = STIFT;
+    ebene.appendChild(stift);
+    const setze = (x, y) => { stift.style.transform = `translate(${x - 6}px, ${y - 64}px)`; };
+    setze(1000, 700);
+    stift.style.transition = 'opacity .3s'; stift.style.opacity = 1;
+    await warte(250);
+    for (const k of neu) {
+      if (id !== lauf) return;
+      const el = teil(k);
+      const r = el.getBoundingClientRect(), o = blatt.getBoundingClientRect();
+      const cx = (r.left - o.left + r.width / 2) / skala, cy = (r.top - o.top + r.height / 2) / skala;
+      stift.style.transition = 'transform .6s cubic-bezier(.45,.05,.2,1), opacity .3s';
+      setze(cx - 10, cy + 6);
+      await warte(620);
+      if (id !== lauf) return;
+      const svgTeil = el instanceof SVGElement;
+      el.classList.add('sicht');
+      if (el.tagName === 'path') el.classList.add('zeichne'); else if (!svgTeil) el.classList.add('schreib');
+      if (!svgTeil) rahmen(el, 'ring');
+      await warte(svgTeil ? 600 : 520);
+    }
+    if (id !== lauf) return;
+    stift.style.transition = 'opacity .8s'; stift.style.opacity = 0;
+  };
+
+  (async () => {
+    await warte(550);
+    if (id !== lauf) return;
+    if (s.bogen) { const { von, bis } = s.bogen; await animiere(900 + Math.abs(bis - von) * 6, id, t => { const e = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; setzeBogen(svg, von + (bis - von) * e); }); }
+    if (id !== lauf) return;
+    (s.blick || []).forEach(k => rahmen(teil(k), 'blick'));
+    if (s.roll) {
+      const vorab = neu.filter(k => k === 'strahl'), rest = neu.filter(k => k !== 'strahl');
+      vorab.forEach(k => teil(k).classList.add('sicht'));
+      await warte(vorab.length ? 600 : 100);
+      if (id !== lauf) return;
+      await animiere(s.roll > 3 ? 3200 : 2200, id, t => setzeRolle(svg, s.roll, t));
+      if (id !== lauf) return;
+      neu.length = 0; rest.forEach(k => neu.push(k));
+    }
+    await schreibe();
+    if (id !== lauf) return;
+    notiz.innerHTML = s.notiz || ''; notiz.style.opacity = 1;
+  })();
+}
+
+/* ---------- Navigation ---------- */
+let akt = -1, teilNr = 0;
+function gehe(i, sub) {
+  i = Math.max(0, Math.min(FOLIEN.length - 1, i));
+  const f = FOLIEN[i];
+  if (i !== akt) {
+    if (akt >= 0) FOLIEN[akt].el.classList.remove('an');
+    void f.el.offsetWidth;
+    f.el.classList.add('an');
+    akt = i;
+  }
+  teilNr = f.art === 'schritt' ? Math.max(0, Math.min(sub, f.schritte.length - 1)) : 0;
+  if (f.art === 'schritt') spiele(f, i, teilNr); else lauf++;
+  const hell = f.el.classList.contains('hell');
+  fuss.classList.toggle('hell', hell);
+  steuer.classList.toggle('hell', hell);
+  steuer.classList.toggle('unten', f.art !== 'schritt');
+  buehne.classList.toggle('schlussan', f.art === 'schluss');
+  FOLIEN.forEach((n, j) => { n.balken.style.background = j <= i ? (n.art === 'titel' ? 'var(--schiefer)' : farbeVon(n)) : ''; });
+}
+function weiter() {
+  const f = FOLIEN[akt];
+  if (f.art === 'schluss') return;
+  if (f.art === 'schritt' && teilNr < f.schritte.length - 1) gehe(akt, teilNr + 1);
+  else gehe(akt + 1, 0);
+}
+function zurueck() {
+  const f = FOLIEN[akt];
+  if (f.art === 'schritt' && teilNr > 0) gehe(akt, teilNr - 1);
+  else { const v = FOLIEN[akt - 1]; gehe(akt - 1, v && v.art === 'schritt' ? v.schritte.length - 1 : 0); }
+}
+window.__praes = { gehe, FOLIEN, weiter };
+
+addEventListener('keydown', e => {
+  if (['ArrowRight', 'PageDown', ' ', 'Enter', 'ArrowDown'].includes(e.key)) { e.preventDefault(); weiter(); }
+  else if (['ArrowLeft', 'PageUp', 'ArrowUp', 'Backspace'].includes(e.key)) { e.preventDefault(); zurueck(); }
+  else if (e.key === 'Home') gehe(0, 0);
+});
+document.getElementById('weiterBtn').addEventListener('click', e => { e.stopPropagation(); weiter(); });
+document.getElementById('zurueckBtn').addEventListener('click', e => { e.stopPropagation(); zurueck(); });
+const kapitel = (teil, bsp) => FOLIEN.findIndex(f => f.art === 'kapitel' && (bsp ? f.bsp === bsp : f.teil === teil));
+document.querySelectorAll('.nochmal-bsp').forEach(k => k.addEventListener('click', e => { e.stopPropagation(); gehe(kapitel(k.dataset.kap, k.dataset.bsp), 0); }));
+document.querySelectorAll('[data-ziel]').forEach(k => k.addEventListener('click', e => { e.stopPropagation(); gehe(kapitel(k.dataset.ziel, 0), 0); }));
+buehne.addEventListener('click', e => {
+  if (e.target.closest('button')) return;
+  const rect = buehne.getBoundingClientRect();
+  (e.clientX - rect.left < rect.width * .25) ? zurueck() : weiter();
+});
+let tx = null;
+addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
+addEventListener('touchend', e => {
+  if (tx === null) return;
+  const dx = e.changedTouches[0].clientX - tx; tx = null;
+  if (Math.abs(dx) > 50) { dx < 0 ? weiter() : zurueck(); }
+});
+
+gehe(0, 0);
+}
+
+</script>
+<script>
+(function(){
+  function still(){try{if('speechSynthesis' in window)speechSynthesis.cancel();}catch(e){}}
+  var z=document.getElementById('ll-zurueck');if(z)z.addEventListener('click',still);
+  window.addEventListener('pagehide',still);
+})();
+</script>
+<script src="../../fortschritt.js"></script>
+</body>
+</html>

@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nochmal erklärt – Parameter der Parabel</title><meta name="claude:search" content="Nochmal erklärt, Klasse 9 Quadratische Funktionen Woche 2: Parameter der Parabel">
+<style>
+  :root {
+    --tinte: #1d1d22; --grau: #5b5f6b; --papier: #f6f1e8;
+    --schiefer: #2c303a; --schiefer2: #4a4f5c;
+    --t1: #0E8A8A; --t2: #5A3E9E; --prop: #1565C0; --rot: #B3261E;
+    --ring: #FFC400; --karo: #d6e4f0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { font-family: Arial, Helvetica, sans-serif; color: var(--tinte); background: #1b2a2e; overflow: hidden; -webkit-font-smoothing: antialiased; }
+  .hinten { position: fixed; inset: 0; background: radial-gradient(circle at 30% 20%, #2f5458, #142024 70%); }
+
+  /* Bühne 1600 × 900, wird passend skaliert */
+  #buehne { position: absolute; left: 50%; top: 50%; width: 1600px; height: 900px; transform-origin: 0 0; overflow: hidden;
+    background: var(--papier); box-shadow: 0 0 60px rgba(0,0,0,.5); user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+  .folie { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity .55s ease, visibility 0s linear .55s; }
+  .folie.an { opacity: 1; visibility: visible; transition: opacity .55s ease, visibility 0s; z-index: 2; }
+
+  /* Karopapier */
+  .karo { background-color: #fff;
+    background-image: linear-gradient(var(--karo) 1.5px, transparent 1.5px), linear-gradient(90deg, var(--karo) 1.5px, transparent 1.5px);
+    background-size: 32px 32px; background-position: -1px -1px; }
+
+  /* ---------- Titelfolie ---------- */
+  .raum { position: absolute; inset: 0; overflow: hidden; transform: scale(1.06); transition: transform 9s ease-out; }
+  .folie.an .raum { transform: scale(1); }
+  .raum::after { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, rgba(14,138,138,.55), rgba(20,30,40,.55)); }
+  .raum svg.deko { position: absolute; width: 1400px; left: 120px; top: 90px; opacity: .55; transform: rotate(-6deg); }
+  .titelkarte { position: absolute; left: 50%; top: 50%; width: 1080px; transform: translate(-50%, -46%); opacity: 0; z-index: 2;
+    background: rgba(255,255,255,.95); border-radius: 34px; padding: 50px 64px 44px; box-shadow: 0 30px 80px rgba(0,0,0,.35);
+    border-top: 12px solid var(--t1); text-align: center; }
+  .folie.an .titelkarte { animation: hoch .9s .15s cubic-bezier(.2,.8,.2,1) forwards; }
+  @keyframes hoch { from { opacity: 0; transform: translate(-50%, -40%); } to { opacity: 1; transform: translate(-50%, -50%); } }
+  .dach { font-size: 18px; letter-spacing: .16em; text-transform: uppercase; color: #6b6f7a; font-weight: bold; }
+  .titelkarte h1 { font-size: 86px; line-height: 1.02; margin: 16px 0 14px; letter-spacing: -.02em; }
+  .titelkarte h1 span { color: var(--t1); display: block; font-size: 64px; margin-top: 6px; }
+  .titelkarte .unter { font-size: 28px; color: #444; line-height: 1.35; }
+  .fluss { display: flex; align-items: center; justify-content: center; margin: 38px 0 30px; }
+  .station { width: 220px; display: flex; flex-direction: column; align-items: center; gap: 12px; opacity: 0; }
+  .folie.an .station { animation: auf .6s cubic-bezier(.2,.9,.3,1.3) forwards; }
+  .folie.an .station:nth-child(1) { animation-delay: .7s; }
+  .folie.an .station:nth-child(3) { animation-delay: 1.3s; }
+  .folie.an .station:nth-child(5) { animation-delay: 1.9s; }
+  @keyframes auf { from { opacity: 0; transform: translateY(18px) scale(.85); } to { opacity: 1; transform: none; } }
+  .kachel { width: 116px; height: 116px; border-radius: 28px; display: grid; place-items: center; box-shadow: 0 10px 24px rgba(0,0,0,.18); }
+  .kachel svg { width: 70px; height: 70px; }
+  .station b { font-size: 23px; }
+  .station span { font-size: 17px; color: #666; margin-top: -6px; }
+  .strecke { width: 110px; height: 6px; border-radius: 3px; background: repeating-linear-gradient(90deg, #c9c3b8 0 12px, transparent 12px 22px); position: relative; margin-bottom: 70px; opacity: 0; }
+  .folie.an .strecke { animation: auf .4s forwards; }
+  .folie.an .strecke:nth-child(2) { animation-delay: 1.1s; }
+  .folie.an .strecke:nth-child(4) { animation-delay: 1.7s; }
+  .strecke::after { content: ""; position: absolute; top: -7px; left: 0; width: 20px; height: 20px; border-radius: 50%; background: var(--ring);
+    box-shadow: 0 0 0 5px rgba(255,196,0,.3); animation: fahrt 2.2s 2.4s infinite ease-in-out; opacity: 0; }
+  @keyframes fahrt { 0% { left: -6px; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { left: 96px; opacity: 0; } }
+  .tipp { font-size: 19px; color: #777; }
+
+  /* ---------- Kapitelfolien ---------- */
+  .kapitel { position: absolute; inset: 0; color: #fff; display: flex; flex-direction: column; justify-content: center; padding: 0 150px; overflow: hidden; }
+  .kapitel .zahl { position: absolute; right: 70px; top: 50%; transform: translateY(-50%); font-size: 640px; font-weight: bold; line-height: 1; opacity: .1; }
+  .folie.an .kapitel .zahl { animation: zahl 1.4s cubic-bezier(.2,.8,.2,1); }
+  @keyframes zahl { from { transform: translate(120px, -50%); opacity: 0; } }
+  .kapitel .teil { font-size: 26px; letter-spacing: .2em; text-transform: uppercase; font-weight: bold; opacity: .8; }
+  .kapitel h2 { font-size: 84px; line-height: 1.04; margin: 18px 0 30px; max-width: 780px; letter-spacing: -.015em; }
+  .kapitel .aufg { display: flex; align-items: center; gap: 18px; max-width: 780px; font-size: 34px; line-height: 1.35; background: rgba(255,255,255,.14);
+    border-left: 8px solid #fff; border-radius: 0 18px 18px 0; padding: 18px 24px; }
+  .kapitel > *:not(.zahl):not(.mini) { opacity: 0; }
+  .folie.an .kapitel > .teil { animation: rein .7s .1s forwards; }
+  .folie.an .kapitel > h2 { animation: rein .7s .25s forwards; }
+  .folie.an .kapitel > .aufg { animation: rein .7s .45s forwards; }
+  .folie.an .kapitel > .marke { animation: rein .7s .65s forwards; }
+  @keyframes rein { from { opacity: 0; transform: translateX(-40px); } to { opacity: 1; transform: none; } }
+  .kapitel .marke { position: absolute; left: 150px; bottom: 110px; display: flex; gap: 14px; }
+  .kapitel .marke i { width: 54px; height: 10px; border-radius: 5px; background: rgba(255,255,255,.35); }
+  .kapitel .marke i.voll { background: #fff; }
+  .mini { position: absolute; right: 80px; top: 50%; width: 460px; transform: translateY(-50%); background: #fff; color: var(--tinte); border-radius: 28px;
+    padding: 26px 28px 24px; box-shadow: 0 24px 60px rgba(0,0,0,.3); opacity: 0; }
+  .folie.an .mini { animation: miniauf .8s .8s cubic-bezier(.2,.9,.3,1.2) forwards; }
+  @keyframes miniauf { from { opacity: 0; transform: translateY(-40%) scale(.9) rotate(3deg); } to { opacity: 1; transform: translateY(-50%); } }
+  .mini svg { width: 100%; display: block; }
+  .mini p { font-size: 23px; line-height: 1.3; margin-top: 12px; text-align: center; font-weight: bold; }
+
+  /* ---------- Schrittfolien ---------- */
+  .kopf { position: absolute; left: 44px; right: 44px; top: 30px; height: 52px; display: flex; align-items: center; gap: 18px; }
+  .chip { display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 20px 0 14px; border-radius: 999px; color: #fff; font-weight: bold; font-size: 19px; }
+  .chip .pkt { width: 24px; height: 24px; border-radius: 50%; background: rgba(255,255,255,.3); display: grid; place-items: center; font-size: 14px; }
+  .kopf .zaehler { margin-left: auto; font-size: 19px; color: var(--grau); font-weight: bold; letter-spacing: .03em; }
+  .kopf .zaehler b { color: var(--tinte); font-size: 24px; }
+
+  .blatt { position: absolute; left: 44px; top: 104px; width: 1080px; height: 724px; border-radius: 18px; overflow: hidden;
+    box-shadow: 0 18px 50px rgba(40,30,10,.18), 0 2px 6px rgba(40,30,10,.08); }
+  .folie .blatt { opacity: 0; transform: translateY(16px) scale(.985); transition: opacity .6s .1s, transform .7s .1s cubic-bezier(.2,.8,.2,1); }
+  .folie.an .blatt { opacity: 1; transform: none; }
+  .blatt::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 10px; background: var(--c); }
+  .aufgabe { position: absolute; left: 44px; right: 40px; top: 30px; font-size: 34px; line-height: 1.3; background: #fff; padding: 12px 18px;
+    border: 3px solid var(--c); border-radius: 14px; display: flex; gap: 14px; align-items: baseline; }
+  .aufgabe .lab { font-weight: bold; color: var(--c); flex: none; }
+  .aufgabe .m { border-radius: 6px; transition: background .4s, box-shadow .4s, color .4s; }
+  .aufgabe .m.mg { background: #b8f0c4; box-shadow: 0 0 0 4px #b8f0c4; }
+  .aufgabe .m.ms { color: var(--rot); font-weight: bold; background: #ffc9d9; box-shadow: 0 0 0 4px #ffc9d9; }
+
+  svg.tab { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .tel { opacity: 0; transition: opacity .3s; }
+  .tel.sicht { opacity: 1; }
+  path.tel.zeichne { stroke-dasharray: 160; stroke-dashoffset: 160; animation: zieh .8s ease-out forwards; filter: drop-shadow(0 0 6px rgba(255,196,0,.95)); }
+  path.tel.glimm { filter: drop-shadow(0 0 6px rgba(255,196,0,.95)); }
+  @keyframes zieh { to { stroke-dashoffset: 0; } }
+  .zelle, .op { position: absolute; display: grid; place-items: center; opacity: 0; }
+  .zelle.sicht, .op.sicht { opacity: 1; }
+  .zelle { font-size: 48px; font-weight: bold; }
+  .zelle.kz { font-size: 25px; }
+  .zelle.x { background: #ffc9d9; }
+  .op { width: 110px; height: 52px; font-size: 34px; font-weight: bold; color: var(--pf); white-space: nowrap; }
+  .schreib { animation: schreib .55s steps(12, end) both; }
+  @keyframes schreib { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+  .gefunden { animation: gefunden .9s cubic-bezier(.2,.9,.3,1.4) both; }
+  @keyframes gefunden { 0% { transform: scale(.3); opacity: 0; } 60% { transform: scale(1.25); opacity: 1; } 100% { transform: none; } }
+
+  .notiz { position: absolute; left: 44px; right: 40px; top: 486px; bottom: 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
+  .notiz.mitte { top: 150px; }
+  .notiz > * { animation: notizrein .55s .15s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes notizrein { from { opacity: 0; transform: translateY(14px); } }
+  .rechnung { font-size: 44px; font-weight: bold; background: #fff; border: 3px solid var(--tinte); border-radius: 14px; padding: 8px 30px; white-space: nowrap;
+    box-shadow: 0 8px 0 rgba(0,0,0,.08); }
+  .rechnung b { color: var(--pf); }
+  .kasten { font-size: 36px; background: #fff; border: 3px solid var(--pf); border-radius: 16px; padding: 14px 28px; text-align: center; line-height: 1.3; }
+  .kasten b { color: var(--pf); }
+  .kasten .luecke { display: inline-block; min-width: 150px; border-bottom: 4px solid var(--pf); }
+  .notiz.mitte .kasten { font-size: 44px; }
+  .pille { display: inline-block; background: var(--pf); color: #fff; font-weight: bold; font-size: 32px; padding: 10px 30px; border-radius: 999px;
+    box-shadow: 0 6px 16px rgba(0,0,0,.2); }
+  .antwort { font-size: 40px; background: #fff; border: 3px solid var(--c); border-radius: 16px; padding: 16px 32px; box-shadow: 0 10px 24px rgba(0,0,0,.1); }
+  .antwort b { color: var(--c); }
+  .chips { display: flex; gap: 40px; font-size: 32px; }
+  .chips span { display: flex; align-items: center; gap: 14px; }
+  .chips i { font-style: normal; font-weight: bold; font-size: 24px; padding: 6px 16px; border-radius: 10px; }
+  .chips .g { background: #b8f0c4; }
+  .chips .s { color: var(--rot); background: #ffc9d9; }
+  .groessen { display: flex; align-items: center; gap: 28px; }
+  .gr { background: #fff; border: 3px solid var(--tinte); border-radius: 18px; padding: 14px 30px 16px; text-align: center; box-shadow: 0 8px 0 rgba(0,0,0,.08); }
+  .gr small { display: block; font-size: 22px; color: var(--grau); font-weight: bold; margin-bottom: 4px; }
+  .gr b { font-size: 42px; }
+  .gpf { font-size: 64px; font-weight: bold; color: var(--pf); }
+  .tipp2 { font-size: 28px; color: var(--grau); }
+
+  .ring { position: absolute; border-radius: 14px; border: 5px solid var(--ring); opacity: 0; transform: scale(1.5); pointer-events: none;
+    box-shadow: 0 0 0 4px rgba(255,255,255,.85), 0 0 26px 6px rgba(255,196,0,.75); }
+  .ring.an { animation: ringan .45s cubic-bezier(.2,.9,.3,1.4) forwards, puls 1.6s .45s infinite ease-in-out; }
+  @keyframes ringan { to { opacity: 1; transform: scale(1); } }
+  @keyframes puls { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 1; transform: scale(1.06); box-shadow: 0 0 0 4px rgba(255,255,255,.85), 0 0 40px 14px rgba(255,196,0,.95); } }
+  .blick { position: absolute; border-radius: 14px; border: 4px dashed var(--ring); opacity: 0; transform: scale(1.04); transition: opacity .5s, transform .5s;
+    box-shadow: 0 0 22px rgba(255,196,0,.45); pointer-events: none; }
+  .blick.an { opacity: 1; transform: none; }
+  .stift { position: absolute; left: 0; top: 0; width: 70px; height: 70px; opacity: 0; pointer-events: none; z-index: 5; filter: drop-shadow(0 6px 6px rgba(0,0,0,.35)); }
+
+  .text { position: absolute; left: 1164px; top: 104px; width: 392px; height: 660px; display: flex; flex-direction: column; }
+  .titelzeile { display: flex; align-items: center; gap: 18px; }
+  .nr { flex: none; width: 92px; height: 92px; border-radius: 26px; color: #fff; display: grid; place-items: center; font-size: 46px; font-weight: bold;
+    box-shadow: 0 10px 24px rgba(0,0,0,.18); transform: scale(.6) rotate(-8deg); opacity: 0; transition: transform .6s .15s cubic-bezier(.2,.9,.3,1.4), opacity .4s .15s; }
+  .folie.an .nr { transform: none; opacity: 1; }
+  .titelzeile h3 { font-size: 27px; line-height: 1.15; }
+  .schritte { margin-top: 30px; display: flex; flex-direction: column; gap: 20px; }
+  .satz { font-size: 21px; line-height: 1.32; color: #8a8a8a; display: flex; gap: 14px; transition: all .45s; }
+  .satz .hk { flex: none; width: 28px; height: 28px; border-radius: 50%; border: 3px solid #cfc8bb; margin-top: 3px; display: grid; place-items: center; transition: all .35s; }
+  .satz .hk svg { width: 16px; height: 16px; opacity: 0; }
+  .satz.fertig .hk { background: #2E9E4F; border-color: #2E9E4F; }
+  .satz.fertig .hk svg { opacity: 1; }
+  .satz.jetzt { font-size: var(--g); line-height: 1.24; color: var(--tinte); font-weight: bold; animation: satzrein .55s cubic-bezier(.2,.8,.2,1); }
+  .satz.jetzt .hk { width: 34px; height: 34px; margin-top: 5px; border-color: var(--ring); background: #fff8dc; animation: hkpuls 1.4s infinite; }
+  @keyframes hkpuls { 50% { box-shadow: 0 0 0 7px rgba(255,196,0,.28); } }
+  @keyframes satzrein { from { opacity: 0; transform: translateX(26px); } }
+  .satz.spaeter { display: none; }
+  .satz .laut { display: none; }
+  .satz.jetzt .laut { display: grid; }
+  .legende { margin-top: auto; display: flex; flex-direction: column; gap: 10px; font-size: 17px; color: var(--grau); }
+  .legende div { display: flex; align-items: center; gap: 12px; }
+  .legende .lr { width: 30px; height: 22px; border-radius: 6px; border: 4px solid var(--ring); box-shadow: 0 0 10px rgba(255,196,0,.7); }
+  .legende .lb { width: 30px; height: 22px; border-radius: 6px; border: 3px dashed var(--ring); }
+  .legende .weiter { font-size: 16px; color: #9a958c; }
+
+  /* Vorlese-Knopf */
+  .laut { flex: none; width: 54px; height: 54px; border-radius: 50%; border: 3px solid var(--t1); background: #fff; color: var(--t1); cursor: pointer;
+    display: grid; place-items: center; box-shadow: 0 4px 0 #0a6666; align-self: flex-start; }
+  .laut svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+  .laut.an { background: var(--t1); color: #fff; }
+  .laut.an .w { animation: wel 1s infinite; }
+  @keyframes wel { 50% { opacity: .15; } }
+  .kapitel .laut { border-color: #fff; color: var(--c); box-shadow: 0 4px 0 rgba(0,0,0,.25); align-self: center; }
+
+  /* ---------- Schlussfolie ---------- */
+  .schlussgrund { position: absolute; inset: 0; background: radial-gradient(circle at 80% 20%, rgba(255,255,255,.16), transparent 55%), linear-gradient(150deg, var(--s), #1b2a33); }
+  .schluss { position: absolute; left: 50%; top: 50%; width: 1360px; transform: translate(-50%, -46%); opacity: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .folie.an .schluss { animation: hoch .9s .15s cubic-bezier(.2,.8,.2,1) forwards; }
+  .karte { background: rgba(255,255,255,.97); border-radius: 28px; padding: 34px 36px 40px; box-shadow: 0 24px 60px rgba(0,0,0,.35); }
+  .karte.gross { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 22px; border-top: 12px solid; padding: 26px 40px; }
+  .karte.gross h2 { font-size: 40px; color: var(--prop); letter-spacing: -.01em; }
+  .karte h3 { font-size: 30px; margin-bottom: 14px; display: flex; align-items: center; gap: 12px; }
+  .karte h3 i { width: 14px; height: 32px; border-radius: 4px; background: var(--c); }
+  .karte h3 .laut { margin-left: auto; width: 48px; height: 48px; }
+  .kinnen { display: grid; grid-template-columns: 250px 1fr; gap: 24px; align-items: center; }
+  .liste { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+  .liste li { font-size: 23px; line-height: 1.3; display: flex; gap: 12px; align-items: center; }
+  .liste li b.n { flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--ring); color: var(--tinte); display: grid; place-items: center; font-size: 19px; }
+  .startwahl { display: flex; justify-content: center; gap: 22px; }
+  .start { display: flex; align-items: center; gap: 12px; font: bold 28px Arial; color: #fff; background: var(--c); border: none; border-radius: 999px;
+    padding: 16px 34px 16px 40px; cursor: pointer; box-shadow: 0 6px 0 rgba(0,0,0,.25); }
+  .start svg, .sprung svg { width: 28px; height: 28px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .start:active, .sprung:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,.25); }
+  .sprungzeile { grid-column: 1 / -1; display: flex; justify-content: center; }
+  .sprung { display: flex; align-items: center; gap: 16px; font: bold 34px Arial; color: #fff; border: 4px solid #fff; border-radius: 999px; cursor: pointer;
+    padding: 14px 34px 14px 44px; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 80%, #fff), var(--c)); box-shadow: 0 8px 0 rgba(0,0,0,.3), 0 0 0 0 rgba(255,255,255,.6);
+    animation: lockt 2.2s 1.2s infinite; }
+  .sprung small { font-size: 20px; font-weight: bold; opacity: .9; display: block; text-align: left; margin-right: 6px; }
+  .sprung.klein { font-size: 26px; padding: 10px 28px 10px 34px; animation: none; }
+  @keyframes lockt { 0%, 60%, 100% { box-shadow: 0 8px 0 rgba(0,0,0,.3), 0 0 0 0 rgba(255,255,255,.55); } 30% { box-shadow: 0 8px 0 rgba(0,0,0,.3), 0 0 0 16px rgba(255,255,255,0); } }
+  .nochmal-bsp { margin-top: 22px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; font: bold 23px Arial; color: #fff;
+    background: var(--c); border: none; border-radius: 999px; padding: 14px 24px; cursor: pointer; box-shadow: 0 5px 0 rgba(0,0,0,.25); }
+  .nochmal-bsp svg { width: 24px; height: 24px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .nochmal-bsp:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,.25); }
+  .nochmal { grid-column: 1 / -1; justify-self: center; font: bold 22px Arial; color: #fff; border: 3px solid #fff; border-radius: 999px; padding: 12px 34px; cursor: pointer;
+    background: rgba(255,255,255,.12); }
+
+  /* ---------- Leisten ---------- */
+  .fuss { position: absolute; right: 44px; bottom: 14px; font-size: 15px; color: #6b6f7a; text-align: right; z-index: 20; font-style: italic; }
+  .fuss.hell { color: #fff; text-shadow: 0 0 4px #000, 0 1px 3px #000; }
+  #fortschritt { position: absolute; left: 0; right: 0; top: 0; height: 8px; display: flex; gap: 3px; z-index: 30; padding: 0 3px; }
+  #fortschritt i { flex: 1; background: rgba(0,0,0,.12); border-radius: 0 0 4px 4px; transition: background .4s; cursor: pointer; }
+  #steuer { position: absolute; left: 1164px; bottom: 44px; display: flex; gap: 14px; z-index: 30; align-items: center; }
+  #steuer button { width: 64px; height: 64px; border-radius: 50%; border: none; cursor: pointer; color: #fff;
+    background: linear-gradient(180deg, var(--schiefer2), var(--schiefer)); box-shadow: 0 4px 0 #15171c; display: grid; place-items: center; }
+  #steuer button.vor { width: auto; padding: 0 30px 0 34px; border-radius: 999px; font: bold 24px Arial; gap: 10px; display: flex;
+    background: linear-gradient(180deg, #ffd54a, #f5b800); color: var(--tinte); box-shadow: 0 4px 0 #b58800; }
+  #steuer button svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  #steuer button:active { transform: translateY(3px); box-shadow: 0 1px 0 #15171c; }
+  #steuer.hell button:not(.vor) { background: rgba(255,255,255,.2); box-shadow: 0 4px 0 rgba(0,0,0,.25); }
+  #steuer.unten { left: 50%; transform: translateX(-50%); bottom: 50px; }
+  #buehne.schlussan #steuer { display: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  }
+  
+  /* ---------- Zusätze Bogenmaß ---------- */
+  .gd { color: #1565C0; } .bm { color: #C2410C; } .rd { color: #1d1d22; }
+  .br { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.08; margin: 0 5px; }
+  .br > span:first-child { padding: 0 8px 3px; }
+  .br > span:last-child { border-top: .09em solid currentColor; padding: 3px 8px 0; align-self: stretch; text-align: center; }
+  .br .br { font-size: .72em; margin: 0 2px; }
+  .ek { display: inline-block; border: 3px dashed #1d1d22; border-radius: 50%; padding: 2px 14px; line-height: 1.15; }
+  .aufgabe { align-items: center; }
+  .aufgabe .br { font-size: .74em; }
+  .kapitel .aufg .br { font-size: .78em; }
+  .titelkarte h1 { font-size: 92px; }
+  .kachel svg { width: 84px; height: 84px; }
+  .mini svg { max-height: 300px; }
+
+  svg.tab .tel { transition: opacity .35s; }
+  .zelle { transition: opacity .3s; }
+  .zelle.kz { font-size: 24px; }
+  .zelle .br { font-size: .68em; }
+  .zelle.gx span { background: #ffc9d9; color: var(--rot); padding: 0 26px; border-radius: 10px; }
+  .op.gleich { height: 80px; font-size: 66px; color: var(--tinte); text-shadow: 0 0 5px #fff, 0 0 5px #fff, 0 0 9px #fff, 0 0 12px #fff; }
+  .bruch { position: absolute; width: 180px; display: flex; flex-direction: column; align-items: stretch; opacity: 0; transition: opacity .3s; }
+  .bruch.sicht { opacity: 1; }
+  .bruch .bz { height: 84px; display: grid; place-items: center; font-size: 48px; font-weight: bold; }
+  .bruch .bz .br { font-size: .68em; }
+  .bruch i { height: 6px; background: #000; border-radius: 3px; margin: 2px 6px; }
+  .xf { background: #ffc9d9; color: var(--rot); padding: 0 26px; border-radius: 10px; }
+  .kreis { position: absolute; border: 4px dashed #1d1d22; border-radius: 50%; opacity: 0; transition: opacity .3s; pointer-events: none; }
+  .kreis.sicht { opacity: 1; }
+  path.tel.zeichne { stroke-dasharray: var(--l, 160); stroke-dashoffset: var(--l, 160); }
+
+  .rechnung .br { font-size: .9em; }
+  .rechnung b { color: inherit; }
+  .antwort { font-size: 40px; white-space: nowrap; }
+  .antwort .br { font-size: .8em; }
+  .tipp2 { font-weight: bold; }
+  .merke { font-size: 32px; font-weight: bold; color: var(--pf); background: #fff; border: 3px dashed var(--pf); border-radius: 14px; padding: 14px 26px; text-align: center; line-height: 1.3; }
+  .reihe { display: flex; gap: 30px; align-items: center; }
+  .lcd { background: #c9d7bb; border: 6px solid #2c303a; border-radius: 14px; padding: 6px 18px 8px; min-width: 300px; text-align: right;
+    font-family: Arial, sans-serif; box-shadow: inset 0 3px 8px rgba(0,0,0,.18); }
+  .lcd small { display: block; text-align: left; font-size: 23px; font-weight: bold; white-space: nowrap; }
+  .lcd b { font-size: 46px; }
+  .reihe .rechnung { font-size: 38px; padding: 8px 20px; }
+
+  /* Blatt A: Kreis links, Notiz rechts daneben */
+  .bA .notiz { left: 440px; right: 36px; top: 150px; bottom: 250px; }
+  /* Blatt B: Kreis links, Tabelle rechts, Notiz unter dem Kreis */
+  .bB .notiz { left: 40px; right: auto; width: 420px; top: 560px; bottom: 30px; }
+  .bB .pille { font-size: 28px; }
+  .thead, .trow { position: absolute; display: flex; align-items: center; font-weight: bold; }
+  .thead > span, .trow > span { text-align: center; display: block; }
+  .thead { font-size: 25px; }
+  .trow { font-size: 40px; opacity: 0; transition: opacity .3s; }
+  .trow.sicht { opacity: 1; }
+  .trow .br { font-size: .66em; }
+  .trow .rd { font-size: 32px; color: #444; }
+  /* Blatt C: Rechenzeilen */
+  .bC1 .notiz { top: 500px; }
+  .bC2 .notiz { top: 566px; }
+  .zeile, .zeilebox { position: absolute; height: 110px; display: flex; align-items: center; justify-content: center; font-size: 46px; font-weight: bold; white-space: nowrap; gap: .26em; }
+  .zt { gap: .26em; }
+  .zeile { opacity: 0; transition: opacity .3s; }
+  .zeile.sicht { opacity: 1; }
+  .zeile.klein { font-size: 32px; color: #5b5f6b; }
+  .zeile .br, .zeilebox .br { font-size: .82em; }
+  .zt { opacity: 0; transition: opacity .3s; display: inline-flex; align-items: center; height: 100%; }
+  .zt.sicht { opacity: 1; }
+  .kernbox { background: #fff; border: 3px dashed var(--pf); border-radius: 14px; padding: 6px 28px; font-size: 40px; }
+  .minih span { display: inline-flex; align-items: center; gap: .26em; }
+  .minih .br span { display: block; }
+  .minih { font-size: 34px; font-weight: bold; display: flex; flex-direction: column; gap: 18px; align-items: center; padding: 14px 0 6px; white-space: nowrap; }
+  .minih .br { font-size: .85em; }
+  .formeln { display: flex; flex-direction: column; gap: 14px; align-items: flex-start; margin-bottom: 18px; }
+  .karte .rechnung b, .karte .rechnung { font-weight: bold; }
+
+  /* Schlussfolien */
+  .karte.gross h2 { text-align: center; }
+  .karte .rechnung { font-size: 31px; padding: 8px 20px; display: inline-block; }
+  .karte .klein { font-size: 24px; line-height: 1.35; }
+  .liste.eng { gap: 8px; }
+  .liste.eng li { font-size: 22px; }
+  table.quer { width: 100%; border-collapse: collapse; margin: 6px 0 4px; }
+  table.quer th, table.quer td { border: 3px solid #000; text-align: center; font-weight: bold; padding: 8px 6px; height: 76px; }
+  table.quer th { background: #F2F2F2; font-size: 24px; width: 170px; }
+  table.quer td { font-size: 36px; }
+  table.quer td .br { font-size: .7em; }
+  table.quer td.rd { font-size: 28px; color: #444; }
+
+  .zeile[data-id="kern"], .zeile[data-id="kopf"] { height: 70px; }
+.mk1,.mk2{border-radius:8px;padding:0 4px;transition:background .4s}.blatt[data-neu~="a01"] .bA .mk1,.blatt[data-neu~="a01"] .mk1,.blatt[data-neu~="b01"] .mk1{background:#BBDEFB}.blatt[data-neu~="a01"] .mk2,.blatt[data-neu~="b01"] .mk2{background:#FFE0B2}
+.lgs{display:inline-flex;flex-direction:column;vertical-align:middle;border-bottom:3px solid currentColor;padding:2px 10px 4px 2px;line-height:1.3;white-space:nowrap}.lgs b{display:inline-block;width:1.8em}
+</style>
+<style>
+/* Lern-Lounge: Zurück-Knopf */
+.ll-oben{max-width:1080px;margin:0 auto;padding:10px 16px 0;box-sizing:border-box}
+.ll-leiste{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 4px}
+.ll-zurueck{font:700 16px/1.2 Arial,Helvetica,sans-serif;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:8px 16px;border-radius:999px;cursor:pointer;text-decoration:none;box-sizing:border-box;background:#fff;color:#1b1f20;border:2px solid #5a4a8a}
+.ll-zurueck:hover{background:#f1edfb}.ll-zurueck:focus-visible{outline:3px solid #1b1f20;outline-offset:2px}
+.ll-oben.ll-fix{position:fixed;left:12px;bottom:12px;z-index:2147483000;padding:0;margin:0;max-width:none;width:auto}.ll-fix .ll-leiste{margin:0}.ll-fix .ll-zurueck{box-shadow:0 3px 12px rgba(0,0,0,.3)}
+@media print{.ll-oben{display:none!important}}
+</style>
+<style>
+.ostr{display:inline-flex;gap:8px}.ostr .oz{display:inline-flex;align-items:center;justify-content:center;width:var(--oz);height:var(--oz);border:3px solid #1565C0;border-radius:10px;color:#1565C0;background:#fff;font-weight:bold;font-size:calc(var(--oz)*.55)}
+.ostr .oz.e{background:#C2410C;border-color:#C2410C;color:#fff}.ostr .oz.g{background:#9e9e9e;border-color:#555;color:#fff}
+.bed{display:inline-block;background:#fff;border:3px solid var(--pf);border-radius:16px;padding:10px 20px;font-size:32px;line-height:1.25;text-align:center;white-space:normal}
+.minih .ostr{gap:5px}
+.bA .notiz,.bB .notiz,.bC .notiz{top:480px!important;left:44px!important;right:40px!important;bottom:26px!important;width:auto!important}
+.kinnen .minih{font-size:22px;white-space:normal;gap:10px}
+.bA .zeile,.bB .zeile,.bC .zeile{justify-content:flex-start}.klein2{font-size:.6em;color:#5b5f6b;margin-left:.6em}.minih svg{max-width:100%}
+</style><style id="wurzel-style">.wz{display:inline-block;white-space:nowrap;line-height:1.2}.wz .rz{font-size:1.12em;margin-right:-.03em}.wz .ra{display:inline-block;border-top:.07em solid currentColor;padding:.06em .15em 0 .08em;line-height:1.15}.wz .ix{font-size:.6em;margin-right:-.32em;vertical-align:1.05em;line-height:0;font-weight:bold}.wz .br{font-size:.8em}.zeile.l{justify-content:flex-start;padding-left:20px}.satz span{overflow-wrap:anywhere;hyphens:auto}.ov{text-decoration:overline}</style></head>
+<body><div class="ll-oben ll-fix"><div class="ll-leiste"><a class="ll-zurueck" id="ll-zurueck" href="../">← Lern-Lounge</a></div></div>
+
+<div class="hinten"></div>
+<div id="buehne">
+  <div id="fortschritt"></div>
+  <div id="folien"></div>
+  <div class="fuss" id="fuss">Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</div>
+  <div id="steuer">
+    <button id="zurueckBtn" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button id="weiterBtn" class="vor" aria-label="Weiter">Weiter <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+</div>
+<script>
+{
+/* ---------- Farben: Ergebnisse blau, Wahrscheinlichkeiten grün ---------- */
+const LILA = '#6A1B9A', GRUEN = '#2E7D32', BLAU = '#1565C0', ROT = '#B3261E';
+const gr = t => `<span style="color:${GRUEN}">${t}</span>`;
+const br = (a, b) => `<span class="br"><span>${a}</span><span>${b}</span></span>`;
+const TEIL = {"A": {"nr": 1, "name": "x² + e", "pf": "#1565C0", "merke": "Merke: e verschiebt nach oben oder unten."}, "B": {"nr": 2, "name": "(x + d)²", "pf": "#2E7D32", "merke": "Merke: Plus heißt links!"}, "C": {"nr": 3, "name": "Scheitelpunktform", "pf": "#C2410C", "merke": "Merke: S(−d | e): Vorzeichen von d umdrehen, e übernehmen."}, "D": {"nr": 4, "name": "Parameter a", "pf": "#6A1B9A", "merke": "Merke: a < 0 heißt nach unten geöffnet, |a| > 1 heißt enger."}, "E": {"nr": 5, "name": "Gleichung zum Graphen", "pf": "#00838F", "merke": "Merke: S ablesen, dann 1 nach rechts: das ist a."}};
+const BSP = {};
+const S = (g, titel, schritte) => ({ art: 'schritt', g, titel, schritte });
+const FOLIEN = [{"art": "titel"}, {"art": "kapitel", "teil": "A", "ziel": "A"}, {"art": "schritt", "g": "A", "titel": "f(x) = x² − 3", "schritte": [{"t": "Wir schauen uns f von x gleich x Quadrat minus drei an.", "add": ["a0"]}, {"t": "Die Zahl hinter x Quadrat ist e. Hier ist e gleich minus drei.", "add": ["a1"]}, {"t": "e ist negativ, also geht es um drei nach unten.", "add": ["a2"]}, {"t": "Der Scheitelpunkt liegt bei null und minus drei.", "add": ["a3", "a4"]}]}, {"art": "schluss", "teil": "A"}, {"art": "kapitel", "teil": "B", "ziel": "B"}, {"art": "schritt", "g": "B", "titel": "f(x) = (x + 2)²", "schritte": [{"t": "Jetzt steht die Zahl in der Klammer: x plus zwei, zum Quadrat.", "add": ["b0"]}, {"t": "Die Zahl in der Klammer ist d. Hier ist d gleich zwei.", "add": ["b1"]}, {"t": "Achtung: Plus heißt links! Die Parabel geht zwei nach links.", "add": ["b2"]}, {"t": "Der Scheitelpunkt liegt bei minus zwei und null!", "add": ["b3", "b4"]}]}, {"art": "schluss", "teil": "B"}, {"art": "kapitel", "teil": "C", "ziel": "C"}, {"art": "schritt", "g": "C", "titel": "f(x) = (x − 1)² + 2", "schritte": [{"t": "Das ist die Scheitelpunktform.", "add": ["c0"]}, {"t": "In der Klammer steht minus eins. Wir drehen das Vorzeichen um: Die x-Koordinate ist eins.", "add": ["c1"]}, {"t": "Die Zahl am Ende ist zwei. Sie ist die y-Koordinate.", "add": ["c2"]}, {"t": "Der Scheitelpunkt ist S mit eins und zwei.", "add": ["c3"]}, {"t": "Wir legen die Schablone auf S und zeichnen. Fertig!", "add": ["c4"]}]}, {"art": "schluss", "teil": "C"}, {"art": "kapitel", "teil": "D", "ziel": "D"}, {"art": "schritt", "g": "D", "titel": "f(x) = −2 · (x + 1)² + 3", "schritte": [{"t": "Vor der Klammer steht jetzt eine Zahl a.", "add": ["d0"]}, {"t": "Der Scheitelpunkt ist minus eins und drei.", "add": ["d1"]}, {"t": "a ist minus zwei. Negativ heißt: nach unten geöffnet. Der Betrag zwei ist größer als eins: gestreckt.", "add": ["d2"]}, {"t": "Vom Scheitelpunkt einen Schritt zur Seite, dann zwei nach unten.", "add": ["d3", "d4"]}]}, {"art": "schluss", "teil": "D"}, {"art": "kapitel", "teil": "E", "ziel": "E"}, {"art": "schritt", "g": "E", "titel": "Gleichung ablesen", "schritte": [{"t": "Hier ist eine Parabel. Wir suchen ihre Gleichung.", "add": ["e4"]}, {"t": "Der Scheitelpunkt liegt bei zwei und minus eins.", "add": ["e0"]}, {"t": "Von S gehen wir einen Schritt nach rechts. Bis zur Parabel geht es eins nach oben.", "add": ["e1"]}, {"t": "Also ist a gleich eins.", "add": ["e2"]}, {"t": "Die Gleichung heißt f von x gleich x minus zwei zum Quadrat minus eins!", "add": ["e3"]}]}, {"art": "schluss", "teil": "E"}];
+const TK = ["A", "B", "C", "D", "E"];
+const ICON = ["⬆️", "⬅️", "📍", "↕️", "✏️"];
+const AEL = ["für AE I bis AE III", "für AE I bis AE III", "für AE I bis AE III", "für AE II und AE III", "für AE II und AE III"];
+const LISTE = {"A": ["e ablesen", "e &gt; 0: nach oben", "e &lt; 0: nach unten", "S(0 | e)"], "B": ["d in der Klammer ablesen", "d &gt; 0: nach links", "d &lt; 0: nach rechts", "S(−d | 0)"], "C": ["d und e ablesen", "Vorzeichen von d umdrehen", "e übernehmen", "S eintragen, Schablone anlegen"], "D": ["S ablesen", "Vorzeichen von a: Öffnung", "Betrag von a: Form", "Schrittmuster: 1 zur Seite, a hoch"], "E": ["S ablesen: d und e", "1 nach rechts gehen", "hoch oder runter: a", "in a · (x + d)² + e einsetzen"]};
+const NAECHST = {"A": "B", "B": "C", "C": "D", "D": "E", "E": null};
+const MINI = {};
+MINI.A = () => `<div class="minih"><span>für AE I bis AE III</span></div>`;
+MINI.B = () => `<div class="minih"><span>für AE I bis AE III</span></div>`;
+MINI.C = () => `<div class="minih"><span>für AE I bis AE III</span></div>`;
+MINI.D = () => `<div class="minih"><span>für AE II und AE III</span></div>`;
+MINI.E = () => `<div class="minih"><span>für AE II und AE III</span></div>`;
+const BLATT = {};
+BLATT.A = () => "<div class=\"zeile l\" data-id=\"a0\" style=\"left:30px;top:20px;width:590px;height:88px;font-size:42px;\"><span style=\"display:inline-block;white-space:nowrap\">f(x) = x² − 3</span></div><div class=\"zeile l\" data-id=\"a1\" style=\"left:30px;top:116px;width:590px;height:88px;font-size:42px;\"><span style=\"display:inline-block;white-space:nowrap\">e = −3</span></div><div class=\"zeile l\" data-id=\"a2\" style=\"left:30px;top:212px;width:590px;height:88px;font-size:42px;\"><span style=\"display:inline-block;white-space:nowrap\">→ 3 nach unten</span></div><div class=\"zeile l\" data-id=\"a3\" style=\"left:30px;top:308px;width:590px;height:88px;font-size:42px;\"><span style=\"display:inline-block;white-space:nowrap\">S(0 | <span style=\"color:#1565C0\">−3</span>)</span></div><div class=\"zeile l\" data-id=\"a4\" style=\"left:630px;top:20px;width:410px;height:420px;font-size:20px;\"><div style=\"width:390px;background:#fff;border-radius:10px;padding:6px\"><svg viewBox=\"0 0 270 262\" style=\"width:378px;max-width:100%;height:auto\" font-family=\"Arial,Liberation Sans,sans-serif\"><style>text{paint-order:stroke;stroke:#fff;stroke-width:3.5px;stroke-linejoin:round}</style><defs><clipPath id=\"c3\"><rect x=\"28.0\" y=\"20.0\" width=\"220.0\" height=\"220.0\"/></clipPath><marker id=\"m3\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto\"><path d=\"M0,0 L10,5 L0,10 z\" fill=\"#000\"/></marker></defs><path d=\"M28.0,20.0V240.0M50.0,20.0V240.0M72.0,20.0V240.0M94.0,20.0V240.0M116.0,20.0V240.0M138.0,20.0V240.0M160.0,20.0V240.0M182.0,20.0V240.0M204.0,20.0V240.0M226.0,20.0V240.0M248.0,20.0V240.0M28.0,240.0H248.0M28.0,218.0H248.0M28.0,196.0H248.0M28.0,174.0H248.0M28.0,152.0H248.0M28.0,130.0H248.0M28.0,108.0H248.0M28.0,86.0H248.0M28.0,64.0H248.0M28.0,42.0H248.0M28.0,20.0H248.0\" stroke=\"#c9d6df\" stroke-width=\"0.8\" fill=\"none\"/><line x1=\"24.0\" y1=\"86.0\" x2=\"262.0\" y2=\"86.0\" stroke=\"#000\" stroke-width=\"1.6\" marker-end=\"url(#m3)\"/><line x1=\"138.0\" y1=\"244.0\" x2=\"138.0\" y2=\"6.0\" stroke=\"#000\" stroke-width=\"1.6\" marker-end=\"url(#m3)\"/><text x=\"258.0\" y=\"102.0\" font-size=\"15\" font-style=\"italic\">x</text><text x=\"145.0\" y=\"14.0\" font-size=\"15\" font-style=\"italic\">y</text><line x1=\"50.0\" y1=\"83.0\" x2=\"50.0\" y2=\"89.0\" stroke=\"#000\" stroke-width=\"1.2\"/><text x=\"50.0\" y=\"102.0\" font-size=\"13\" text-anchor=\"middle\">−2</text><line x1=\"94.0\" y1=\"83.0\" x2=\"94.0\" y2=\"89.0\" stroke=\"#000\" stroke-width=\"1.2\"/><text x=\"94.0\" y=\"102.0\" font-size=\"13\" text-anchor=\"middle\">−1</text><line x1=\"182.0\" y1=\"83.0\" x2=\"182.0\" y2=\"89.0\" stroke=\"#000\" stroke-width=\"1.2\"/><text x=\"182.0\" y=\"102.0\" font-size=\"13\" text-anchor=\"middle\">1</text><line x1=\"226.0\" y1=\"83.0\" x2=\"226.0\" y2=\"89.0\" stroke=\"#000\" stroke-width=\"1.2\"/><text x=\"226.0\" y=\"102.0\" font-size=\"13\" text-anchor=\"middle\">2</text><line x1=\"135.0\" y1=\"218.0\" x2=\"141.0\" y2=\"218.0\" stroke=\"#000\" stroke-width=\"1.2\"/><text x=\"132.0\" y=\"222.5\" font-size=\"13\" text-anchor=\"end\">−3</text><line x1=\"135.0\" y1=\"174.0\" x2=\"141.0\" y2=\"174.0\" stroke=\"#000\" stroke-width=\"1.2\"/><text x=\"132.0\" y=\"178.5\" font-size=\"13\" text-anchor=\"end\">−2</text><line x1=\"135.0\" y1=\"130.0\" x2=\"141.0\" y2=\"130.0\" stroke=\"#000\" stroke-width=\"1.2\"/><text x=\"132.0\" y=\"134.5\" font-size=\"13\" text-anchor=\"end\">−1</text><line x1=\"135.0\" y1=\"42.0\" x2=\"141.0\" y2=\"42.0\" stroke=\"#000\" stroke-width=\"1.2\"/><text x=\"132.0\" y=\"46.5\" font-size=\"13\" text-anchor=\"end\">1</text><text x=\"133.0\" y=\"101.0\" font-size=\"13\" text-anchor=\"end\">0</text><g><path d=\"M45.0,-110.6L45.6,-108.0L46.2,-105.5L46.8,-102.9L47.4,-100.4L48.1,-97.8L48.7,-95.3L49.3,-92.8L49.9,-90.4L50.5,-87.9L51.1,-85.5L51.8,-83.0L52.4,-80.6L53.0,-78.2L53.6,-75.9L54.2,-73.5L54.8,-71.2L55.5,-68.9L56.1,-66.5L56.7,-64.3L57.3,-62.0L57.9,-59.7L58.5,-57.5L59.2,-55.3L59.8,-53.1L60.4,-50.9L61.0,-48.7L61.6,-46.6L62.2,-44.5L62.8,-42.4L63.5,-40.3L64.1,-38.2L64.7,-36.1L65.3,-34.1L65.9,-32.1L66.5,-30.0L67.2,-28.1L67.8,-26.1L68.4,-24.1L69.0,-22.2L69.6,-20.3L70.2,-18.4L70.9,-16.5L71.5,-14.6L72.1,-12.7L72.7,-10.9L73.3,-9.1L73.9,-7.3L74.6,-5.5L75.2,-3.7L75.8,-2.0L76.4,-0.2L77.0,1.5L77.6,3.2L78.2,4.9L78.9,6.5L79.5,8.2L80.1,9.8L80.7,11.4L81.3,13.0L81.9,14.6L82.6,16.1L83.2,17.7L83.8,19.2L84.4,20.7L85.0,22.2L85.6,23.7L86.3,25.1L86.9,26.6L87.5,28.0L88.1,29.4L88.7,30.8L89.3,32.2L90.0,33.5L90.6,34.9L91.2,36.2L91.8,37.5L92.4,38.8L93.0,40.0L93.6,41.3L94.3,42.5L94.9,43.7L95.5,44.9L96.1,46.1L96.7,47.3L97.3,48.4L98.0,49.6L98.6,50.7L99.2,51.8L99.8,52.8L100.4,53.9L101.0,55.0L101.7,56.0L102.3,57.0L102.9,58.0L103.5,59.0L104.1,59.9L104.7,60.9L105.4,61.8L106.0,62.7L106.6,63.6L107.2,64.4L107.8,65.3L108.4,66.1L109.0,66.9L109.7,67.8L110.3,68.5L110.9,69.3L111.5,70.1L112.1,70.8L112.7,71.5L113.4,72.2L114.0,72.9L114.6,73.5L115.2,74.2L115.8,74.8L116.4,75.4L117.1,76.0L117.7,76.6L118.3,77.2L118.9,77.7L119.5,78.2L120.1,78.7L120.8,79.2L121.4,79.7L122.0,80.2L122.6,80.6L123.2,81.0L123.8,81.4L124.4,81.8L125.1,82.2L125.7,82.6L126.3,82.9L126.9,83.2L127.5,83.5L128.1,83.8L128.8,84.1L129.4,84.3L130.0,84.5L130.6,84.8L131.2,85.0L131.8,85.1L132.5,85.3L133.1,85.4L133.7,85.6L134.3,85.7L134.9,85.8L135.5,85.9L136.2,85.9L136.8,86.0L137.4,86.0L138.0,86.0L138.6,86.0L139.2,86.0L139.8,85.9L140.5,85.9L141.1,85.8L141.7,85.7L142.3,85.6L142.9,85.4L143.5,85.3L144.2,85.1L144.8,85.0L145.4,84.8L146.0,84.5L146.6,84.3L147.2,84.1L147.9,83.8L148.5,83.5L149.1,83.2L149.7,82.9L150.3,82.6L150.9,82.2L151.6,81.8L152.2,81.4L152.8,81.0L153.4,80.6L154.0,80.2L154.6,79.7L155.2,79.2L155.9,78.7L156.5,78.2L157.1,77.7L157.7,77.2L158.3,76.6L158.9,76.0L159.6,75.4L160.2,74.8L160.8,74.2L161.4,73.5L162.0,72.9L162.6,72.2L163.3,71.5L163.9,70.8L164.5,70.1L165.1,69.3L165.7,68.5L166.3,67.8L167.0,66.9L167.6,66.1L168.2,65.3L168.8,64.4L169.4,63.6L170.0,62.7L170.6,61.8L171.3,60.9L171.9,59.9L172.5,59.0L173.1,58.0L173.7,57.0L174.3,56.0L175.0,55.0L175.6,53.9L176.2,52.8L176.8,51.8L177.4,50.7L178.0,49.6L178.7,48.4L179.3,47.3L179.9,46.1L180.5,44.9L181.1,43.7L181.7,42.5L182.4,41.3L183.0,40.0L183.6,38.8L184.2,37.5L184.8,36.2L185.4,34.9L186.0,33.5L186.7,32.2L187.3,30.8L187.9,29.4L188.5,28.0L189.1,26.6L189.7,25.1L190.4,23.7L191.0,22.2L191.6,20.7L192.2,19.2L192.8,17.7L193.4,16.1L194.1,14.6L194.7,13.0L195.3,11.4L195.9,9.8L196.5,8.2L197.1,6.5L197.8,4.9L198.4,3.2L199.0,1.5L199.6,-0.2L200.2,-2.0L200.8,-3.7L201.4,-5.5L202.1,-7.3L202.7,-9.1L203.3,-10.9L203.9,-12.7L204.5,-14.6L205.1,-16.5L205.8,-18.4L206.4,-20.3L207.0,-22.2L207.6,-24.1L208.2,-26.1L208.8,-28.1L209.5,-30.0L210.1,-32.1L210.7,-34.1L211.3,-36.1L211.9,-38.2L212.5,-40.3L213.2,-42.4L213.8,-44.5L214.4,-46.6L215.0,-48.8L215.6,-50.9L216.2,-53.1L216.8,-55.3L217.5,-57.5L218.1,-59.7L218.7,-62.0L219.3,-64.3L219.9,-66.5L220.5,-68.9L221.2,-71.2L221.8,-73.5L222.4,-75.9L223.0,-78.2L223.6,-80.6L224.2,-83.0L224.9,-85.5L225.5,-87.9L226.1,-90.4L226.7,-92.8L227.3,-95.3L227.9,-97.8L228.6,-100.4L229.2,-102.9L229.8,-105.5L230.4,-108.0L231.0,-110.6\" stroke=\"#888\" stroke-width=\"2.6\" fill=\"none\" clip-path=\"url(#c3)\" stroke-dasharray=\"5 4\"/></g><g><path d=\"M17.9,-109.9L18.5,-106.6L19.1,-103.2L19.7,-99.9L20.3,-96.6L21.0,-93.3L21.6,-90.1L22.2,-86.8L22.8,-83.6L23.4,-80.4L24.0,-77.2L24.7,-74.0L25.3,-70.8L25.9,-67.7L26.5,-64.5L27.1,-61.4L27.7,-58.3L28.4,-55.2L29.0,-52.2L29.6,-49.1L30.2,-46.1L30.8,-43.1L31.4,-40.1L32.0,-37.1L32.7,-34.2L33.3,-31.2L33.9,-28.3L34.5,-25.4L35.1,-22.5L35.7,-19.6L36.4,-16.8L37.0,-14.0L37.6,-11.1L38.2,-8.3L38.8,-5.5L39.4,-2.8L40.1,-0.0L40.7,2.7L41.3,5.4L41.9,8.1L42.5,10.8L43.1,13.5L43.8,16.1L44.4,18.8L45.0,21.4L45.6,24.0L46.2,26.5L46.8,29.1L47.4,31.6L48.1,34.2L48.7,36.7L49.3,39.2L49.9,41.6L50.5,44.1L51.1,46.5L51.8,49.0L52.4,51.4L53.0,53.8L53.6,56.1L54.2,58.5L54.8,60.8L55.5,63.1L56.1,65.5L56.7,67.7L57.3,70.0L57.9,72.3L58.5,74.5L59.2,76.7L59.8,78.9L60.4,81.1L61.0,83.3L61.6,85.4L62.2,87.5L62.8,89.6L63.5,91.7L64.1,93.8L64.7,95.9L65.3,97.9L65.9,99.9L66.5,102.0L67.2,103.9L67.8,105.9L68.4,107.9L69.0,109.8L69.6,111.7L70.2,113.6L70.9,115.5L71.5,117.4L72.1,119.3L72.7,121.1L73.3,122.9L73.9,124.7L74.6,126.5L75.2,128.3L75.8,130.0L76.4,131.8L77.0,133.5L77.6,135.2L78.2,136.9L78.9,138.5L79.5,140.2L80.1,141.8L80.7,143.4L81.3,145.0L81.9,146.6L82.6,148.1L83.2,149.7L83.8,151.2L84.4,152.7L85.0,154.2L85.6,155.7L86.3,157.1L86.9,158.6L87.5,160.0L88.1,161.4L88.7,162.8L89.3,164.2L90.0,165.5L90.6,166.9L91.2,168.2L91.8,169.5L92.4,170.8L93.0,172.0L93.6,173.3L94.3,174.5L94.9,175.7L95.5,176.9L96.1,178.1L96.7,179.3L97.3,180.4L98.0,181.6L98.6,182.7L99.2,183.8L99.8,184.8L100.4,185.9L101.0,187.0L101.7,188.0L102.3,189.0L102.9,190.0L103.5,191.0L104.1,191.9L104.7,192.9L105.4,193.8L106.0,194.7L106.6,195.6L107.2,196.4L107.8,197.3L108.4,198.1L109.0,198.9L109.7,199.8L110.3,200.5L110.9,201.3L111.5,202.1L112.1,202.8L112.7,203.5L113.4,204.2L114.0,204.9L114.6,205.5L115.2,206.2L115.8,206.8L116.4,207.4L117.1,208.0L117.7,208.6L118.3,209.2L118.9,209.7L119.5,210.2L120.1,210.7L120.8,211.2L121.4,211.7L122.0,212.2L122.6,212.6L123.2,213.0L123.8,213.4L124.4,213.8L125.1,214.2L125.7,214.6L126.3,214.9L126.9,215.2L127.5,215.5L128.1,215.8L128.8,216.1L129.4,216.3L130.0,216.5L130.6,216.8L131.2,217.0L131.8,217.1L132.5,217.3L133.1,217.4L133.7,217.6L134.3,217.7L134.9,217.8L135.5,217.9L136.2,217.9L136.8,218.0L137.4,218.0L138.0,218.0L138.6,218.0L139.2,218.0L139.8,217.9L140.5,217.9L141.1,217.8L141.7,217.7L142.3,217.6L142.9,217.4L143.5,217.3L144.2,217.1L144.8,217.0L145.4,216.8L146.0,216.5L146.6,216.3L147.2,216.1L147.9,215.8L148.5,215.5L149.1,215.2L149.7,214.9L150.3,214.6L150.9,214.2L151.6,213.8L152.2,213.4L152.8,213.0L153.4,212.6L154.0,212.2L154.6,211.7L155.2,211.2L155.9,210.7L156.5,210.2L157.1,209.7L157.7,209.2L158.3,208.6L158.9,208.0L159.6,207.4L160.2,206.8L160.8,206.2L161.4,205.5L162.0,204.9L162.6,204.2L163.3,203.5L163.9,202.8L164.5,202.1L165.1,201.3L165.7,200.5L166.3,199.8L167.0,198.9L167.6,198.1L168.2,197.3L168.8,196.4L169.4,195.6L170.0,194.7L170.6,193.8L171.3,192.9L171.9,191.9L172.5,191.0L173.1,190.0L173.7,189.0L174.3,188.0L175.0,187.0L175.6,185.9L176.2,184.8L176.8,183.8L177.4,182.7L178.0,181.6L178.7,180.4L179.3,179.3L179.9,178.1L180.5,176.9L181.1,175.7L181.7,174.5L182.4,173.3L183.0,172.0L183.6,170.8L184.2,169.5L184.8,168.2L185.4,166.9L186.0,165.5L186.7,164.2L187.3,162.8L187.9,161.4L188.5,160.0L189.1,158.6L189.7,157.1L190.4,155.7L191.0,154.2L191.6,152.7L192.2,151.2L192.8,149.7L193.4,148.1L194.1,146.6L194.7,145.0L195.3,143.4L195.9,141.8L196.5,140.2L197.1,138.5L197.8,136.9L198.4,135.2L199.0,133.5L199.6,131.8L200.2,130.0L200.8,128.3L201.4,126.5L202.1,124.7L202.7,122.9L203.3,121.1L203.9,119.3L204.5,117.4L205.1,115.5L205.8,113.6L206.4,111.7L207.0,109.8L207.6,107.9L208.2,105.9L208.8,103.9L209.5,102.0L210.1,99.9L210.7,97.9L211.3,95.9L211.9,93.8L212.5,91.7L213.2,89.6L213.8,87.5L214.4,85.4L215.0,83.2L215.6,81.1L216.2,78.9L216.8,76.7L217.5,74.5L218.1,72.3L218.7,70.0L219.3,67.7L219.9,65.5L220.5,63.1L221.2,60.8L221.8,58.5L222.4,56.1L223.0,53.8L223.6,51.4L224.2,49.0L224.9,46.5L225.5,44.1L226.1,41.6L226.7,39.2L227.3,36.7L227.9,34.2L228.6,31.6L229.2,29.1L229.8,26.5L230.4,24.0L231.0,21.4L231.6,18.8L232.2,16.1L232.9,13.5L233.5,10.8L234.1,8.1L234.7,5.4L235.3,2.7L235.9,-0.0L236.6,-2.8L237.2,-5.5L237.8,-8.3L238.4,-11.1L239.0,-14.0L239.6,-16.8L240.3,-19.6L240.9,-22.5L241.5,-25.4L242.1,-28.3L242.7,-31.2L243.3,-34.2L244.0,-37.1L244.6,-40.1L245.2,-43.1L245.8,-46.1L246.4,-49.1L247.0,-52.2L247.6,-55.2L248.3,-58.3L248.9,-61.4L249.5,-64.5L250.1,-67.7L250.7,-70.8L251.3,-74.0L252.0,-77.2L252.6,-80.4L253.2,-83.6L253.8,-86.8L254.4,-90.1L255.0,-93.3L255.7,-96.6L256.3,-99.9L256.9,-103.2L257.5,-106.6L258.1,-109.9\" stroke=\"#2E7D32\" stroke-width=\"2.6\" fill=\"none\" clip-path=\"url(#c3)\"/><text x=\"240.4\" y=\"29.0\" font-size=\"15\" font-weight=\"bold\" fill=\"#2E7D32\" text-anchor=\"middle\">f</text></g><circle cx=\"138.0\" cy=\"218.0\" r=\"4\" fill=\"#C62828\"/><text x=\"145.0\" y=\"211.0\" font-size=\"14\" font-weight=\"bold\" fill=\"#C62828\">S</text></svg></div></div>";
+BLATT.B = () => "<div class=\"zeile l\" data-id=\"b0\" style=\"left:30px;top:20px;width:590px;height:88px;font-size:42px;\"><span style=\"display:inline-block;white-space:nowrap\">f(x) = (x + 2)²</span></div><div class=\"zeile l\" data-id=\"b1\" style=\"left:30px;top:116px;width:590px;height:88px;font-size:42px;\"><span style=\"display:inline-block;white-space:nowrap\">d = 2</span></div><div class=\"zeile l\" data-id=\"b2\" style=\"left:30px;top:212px;width:590px;height:88px;font-size:42px;\"><span style=\"display:inline-block;white-space:nowrap\">Plus heißt links → 2 nach links</span></div><div class=\"zeile l\" data-id=\"b3\" style=\"left:30px;top:308px;width:590px;height:88px;font-size:42px;\"><span style=\"display:inline-block;white-space:nowrap\">S(<span style=\"color:#1565C0\">−2</span> | 0)</span></div><div class=\"zeile l\" data-id=\"b4\" style=\"left:630px;top:20px;width:410px;height:420px;font-size:20px;\"><div style=\"width:390px;background:#fff;border-radius:10px;padding:6px\"><svg viewBox=\"0 0 314 262\" style=\"width:378px;max-width:100%;height:auto\" font-family=\"Arial,Liberation Sans,sans-serif\"><style>text{paint-order:stroke;stroke:#fff;stroke-width:3.5px;stroke-linejoin:round}</style><defs><clipPath id=\"c4\"><rect x=\"28.0\" y=\"20.0\" width=\"264.0\" height=\"220.0\"/></clipPath><marker id=\"m4\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto\"><path d=\"M0,0 L10,5 L0,10 z\" fill=\"#000\"/></marker></defs><path d=\"M28.0,20.0V240.0M50.0,20.0V240.0M72.0,20.0V240.0M94.0,20.0V240.0M116.0,20.0V240.0M138.0,20.0V240.0M160.0,20.0V240.0M182.0,20.0V240.0M204.0,20.0V240.0M226.0,20.0V240.0M248.0,20.0V240.0M270.0,20.0V240.0M292.0,20.0V240.0M28.0,240.0H292.0M28.0,218.0H292.0M28.0,196.0H292.0M28.0,174.0H292.0M28.0,152.0H292.0M28.0,130.0H292.0M28.0,108.0H292.0M28.0,86.0H292.0M28.0,64.0H292.0M28.0,42.0H292.0M28.0,20.0H292.0\" stroke=\"#c9d6df\" stroke-width=\"0.8\" fill=\"none\"/><line x1=\"24.0\" y1=\"218.0\" x2=\"306.0\" y2=\"218.0\" stroke=\"#000\" stroke-width=\"1.6\" marker-end=\"url(#m4)\"/><line x1=\"226.0\" y1=\"244.0\" x2=\"226.0\" y2=\"6.0\" stroke=\"#000\" stroke-width=\"1.6\" marker-end=\"url(#m4)\"/><text x=\"302.0\" y=\"234.0\" font-size=\"15\" font-style=\"italic\">x</text><text x=\"233.0\" y=\"14.0\" font-size=\"15\" font-style=\"italic\">y</text><line x1=\"50.0\" y1=\"215.0\" x2=\"50.0\" y2=\"221.0\" stroke=\"#000\" stroke-width=\"1.2\"/><text x=\"50.0\" y=\"234.0\" font-size=\"13\" text-anchor=\"middle\">−4</text><line x1=\"94.0\" y1=\"215.0\" x2=\"94.0\" y2=\"221.0\" stroke=\"#000\" stroke-width=\"1.2\"/><text x=\"94.0\" y=\"234.0\" font-size=\"13\" text-anchor=\"middle\">−3</text><line x1=\"138.0\" y1=\"215.0\" x2=\"138.0\" y2=\"221.0\" stroke=\"#000\" stroke-width=\"1.2\"/><text x=\"138.0\" y=\"234.0\" font-size=\"13\" text-anchor=\"middle\">−2</text><line x1=\"182.0\" y1=\"215.0\" x2=\"182.0\" y2=\"221.0\" stroke=\"#000\" stroke-width=\"1.2\"/><text x=\"182.0\" y=\"234.0\" font-size=\"13\" text-anchor=\"middle\">−1</text><line x1=\"270.0\" y1=\"215.0\" x2=\"270.0\" y2=\"221.0\" stroke=\"#000\" stroke-width=\"1.2\"/><text x=\"270.0\" y=\"234.0\" font-size=\"13\" text-anchor=\"middle\">1</text><line x1=\"223.0\" y1=\"174.0\" x2=\"229.0\" y2=\"174.0\" stroke=\"#000\" stroke-width=\"1.2\"/><text x=\"220.0\" y=\"178.5\" font-size=\"13\" text-anchor=\"end\">1</text><line x1=\"223.0\" y1=\"130.0\" x2=\"229.0\" y2=\"130.0\" stroke=\"#000\" stroke-width=\"1.2\"/><text x=\"220.0\" y=\"134.5\" font-size=\"13\" text-anchor=\"end\">2</text><line x1=\"223.0\" y1=\"86.0\" x2=\"229.0\" y2=\"86.0\" stroke=\"#000\" stroke-width=\"1.2\"/><text x=\"220.0\" y=\"90.5\" font-size=\"13\" text-anchor=\"end\">3</text><line x1=\"223.0\" y1=\"42.0\" x2=\"229.0\" y2=\"42.0\" stroke=\"#000\" stroke-width=\"1.2\"/><text x=\"220.0\" y=\"46.5\" font-size=\"13\" text-anchor=\"end\">4</text><text x=\"221.0\" y=\"233.0\" font-size=\"13\" text-anchor=\"end\">0</text><g><path d=\"M105.6,-111.7L106.3,-107.8L107.0,-103.8L107.7,-99.9L108.5,-96.0L109.2,-92.2L109.9,-88.3L110.6,-84.5L111.4,-80.7L112.1,-76.9L112.8,-73.2L113.5,-69.5L114.3,-65.8L115.0,-62.1L115.7,-58.4L116.4,-54.8L117.2,-51.2L117.9,-47.6L118.6,-44.1L119.3,-40.5L120.1,-37.0L120.8,-33.5L121.5,-30.1L122.2,-26.6L123.0,-23.2L123.7,-19.8L124.4,-16.5L125.2,-13.1L125.9,-9.8L126.6,-6.5L127.3,-3.3L128.1,-0.0L128.8,3.2L129.5,6.4L130.2,9.6L131.0,12.7L131.7,15.8L132.4,18.9L133.1,22.0L133.9,25.1L134.6,28.1L135.3,31.1L136.0,34.1L136.8,37.0L137.5,40.0L138.2,42.9L138.9,45.8L139.7,48.6L140.4,51.5L141.1,54.3L141.9,57.1L142.6,59.8L143.3,62.6L144.0,65.3L144.8,68.0L145.5,70.6L146.2,73.3L146.9,75.9L147.7,78.5L148.4,81.1L149.1,83.6L149.8,86.2L150.6,88.7L151.3,91.1L152.0,93.6L152.7,96.0L153.5,98.4L154.2,100.8L154.9,103.2L155.6,105.5L156.4,107.8L157.1,110.1L157.8,112.4L158.5,114.6L159.3,116.8L160.0,119.0L160.7,121.2L161.5,123.3L162.2,125.4L162.9,127.5L163.6,129.6L164.4,131.6L165.1,133.7L165.8,135.7L166.5,137.6L167.3,139.6L168.0,141.5L168.7,143.4L169.4,145.3L170.2,147.1L170.9,149.0L171.6,150.8L172.3,152.6L173.1,154.3L173.8,156.1L174.5,157.8L175.2,159.5L176.0,161.1L176.7,162.8L177.4,164.4L178.2,166.0L178.9,167.5L179.6,169.1L180.3,170.6L181.1,172.1L181.8,173.6L182.5,175.0L183.2,176.4L184.0,177.8L184.7,179.2L185.4,180.6L186.1,181.9L186.9,183.2L187.6,184.5L188.3,185.7L189.0,187.0L189.8,188.2L190.5,189.3L191.2,190.5L191.9,191.6L192.7,192.8L193.4,193.8L194.1,194.9L194.8,195.9L195.6,197.0L196.3,198.0L197.0,198.9L197.8,199.9L198.5,200.8L199.2,201.7L199.9,202.6L200.7,203.4L201.4,204.2L202.1,205.0L202.8,205.8L203.6,206.6L204.3,207.3L205.0,208.0L205.7,208.7L206.5,209.3L207.2,210.0L207.9,210.6L208.6,211.2L209.4,211.7L210.1,212.2L210.8,212.8L211.5,213.3L212.3,213.7L213.0,214.2L213.7,214.6L214.4,215.0L215.2,215.3L215.9,215.7L216.6,216.0L217.4,216.3L218.1,216.6L218.8,216.8L219.5,217.0L220.3,217.3L221.0,217.4L221.7,217.6L222.4,217.7L223.2,217.8L223.9,217.9L224.6,218.0L225.3,218.0L226.1,218.0L226.8,218.0L227.5,217.9L228.2,217.9L229.0,217.8L229.7,217.7L230.4,217.6L231.1,217.4L231.9,217.2L232.6,217.0L233.3,216.8L234.1,216.5L234.8,216.2L235.5,215.9L236.2,215.6L237.0,215.3L237.7,214.9L238.4,214.5L239.1,214.1L239.9,213.6L240.6,213.2L241.3,212.7L242.0,212.2L242.8,211.6L243.5,211.0L244.2,210.5L244.9,209.8L245.7,209.2L246.4,208.5L247.1,207.9L247.8,207.2L248.6,206.4L249.3,205.7L250.0,204.9L250.8,204.1L251.5,203.2L252.2,202.4L252.9,201.5L253.7,200.6L254.4,199.7L255.1,198.7L255.8,197.8L256.6,196.8L257.3,195.8L258.0,194.7L258.7,193.6L259.5,192.6L260.2,191.4L260.9,190.3L261.6,189.1L262.4,187.9L263.1,186.7L263.8,185.5L264.5,184.2L265.3,183.0L266.0,181.6L266.7,180.3L267.4,179.0L268.2,177.6L268.9,176.2L269.6,174.7L270.4,173.3L271.1,171.8L271.8,170.3L272.5,168.8L273.3,167.2L274.0,165.7L274.7,164.1L275.4,162.5L276.2,160.8L276.9,159.2L277.6,157.5L278.3,155.7L279.1,154.0L279.8,152.2L280.5,150.5L281.2,148.6L282.0,146.8L282.7,144.9L283.4,143.1L284.1,141.2L284.9,139.2L285.6,137.3L286.3,135.3L287.1,133.3L287.8,131.3L288.5,129.2L289.2,127.1L290.0,125.0L290.7,122.9L291.4,120.8L292.1,118.6L292.9,116.4L293.6,114.2L294.3,111.9L295.0,109.7L295.8,107.4L296.5,105.1L297.2,102.7L297.9,100.4L298.7,98.0L299.4,95.6L300.1,93.1L300.8,90.7L301.6,88.2L302.3,85.7L303.0,83.2L303.7,80.6L304.5,78.0L305.2,75.4\" stroke=\"#888\" stroke-width=\"2.6\" fill=\"none\" clip-path=\"url(#c4)\" stroke-dasharray=\"5 4\"/></g><g><path d=\"M17.7,-110.9L18.4,-106.9L19.2,-103.0L19.9,-99.1L20.6,-95.2L21.3,-91.3L22.1,-87.5L22.8,-83.7L23.5,-79.9L24.2,-76.1L25.0,-72.4L25.7,-68.7L26.4,-65.0L27.1,-61.3L27.9,-57.7L28.6,-54.0L29.3,-50.4L30.0,-46.9L30.8,-43.3L31.5,-39.8L32.2,-36.3L32.9,-32.8L33.7,-29.4L34.4,-25.9L35.1,-22.5L35.9,-19.1L36.6,-15.8L37.3,-12.4L38.0,-9.1L38.8,-5.8L39.5,-2.6L40.2,0.7L40.9,3.9L41.7,7.1L42.4,10.2L43.1,13.4L43.8,16.5L44.6,19.6L45.3,22.7L46.0,25.7L46.7,28.7L47.5,31.7L48.2,34.7L48.9,37.7L49.6,40.6L50.4,43.5L51.1,46.4L51.8,49.2L52.6,52.1L53.3,54.9L54.0,57.7L54.7,60.4L55.5,63.1L56.2,65.9L56.9,68.5L57.6,71.2L58.4,73.9L59.1,76.5L59.8,79.1L60.5,81.6L61.3,84.2L62.0,86.7L62.7,89.2L63.4,91.7L64.2,94.1L64.9,96.5L65.6,98.9L66.3,101.3L67.1,103.7L67.8,106.0L68.5,108.3L69.2,110.6L70.0,112.8L70.7,115.1L71.4,117.3L72.2,119.5L72.9,121.6L73.6,123.8L74.3,125.9L75.1,128.0L75.8,130.0L76.5,132.1L77.2,134.1L78.0,136.1L78.7,138.0L79.4,140.0L80.1,141.9L80.9,143.8L81.6,145.7L82.3,147.5L83.0,149.4L83.8,151.2L84.5,152.9L85.2,154.7L85.9,156.4L86.7,158.1L87.4,159.8L88.1,161.5L88.9,163.1L89.6,164.7L90.3,166.3L91.0,167.9L91.8,169.4L92.5,170.9L93.2,172.4L93.9,173.9L94.7,175.3L95.4,176.7L96.1,178.1L96.8,179.5L97.6,180.8L98.3,182.2L99.0,183.5L99.7,184.7L100.5,186.0L101.2,187.2L101.9,188.4L102.6,189.6L103.4,190.7L104.1,191.9L104.8,193.0L105.6,194.1L106.3,195.1L107.0,196.2L107.7,197.2L108.5,198.2L109.2,199.1L109.9,200.1L110.6,201.0L111.4,201.9L112.1,202.7L112.8,203.6L113.5,204.4L114.3,205.2L115.0,206.0L115.7,206.7L116.4,207.4L117.2,208.1L117.9,208.8L118.6,209.5L119.3,210.1L120.1,210.7L120.8,211.3L121.5,211.8L122.2,212.4L123.0,212.9L123.7,213.4L124.4,213.8L125.2,214.2L125.9,214.7L126.6,215.0L127.3,215.4L128.1,215.8L128.8,216.1L129.5,216.4L130.2,216.6L131.0,216.9L131.7,217.1L132.4,217.3L133.1,217.5L133.9,217.6L134.6,217.7L135.3,217.8L136.0,217.9L136.8,218.0L137.5,218.0L138.2,218.0L138.9,218.0L139.7,217.9L140.4,217.9L141.1,217.8L141.9,217.7L142.6,217.5L143.3,217.4L144.0,217.2L144.8,217.0L145.5,216.7L146.2,216.5L146.9,216.2L147.7,215.9L148.4,215.5L149.1,215.2L149.8,214.8L150.6,214.4L151.3,214.0L152.0,213.5L152.7,213.1L153.5,212.6L154.2,212.0L154.9,211.5L155.6,210.9L156.4,210.3L157.1,209.7L157.8,209.1L158.5,208.4L159.3,207.7L160.0,207.0L160.7,206.3L161.5,205.5L162.2,204.7L162.9,203.9L163.6,203.1L164.4,202.2L165.1,201.3L165.8,200.4L166.5,199.5L167.3,198.5L168.0,197.6L168.7,196.6L169.4,195.5L170.2,194.5L170.9,193.4L171.6,192.3L172.3,191.2L173.1,190.1L173.8,188.9L174.5,187.7L175.2,186.5L176.0,185.2L176.7,184.0L177.4,182.7L178.2,181.4L178.9,180.0L179.6,178.7L180.3,177.3L181.1,175.9L181.8,174.4L182.5,173.0L183.2,171.5L184.0,170.0L184.7,168.5L185.4,166.9L186.1,165.3L186.9,163.7L187.6,162.1L188.3,160.5L189.0,158.8L189.8,157.1L190.5,155.4L191.2,153.6L191.9,151.9L192.7,150.1L193.4,148.3L194.1,146.4L194.8,144.6L195.6,142.7L196.3,140.8L197.0,138.8L197.8,136.9L198.5,134.9L199.2,132.9L199.9,130.8L200.7,128.8L201.4,126.7L202.1,124.6L202.8,122.5L203.6,120.3L204.3,118.1L205.0,115.9L205.7,113.7L206.5,111.5L207.2,109.2L207.9,106.9L208.6,104.6L209.4,102.2L210.1,99.9L210.8,97.5L211.5,95.1L212.3,92.6L213.0,90.2L213.7,87.7L214.4,85.2L215.2,82.6L215.9,80.1L216.6,77.5L217.4,74.9L218.1,72.3L218.8,69.6L219.5,66.9L220.3,64.2L221.0,61.5L221.7,58.7L222.4,56.0L223.2,53.2L223.9,50.3L224.6,47.5L225.3,44.6L226.1,41.7L226.8,38.8L227.5,35.9L228.2,32.9L229.0,29.9L229.7,26.9L230.4,23.9L231.1,20.8L231.9,17.7L232.6,14.6L233.3,11.5L234.1,8.3L234.8,5.1L235.5,1.9L236.2,-1.3L237.0,-4.6L237.7,-7.8L238.4,-11.1L239.1,-14.5L239.9,-17.8L240.6,-21.2L241.3,-24.6L242.0,-28.0L242.8,-31.4L243.5,-34.9L244.2,-38.4L244.9,-41.9L245.7,-45.5L246.4,-49.0L247.1,-52.6L247.8,-56.2L248.6,-59.9L249.3,-63.5L250.0,-67.2L250.8,-70.9L251.5,-74.7L252.2,-78.4L252.9,-82.2L253.7,-86.0L254.4,-89.8L255.1,-93.7L255.8,-97.6L256.6,-101.5L257.3,-105.4L258.0,-109.3\" stroke=\"#2E7D32\" stroke-width=\"2.6\" fill=\"none\" clip-path=\"url(#c4)\"/><text x=\"222.8\" y=\"95.8\" font-size=\"15\" font-weight=\"bold\" fill=\"#2E7D32\" text-anchor=\"middle\">f</text></g><circle cx=\"138.0\" cy=\"218.0\" r=\"4\" fill=\"#C62828\"/><text x=\"145.0\" y=\"211.0\" font-size=\"14\" font-weight=\"bold\" fill=\"#C62828\">S</text></svg></div></div>";
+BLATT.C = () => "<div class=\"zeile l\" data-id=\"c0\" style=\"left:30px;top:20px;width:590px;height:88px;font-size:42px;\"><span style=\"display:inline-block;white-space:nowrap\">f(x) = (x − 1)² + 2</span></div><div class=\"zeile l\" data-id=\"c1\" style=\"left:30px;top:116px;width:590px;height:88px;font-size:42px;\"><span style=\"display:inline-block;white-space:nowrap\">x-Koordinate: −1 umdrehen → <span style=\"color:#1565C0\">1</span></span></div><div class=\"zeile l\" data-id=\"c2\" style=\"left:30px;top:212px;width:590px;height:88px;font-size:42px;\"><span style=\"display:inline-block;white-space:nowrap\">y-Koordinate: <span style=\"color:#1565C0\">2</span></span></div><div class=\"zeile l\" data-id=\"c3\" style=\"left:30px;top:308px;width:590px;height:88px;font-size:42px;\"><span style=\"display:inline-block;white-space:nowrap\">S(1 | 2)</span></div><div class=\"zeile l\" data-id=\"c4\" style=\"left:630px;top:20px;width:410px;height:420px;font-size:20px;\"><div style=\"width:390px;background:#fff;border-radius:10px;padding:6px\"><svg viewBox=\"0 0 270 306\" style=\"width:378px;max-width:100%;height:auto\" font-family=\"Arial,Liberation Sans,sans-serif\"><style>text{paint-order:stroke;stroke:#fff;stroke-width:3.5px;stroke-linejoin:round}</style><defs><clipPath id=\"c5\"><rect x=\"28.0\" y=\"20.0\" width=\"220.0\" height=\"264.0\"/></clipPath><marker id=\"m5\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto\"><path d=\"M0,0 L10,5 L0,10 z\" fill=\"#000\"/></marker></defs><path d=\"M28.0,20.0V284.0M50.0,20.0V284.0M72.0,20.0V284.0M94.0,20.0V284.0M116.0,20.0V284.0M138.0,20.0V284.0M160.0,20.0V284.0M182.0,20.0V284.0M204.0,20.0V284.0M226.0,20.0V284.0M248.0,20.0V284.0M28.0,284.0H248.0M28.0,262.0H248.0M28.0,240.0H248.0M28.0,218.0H248.0M28.0,196.0H248.0M28.0,174.0H248.0M28.0,152.0H248.0M28.0,130.0H248.0M28.0,108.0H248.0M28.0,86.0H248.0M28.0,64.0H248.0M28.0,42.0H248.0M28.0,20.0H248.0\" stroke=\"#c9d6df\" stroke-width=\"0.8\" fill=\"none\"/><line x1=\"24.0\" y1=\"262.0\" x2=\"262.0\" y2=\"262.0\" stroke=\"#000\" stroke-width=\"1.6\" marker-end=\"url(#m5)\"/><line x1=\"94.0\" y1=\"288.0\" x2=\"94.0\" y2=\"6.0\" stroke=\"#000\" stroke-width=\"1.6\" marker-end=\"url(#m5)\"/><text x=\"258.0\" y=\"278.0\" font-size=\"15\" font-style=\"italic\">x</text><text x=\"101.0\" y=\"14.0\" font-size=\"15\" font-style=\"italic\">y</text><line x1=\"50.0\" y1=\"259.0\" x2=\"50.0\" y2=\"265.0\" stroke=\"#000\" stroke-width=\"1.2\"/><text x=\"50.0\" y=\"278.0\" font-size=\"13\" text-anchor=\"middle\">−1</text><line x1=\"138.0\" y1=\"259.0\" x2=\"138.0\" y2=\"265.0\" stroke=\"#000\" stroke-width=\"1.2\"/><text x=\"138.0\" y=\"278.0\" font-size=\"13\" text-anchor=\"middle\">1</text><line x1=\"182.0\" y1=\"259.0\" x2=\"182.0\" y2=\"265.0\" stroke=\"#000\" stroke-width=\"1.2\"/><text x=\"182.0\" y=\"278.0\" font-size=\"13\" text-anchor=\"middle\">2</text><line x1=\"226.0\" y1=\"259.0\" x2=\"226.0\" y2=\"265.0\" stroke=\"#000\" stroke-width=\"1.2\"/><text x=\"226.0\" y=\"278.0\" font-size=\"13\" text-anchor=\"middle\">3</text><line x1=\"91.0\" y1=\"218.0\" x2=\"97.0\" y2=\"218.0\" stroke=\"#000\" stroke-width=\"1.2\"/><text x=\"88.0\" y=\"222.5\" font-size=\"13\" text-anchor=\"end\">1</text><line x1=\"91.0\" y1=\"174.0\" x2=\"97.0\" y2=\"174.0\" stroke=\"#000\" stroke-width=\"1.2\"/><text x=\"88.0\" y=\"178.5\" font-size=\"13\" text-anchor=\"end\">2</text><line x1=\"91.0\" y1=\"130.0\" x2=\"97.0\" y2=\"130.0\" stroke=\"#000\" stroke-width=\"1.2\"/><text x=\"88.0\" y=\"134.5\" font-size=\"13\" text-anchor=\"end\">3</text><line x1=\"91.0\" y1=\"86.0\" x2=\"97.0\" y2=\"86.0\" stroke=\"#000\" stroke-width=\"1.2\"/><text x=\"88.0\" y=\"90.5\" font-size=\"13\" text-anchor=\"end\">4</text><line x1=\"91.0\" y1=\"42.0\" x2=\"97.0\" y2=\"42.0\" stroke=\"#000\" stroke-width=\"1.2\"/><text x=\"88.0\" y=\"46.5\" font-size=\"13\" text-anchor=\"end\">5</text><text x=\"89.0\" y=\"277.0\" font-size=\"13\" text-anchor=\"end\">0</text><g><path d=\"M25.9,-111.7L26.5,-108.5L27.1,-105.4L27.7,-102.3L28.4,-99.2L29.0,-96.2L29.6,-93.1L30.2,-90.1L30.8,-87.1L31.4,-84.1L32.0,-81.1L32.7,-78.2L33.3,-75.2L33.9,-72.3L34.5,-69.4L35.1,-66.5L35.7,-63.6L36.4,-60.8L37.0,-58.0L37.6,-55.1L38.2,-52.3L38.8,-49.5L39.4,-46.8L40.1,-44.0L40.7,-41.3L41.3,-38.6L41.9,-35.9L42.5,-33.2L43.1,-30.5L43.8,-27.9L44.4,-25.2L45.0,-22.6L45.6,-20.0L46.2,-17.5L46.8,-14.9L47.4,-12.4L48.1,-9.8L48.7,-7.3L49.3,-4.8L49.9,-2.4L50.5,0.1L51.1,2.5L51.8,5.0L52.4,7.4L53.0,9.8L53.6,12.1L54.2,14.5L54.8,16.8L55.5,19.1L56.1,21.5L56.7,23.7L57.3,26.0L57.9,28.3L58.5,30.5L59.2,32.7L59.8,34.9L60.4,37.1L61.0,39.2L61.6,41.4L62.2,43.5L62.8,45.6L63.5,47.7L64.1,49.8L64.7,51.9L65.3,53.9L65.9,55.9L66.5,58.0L67.2,59.9L67.8,61.9L68.4,63.9L69.0,65.8L69.6,67.7L70.2,69.6L70.9,71.5L71.5,73.4L72.1,75.3L72.7,77.1L73.3,78.9L73.9,80.7L74.6,82.5L75.2,84.3L75.8,86.0L76.4,87.8L77.0,89.5L77.6,91.2L78.2,92.9L78.9,94.5L79.5,96.2L80.1,97.8L80.7,99.4L81.3,101.0L81.9,102.6L82.6,104.1L83.2,105.7L83.8,107.2L84.4,108.7L85.0,110.2L85.6,111.7L86.3,113.1L86.9,114.6L87.5,116.0L88.1,117.4L88.7,118.8L89.3,120.2L90.0,121.5L90.6,122.9L91.2,124.2L91.8,125.5L92.4,126.8L93.0,128.0L93.6,129.3L94.3,130.5L94.9,131.7L95.5,132.9L96.1,134.1L96.7,135.3L97.3,136.4L98.0,137.6L98.6,138.7L99.2,139.8L99.8,140.8L100.4,141.9L101.0,143.0L101.7,144.0L102.3,145.0L102.9,146.0L103.5,147.0L104.1,147.9L104.7,148.9L105.4,149.8L106.0,150.7L106.6,151.6L107.2,152.4L107.8,153.3L108.4,154.1L109.0,154.9L109.7,155.8L110.3,156.5L110.9,157.3L111.5,158.1L112.1,158.8L112.7,159.5L113.4,160.2L114.0,160.9L114.6,161.5L115.2,162.2L115.8,162.8L116.4,163.4L117.1,164.0L117.7,164.6L118.3,165.2L118.9,165.7L119.5,166.2L120.1,166.7L120.8,167.2L121.4,167.7L122.0,168.2L122.6,168.6L123.2,169.0L123.8,169.4L124.4,169.8L125.1,170.2L125.7,170.6L126.3,170.9L126.9,171.2L127.5,171.5L128.1,171.8L128.8,172.1L129.4,172.3L130.0,172.5L130.6,172.8L131.2,173.0L131.8,173.1L132.5,173.3L133.1,173.4L133.7,173.6L134.3,173.7L134.9,173.8L135.5,173.9L136.2,173.9L136.8,174.0L137.4,174.0L138.0,174.0L138.6,174.0L139.2,174.0L139.8,173.9L140.5,173.9L141.1,173.8L141.7,173.7L142.3,173.6L142.9,173.4L143.5,173.3L144.2,173.1L144.8,173.0L145.4,172.8L146.0,172.5L146.6,172.3L147.2,172.1L147.9,171.8L148.5,171.5L149.1,171.2L149.7,170.9L150.3,170.6L150.9,170.2L151.6,169.8L152.2,169.4L152.8,169.0L153.4,168.6L154.0,168.2L154.6,167.7L155.2,167.2L155.9,166.7L156.5,166.2L157.1,165.7L157.7,165.2L158.3,164.6L158.9,164.0L159.6,163.4L160.2,162.8L160.8,162.2L161.4,161.5L162.0,160.9L162.6,160.2L163.3,159.5L163.9,158.8L164.5,158.1L165.1,157.3L165.7,156.5L166.3,155.8L167.0,154.9L167.6,154.1L168.2,153.3L168.8,152.4L169.4,151.6L170.0,150.7L170.6,149.8L171.3,148.9L171.9,147.9L172.5,147.0L173.1,146.0L173.7,145.0L174.3,144.0L175.0,143.0L175.6,141.9L176.2,140.8L176.8,139.8L177.4,138.7L178.0,137.6L178.7,136.4L179.3,135.3L179.9,134.1L180.5,132.9L181.1,131.7L181.7,130.5L182.4,129.3L183.0,128.0L183.6,126.8L184.2,125.5L184.8,124.2L185.4,122.9L186.0,121.5L186.7,120.2L187.3,118.8L187.9,117.4L188.5,116.0L189.1,114.6L189.7,113.1L190.4,111.7L191.0,110.2L191.6,108.7L192.2,107.2L192.8,105.7L193.4,104.1L194.1,102.6L194.7,101.0L195.3,99.4L195.9,97.8L196.5,96.2L197.1,94.5L197.8,92.9L198.4,91.2L199.0,89.5L199.6,87.8L200.2,86.0L200.8,84.3L201.4,82.5L202.1,80.7L202.7,78.9L203.3,77.1L203.9,75.3L204.5,73.4L205.1,71.5L205.8,69.6L206.4,67.7L207.0,65.8L207.6,63.9L208.2,61.9L208.8,59.9L209.5,58.0L210.1,55.9L210.7,53.9L211.3,51.9L211.9,49.8L212.5,47.7L213.2,45.6L213.8,43.5L214.4,41.4L215.0,39.2L215.6,37.1L216.2,34.9L216.8,32.7L217.5,30.5L218.1,28.3L218.7,26.0L219.3,23.7L219.9,21.5L220.5,19.1L221.2,16.8L221.8,14.5L222.4,12.1L223.0,9.8L223.6,7.4L224.2,5.0L224.9,2.5L225.5,0.1L226.1,-2.4L226.7,-4.8L227.3,-7.3L227.9,-9.8L228.6,-12.4L229.2,-14.9L229.8,-17.5L230.4,-20.0L231.0,-22.6L231.6,-25.2L232.2,-27.9L232.9,-30.5L233.5,-33.2L234.1,-35.9L234.7,-38.6L235.3,-41.3L235.9,-44.0L236.6,-46.8L237.2,-49.5L237.8,-52.3L238.4,-55.1L239.0,-58.0L239.6,-60.8L240.3,-63.6L240.9,-66.5L241.5,-69.4L242.1,-72.3L242.7,-75.2L243.3,-78.2L244.0,-81.1L244.6,-84.1L245.2,-87.1L245.8,-90.1L246.4,-93.1L247.0,-96.2L247.6,-99.2L248.3,-102.3L248.9,-105.4L249.5,-108.5L250.1,-111.7\" stroke=\"#2E7D32\" stroke-width=\"2.6\" fill=\"none\" clip-path=\"url(#c5)\"/><text x=\"227.2\" y=\"36.4\" font-size=\"15\" font-weight=\"bold\" fill=\"#2E7D32\" text-anchor=\"middle\">f</text></g><circle cx=\"138.0\" cy=\"174.0\" r=\"4\" fill=\"#C62828\"/><text x=\"145.0\" y=\"167.0\" font-size=\"14\" font-weight=\"bold\" fill=\"#C62828\">S</text></svg></div></div>";
+BLATT.D = () => "<div class=\"zeile l\" data-id=\"d0\" style=\"left:30px;top:20px;width:590px;height:88px;font-size:42px;\"><span style=\"display:inline-block;white-space:nowrap\">f(x) = −2 · (x + 1)² + 3</span></div><div class=\"zeile l\" data-id=\"d1\" style=\"left:30px;top:116px;width:590px;height:88px;font-size:42px;\"><span style=\"display:inline-block;white-space:nowrap\">S(−1 | 3)</span></div><div class=\"zeile l\" data-id=\"d2\" style=\"left:30px;top:212px;width:590px;height:88px;font-size:42px;\"><span style=\"display:inline-block;white-space:nowrap\">a = −2: nach unten, gestreckt</span></div><div class=\"zeile l\" data-id=\"d3\" style=\"left:30px;top:308px;width:590px;height:88px;font-size:42px;\"><span style=\"display:inline-block;white-space:nowrap\">1 zur Seite → 2 nach unten</span></div><div class=\"zeile l\" data-id=\"d4\" style=\"left:630px;top:20px;width:410px;height:420px;font-size:20px;\"><div style=\"width:390px;background:#fff;border-radius:10px;padding:6px\"><svg viewBox=\"0 0 270 262\" style=\"width:378px;max-width:100%;height:auto\" font-family=\"Arial,Liberation Sans,sans-serif\"><style>text{paint-order:stroke;stroke:#fff;stroke-width:3.5px;stroke-linejoin:round}</style><defs><clipPath id=\"c6\"><rect x=\"28.0\" y=\"20.0\" width=\"220.0\" height=\"220.0\"/></clipPath><marker id=\"m6\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto\"><path d=\"M0,0 L10,5 L0,10 z\" fill=\"#000\"/></marker></defs><path d=\"M28.0,20.0V240.0M50.0,20.0V240.0M72.0,20.0V240.0M94.0,20.0V240.0M116.0,20.0V240.0M138.0,20.0V240.0M160.0,20.0V240.0M182.0,20.0V240.0M204.0,20.0V240.0M226.0,20.0V240.0M248.0,20.0V240.0M28.0,240.0H248.0M28.0,218.0H248.0M28.0,196.0H248.0M28.0,174.0H248.0M28.0,152.0H248.0M28.0,130.0H248.0M28.0,108.0H248.0M28.0,86.0H248.0M28.0,64.0H248.0M28.0,42.0H248.0M28.0,20.0H248.0\" stroke=\"#c9d6df\" stroke-width=\"0.8\" fill=\"none\"/><line x1=\"24.0\" y1=\"174.0\" x2=\"262.0\" y2=\"174.0\" stroke=\"#000\" stroke-width=\"1.6\" marker-end=\"url(#m6)\"/><line x1=\"182.0\" y1=\"244.0\" x2=\"182.0\" y2=\"6.0\" stroke=\"#000\" stroke-width=\"1.6\" marker-end=\"url(#m6)\"/><text x=\"258.0\" y=\"190.0\" font-size=\"15\" font-style=\"italic\">x</text><text x=\"189.0\" y=\"14.0\" font-size=\"15\" font-style=\"italic\">y</text><line x1=\"50.0\" y1=\"171.0\" x2=\"50.0\" y2=\"177.0\" stroke=\"#000\" stroke-width=\"1.2\"/><text x=\"50.0\" y=\"190.0\" font-size=\"13\" text-anchor=\"middle\">−3</text><line x1=\"94.0\" y1=\"171.0\" x2=\"94.0\" y2=\"177.0\" stroke=\"#000\" stroke-width=\"1.2\"/><text x=\"94.0\" y=\"190.0\" font-size=\"13\" text-anchor=\"middle\">−2</text><line x1=\"138.0\" y1=\"171.0\" x2=\"138.0\" y2=\"177.0\" stroke=\"#000\" stroke-width=\"1.2\"/><text x=\"138.0\" y=\"190.0\" font-size=\"13\" text-anchor=\"middle\">−1</text><line x1=\"226.0\" y1=\"171.0\" x2=\"226.0\" y2=\"177.0\" stroke=\"#000\" stroke-width=\"1.2\"/><text x=\"226.0\" y=\"190.0\" font-size=\"13\" text-anchor=\"middle\">1</text><line x1=\"179.0\" y1=\"218.0\" x2=\"185.0\" y2=\"218.0\" stroke=\"#000\" stroke-width=\"1.2\"/><text x=\"176.0\" y=\"222.5\" font-size=\"13\" text-anchor=\"end\">−1</text><line x1=\"179.0\" y1=\"130.0\" x2=\"185.0\" y2=\"130.0\" stroke=\"#000\" stroke-width=\"1.2\"/><text x=\"176.0\" y=\"134.5\" font-size=\"13\" text-anchor=\"end\">1</text><line x1=\"179.0\" y1=\"86.0\" x2=\"185.0\" y2=\"86.0\" stroke=\"#000\" stroke-width=\"1.2\"/><text x=\"176.0\" y=\"90.5\" font-size=\"13\" text-anchor=\"end\">2</text><line x1=\"179.0\" y1=\"42.0\" x2=\"185.0\" y2=\"42.0\" stroke=\"#000\" stroke-width=\"1.2\"/><text x=\"176.0\" y=\"46.5\" font-size=\"13\" text-anchor=\"end\">3</text><text x=\"177.0\" y=\"189.0\" font-size=\"13\" text-anchor=\"end\">0</text><g><path d=\"M53.0,370.5L53.6,365.7L54.2,361.0L54.8,356.3L55.5,351.7L56.1,347.1L56.7,342.5L57.3,338.0L57.9,333.5L58.5,329.0L59.2,324.6L59.8,320.2L60.4,315.8L61.0,311.5L61.6,307.2L62.2,302.9L62.8,298.7L63.5,294.5L64.1,290.4L64.7,286.2L65.3,282.2L65.9,278.1L66.5,274.1L67.2,270.1L67.8,266.2L68.4,262.2L69.0,258.4L69.6,254.5L70.2,250.7L70.9,246.9L71.5,243.2L72.1,239.5L72.7,235.8L73.3,232.2L73.9,228.6L74.6,225.0L75.2,221.4L75.8,217.9L76.4,214.5L77.0,211.0L77.6,207.6L78.2,204.3L78.9,201.0L79.5,197.7L80.1,194.4L80.7,191.2L81.3,188.0L81.9,184.8L82.6,181.7L83.2,178.6L83.8,175.6L84.4,172.6L85.0,169.6L85.6,166.6L86.3,163.7L86.9,160.8L87.5,158.0L88.1,155.2L88.7,152.4L89.3,149.6L90.0,146.9L90.6,144.3L91.2,141.6L91.8,139.0L92.4,136.5L93.0,133.9L93.6,131.4L94.3,128.9L94.9,126.5L95.5,124.1L96.1,121.8L96.7,119.4L97.3,117.1L98.0,114.9L98.6,112.6L99.2,110.5L99.8,108.3L100.4,106.2L101.0,104.1L101.7,102.0L102.3,100.0L102.9,98.0L103.5,96.1L104.1,94.2L104.7,92.3L105.4,90.4L106.0,88.6L106.6,86.9L107.2,85.1L107.8,83.4L108.4,81.7L109.0,80.1L109.7,78.5L110.3,76.9L110.9,75.4L111.5,73.9L112.1,72.4L112.7,71.0L113.4,69.6L114.0,68.2L114.6,66.9L115.2,65.6L115.8,64.4L116.4,63.1L117.1,61.9L117.7,60.8L118.3,59.7L118.9,58.6L119.5,57.5L120.1,56.5L120.8,55.5L121.4,54.6L122.0,53.7L122.6,52.8L123.2,51.9L123.8,51.1L124.4,50.3L125.1,49.6L125.7,48.9L126.3,48.2L126.9,47.6L127.5,47.0L128.1,46.4L128.8,45.9L129.4,45.4L130.0,44.9L130.6,44.5L131.2,44.1L131.8,43.7L132.5,43.4L133.1,43.1L133.7,42.8L134.3,42.6L134.9,42.4L135.5,42.3L136.2,42.2L136.8,42.1L137.4,42.0L138.0,42.0L138.6,42.0L139.2,42.1L139.8,42.2L140.5,42.3L141.1,42.4L141.7,42.6L142.3,42.8L142.9,43.1L143.5,43.4L144.2,43.7L144.8,44.1L145.4,44.5L146.0,44.9L146.6,45.4L147.2,45.9L147.9,46.4L148.5,47.0L149.1,47.6L149.7,48.2L150.3,48.9L150.9,49.6L151.6,50.3L152.2,51.1L152.8,51.9L153.4,52.8L154.0,53.7L154.6,54.6L155.2,55.5L155.9,56.5L156.5,57.5L157.1,58.6L157.7,59.7L158.3,60.8L158.9,61.9L159.6,63.1L160.2,64.4L160.8,65.6L161.4,66.9L162.0,68.2L162.6,69.6L163.3,71.0L163.9,72.4L164.5,73.9L165.1,75.4L165.7,76.9L166.3,78.5L167.0,80.1L167.6,81.7L168.2,83.4L168.8,85.1L169.4,86.9L170.0,88.6L170.6,90.4L171.3,92.3L171.9,94.2L172.5,96.1L173.1,98.0L173.7,100.0L174.3,102.0L175.0,104.1L175.6,106.2L176.2,108.3L176.8,110.5L177.4,112.6L178.0,114.9L178.7,117.1L179.3,119.4L179.9,121.8L180.5,124.1L181.1,126.5L181.7,128.9L182.4,131.4L183.0,133.9L183.6,136.5L184.2,139.0L184.8,141.6L185.4,144.3L186.0,146.9L186.7,149.6L187.3,152.4L187.9,155.2L188.5,158.0L189.1,160.8L189.7,163.7L190.4,166.6L191.0,169.6L191.6,172.6L192.2,175.6L192.8,178.6L193.4,181.7L194.1,184.8L194.7,188.0L195.3,191.2L195.9,194.4L196.5,197.7L197.1,201.0L197.8,204.3L198.4,207.6L199.0,211.0L199.6,214.5L200.2,217.9L200.8,221.4L201.4,225.0L202.1,228.6L202.7,232.2L203.3,235.8L203.9,239.5L204.5,243.2L205.1,246.9L205.8,250.7L206.4,254.5L207.0,258.4L207.6,262.2L208.2,266.2L208.8,270.1L209.5,274.1L210.1,278.1L210.7,282.2L211.3,286.2L211.9,290.4L212.5,294.5L213.2,298.7L213.8,302.9L214.4,307.2L215.0,311.5L215.6,315.8L216.2,320.2L216.8,324.6L217.5,329.0L218.1,333.5L218.7,338.0L219.3,342.5L219.9,347.1L220.5,351.7L221.2,356.3L221.8,361.0L222.4,365.7L223.0,370.5\" stroke=\"#2E7D32\" stroke-width=\"2.6\" fill=\"none\" clip-path=\"url(#c6)\"/><text x=\"196.4\" y=\"153.5\" font-size=\"15\" font-weight=\"bold\" fill=\"#2E7D32\" text-anchor=\"middle\">f</text></g><circle cx=\"138.0\" cy=\"42.0\" r=\"4\" fill=\"#C62828\"/><text x=\"145.0\" y=\"35.0\" font-size=\"14\" font-weight=\"bold\" fill=\"#C62828\">S</text><circle cx=\"182.0\" cy=\"130.0\" r=\"4\" fill=\"#000\"/><circle cx=\"94.0\" cy=\"130.0\" r=\"4\" fill=\"#000\"/></svg></div></div>";
+BLATT.E = () => "<div class=\"zeile l\" data-id=\"e0\" style=\"left:30px;top:20px;width:590px;height:88px;font-size:42px;\"><span style=\"display:inline-block;white-space:nowrap\">S(2 | −1)</span></div><div class=\"zeile l\" data-id=\"e1\" style=\"left:30px;top:116px;width:590px;height:88px;font-size:42px;\"><span style=\"display:inline-block;white-space:nowrap\">1 nach rechts → 1 nach oben</span></div><div class=\"zeile l\" data-id=\"e2\" style=\"left:30px;top:212px;width:590px;height:88px;font-size:42px;\"><span style=\"display:inline-block;white-space:nowrap\">a = 1</span></div><div class=\"zeile l\" data-id=\"e3\" style=\"left:30px;top:308px;width:590px;height:88px;font-size:42px;\"><span style=\"display:inline-block;white-space:nowrap\">f(x) = (x − 2)² − 1</span></div><div class=\"zeile l\" data-id=\"e4\" style=\"left:630px;top:20px;width:410px;height:420px;font-size:20px;\"><div style=\"width:390px;background:#fff;border-radius:10px;padding:6px\"><svg viewBox=\"0 0 270 262\" style=\"width:378px;max-width:100%;height:auto\" font-family=\"Arial,Liberation Sans,sans-serif\"><style>text{paint-order:stroke;stroke:#fff;stroke-width:3.5px;stroke-linejoin:round}</style><defs><clipPath id=\"c7\"><rect x=\"28.0\" y=\"20.0\" width=\"220.0\" height=\"220.0\"/></clipPath><marker id=\"m7\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto\"><path d=\"M0,0 L10,5 L0,10 z\" fill=\"#000\"/></marker></defs><path d=\"M28.0,20.0V240.0M50.0,20.0V240.0M72.0,20.0V240.0M94.0,20.0V240.0M116.0,20.0V240.0M138.0,20.0V240.0M160.0,20.0V240.0M182.0,20.0V240.0M204.0,20.0V240.0M226.0,20.0V240.0M248.0,20.0V240.0M28.0,240.0H248.0M28.0,218.0H248.0M28.0,196.0H248.0M28.0,174.0H248.0M28.0,152.0H248.0M28.0,130.0H248.0M28.0,108.0H248.0M28.0,86.0H248.0M28.0,64.0H248.0M28.0,42.0H248.0M28.0,20.0H248.0\" stroke=\"#c9d6df\" stroke-width=\"0.8\" fill=\"none\"/><line x1=\"24.0\" y1=\"174.0\" x2=\"262.0\" y2=\"174.0\" stroke=\"#000\" stroke-width=\"1.6\" marker-end=\"url(#m7)\"/><line x1=\"50.0\" y1=\"244.0\" x2=\"50.0\" y2=\"6.0\" stroke=\"#000\" stroke-width=\"1.6\" marker-end=\"url(#m7)\"/><text x=\"258.0\" y=\"190.0\" font-size=\"15\" font-style=\"italic\">x</text><text x=\"57.0\" y=\"14.0\" font-size=\"15\" font-style=\"italic\">y</text><line x1=\"94.0\" y1=\"171.0\" x2=\"94.0\" y2=\"177.0\" stroke=\"#000\" stroke-width=\"1.2\"/><text x=\"94.0\" y=\"190.0\" font-size=\"13\" text-anchor=\"middle\">1</text><line x1=\"138.0\" y1=\"171.0\" x2=\"138.0\" y2=\"177.0\" stroke=\"#000\" stroke-width=\"1.2\"/><text x=\"138.0\" y=\"190.0\" font-size=\"13\" text-anchor=\"middle\">2</text><line x1=\"182.0\" y1=\"171.0\" x2=\"182.0\" y2=\"177.0\" stroke=\"#000\" stroke-width=\"1.2\"/><text x=\"182.0\" y=\"190.0\" font-size=\"13\" text-anchor=\"middle\">3</text><line x1=\"226.0\" y1=\"171.0\" x2=\"226.0\" y2=\"177.0\" stroke=\"#000\" stroke-width=\"1.2\"/><text x=\"226.0\" y=\"190.0\" font-size=\"13\" text-anchor=\"middle\">4</text><line x1=\"47.0\" y1=\"218.0\" x2=\"53.0\" y2=\"218.0\" stroke=\"#000\" stroke-width=\"1.2\"/><text x=\"44.0\" y=\"222.5\" font-size=\"13\" text-anchor=\"end\">−1</text><line x1=\"47.0\" y1=\"130.0\" x2=\"53.0\" y2=\"130.0\" stroke=\"#000\" stroke-width=\"1.2\"/><text x=\"44.0\" y=\"134.5\" font-size=\"13\" text-anchor=\"end\">1</text><line x1=\"47.0\" y1=\"86.0\" x2=\"53.0\" y2=\"86.0\" stroke=\"#000\" stroke-width=\"1.2\"/><text x=\"44.0\" y=\"90.5\" font-size=\"13\" text-anchor=\"end\">2</text><line x1=\"47.0\" y1=\"42.0\" x2=\"53.0\" y2=\"42.0\" stroke=\"#000\" stroke-width=\"1.2\"/><text x=\"44.0\" y=\"46.5\" font-size=\"13\" text-anchor=\"end\">3</text><text x=\"45.0\" y=\"189.0\" font-size=\"13\" text-anchor=\"end\">0</text><g><path d=\"M17.9,-109.9L18.5,-106.6L19.1,-103.2L19.7,-99.9L20.3,-96.6L21.0,-93.3L21.6,-90.1L22.2,-86.8L22.8,-83.6L23.4,-80.4L24.0,-77.2L24.7,-74.0L25.3,-70.8L25.9,-67.7L26.5,-64.5L27.1,-61.4L27.7,-58.3L28.4,-55.2L29.0,-52.2L29.6,-49.1L30.2,-46.1L30.8,-43.1L31.4,-40.1L32.0,-37.1L32.7,-34.2L33.3,-31.2L33.9,-28.3L34.5,-25.4L35.1,-22.5L35.7,-19.6L36.4,-16.8L37.0,-14.0L37.6,-11.1L38.2,-8.3L38.8,-5.5L39.4,-2.8L40.1,-0.0L40.7,2.7L41.3,5.4L41.9,8.1L42.5,10.8L43.1,13.5L43.8,16.1L44.4,18.8L45.0,21.4L45.6,24.0L46.2,26.5L46.8,29.1L47.4,31.6L48.1,34.2L48.7,36.7L49.3,39.2L49.9,41.6L50.5,44.1L51.1,46.5L51.8,49.0L52.4,51.4L53.0,53.8L53.6,56.1L54.2,58.5L54.8,60.8L55.5,63.1L56.1,65.5L56.7,67.7L57.3,70.0L57.9,72.3L58.5,74.5L59.2,76.7L59.8,78.9L60.4,81.1L61.0,83.2L61.6,85.4L62.2,87.5L62.8,89.6L63.5,91.7L64.1,93.8L64.7,95.9L65.3,97.9L65.9,99.9L66.5,102.0L67.2,103.9L67.8,105.9L68.4,107.9L69.0,109.8L69.6,111.7L70.2,113.6L70.9,115.5L71.5,117.4L72.1,119.3L72.7,121.1L73.3,122.9L73.9,124.7L74.6,126.5L75.2,128.3L75.8,130.0L76.4,131.8L77.0,133.5L77.6,135.2L78.2,136.9L78.9,138.5L79.5,140.2L80.1,141.8L80.7,143.4L81.3,145.0L81.9,146.6L82.6,148.1L83.2,149.7L83.8,151.2L84.4,152.7L85.0,154.2L85.6,155.7L86.3,157.1L86.9,158.6L87.5,160.0L88.1,161.4L88.7,162.8L89.3,164.2L90.0,165.5L90.6,166.9L91.2,168.2L91.8,169.5L92.4,170.8L93.0,172.0L93.6,173.3L94.3,174.5L94.9,175.7L95.5,176.9L96.1,178.1L96.7,179.3L97.3,180.4L98.0,181.6L98.6,182.7L99.2,183.8L99.8,184.8L100.4,185.9L101.0,187.0L101.7,188.0L102.3,189.0L102.9,190.0L103.5,191.0L104.1,191.9L104.7,192.9L105.4,193.8L106.0,194.7L106.6,195.6L107.2,196.4L107.8,197.3L108.4,198.1L109.0,198.9L109.7,199.8L110.3,200.5L110.9,201.3L111.5,202.1L112.1,202.8L112.7,203.5L113.4,204.2L114.0,204.9L114.6,205.5L115.2,206.2L115.8,206.8L116.4,207.4L117.1,208.0L117.7,208.6L118.3,209.2L118.9,209.7L119.5,210.2L120.1,210.7L120.8,211.2L121.4,211.7L122.0,212.2L122.6,212.6L123.2,213.0L123.8,213.4L124.4,213.8L125.1,214.2L125.7,214.6L126.3,214.9L126.9,215.2L127.5,215.5L128.1,215.8L128.8,216.1L129.4,216.3L130.0,216.5L130.6,216.8L131.2,217.0L131.8,217.1L132.5,217.3L133.1,217.4L133.7,217.6L134.3,217.7L134.9,217.8L135.5,217.9L136.2,217.9L136.8,218.0L137.4,218.0L138.0,218.0L138.6,218.0L139.2,218.0L139.8,217.9L140.5,217.9L141.1,217.8L141.7,217.7L142.3,217.6L142.9,217.4L143.5,217.3L144.2,217.1L144.8,217.0L145.4,216.8L146.0,216.5L146.6,216.3L147.2,216.1L147.9,215.8L148.5,215.5L149.1,215.2L149.7,214.9L150.3,214.6L150.9,214.2L151.6,213.8L152.2,213.4L152.8,213.0L153.4,212.6L154.0,212.2L154.6,211.7L155.2,211.2L155.9,210.7L156.5,210.2L157.1,209.7L157.7,209.2L158.3,208.6L158.9,208.0L159.6,207.4L160.2,206.8L160.8,206.2L161.4,205.5L162.0,204.9L162.6,204.2L163.3,203.5L163.9,202.8L164.5,202.1L165.1,201.3L165.7,200.5L166.3,199.8L167.0,198.9L167.6,198.1L168.2,197.3L168.8,196.4L169.4,195.6L170.0,194.7L170.6,193.8L171.3,192.9L171.9,191.9L172.5,191.0L173.1,190.0L173.7,189.0L174.3,188.0L175.0,187.0L175.6,185.9L176.2,184.8L176.8,183.8L177.4,182.7L178.0,181.6L178.7,180.4L179.3,179.3L179.9,178.1L180.5,176.9L181.1,175.7L181.7,174.5L182.4,173.3L183.0,172.0L183.6,170.8L184.2,169.5L184.8,168.2L185.4,166.9L186.0,165.5L186.7,164.2L187.3,162.8L187.9,161.4L188.5,160.0L189.1,158.6L189.7,157.1L190.4,155.7L191.0,154.2L191.6,152.7L192.2,151.2L192.8,149.7L193.4,148.1L194.1,146.6L194.7,145.0L195.3,143.4L195.9,141.8L196.5,140.2L197.1,138.5L197.8,136.9L198.4,135.2L199.0,133.5L199.6,131.8L200.2,130.0L200.8,128.3L201.4,126.5L202.1,124.7L202.7,122.9L203.3,121.1L203.9,119.3L204.5,117.4L205.1,115.5L205.8,113.6L206.4,111.7L207.0,109.8L207.6,107.9L208.2,105.9L208.8,103.9L209.5,102.0L210.1,99.9L210.7,97.9L211.3,95.9L211.9,93.8L212.5,91.7L213.2,89.6L213.8,87.5L214.4,85.4L215.0,83.2L215.6,81.1L216.2,78.9L216.8,76.7L217.5,74.5L218.1,72.3L218.7,70.0L219.3,67.7L219.9,65.5L220.5,63.1L221.2,60.8L221.8,58.5L222.4,56.1L223.0,53.8L223.6,51.4L224.2,49.0L224.9,46.5L225.5,44.1L226.1,41.6L226.7,39.2L227.3,36.7L227.9,34.2L228.6,31.6L229.2,29.1L229.8,26.5L230.4,24.0L231.0,21.4L231.6,18.8L232.2,16.1L232.9,13.5L233.5,10.8L234.1,8.1L234.7,5.4L235.3,2.7L235.9,-0.0L236.6,-2.8L237.2,-5.5L237.8,-8.3L238.4,-11.1L239.0,-14.0L239.6,-16.8L240.3,-19.6L240.9,-22.5L241.5,-25.4L242.1,-28.3L242.7,-31.2L243.3,-34.2L244.0,-37.1L244.6,-40.1L245.2,-43.1L245.8,-46.1L246.4,-49.1L247.0,-52.2L247.6,-55.2L248.3,-58.3L248.9,-61.4L249.5,-64.5L250.1,-67.7L250.7,-70.8L251.3,-74.0L252.0,-77.2L252.6,-80.4L253.2,-83.6L253.8,-86.8L254.4,-90.1L255.0,-93.3L255.7,-96.6L256.3,-99.9L256.9,-103.2L257.5,-106.6L258.1,-109.9\" stroke=\"#2E7D32\" stroke-width=\"2.6\" fill=\"none\" clip-path=\"url(#c7)\"/><text x=\"236.0\" y=\"47.0\" font-size=\"15\" font-weight=\"bold\" fill=\"#2E7D32\" text-anchor=\"middle\">f</text></g><circle cx=\"138.0\" cy=\"218.0\" r=\"4\" fill=\"#C62828\"/><text x=\"145.0\" y=\"211.0\" font-size=\"14\" font-weight=\"bold\" fill=\"#C62828\">S</text><circle cx=\"182.0\" cy=\"174.0\" r=\"4\" fill=\"#000\"/></svg></div></div>";
+
+function setzeBogen() {} function setzeRolle() {}
+
+
+
+const PFEIL = '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';
+const STIFT = '<svg viewBox="0 0 64 64"><g transform="rotate(40 32 32)"><rect x="24" y="2" width="16" height="44" rx="3" fill="#FFC400" stroke="#1d1d22" stroke-width="2.5"/><rect x="24" y="2" width="16" height="9" rx="3" fill="#e46f9e" stroke="#1d1d22" stroke-width="2.5"/><path d="M24 46 L32 62 L40 46 Z" fill="#f3d9b1" stroke="#1d1d22" stroke-width="2.5" stroke-linejoin="round"/><path d="M29.5 57 L32 62 L34.5 57 Z" fill="#1d1d22"/></g></svg>';
+
+
+const buehne = document.getElementById('buehne');
+const ablage = document.getElementById('folien');
+const fuss = document.getElementById('fuss');
+const steuer = document.getElementById('steuer');
+
+
+/* ---------- Folien bauen ---------- */
+const teilVon = f => f.teil || f.g;
+const farbeVon = f => TEIL[teilVon(f)] ? TEIL[teilVon(f)].pf : '#334';
+const HAKEN = '<svg viewBox="0 0 24 24" width="30" height="30"><circle cx="12" cy="12" r="11" fill="#2E7D32"/><path d="M6.5 12.5 l3.5 3.5 7-8" stroke="#fff" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const KAP = {"A": ["Wohin wird die Parabel geschoben?", "e ablesen.", ""], "B": ["Wohin geht es bei (x + d)²?", "Plus heißt links.", ""], "C": ["Wo liegt der Scheitelpunkt?", "S(−d | e) ablesen.", ""], "D": ["Was macht die Zahl a?", "Öffnung und Form.", ""], "E": ["Wie heißt die Gleichung?", "Erst S, dann a.", ""]};
+FOLIEN.forEach(f => {
+  const el = document.createElement('section');
+  el.className = 'folie';
+  if (f.art === 'titel') {
+    el.classList.add('hell');
+    el.innerHTML = `<div class="raum karo"></div>
+      <div class="titelkarte">
+        <div class="dach">Lern-Lounge – Mathematik Klasse 9</div>
+        <h1>Parameter der Parabel <span>Schritt für Schritt</span></h1>
+        <div class="unter">Verschieben, Scheitelpunktform, Strecken</div>
+        <div class="fluss">
+          ${TK.map((k, i) => `${i ? '<div class="strecke"></div>' : ''}<div class="station"><div class="kachel" style="background:#fff;border:3px solid ${TEIL[k].pf};font-size:30px;display:flex;align-items:center;justify-content:center">${ICON[i]}</div><b>${TEIL[k].name}</b><span>${AEL[i]}</span></div>`).join('')}
+        </div>
+        <div class="startwahl">
+          ${TK.map(k => `<button class="start" data-ziel="${k}" style="--c:${TEIL[k].pf}">${TEIL[k].name} ${PFEIL}</button>`).join('')}
+        </div>
+      </div>`;
+  } else if (f.art === 'kapitel') {
+    const t = TEIL[f.teil], farbe = farbeVon(f), K = KAP[f.teil];
+    el.classList.add('hell');
+    el.innerHTML = `<div class="kapitel" style="--c:${farbe};background:radial-gradient(circle at 80% 30%, rgba(255,255,255,.14), transparent 55%), ${farbe}">
+      <div class="zahl">${t.nr}</div>
+      <div class="teil">Teil ${t.nr} von ${TK.length}</div>
+      <h2>${K[0]}</h2>
+      <div class="aufg"><span>${K[1]}</span></div>
+      <div class="marke">${TK.map((_, q) => q + 1).map(n => `<i class="${n <= t.nr ? 'voll' : ''}"></i>`).join('')}</div>
+      <div class="mini">${MINI[f.teil]()}<p>${K[2]}</p></div>
+    </div>`;
+  } else if (f.art === 'schritt') {
+    const t = TEIL[teilVon(f)], farbe = farbeVon(f);
+    const eigene = FOLIEN.filter(s => s.art === 'schritt' && s.g === f.g);
+    f.nrImBsp = eigene.indexOf(f) + 1;
+    el.innerHTML = `
+      <div class="kopf">
+        <span class="chip" style="background:${farbe}"><span class="pkt">${t.nr}</span>${t.name}: ${KAP[f.g][0]}</span>
+        <span class="zaehler">Schritt <b>${f.nrImBsp}</b> von ${eigene.length}</span>
+      </div>
+      <div class="blatt karo b${f.g}" style="--c:${farbe};--pf:${farbe}">
+        ${BLATT[f.g]()}
+        <div class="notiz"></div>
+        <div class="ebene" style="position:absolute;inset:0;pointer-events:none"></div>
+      </div>
+      <div class="text">
+        <div class="titelzeile"><div class="nr" style="background:${farbe}">${f.nrImBsp}</div><h3>${f.titel}</h3></div>
+        <div class="schritte">${f.schritte.map(s => `<div class="satz" style="--g:${s.t.length > 100 ? 26 : s.t.length > 55 ? 29 : 34}px"><span class="hk">${HAKEN}</span><span style="flex:1">${s.t}</span></div>`).join('')}</div>
+        <div class="legende">
+          <div><span class="lr"></span>Gelber Rahmen: das ist neu</div>
+          <div><span class="lb"></span>Gestrichelt: hier hinschauen</div>
+          <div class="weiter">${f.schritte.length > 1 ? 'Dieser Schritt hat ' + f.schritte.length + ' Teile.' : '&nbsp;'}</div>
+        </div>
+      </div>`;
+  } else if (f.art === 'schluss') {
+    const t = TEIL[f.teil];
+    el.classList.add('hell');
+    const sprung = (ziel, klein, vor) => `<button class="sprung ${klein ? 'klein' : ''}" data-ziel="${ziel}" style="--c:${TEIL[ziel].pf}"><small>${vor}</small>${TEIL[ziel].name} ${PFEIL}</button>`;
+    const liste = LISTE[f.teil];
+    const naechst = NAECHST[f.teil];
+    el.innerHTML = `<div class="schlussgrund" style="--s:${t.pf}"></div>
+      <div class="schluss">
+        <div class="karte gross" style="border-top-color:${t.pf}"><h2 style="color:${t.pf}">${t.merke}</h2></div>
+        <div class="karte" style="--c:${t.pf};grid-column:1 / -1">
+          <h3><i></i>Das musst du wissen</h3>
+          <div class="kinnen">${MINI[f.teil]()}<ol class="liste">${liste.map((z, j) => `<li><b class="n">${j + 1}</b><span>${z}</span></li>`).join('')}</ol></div>
+          <button class="nochmal-bsp" data-kap="${f.teil}" style="--c:${t.pf};width:auto;padding:14px 40px">Nochmal ansehen ${PFEIL}</button>
+        </div>
+        <div class="sprungzeile">${naechst ? sprung(naechst, false, 'Weiter geht’s mit') : sprung('A', true, 'Nochmal von vorn')}</div>
+      </div>`;
+  }
+  ablage.appendChild(el);
+  f.el = el;
+});
+
+/* Fortschrittsleiste */
+const leiste = document.getElementById('fortschritt');
+FOLIEN.forEach((f, i) => {
+  const s = document.createElement('i');
+  s.addEventListener('click', e => { e.stopPropagation(); gehe(i, 0); });
+  leiste.appendChild(s);
+  f.balken = s;
+});
+
+/* ---------- Skalierung ---------- */
+let skala = 1;
+function skaliere() {
+  skala = Math.min(innerWidth / 1600, innerHeight / 900);
+  buehne.style.transform = `scale(${skala}) translate(-50%, -50%)`;
+}
+addEventListener('resize', skaliere); skaliere();
+
+/* ---------- Zustand einer Schrittfolie berechnen ---------- */
+function zustand(i, sub) {
+  const f = FOLIEN[i];
+  const sicht = new Set(), mark = new Set(); let bogen = null, roll = 0;
+  FOLIEN.forEach((g, j) => {
+    if (g.art !== 'schritt' || g.g !== f.g || j > i) return;
+    g.schritte.forEach((s, k) => {
+      if (j === i && k > sub) return;
+      (s.add || []).forEach(a => sicht.add(a));
+      (s.weg || []).forEach(a => sicht.delete(a));
+      (s.mark || []).forEach(a => mark.add(a));
+      if (s.bogen) bogen = s.bogen.bis;
+      if (s.roll !== undefined) roll = s.roll;
+    });
+  });
+  return { sicht, mark, bogen, roll, s: f.schritte[sub] };
+}
+
+/* ---------- Schritt abspielen ---------- */
+let lauf = 0;
+const warte = ms => new Promise(r => setTimeout(r, ms));
+const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function animiere(ms, id, fn) {
+  return new Promise(ok => {
+    if (ruhig) { fn(1); ok(); return; }
+    const t0 = performance.now();
+    const tick = jetzt => { if (id !== lauf) { ok(); return; } const t = Math.min(1, (jetzt - t0) / ms); fn(t); t < 1 ? requestAnimationFrame(tick) : ok(); };
+    requestAnimationFrame(tick);
+  });
+}
+
+function spiele(f, i, sub) {
+  const id = ++lauf;
+  const { sicht, mark, bogen, roll, s } = zustand(i, sub);
+  const blatt = f.el.querySelector('.blatt'), svg = blatt.querySelector('svg.tab');
+  const ebene = f.el.querySelector('.ebene'), notiz = f.el.querySelector('.notiz');
+  const teil = k => blatt.querySelector(`[data-id="${k}"]`);
+  ebene.innerHTML = '';
+  const neu = [...(s.add || [])];
+  blatt.dataset.neu = neu.join(" ");
+
+  f.el.querySelectorAll('.satz').forEach((el, j) => { el.className = 'satz ' + (j < sub ? 'fertig' : j === sub ? 'jetzt' : 'spaeter'); });
+  blatt.querySelectorAll('.aufgabe .m').forEach(m => {
+    const k = m.dataset.m;
+    m.classList.toggle('mg', mark.has(k) && k[0] === 'g');
+    m.classList.toggle('ms', mark.has(k) && k[0] === 's');
+  });
+  blatt.querySelectorAll('[data-id]').forEach(el => {
+    const k = el.dataset.id; if (k === 'aufgabe' || k === 'tabelle') return;
+    el.classList.remove('zeichne', 'glimm', 'schreib', 'gefunden');
+    el.classList.toggle('sicht', sicht.has(k) && !neu.includes(k));
+  });
+
+  /* Ausgangslage am Kreis */
+  setzeBogen(svg, s.bogen ? s.bogen.von : bogen);
+  setzeRolle(svg, s.roll ? 0 : roll, 1);
+
+  notiz.innerHTML = ''; notiz.style.opacity = 0;
+
+  const rahmen = (el, kl) => {
+    const r = el.getBoundingClientRect(), o = blatt.getBoundingClientRect();
+    const d = document.createElement('div'); d.className = kl;
+    const pad = 8;
+    Object.assign(d.style, { left: ((r.left - o.left) / skala - pad) + 'px', top: ((r.top - o.top) / skala - pad) + 'px',
+      width: (r.width / skala + 2 * pad) + 'px', height: (r.height / skala + 2 * pad) + 'px' });
+    ebene.appendChild(d);
+    requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add('an')));
+  };
+
+  const schreibe = async () => {
+    if (!neu.length) return;
+    const stift = document.createElement('div');
+    stift.className = 'stift'; stift.innerHTML = STIFT;
+    ebene.appendChild(stift);
+    const setze = (x, y) => { stift.style.transform = `translate(${x - 6}px, ${y - 64}px)`; };
+    setze(1000, 700);
+    stift.style.transition = 'opacity .3s'; stift.style.opacity = 1;
+    await warte(250);
+    for (const k of neu) {
+      if (id !== lauf) return;
+      const el = teil(k);
+      const r = el.getBoundingClientRect(), o = blatt.getBoundingClientRect();
+      const cx = (r.left - o.left + r.width / 2) / skala, cy = (r.top - o.top + r.height / 2) / skala;
+      stift.style.transition = 'transform .6s cubic-bezier(.45,.05,.2,1), opacity .3s';
+      setze(cx - 10, cy + 6);
+      await warte(620);
+      if (id !== lauf) return;
+      const svgTeil = el instanceof SVGElement;
+      el.classList.add('sicht');
+      if (el.tagName === 'path') el.classList.add('zeichne'); else if (!svgTeil) el.classList.add('schreib');
+      if (!svgTeil) rahmen(el, 'ring');
+      await warte(svgTeil ? 600 : 520);
+    }
+    if (id !== lauf) return;
+    stift.style.transition = 'opacity .8s'; stift.style.opacity = 0;
+  };
+
+  (async () => {
+    await warte(550);
+    if (id !== lauf) return;
+    if (s.bogen) { const { von, bis } = s.bogen; await animiere(900 + Math.abs(bis - von) * 6, id, t => { const e = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; setzeBogen(svg, von + (bis - von) * e); }); }
+    if (id !== lauf) return;
+    (s.blick || []).forEach(k => rahmen(teil(k), 'blick'));
+    if (s.roll) {
+      const vorab = neu.filter(k => k === 'strahl'), rest = neu.filter(k => k !== 'strahl');
+      vorab.forEach(k => teil(k).classList.add('sicht'));
+      await warte(vorab.length ? 600 : 100);
+      if (id !== lauf) return;
+      await animiere(s.roll > 3 ? 3200 : 2200, id, t => setzeRolle(svg, s.roll, t));
+      if (id !== lauf) return;
+      neu.length = 0; rest.forEach(k => neu.push(k));
+    }
+    await schreibe();
+    if (id !== lauf) return;
+    notiz.innerHTML = s.notiz || ''; notiz.style.opacity = 1;
+  })();
+}
+
+/* ---------- Navigation ---------- */
+let akt = -1, teilNr = 0;
+function gehe(i, sub) {
+  i = Math.max(0, Math.min(FOLIEN.length - 1, i));
+  const f = FOLIEN[i];
+  if (i !== akt) {
+    if (akt >= 0) FOLIEN[akt].el.classList.remove('an');
+    void f.el.offsetWidth;
+    f.el.classList.add('an');
+    akt = i;
+  }
+  teilNr = f.art === 'schritt' ? Math.max(0, Math.min(sub, f.schritte.length - 1)) : 0;
+  if (f.art === 'schritt') spiele(f, i, teilNr); else lauf++;
+  const hell = f.el.classList.contains('hell');
+  fuss.classList.toggle('hell', hell);
+  steuer.classList.toggle('hell', hell);
+  steuer.classList.toggle('unten', f.art !== 'schritt');
+  buehne.classList.toggle('schlussan', f.art === 'schluss');
+  FOLIEN.forEach((n, j) => { n.balken.style.background = j <= i ? (n.art === 'titel' ? 'var(--schiefer)' : farbeVon(n)) : ''; });
+}
+function weiter() {
+  const f = FOLIEN[akt];
+  if (f.art === 'schluss') return;
+  if (f.art === 'schritt' && teilNr < f.schritte.length - 1) gehe(akt, teilNr + 1);
+  else gehe(akt + 1, 0);
+}
+function zurueck() {
+  const f = FOLIEN[akt];
+  if (f.art === 'schritt' && teilNr > 0) gehe(akt, teilNr - 1);
+  else { const v = FOLIEN[akt - 1]; gehe(akt - 1, v && v.art === 'schritt' ? v.schritte.length - 1 : 0); }
+}
+window.__praes = { gehe, FOLIEN, weiter };
+
+addEventListener('keydown', e => {
+  if (['ArrowRight', 'PageDown', ' ', 'Enter', 'ArrowDown'].includes(e.key)) { e.preventDefault(); weiter(); }
+  else if (['ArrowLeft', 'PageUp', 'ArrowUp', 'Backspace'].includes(e.key)) { e.preventDefault(); zurueck(); }
+  else if (e.key === 'Home') gehe(0, 0);
+});
+document.getElementById('weiterBtn').addEventListener('click', e => { e.stopPropagation(); weiter(); });
+document.getElementById('zurueckBtn').addEventListener('click', e => { e.stopPropagation(); zurueck(); });
+const kapitel = (teil, bsp) => FOLIEN.findIndex(f => f.art === 'kapitel' && (bsp ? f.bsp === bsp : f.teil === teil));
+document.querySelectorAll('.nochmal-bsp').forEach(k => k.addEventListener('click', e => { e.stopPropagation(); gehe(kapitel(k.dataset.kap, k.dataset.bsp), 0); }));
+document.querySelectorAll('[data-ziel]').forEach(k => k.addEventListener('click', e => { e.stopPropagation(); gehe(kapitel(k.dataset.ziel, 0), 0); }));
+buehne.addEventListener('click', e => {
+  if (e.target.closest('button')) return;
+  const rect = buehne.getBoundingClientRect();
+  (e.clientX - rect.left < rect.width * .25) ? zurueck() : weiter();
+});
+let tx = null;
+addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
+addEventListener('touchend', e => {
+  if (tx === null) return;
+  const dx = e.changedTouches[0].clientX - tx; tx = null;
+  if (Math.abs(dx) > 50) { dx < 0 ? weiter() : zurueck(); }
+});
+
+gehe(0, 0);
+}
+
+</script>
+<script>
+(function(){
+  function still(){try{if('speechSynthesis' in window)speechSynthesis.cancel();}catch(e){}}
+  var z=document.getElementById('ll-zurueck');if(z)z.addEventListener('click',still);
+  window.addEventListener('pagehide',still);
+})();
+</script>
+<script src="../../fortschritt.js"></script>
+</body>
+</html>

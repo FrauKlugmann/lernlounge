@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Werkstatt Parabel-Labor (Quadratische Funktionen)</title>
+<meta name="claude:search" content="Werkstatt Klasse 9 Quadratische Funktionen im Neon-Look: Normalparabel, Verschieben mit d und e, Streckfaktor a, Normalform und Scheitelpunkt, Nullstellen und p-q-Formel, Wurfbahn Basketball. Erkunden und Üben, Sprung zu #woche1 bis #woche5.">
+<style>
+:root{--t:#22D3EE;--td:#67E8F9;--tl:rgba(34,211,238,.1);--sin:#38BDF8;--cos:#4ADE80;--tan:#C084FC;--bog:#FB923C;--ink:#E6EDF3;--glass:rgba(255,255,255,.05);--line:rgba(255,255,255,.1)}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Helvetica,Arial,sans-serif;color:var(--ink);background:#0B1220;
+  background-image:radial-gradient(circle at 12% 0%,rgba(34,211,238,.16),transparent 40%),radial-gradient(circle at 92% 100%,rgba(168,85,247,.14),transparent 45%);background-attachment:fixed;min-height:100vh}
+header{padding:18px 22px 8px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;max-width:1100px;margin:0 auto}
+.back{color:#67E8F9;text-decoration:none;border:1px solid rgba(34,211,238,.5);border-radius:999px;padding:6px 14px;font-size:13px;white-space:nowrap}
+.back:hover{background:rgba(34,211,238,.12)}
+header h1{margin:0;font-size:26px;letter-spacing:.3px;font-weight:700}
+header h1 span{color:#22D3EE;text-shadow:0 0 14px rgba(34,211,238,.7)}
+header .sub{font-size:12px;color:#8BA3B8;letter-spacing:1px;text-transform:uppercase}
+.tabs{display:flex;gap:4px;max-width:1100px;margin:6px auto 0;padding:0 22px}
+.tabsin{display:inline-flex;background:var(--glass);border:1px solid var(--line);border-radius:12px;padding:4px}
+.tab{border:none;background:none;color:#9FB3C8;padding:8px 18px;border-radius:9px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit}
+.tab.on{background:#22D3EE;color:#05202A;box-shadow:0 0 16px rgba(34,211,238,.55)}
+.panel{display:none;max-width:1100px;margin:0 auto;padding:14px 22px}
+.panel.on{display:block}
+.stations{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.st{border:1px solid rgba(255,255,255,.14);background:none;color:#C9D6E2;border-radius:999px;padding:7px 14px;cursor:pointer;font-size:14px;font-family:inherit}
+.st.on{border-color:#22D3EE;color:#22D3EE;background:rgba(34,211,238,.08);box-shadow:0 0 12px rgba(34,211,238,.25)}
+.station{display:none}
+.station.on{display:block}
+.card{background:var(--glass);border:1px solid var(--line);border-radius:16px;margin-bottom:14px;overflow:hidden;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.card h2{margin:0;color:#8BA3B8;font-size:12px;letter-spacing:1.2px;text-transform:uppercase;font-weight:600;padding:12px 16px 4px}
+.card .in{padding:8px 16px 14px}
+svg{width:100%;height:auto;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+svg path[stroke-width="3"],svg path[stroke-width="3.2"],svg path[stroke-width="6"],svg line[stroke-width="4"]{filter:drop-shadow(0 0 4px rgba(255,255,255,.28))}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid rgba(34,211,238,.5);background:rgba(255,255,255,.03);color:#67E8F9;border-radius:10px;padding:6px 13px;cursor:pointer;font-size:14px;font-family:inherit}
+.btn:hover{background:rgba(34,211,238,.1)}
+.btn.on{background:#22D3EE;color:#05202A;border-color:#22D3EE;box-shadow:0 0 14px rgba(34,211,238,.5)}
+.btn:disabled{opacity:.35;cursor:default}
+.btn.sin{border-color:var(--sin);color:var(--sin)} .btn.sin.on{background:var(--sin);color:#05202A!important;box-shadow:0 0 14px rgba(56,189,248,.55)}
+.btn.cos{border-color:var(--cos);color:var(--cos)} .btn.cos.on{background:var(--cos);color:#05202A!important;box-shadow:0 0 14px rgba(74,222,128,.5)}
+.btn.tan{border-color:var(--tan);color:var(--tan)} .btn.tan.on{background:var(--tan);color:#1E0533!important;box-shadow:0 0 14px rgba(192,132,252,.5)}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.1;margin:0 2px}
+.frac>span:first-child{border-bottom:1.6px solid currentColor;padding:0 3px}
+.frac>span:last-child{padding:0 3px}
+.fox{margin:2px 0 12px}
+.fox .bub{border-left:3px solid #22D3EE;background:rgba(34,211,238,.06);border-radius:0;padding:8px 14px;font-size:15px;color:#C9D6E2;max-width:820px}
+.fox .bub b{color:#fff}
+.read{font-size:17px;line-height:2;font-variant-numeric:tabular-nums}
+.read b{color:#8BA3B8;font-weight:600}
+.eqbox{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-size:18px;display:inline-block;margin:4px 0}
+.merke{border:1px dashed rgba(34,211,238,.6);border-radius:12px;padding:8px 14px;cursor:pointer;background:rgba(34,211,238,.04);margin-top:10px}
+.merke .q{color:#22D3EE;font-weight:600}
+.merke .q::after{content:"  ▸ antippen";font-weight:normal;font-size:12px;color:#64748B}
+.merke.open .q::after{content:""}
+.merke .hid{display:none;margin-top:6px;font-size:16px;line-height:1.9}
+.merke.open .hid{display:block}
+label.ck{display:inline-flex;align-items:center;gap:6px;font-size:14px;cursor:pointer;color:#C9D6E2}
+input[type=checkbox]{accent-color:#22D3EE}
+input[type=range]{width:220px;accent-color:#22D3EE}
+input[type=number]{background:rgba(255,255,255,.06);color:#E6EDF3;border:1px solid rgba(34,211,238,.5);border-radius:8px;padding:4px 8px;font-family:inherit}
+.slrow{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:16px}
+.slrow .nm{width:26px;font-weight:700;font-size:20px;text-align:center;color:#22D3EE}
+.slrow .val{min-width:70px;font-weight:700}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}}
+.sb{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:rgba(255,255,255,.03)}
+.sb .tt{font-weight:700;color:#E6EDF3;margin-bottom:2px}
+.sb .ans{display:none;font-size:16px;margin-top:6px;line-height:1.9;color:#67E8F9}
+.sb.open .ans{display:block}
+.chips{display:flex;gap:6px;flex-wrap:wrap;min-height:28px;align-items:center}
+.chip{background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.3);border-radius:14px;padding:2px 10px;font-size:15px}
+.chip.empty{background:none;border:none;color:#64748B;font-size:13px}
+.scope{background:#050B08;border-radius:12px;display:block;width:100%;max-width:420px;height:auto;border:1px solid rgba(92,255,138,.25)}
+.foundmsg{font-weight:600;min-height:26px}
+.ph{color:#8BA3B8;font-size:16px}
+.star{color:#FACC15}
+header{padding:12px 22px 4px}
+.fox{margin:0 0 10px}.fox .bub{padding:6px 14px;font-size:14px}
+.stations{margin-bottom:10px}
+.vizwrap{position:relative;margin:0 auto}
+.s1wrap{width:min(100%,calc((100vh - 290px)*2.2778));aspect-ratio:820/360}
+.s1wrap svg{width:100%;height:100%}
+.s2wrap{width:min(100%,calc((100vh - 360px)*3.0625))}
+.bigread{position:absolute;left:39%;top:4%;display:flex;align-items:center;gap:12px;pointer-events:none}
+.bigread .tile{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;padding:6px 16px;min-width:120px}
+.bigread .k{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:#8BA3B8}
+.bigread .v{font-size:clamp(24px,3.2vw,40px);font-weight:700;font-variant-numeric:tabular-nums;line-height:1.25}
+.bigread .deg .v{color:#F472B6;text-shadow:0 0 14px rgba(244,114,182,.45)}
+.bigread .rad .v{color:#FB923C;text-shadow:0 0 14px rgba(251,146,60,.45)}
+.bigread .rad .v small{font-size:.5em;color:#FDBA74;font-weight:600}
+.bigread .eqsign{font-size:30px;color:#CBD5E1}
+.pops{position:absolute;right:1%;top:31%;display:flex;flex-direction:column;gap:7px;align-items:flex-end;z-index:6}
+.btn.pink{border-color:#F472B6;color:#F472B6}.btn.pink.on{background:#F472B6;color:#2A0616;border-color:#F472B6;box-shadow:0 0 14px rgba(244,114,182,.5)}
+.dg{color:#F472B6;font-weight:700}.bg{color:#FB923C;font-weight:700}.weak{color:#8BA3B8;font-size:.85em;font-weight:400}
+.keybox{border-color:rgba(251,146,60,.7)!important;box-shadow:0 0 16px rgba(251,146,60,.35)}
+.bigfrac{font-size:30px;padding:14px 22px}
+.popbtn{border:1px solid rgba(34,211,238,.45);background:rgba(11,18,32,.75);color:#67E8F9;border-radius:999px;padding:6px 14px;font-size:13px;cursor:pointer;font-family:inherit;backdrop-filter:blur(6px)}
+.popbtn::after{content:" ▾";opacity:.7}
+.popbtn.on{background:#22D3EE;color:#05202A;box-shadow:0 0 14px rgba(34,211,238,.5)}
+.popbtn.on::after{content:" ▴"}
+.pop{position:absolute;right:2%;top:28%;width:min(580px,66%);max-height:70%;overflow:auto;display:none;z-index:7;background:rgba(13,20,36,.95);border:1px solid rgba(34,211,238,.45);border-radius:14px;padding:10px 14px;box-shadow:0 14px 40px rgba(0,0,0,.55);backdrop-filter:blur(10px);font-size:15px}
+.pop.on{display:block;animation:popin .18s ease-out}
+@keyframes popin{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}
+.pop h3{margin:0 0 6px;font-size:15px;color:#22D3EE}
+.pop .eqbox{font-size:17px}
+.pop .x{float:right;border:none;background:none;color:#8BA3B8;font-size:18px;cursor:pointer}
+.split{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(290px,1fr);gap:14px;align-items:start}
+@media(max-width:900px){.split{grid-template-columns:1fr}}
+.split .card{margin-bottom:0}
+.dhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.dhead .ttl{font-weight:700;font-size:16px}
+.prog{display:none!important;font-size:13px;color:#8BA3B8;display:flex;align-items:center;gap:8px}
+.prog .bar{width:90px;height:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden}
+.prog .bar i{display:block;height:100%;background:linear-gradient(90deg,#22D3EE,#A855F7);transition:width .4s}
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.dt{display:flex;justify-content:space-between;align-items:center;gap:6px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:#C9D6E2;border-radius:10px;padding:7px 10px;font-size:13.5px;cursor:pointer;font-family:inherit;text-align:left}
+.dt b{font-size:12px;color:#8BA3B8;background:rgba(255,255,255,.07);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.dt.sel{border-color:#22D3EE;box-shadow:0 0 0 1px #22D3EE inset;color:#fff}
+.dt.done b{background:rgba(74,222,128,.18);color:#4ADE80}
+.ddetail{margin-top:10px;border-top:1px solid var(--line);padding-top:10px;min-height:150px}
+.ddetail .q{color:#8BA3B8;font-size:14px;margin-bottom:6px}
+.ddetail .ans{font-size:17px;line-height:1.9;color:#67E8F9;margin-top:8px;animation:popin .25s}
+.stamp{display:inline-block;border:2px solid #4ADE80;color:#4ADE80;border-radius:8px;padding:2px 10px;font-weight:800;letter-spacing:1px;transform:rotate(-4deg);margin-bottom:8px;text-shadow:0 0 10px rgba(74,222,128,.5)}
+details.snd{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:6px 10px;background:rgba(255,255,255,.02)}
+details.snd summary{cursor:pointer;color:#67E8F9;font-size:14px;padding:4px 0}
+.s4side .slrow input[type=range]{flex:1;width:auto}
+#s4info{font-size:15px;line-height:1.8}
+.utask{font-size:17px;line-height:1.8;margin-bottom:12px}
+.fb{margin-top:10px;min-height:28px;font-size:16px;line-height:1.9}
+.fb.ok{color:#4ADE80}.fb.warn{color:#FACC15}.fb.bad{color:#F87171}.fb.info{color:#8BA3B8}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin-top:10px;font-size:18px}
+.pgrid label{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.pin{width:90px;font-size:18px;background:rgba(255,255,255,.06);color:#E6EDF3;border:1px solid rgba(34,211,238,.5);border-radius:8px;padding:4px 8px;font-family:inherit}
+.pv{color:#FB923C}
+.btn.key{padding:5px 10px;min-width:38px}
+.steps{margin:4px 0 8px;padding-left:22px;color:#64748B;line-height:1.8;font-size:15px}
+.steps li.cur{color:#22D3EE;font-weight:700}.steps li.done{color:#4ADE80}.steps li.done::after{content:" ✓"}
+.inst{font-size:16px;line-height:1.7;margin-bottom:8px}
+.stp{font-weight:700;color:#22D3EE;margin:4px 0 6px}
+table.mp{border-collapse:collapse}
+table.mp th{color:#8BA3B8;font-weight:600;font-size:14px;padding:2px 6px}
+table.mp td{padding:3px 4px}
+table.mp td:first-child{color:#8BA3B8;font-size:13px}
+table.mp input{width:110px;font-size:17px;background:rgba(255,255,255,.06);color:#E6EDF3;border:1px solid rgba(34,211,238,.5);border-radius:8px;padding:3px 8px;font-family:inherit}
+table.mp input.w{border-color:#FACC15;background:rgba(250,204,21,.12)}
+table.mp input.r{border-color:#F87171;color:#F87171}
+table.mp input.g{border-color:#4ADE80}
+#printsheet{display:none}
+@media print{@page{size:A4 landscape;margin:12mm}body{background:#fff!important}body>*:not(#printsheet){display:none!important}#printsheet{display:block!important;color:#000;font-family:Arial,sans-serif}}
+footer{text-align:right;font-size:12px;color:#64748B;padding:14px 22px;max-width:1100px;margin:0 auto}
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="../index.html">← Lern-Lounge</a>
+  <div>
+    <h1>Parabel-<span>Labor</span></h1>
+    <div class="sub">Werkstatt Quadratische Funktionen · Klasse 9 · Emil-Petri-Schule Arnstadt</div>
+  </div>
+</header>
+<div class="tabs"><div class="tabsin">
+  <button class="tab on" data-p="erk">Erkunden</button>
+  <button class="tab" data-p="ueb">Üben</button>
+</div></div>
+
+<!-- ======================= ERKUNDEN ======================= -->
+<div class="panel on" id="p-erk">
+  <div class="stations">
+    <button class="st on" data-s="1">01 Quadrat-Maschine</button>
+    <button class="st" data-s="2">02 Schieben und Strecken</button>
+    <button class="st" data-s="3">03 Normalform</button>
+    <button class="st" data-s="4">04 Nullstellen-Jagd</button>
+    <button class="st" data-s="5">05 Wurfbahn</button>
+  </div>
+
+  <div class="station on" id="s-1">
+    <div class="fox"><div class="bub">🦊 Die Maschine nimmt jede Zahl <b>mal sich selbst</b>. Schieb x hin und her und trage Punkte ein. Was fällt dir bei −2 und 2 auf?</div></div>
+    <div class="split">
+      <div class="card"><div class="in"><svg id="s1g" viewBox="0 0 560 420"></svg></div></div>
+      <div class="card"><div class="in">
+        <div class="slrow"><span class="nm" style="color:#4ADE80">x</span><input type="range" id="s1x" min="-3" max="3" step="0.5" value="1.5"><span class="val" id="s1xv"></span></div>
+        <div class="eqbox" id="s1eq"></div>
+        <div class="row" style="margin:8px 0"><button class="btn on" id="s1add">Punkt eintragen</button><button class="btn" id="s1clr">Leeren</button><label class="ck"><input type="checkbox" id="s1sp"> Spiegelpunkt zeigen</label><label class="ck"><input type="checkbox" id="s1k"> Parabel zeigen</label></div>
+        <div class="chips" id="s1chips"></div>
+        <div class="merke"><div class="q">Merke</div><div class="hid">f(x) = x² heißt <b>Normalparabel</b>. Scheitelpunkt S(0 | 0), Symmetrieachse ist die y-Achse.<br>Nach oben geöffnet, kleinster Funktionswert 0: W = [0; ∞).<br>x und −x haben den gleichen Funktionswert.</div></div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="station" id="s-2">
+    <div class="fox"><div class="bub">🦊 Grau ist die Normalparabel. Mit <b style="color:#60A5FA">d</b> schiebst du nach links und rechts, mit <b style="color:#22D3EE">e</b> nach oben und unten. Achte auf den Scheitelpunkt!</div></div>
+    <div class="split">
+      <div class="card"><div class="in"><svg id="s2g" viewBox="0 0 560 420"></svg></div></div>
+      <div class="card"><div class="in">
+        <div class="slrow"><span class="nm" style="color:#60A5FA">d</span><input type="range" id="s2d" min="-4" max="4" step="1" value="0"><span class="val" id="s2dv"></span></div>
+        <div class="slrow"><span class="nm" style="color:#22D3EE">e</span><input type="range" id="s2e" min="-4" max="4" step="1" value="0"><span class="val" id="s2ev"></span></div>
+        <div class="slrow"><span class="nm" style="color:#F87171">a</span><input type="range" id="s2a" min="-3" max="3" step="0.5" value="1"><span class="val" id="s2av"></span><span class="star">★★</span></div>
+        <div class="eqbox" id="s2eq"></div>
+        <div class="read" id="s2r" style="font-size:16px;line-height:1.8;margin-top:6px"></div>
+        <div class="merke"><div class="q">Merke</div><div class="hid">f(x) = <b style="color:#F87171">a</b> · (x + <b style="color:#60A5FA">d</b>)² + <b style="color:#22D3EE">e</b> &nbsp; → &nbsp; S(−<b style="color:#60A5FA">d</b> | <b style="color:#22D3EE">e</b>)<br>Plus in der Klammer heißt <b>nach links</b>, Minus heißt nach rechts.<br>★★ a &lt; 0: nach unten geöffnet. |a| &gt; 1: gestreckt (schmaler), |a| &lt; 1: gestaucht (breiter).</div></div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="station" id="s-3">
+    <div class="fox"><div class="bub">🦊 Jetzt sieht die Gleichung anders aus: x² + <b style="color:#FB923C">p</b>x + <b style="color:#C084FC">q</b>. Wohin wandert der Scheitelpunkt, wenn du p änderst? Und wo schneidet die Parabel die y-Achse?</div></div>
+    <div class="split">
+      <div class="card"><div class="in"><svg id="s3g" viewBox="0 0 560 420"></svg></div></div>
+      <div class="card"><div class="in">
+        <div class="slrow"><span class="nm" style="color:#FB923C">p</span><input type="range" id="s3p" min="-6" max="6" step="1" value="-2"><span class="val" id="s3pv"></span></div>
+        <div class="slrow"><span class="nm" style="color:#C084FC">q</span><input type="range" id="s3q" min="-4" max="5" step="1" value="-1"><span class="val" id="s3qv"></span></div>
+        <div class="eqbox" id="s3eq"></div>
+        <div class="read" id="s3r" style="font-size:16px;line-height:1.9;margin-top:6px"></div>
+        <div class="row"><label class="ck"><input type="checkbox" id="s3s"> ★★★ Scheitelpunktform zeigen</label></div>
+        <div class="merke"><div class="q">Merke</div><div class="hid">Normalform f(x) = x² + <b style="color:#FB923C">p</b>x + <b style="color:#C084FC">q</b><br>Schnittpunkt mit der y-Achse: S<sub>y</sub>(0 | <b style="color:#C084FC">q</b>)<br>Scheitelpunkt: x<sub>S</sub> = −<span class="frac"><span>p</span><span>2</span></span>, &nbsp; y<sub>S</sub> = f(x<sub>S</sub>)</div></div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="station" id="s-4">
+    <div class="fox"><div class="bub">🦊 Schieb die Parabel hoch und runter. Wann trifft sie die x-Achse zweimal, einmal oder gar nicht? Rechts siehst du, was unter der Wurzel der p-q-Formel steht.</div></div>
+    <div class="split">
+      <div class="card"><div class="in"><svg id="s4g" viewBox="0 0 560 420"></svg></div></div>
+      <div class="card"><div class="in">
+        <div class="slrow"><span class="nm" style="color:#FB923C">p</span><input type="range" id="s4p" min="-6" max="6" step="1" value="-2"><span class="val" id="s4pv"></span></div>
+        <div class="slrow"><span class="nm" style="color:#C084FC">q</span><input type="range" id="s4q" min="-8" max="6" step="1" value="-3"><span class="val" id="s4qv"></span></div>
+        <div class="eqbox" id="s4eq"></div>
+        <div class="read" id="s4r" style="font-size:16px;line-height:1.9;margin-top:6px"></div>
+        <div class="merke"><div class="q">Merke</div><div class="hid">Nullstellen: f(x) = 0 setzen.<br>★★ p-q-Formel: x<sub>1,2</sub> = −<span class="frac"><span>p</span><span>2</span></span> ± √((<span class="frac"><span>p</span><span>2</span></span>)² − q)<br>Unter der Wurzel &gt; 0: zwei Nullstellen, = 0: eine, &lt; 0: keine.</div></div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="station" id="s-5">
+    <div class="fox"><div class="bub">🦊 Der Ball startet in 2 m Höhe. Stell den höchsten Punkt der Wurfbahn so ein, dass er im Korb landet (Korb bei 6 m Entfernung, 3,05 m hoch). Dann tippe auf „Werfen“.</div></div>
+    <div class="split">
+      <div class="card"><div class="in"><svg id="s5g" viewBox="0 0 560 360"></svg></div></div>
+      <div class="card"><div class="in">
+        <div class="slrow"><span class="nm" style="color:#60A5FA">x<sub>S</sub></span><input type="range" id="s5s" min="2" max="5" step="0.5" value="3"><span class="val" id="s5sv"></span></div>
+        <div class="slrow"><span class="nm" style="color:#22D3EE">h</span><input type="range" id="s5h" min="3" max="6" step="0.25" value="4"><span class="val" id="s5hv"></span></div>
+        <div class="row" style="margin:6px 0"><button class="btn on" id="s5go">Werfen</button></div>
+        <div class="eqbox" id="s5eq"></div>
+        <div class="read" id="s5r" style="font-size:16px;line-height:1.9;margin-top:6px"></div>
+        <div class="foundmsg" id="s5m"></div>
+        <div class="merke"><div class="q">Merke</div><div class="hid">Scheitelpunkt = höchster Punkt (größte Höhe und wo sie erreicht wird).<br>f(0) = Abwurfhöhe. Positive Nullstelle = Landepunkt auf dem Boden.<br>★★ a aus einem Punkt: Punkt in die Scheitelpunktform einsetzen und nach a umstellen.</div></div>
+      </div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= ÜBEN ======================= -->
+<div class="panel" id="p-ueb">
+  <div class="stations">
+    <button class="st on" data-u="1">01 Auf der Parabel</button>
+    <button class="st" data-u="2">02 Zielparabel treffen</button>
+    <button class="st" data-u="3">03 Scheitelpunkt berechnen</button>
+    <button class="st" data-u="4">04 Nullstellen</button>
+    <button class="st" data-u="5">05 Wurf deuten</button>
+  </div>
+  <div class="station on" id="u-1"><div class="split">
+    <div class="card"><div class="in"><svg id="u1g" viewBox="0 0 560 420"></svg></div></div>
+    <div class="card"><div class="in"><div class="utask" id="u1task"></div><div id="u1in" class="pgrid"></div>
+      <div class="row" style="margin-top:10px"><button class="btn on" id="u1chk">Prüfen</button><button class="btn" id="u1nxt">Nächstes Beispiel</button></div><div class="fb" id="u1fb"></div></div></div>
+  </div></div>
+  <div class="station" id="u-2"><div class="split">
+    <div class="card"><div class="in"><svg id="u2g" viewBox="0 0 560 420"></svg><div style="font-size:13px;color:#8BA3B8"><span style="color:#CBD5E1">- - -</span> Zielparabel</div></div></div>
+    <div class="card"><div class="in">
+      <div class="row" style="margin-bottom:6px"><button class="btn on" id="u2s1">★ ohne a</button><button class="btn" id="u2s2">★★ mit a</button></div>
+      <div class="utask" id="u2task"></div>
+      <div class="slrow"><span class="nm" style="color:#60A5FA">d</span><input type="range" id="u2d" min="-4" max="4" step="1" value="0"><span class="val" id="u2dv"></span></div>
+      <div class="slrow"><span class="nm" style="color:#22D3EE">e</span><input type="range" id="u2e" min="-4" max="4" step="1" value="0"><span class="val" id="u2ev"></span></div>
+      <div class="slrow" id="u2arow"><span class="nm" style="color:#F87171">a</span><input type="range" id="u2a" min="-2" max="2" step="0.5" value="1"><span class="val" id="u2av"></span></div>
+      <div class="eqbox" id="u2eq"></div>
+      <div class="row" style="margin-top:10px"><button class="btn on" id="u2chk">Prüfen</button><button class="btn" id="u2nxt">Nächstes Beispiel</button></div><div class="fb" id="u2fb"></div></div></div>
+  </div></div>
+  <div class="station" id="u-3"><div class="split">
+    <div class="card"><div class="in"><svg id="u3g" viewBox="0 0 560 420"></svg></div></div>
+    <div class="card"><div class="in"><div class="utask" id="u3task"></div>
+      <div class="pgrid"><label><span>x<sub>S</sub> =</span> <input id="u3x" class="pin" autocomplete="off"></label><label><span>y<sub>S</sub> =</span> <input id="u3y" class="pin" autocomplete="off"></label></div>
+      <div class="row" style="margin-top:10px"><button class="btn on" id="u3chk">Prüfen</button><button class="btn" id="u3nxt">Nächstes Beispiel</button></div><div class="fb" id="u3fb"></div></div></div>
+  </div></div>
+  <div class="station" id="u-4"><div class="split">
+    <div class="card"><div class="in"><svg id="u4g" viewBox="0 0 560 420"></svg></div></div>
+    <div class="card"><div class="in">
+      <div class="row" style="margin-bottom:6px"><button class="btn on" id="u4s1">★ ablesen</button><button class="btn" id="u4s2">★★ p-q-Formel</button></div>
+      <div class="utask" id="u4task"></div>
+      <div class="pgrid"><label><span>x<sub>1</sub> =</span> <input id="u4a" class="pin" autocomplete="off"></label><label><span>x<sub>2</sub> =</span> <input id="u4b" class="pin" autocomplete="off"></label></div>
+      <div class="row" style="margin-top:6px"><label class="ck"><input type="checkbox" id="u4k"> keine Nullstelle</label></div>
+      <div class="row" style="margin-top:10px"><button class="btn on" id="u4chk">Prüfen</button><button class="btn" id="u4nxt">Nächstes Beispiel</button></div><div class="fb" id="u4fb"></div></div></div>
+  </div></div>
+  <div class="station" id="u-5"><div class="split">
+    <div class="card"><div class="in"><svg id="u5g" viewBox="0 0 560 360"></svg></div></div>
+    <div class="card"><div class="in"><div class="utask" id="u5task"></div>
+      <div class="pgrid" style="grid-template-columns:1fr"><label>größte Höhe: <input id="u5h" class="pin" autocomplete="off"> m</label><label>in der Entfernung: <input id="u5s" class="pin" autocomplete="off"> m</label><label>Abwurfhöhe: <input id="u5f" class="pin" autocomplete="off"> m</label></div>
+      <div class="row" style="margin-top:10px"><button class="btn on" id="u5chk">Prüfen</button><button class="btn" id="u5nxt">Nächstes Beispiel</button></div><div class="fb" id="u5fb"></div></div></div>
+  </div></div>
+</div>
+
+<footer>Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</footer>
+
+<script>
+"use strict";
+const NS="http://www.w3.org/2000/svg",$=id=>document.getElementById(id);
+const C={a:"#F87171",b:"#FB923C",x:"#4ADE80",c:"#22D3EE",d:"#60A5FA",g:"#64748B",w:"#E6EDF3"};
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+function tx(p,x,y,s,a={}){const t=el('text',Object.assign({x,y,'font-size':13,'text-anchor':'middle','font-family':'Arial',fill:'#CBD5E1'},a),p);t.textContent=s;return t;}
+const fmt=(v,d=2)=>{if(Math.abs(v)<.5*10**-d)v=0;return v.toLocaleString('de-DE',{maximumFractionDigits:d}).replace('-','−');};
+const zahl=s=>{s=String(s).trim().replace(/\s/g,'').replace(',','.').replace('−','-');if(/^-?\d+\/\d+$/.test(s)){const[a,b]=s.split('/');return a/b;}return s===''?NaN:Number(s);};
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
+const frac=(a,b)=>`<span class="frac"><span>${a}</span><span>${b}</span></span>`;
+/* Koordinatensystem */
+function KS(svg,x0,x1,y0,y1,o={}){svg.innerHTML='';const vb=svg.viewBox.baseVal,W=vb.width,H=vb.height,p=o.p||34;
+  const X=x=>p+(x-x0)/(x1-x0)*(W-2*p),Y=y=>H-p-(y-y0)/(y1-y0)*(H-2*p);const sx=o.sx||1,sy=o.sy||1;
+  for(let x=Math.ceil(x0/sx)*sx;x<=x1;x+=sx)el('line',{x1:X(x),x2:X(x),y1:Y(y0),y2:Y(y1),stroke:'rgba(255,255,255,.07)'},svg);
+  for(let y=Math.ceil(y0/sy)*sy;y<=y1;y+=sy)el('line',{x1:X(x0),x2:X(x1),y1:Y(y),y2:Y(y),stroke:'rgba(255,255,255,.07)'},svg);
+  el('line',{x1:X(x0),x2:X(x1)+8,y1:Y(0),y2:Y(0),stroke:'#94A3B8','stroke-width':1.5},svg);el('line',{x1:X(0),x2:X(0),y1:Y(y0),y2:Y(y1)-8,stroke:'#94A3B8','stroke-width':1.5},svg);
+  el('path',{d:`M${X(x1)+12},${Y(0)} l-9,-4 v8z`,fill:'#94A3B8'},svg);el('path',{d:`M${X(0)},${Y(y1)-12} l-4,9 h8z`,fill:'#94A3B8'},svg);
+  for(let x=Math.ceil(x0/sx)*sx;x<=x1;x+=sx)if(x)tx(svg,X(x),Y(0)+16,fmt(x),{fill:'#8BA3B8','font-size':12});
+  for(let y=Math.ceil(y0/sy)*sy;y<=y1;y+=sy)if(y)tx(svg,X(0)-6,Y(y)+4,fmt(y),{fill:'#8BA3B8','font-size':12,'text-anchor':'end'});
+  tx(svg,X(x1)+6,Y(0)-8,o.nx||'x',{fill:'#8BA3B8'});tx(svg,X(0)+12,Y(y1)-2,o.ny||'y',{fill:'#8BA3B8'});
+  return{X,Y,kurve(f,c,w=3,dash){let d='',pen=false;for(let i=0;i<=400;i++){const x=x0+(x1-x0)*i/400,y=f(x);if(!isFinite(y)||y<y0-1||y>y1+1){pen=false;continue;}d+=(pen?'L':'M')+X(x).toFixed(1)+' '+Y(Math.max(y0-.5,Math.min(y1+.5,y))).toFixed(1);pen=true;}
+    return el('path',Object.assign({d,fill:'none',stroke:c,'stroke-width':w,'stroke-linecap':'round'},dash?{'stroke-dasharray':dash}:{}),svg);},
+    hl(y,c,t){el('line',{x1:X(x0),x2:X(x1),y1:Y(y),y2:Y(y),stroke:c,'stroke-width':2,'stroke-dasharray':'7 5'},svg);if(t)tx(svg,X(x1)-4,Y(y)-6,t,{fill:c,'text-anchor':'end'});},
+    pt(x,y,c,t,dx=8,dy=-8){el('circle',{cx:X(x),cy:Y(y),r:5.5,fill:c,stroke:'#0B1220','stroke-width':2},svg);if(t)tx(svg,X(x)+dx,Y(y)+dy,t,{fill:c,'text-anchor':'start','font-weight':'bold'});}};}
+/* Tabs, Stationen, Merke */
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+t.dataset.p));});
+function station(kind,n){document.querySelectorAll(`[data-${kind}]`).forEach(b=>b.classList.toggle('on',b.dataset[kind]==n));document.querySelectorAll(kind==='s'?'#p-erk .station':'#p-ueb .station').forEach(s=>s.classList.toggle('on',s.id===(kind==='s'?'s-':'u-')+n));}
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>station('s',b.dataset.s));
+document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>station('u',b.dataset.u));
+document.querySelectorAll('.merke').forEach(m=>m.onclick=()=>m.classList.toggle('open'));
+function fb(id,k,t){const e=$(id);e.className='fb '+k;e.innerHTML=t;}
+
+/* ═══ Parabel-Labor: Farben wie im Hefter ═══ */
+const QC={a:"#F87171",d:"#60A5FA",e:"#22D3EE",p:"#FB923C",q:"#C084FC",par:"#4ADE80",grau:"#64748B"};
+const col=(t,c)=>`<b style="color:${c}">${t}</b>`;
+const sg=(v,t)=>{if(!v)return"";const k=Math.abs(v);return ` ${v<0?"−":"+"} ${t&&k===1?"":fmt(k)}${t||""}`;};
+function sform(a,d,e,farbig){const A=a===1?"":a===-1?"−":fmt(a)+" · ";const X=d===0?"x²":`(x ${d<0?"−":"+"} ${farbig?col(fmt(Math.abs(d)),QC.d):fmt(Math.abs(d))})²`;
+  const E=e?` ${e<0?"−":"+"} ${farbig?col(fmt(Math.abs(e)),QC.e):fmt(Math.abs(e))}`:"";return "f(x) = "+(farbig&&A?col(A.replace(" · ",""),QC.a)+(a===-1?"":" · "):A)+X+E;}
+const nform=(p,q,farbig)=>"f(x) = x²"+(p?` ${p<0?"−":"+"} ${farbig?col(Math.abs(p)===1?"":fmt(Math.abs(p)),QC.p):(Math.abs(p)===1?"":fmt(Math.abs(p)))}x`:"")+(q?` ${q<0?"−":"+"} ${farbig?col(fmt(Math.abs(q)),QC.q):fmt(Math.abs(q))}`:"");
+const P=(x,y)=>`(${fmt(x)} | ${fmt(y)})`;
+const KQ=svg=>KS(svg,-6,6,-5,7);
+const v=id=>+$(id).value;
+
+/* ═══ 01 Quadrat-Maschine ═══ */
+let S1P=[];
+function s1(){const x=v('s1x'),y=x*x;$('s1xv').textContent=fmt(x);$('s1eq').innerHTML=`f(${fmt(x)}) = ${x<0?"("+fmt(x)+")":fmt(x)}² = ${x<0?"("+fmt(x)+")":fmt(x)} · ${x<0?"("+fmt(x)+")":fmt(x)} = <b style="color:#4ADE80">${fmt(y)}</b>`;
+  const K=KS($('s1g'),-4,4,-1,10);if($('s1k').checked)K.kurve(t=>t*t,QC.par,3);
+  S1P.forEach(p=>{K.pt(p,p*p,"#4ADE80");if($('s1sp').checked&&p)K.pt(-p,p*p,"#FACC15");});
+  if($('s1sp').checked&&x)K.pt(-x,y,"#FACC15","P'("+fmt(-x)+" | "+fmt(y)+")",-10,-10);
+  el('line',{x1:K.X(x),x2:K.X(x),y1:K.Y(0),y2:K.Y(y),stroke:"#4ADE80","stroke-dasharray":"5 4","stroke-width":1.5},$('s1g'));
+  K.pt(x,y,"#fff","P("+fmt(x)+" | "+fmt(y)+")");
+  $('s1chips').innerHTML=S1P.length?S1P.slice().sort((a,b)=>a-b).map(p=>`<span class="chip">${P(p,p*p)}</span>`).join(""):`<span class="chip empty">Noch keine Punkte eingetragen.</span>`;}
+['s1x','s1sp','s1k'].forEach(i=>$(i).oninput=s1);
+$('s1add').onclick=()=>{const x=v('s1x');if(!S1P.includes(x))S1P.push(x);if(S1P.length>=7)$('s1k').checked=true;s1();};
+$('s1clr').onclick=()=>{S1P=[];$('s1k').checked=false;s1();};
+
+/* ═══ 02 Schieben und Strecken ═══ */
+function s2(){const d=v('s2d'),e=v('s2e'),a=v('s2a');$('s2dv').textContent=fmt(d);$('s2ev').textContent=fmt(e);$('s2av').textContent=fmt(a);
+  const K=KQ($('s2g'));K.kurve(x=>x*x,QC.grau,2,"6 5");K.kurve(x=>a*(x+d)**2+e,QC.par,3.2);
+  el('line',{x1:K.X(-d),x2:K.X(-d),y1:K.Y(-5),y2:K.Y(7),stroke:"#94A3B8","stroke-dasharray":"3 5"},$('s2g'));K.pt(-d,e,"#FACC15","S"+P(-d,e));
+  $('s2eq').innerHTML=sform(a,d,e,true);
+  $('s2r').innerHTML=a===0?"a = 0 ist keine Parabel mehr, nur eine Gerade.":`Scheitelpunkt S(${col(fmt(-d),QC.d)} | ${col(fmt(e),QC.e)})<br>`+[d?`${fmt(Math.abs(d))} nach ${d>0?"links":"rechts"}`:"",e?`${fmt(Math.abs(e))} nach ${e>0?"oben":"unten"}`:""].filter(Boolean).join(", ")+(d||e?" verschoben":"nicht verschoben")+
+    `<br>${a<0?"nach unten":"nach oben"} geöffnet, ${Math.abs(a)>1?"gestreckt":Math.abs(a)<1?"gestaucht":"weder gestreckt noch gestaucht"}`;}
+['s2d','s2e','s2a'].forEach(i=>$(i).oninput=s2);
+
+/* ═══ 03 Normalform ═══ */
+function s3(){const p=v('s3p'),q=v('s3q'),xs=-p/2,ys=q-p*p/4;$('s3pv').textContent=fmt(p);$('s3qv').textContent=fmt(q);
+  const K=KS($('s3g'),-6,6,-8,6);K.kurve(x=>x*x+p*x+q,QC.par,3.2);K.pt(0,q,QC.q,"Sy"+P(0,q),xs>=0?-82:8,-10);K.pt(xs,ys,"#FACC15","S"+P(xs,ys));
+  $('s3eq').innerHTML=nform(p,q,true);
+  $('s3r').innerHTML=`S<sub>y</sub>(0 | ${col(fmt(q),QC.q)})<br>x<sub>S</sub> = −${frac(col(p<0?"("+fmt(p)+")":fmt(p),QC.p),2)} = ${fmt(xs)}<br>y<sub>S</sub> = f(${fmt(xs)}) = ${fmt(ys)} &nbsp;→ S${P(xs,ys)}`+
+    ($('s3s').checked?`<br>quadratische Ergänzung: ${sform(1,p/2,ys,true)}`:"");}
+['s3p','s3q','s3s'].forEach(i=>$(i).oninput=s3);
+
+/* ═══ 04 Nullstellen-Jagd ═══ */
+function s4(){const p=v('s4p'),q=v('s4q'),D=p*p/4-q;$('s4pv').textContent=fmt(p);$('s4qv').textContent=fmt(q);
+  const K=KS($('s4g'),-7,7,-10,8);K.kurve(x=>x*x+p*x+q,QC.par,3.2);let n="";
+  if(D>1e-9){const x1=-p/2-Math.sqrt(D),x2=-p/2+Math.sqrt(D);K.pt(x1,0,"#FACC15","x₁");K.pt(x2,0,"#FACC15","x₂");n=`zwei Nullstellen: x<sub>1</sub> ${Number.isInteger(x1*100)?"=":"≈"} ${fmt(x1)}, x<sub>2</sub> ${Number.isInteger(x2*100)?"=":"≈"} ${fmt(x2)}`;}
+  else if(Math.abs(D)<1e-9){K.pt(-p/2,0,"#FACC15","x₁");n=`genau eine Nullstelle: x = ${fmt(-p/2)}`;}else n="keine Nullstelle";
+  $('s4eq').innerHTML=nform(p,q,true)+" = 0";
+  $('s4r').innerHTML=`unter der Wurzel: (${frac(col(fmt(p),QC.p),2)})² − ${col(q<0?"("+fmt(q)+")":fmt(q),QC.q)} = <b style="color:${D>0?"#4ADE80":D<0?"#F87171":"#FACC15"}">${fmt(D)}</b> ${D>0?"&gt; 0":D<0?"&lt; 0":"= 0"}<br>→ ${n}`;}
+['s4p','s4q'].forEach(i=>$(i).oninput=s4);
+
+/* ═══ 05 Wurfbahn ═══ */
+let S5T=null;
+function s5(ball){const s=v('s5s'),h=v('s5h'),a=(2-h)/(s*s);$('s5sv').textContent=fmt(s)+" m";$('s5hv').textContent=fmt(h)+" m";
+  const f=x=>a*(x-s)**2+h,svg=$('s5g'),K=KS(svg,0,10,0,7,{nx:"x in m",ny:"Höhe in m"});
+  /* Korb */
+  el('line',{x1:K.X(6.45),x2:K.X(6.45),y1:K.Y(0),y2:K.Y(3.5),stroke:"#94A3B8","stroke-width":4},svg);el('rect',{x:K.X(6.35),y:K.Y(4),width:10,height:K.Y(2.9)-K.Y(4),fill:"#94A3B8"},svg);
+  el('line',{x1:K.X(5.75),x2:K.X(6.3),y1:K.Y(3.05),y2:K.Y(3.05),stroke:"#FB923C","stroke-width":4},svg);
+  K.kurve(f,"rgba(74,222,128,.55)",2.5,"6 5");K.pt(s,h,"#FACC15","S"+P(s,h));
+  const x0=-Math.sqrt(-h/a)+s,xl=s+Math.sqrt(-h/a);
+  $('s5eq').innerHTML=`f(x) ${Math.abs(a*1000-Math.round(a*1000))>1e-6?'≈':'='} ${col(fmt(Math.round(a*1000)/1000,3),QC.a)} · (x − ${col(fmt(s),QC.d)})² + ${col(fmt(h),QC.e)}`;
+  $('s5r').innerHTML=`größte Höhe ${fmt(h)} m bei ${fmt(s)} m<br>Abwurfhöhe f(0) = 2 m<br>Höhe am Korb: f(6) ≈ ${fmt(f(6))} m${xl<10?`<br>landet am Boden bei x ≈ ${fmt(xl)} m`:""}`;
+  if(ball!==undefined){el('circle',{cx:K.X(ball),cy:K.Y(f(ball)),r:9,fill:"#E86A10",stroke:"#3a1600","stroke-width":2},svg);}
+  else el('circle',{cx:K.X(0),cy:K.Y(2),r:9,fill:"#E86A10",stroke:"#3a1600","stroke-width":2},svg);
+  return f;}
+['s5s','s5h'].forEach(i=>$(i).oninput=()=>{cancelAnimationFrame(S5T);$('s5m').textContent="";s5();});
+$('s5go').onclick=()=>{cancelAnimationFrame(S5T);const f=s5(0);const treffer=Math.abs(f(6)-3.05)<=0.12;const ende=treffer?6:Math.min(10,v('s5s')+Math.sqrt(-v('s5h')/((2-v('s5h'))/(v('s5s')**2))));let x=0,t0=null;$('s5m').textContent="";
+  const step=ts=>{if(t0===null)t0=ts;x=Math.min(ende,(ts-t0)/1000*3.5);s5(x);if(x<ende)S5T=requestAnimationFrame(step);else $('s5m').innerHTML=treffer?'<span style="color:#4ADE80">Treffer! 🏀 Zwei Punkte für dich.</span>':`<span style="color:#F87171">Daneben: Am Korb ist der Ball ${fmt(f(6))} m hoch. Er muss 3,05 m hoch sein.</span>`;};
+  S5T=requestAnimationFrame(step);};
+
+/* ═══ Üben 01 Auf der Parabel ═══ */
+let U1;
+function u1neu(){fb('u1fb','','');const t=rnd(0,2);
+  if(t<2){const x=pick([-3,-2.5,-2,-1.5,-0.5,0.5,1.5,2,2.5,3]);U1={t:0,x,soll:[x*x]};$('u1task').innerHTML=`P(${fmt(x)} | ?) liegt auf der Normalparabel. Berechne y.`;$('u1in').innerHTML=`<label>y = <input id="u1a" class="pin" autocomplete="off"></label>`;}
+  else{const r=pick([1,2,3,1.5,0.5,2.5]);U1={t:1,x:r,soll:[-r,r]};$('u1task').innerHTML=`Welche zwei Punkte der Normalparabel haben den y-Wert ${fmt(r*r)}? Gib beide x-Werte an.`;$('u1in').innerHTML=`<label><span>x<sub>1</sub> =</span> <input id="u1a" class="pin" autocomplete="off"></label><label><span>x<sub>2</sub> =</span> <input id="u1b" class="pin" autocomplete="off"></label>`;}
+  const K=KS($('u1g'),-4,4,-1,10);K.kurve(x=>x*x,QC.par,3);}
+$('u1chk').onclick=()=>{const a=zahl($('u1a').value),b=U1.t?zahl($('u1b').value):0;if(isNaN(a)||isNaN(b))return fb('u1fb','info','Fülle alle Felder aus.');
+  const ok=U1.t?(Math.abs(Math.min(a,b)+U1.x)<1e-9&&Math.abs(Math.max(a,b)-U1.x)<1e-9):Math.abs(a-U1.soll[0])<1e-9;
+  const K=KS($('u1g'),-4,4,-1,10);K.kurve(x=>x*x,QC.par,3);K.pt(U1.x,U1.x*U1.x,"#FACC15",P(U1.x,U1.x*U1.x));if(U1.t)K.pt(-U1.x,U1.x*U1.x,"#FACC15",P(-U1.x,U1.x*U1.x),-70);
+  fb('u1fb',ok?'ok':'bad',(ok?'Richtig! ':'Richtig ist ')+(U1.t?`x<sub>1</sub> = ${fmt(-U1.x)}, x<sub>2</sub> = ${fmt(U1.x)}, denn (${fmt(-U1.x)})² = ${fmt(U1.x)}² = ${fmt(U1.x*U1.x)}`:`y = ${U1.x<0?"("+fmt(U1.x)+")":fmt(U1.x)}² = ${fmt(U1.soll[0])}`));};
+$('u1nxt').onclick=u1neu;
+
+/* ═══ Üben 02 Zielparabel treffen ═══ */
+let U2,U2A=false;
+function u2bild(){const d=v('u2d'),e=v('u2e'),a=U2A?v('u2a'):1;$('u2dv').textContent=fmt(d);$('u2ev').textContent=fmt(e);$('u2av').textContent=fmt(a);
+  const K=KQ($('u2g'));K.kurve(x=>U2.a*(x+U2.d)**2+U2.e,"#CBD5E1",2.5,"8 6");K.kurve(x=>a*(x+d)**2+e,QC.par,3.2);K.pt(-d,e,"#FACC15");$('u2eq').innerHTML=sform(a,d,e,true);}
+function u2neu(){fb('u2fb','','');$('u2arow').style.display=U2A?"flex":"none";$('u2s1').classList.toggle('on',!U2A);$('u2s2').classList.toggle('on',U2A);
+  let d,e;do{d=rnd(-3,3);e=rnd(-4,3);}while(!d&&!e);const a=U2A?pick([2,-1,-2,0.5,-0.5]):1;if(a<0)e=rnd(0,4);U2={a,d,e};
+  $('u2d').value=0;$('u2e').value=0;$('u2a').value=1;$('u2task').innerHTML="Stelle die Regler so ein, dass deine Parabel genau auf der gestrichelten Zielparabel liegt.";u2bild();}
+['u2d','u2e','u2a'].forEach(i=>$(i).oninput=u2bild);
+$('u2s1').onclick=()=>{U2A=false;u2neu();};$('u2s2').onclick=()=>{U2A=true;u2neu();};
+$('u2chk').onclick=()=>{const d=v('u2d'),e=v('u2e'),a=U2A?v('u2a'):1;const ok=d===U2.d&&e===U2.e&&a===U2.a;
+  fb('u2fb',ok?'ok':'bad',ok?`Treffer! ${sform(a,d,e)}, S${P(-d,e)}`:`Noch nicht. ${d!==U2.d||e!==U2.e?"Lies zuerst den Scheitelpunkt der Zielparabel ab.":"Der Scheitelpunkt stimmt. Gehe 1 nach rechts: Um wie viel geht die Zielparabel nach oben oder unten?"}`);};
+$('u2nxt').onclick=u2neu;
+
+/* ═══ Üben 03 Scheitelpunkt berechnen ═══ */
+let U3;
+function u3neu(){fb('u3fb','','');$('u3x').value='';$('u3y').value='';const p=pick([-6,-4,-2,2,4,6,-3,3,-1,1]),q=rnd(-4,5);U3={p,q,xs:-p/2,ys:q-p*p/4};
+  $('u3task').innerHTML=`Berechne den Scheitelpunkt von ${nform(p,q,true)}.`;KQ($('u3g'));}
+$('u3chk').onclick=()=>{const x=zahl($('u3x').value),y=zahl($('u3y').value);if(isNaN(x)||isNaN(y))return fb('u3fb','info','Trage x<sub>S</sub> und y<sub>S</sub> ein.');
+  const ok=Math.abs(x-U3.xs)<1e-9&&Math.abs(y-U3.ys)<1e-9;const K=KS($('u3g'),-6,6,-8,6);K.kurve(t=>t*t+U3.p*t+U3.q,QC.par,3.2);K.pt(U3.xs,U3.ys,"#FACC15","S"+P(U3.xs,U3.ys));
+  fb('u3fb',ok?'ok':'bad',(ok?'Richtig! ':(Math.abs(x-U3.xs)<1e-9?'x<sub>S</sub> stimmt. ':'')+'Richtig ist: ')+`x<sub>S</sub> = −${frac(U3.p<0?"("+fmt(U3.p)+")":fmt(U3.p),2)} = ${fmt(U3.xs)}; y<sub>S</sub> = f(${fmt(U3.xs)}) = ${fmt(U3.ys)} → S${P(U3.xs,U3.ys)}`);};
+$('u3nxt').onclick=u3neu;
+
+/* ═══ Üben 04 Nullstellen ═══ */
+let U4,U4B=false;
+function u4neu(){fb('u4fb','','');$('u4a').value='';$('u4b').value='';$('u4k').checked=false;$('u4s1').classList.toggle('on',!U4B);$('u4s2').classList.toggle('on',U4B);
+  const keine=rnd(0,5)===0;let p,q,x1,x2;if(keine){p=pick([-2,0,2,-4]);q=p*p/4+rnd(1,3);}else{x1=rnd(-4,2);x2=x1+rnd(1,5);if(x2>5)x2=5;if(x2===x1)x2=x1+1;p=-(x1+x2);q=x1*x2;}
+  U4={p,q,keine,x1,x2};$('u4task').innerHTML=U4B?`Berechne mit der p-q-Formel die Nullstellen von ${nform(p,q,true)}.`:`Lies die Nullstellen der Parabel ab. (x<sub>1</sub> ist die kleinere.)`;
+  const K=KS($('u4g'),-7,7,-10,8);if(!U4B)K.kurve(x=>x*x+p*x+q,QC.par,3.2);}
+$('u4s1').onclick=()=>{U4B=false;u4neu();};$('u4s2').onclick=()=>{U4B=true;u4neu();};
+$('u4chk').onclick=()=>{const k=$('u4k').checked,a=zahl($('u4a').value),b=zahl($('u4b').value);if(!k&&(isNaN(a)||isNaN(b)))return fb('u4fb','info','Trage x<sub>1</sub> und x<sub>2</sub> ein oder kreuze „keine Nullstelle“ an.');
+  const ok=U4.keine?k:(!k&&Math.min(a,b)===U4.x1&&Math.max(a,b)===U4.x2);const K=KS($('u4g'),-7,7,-10,8);K.kurve(x=>x*x+U4.p*x+U4.q,QC.par,3.2);
+  if(!U4.keine){K.pt(U4.x1,0,"#FACC15","x₁");K.pt(U4.x2,0,"#FACC15","x₂");}
+  const D=U4.p*U4.p/4-U4.q;const weg=U4B?`x<sub>1,2</sub> = ${fmt(-U4.p/2)} ± √(${fmt(U4.p*U4.p/4)} − ${U4.q<0?"("+fmt(U4.q)+")":fmt(U4.q)}) = ${fmt(-U4.p/2)} ± √${fmt(D)}`:"";
+  fb('u4fb',ok?'ok':'bad',(ok?'Richtig! ':'Richtig ist: ')+(U4.keine?`keine Nullstelle${U4B?` (unter der Wurzel steht ${fmt(D)} &lt; 0)`:" (die Parabel liegt ganz über der x-Achse)"}`:`${weg}${weg?" → ":""}x<sub>1</sub> = ${fmt(U4.x1)}, x<sub>2</sub> = ${fmt(U4.x2)}`));};
+$('u4nxt').onclick=u4neu;
+
+/* ═══ Üben 05 Wurf deuten ═══ */
+let U5;
+function u5neu(){fb('u5fb','','');['u5h','u5s','u5f'].forEach(i=>$(i).value='');let a,s,h,f0;
+  do{a=pick([-0.1,-0.2,-0.25,-0.5]);s=rnd(2,6);h=pick([3,3.5,4,4.5,5,6]);f0=a*s*s+h;}while(f0<0.5||f0>h-0.5);U5={a,s,h,f0};
+  const was=pick(["Ein Basketball fliegt","Ein Fußball fliegt","Eine Kugel fliegt","Ein Wasserstrahl verläuft"]);
+  $('u5task').innerHTML=`${was} auf der Bahn f(x) = ${col(fmt(a),QC.a)} · (x − ${col(s,QC.d)})² + ${col(fmt(h),QC.e)} (x und f(x) in m).`;
+  const K=KS($('u5g'),0,12,0,7,{nx:"x in m",ny:"Höhe in m"});K.kurve(x=>a*(x-s)**2+h,QC.par,3.2);}
+$('u5chk').onclick=()=>{const h=zahl($('u5h').value),s=zahl($('u5s').value),f=zahl($('u5f').value);if([h,s,f].some(isNaN))return fb('u5fb','info','Fülle alle drei Felder aus.');
+  const r=[Math.abs(h-U5.h)<1e-9,Math.abs(s-U5.s)<1e-9,Math.abs(f-U5.f0)<0.006];const ok=r.every(Boolean);
+  const K=KS($('u5g'),0,12,0,7,{nx:"x in m",ny:"Höhe in m"});K.kurve(x=>U5.a*(x-U5.s)**2+U5.h,QC.par,3.2);K.pt(U5.s,U5.h,"#FACC15","S"+P(U5.s,U5.h));K.pt(0,U5.f0,"#60A5FA","f(0) = "+fmt(U5.f0));
+  fb('u5fb',ok?'ok':'bad',(ok?'Richtig! ':`${r.filter(Boolean).length} von 3 richtig. `)+`S${P(U5.s,U5.h)}: größte Höhe ${fmt(U5.h)} m in ${fmt(U5.s)} m Entfernung. f(0) = ${fmt(U5.a)} · (0 − ${U5.s})² + ${fmt(U5.h)} = ${fmt(U5.f0)} m.`);};
+$('u5nxt').onclick=u5neu;
+
+/* Start, Sprung aus der Lern-Lounge (#woche1 … #woche5) */
+s1();s2();s3();s4();s5();u1neu();u2neu();u3neu();u4neu();u5neu();
+function hash(){const m=location.hash.match(/woche(\d)/);if(m)station('s',m[1]),station('u',m[1]);}
+window.addEventListener('hashchange',hash);hash();
+
+</script>
+<script src="../../fortschritt.js" data-fertig-sel="#u1task,#u2task,#u3task,#u4task,#u5task" data-fertig-text="Stark, geschafft!"></script>
+</body>
+</html>
