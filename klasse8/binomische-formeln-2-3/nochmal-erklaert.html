@@ -542,9 +542,10 @@ const steuer = document.getElementById('steuer');
 const teilVon = f => f.teil || f.g;
 const farbeVon = f => TEIL[teilVon(f)] ? TEIL[teilVon(f)].pf : '#334';
 const HAKEN = '<svg viewBox="0 0 24 24" width="30" height="30"><circle cx="12" cy="12" r="11" fill="#2E7D32"/><path d="M6.5 12.5 l3.5 3.5 7-8" stroke="#fff" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const KAP = { A: ['Wie geht die 2. binomische Formel?', 'Eine Differenz hoch zwei (für LH 1 und LH 2).', 'a² − 2ab + b²'],
-  B: ['Wie geht die 3. binomische Formel?', 'Plus-Klammer mal Minus-Klammer (für LH 1 und LH 2).', 'a² − b²'],
-  C: ['Wie stelle ich eine Formel um?', 'Die gesuchte Größe soll links allein stehen (für LH 3).', 'Umkehroperation'] };
+const KAP = { A: ['Wie geht die 2. binomische Formel?', 'Eine Differenz hoch zwei.', 'a² − 2ab + b²'],
+  B: ['Wie geht die 3. binomische Formel?', 'Plus-Klammer mal Minus-Klammer.', 'a² − b²'],
+  C: ['Wie stelle ich eine Formel um?', 'Die gesuchte Größe soll links allein stehen.', 'Umkehroperation'] };
+const AEV = {"A": "für AE II und AE III", "B": "für AE II und AE III", "C": "für AE I"};
 const MINI = { A: miniA, B: miniB, C: miniC };
 FOLIEN.forEach(f => {
   const el = document.createElement('section');
@@ -557,7 +558,7 @@ FOLIEN.forEach(f => {
         <h1>Klammern und Formeln <span>Schritt für Schritt</span></h1>
         <div class="unter">2. und 3. binomische Formel, Formeln umstellen</div>
         <div class="fluss">
-          ${['A', 'B', 'C'].map((k, i) => `${i ? '<div class="strecke"></div>' : ''}<div class="station"><div class="kachel" style="background:#fff;border:3px solid ${TEIL[k].pf};font-size:22px;display:flex;align-items:center;justify-content:center">${['( )( )', '( )²', 'x² = x²'][i]}</div><b>${TEIL[k].name}</b><span>${['jedes mit jedem', 'a² + 2ab + b²', 'x² fällt weg'][i]}</span></div>`).join('')}
+          ${['A', 'B', 'C'].map((k, i) => `${i ? '<div class="strecke"></div>' : ''}<div class="station"><div class="kachel" style="background:#fff;border:3px solid ${TEIL[k].pf};font-size:22px;display:flex;align-items:center;justify-content:center">${['( )( )', '( )²', 'x² = x²'][i]}</div><b>${TEIL[k].name}</b><span>${AEV[k]}</span></div>`).join('')}
         </div>
         <div class="startwahl">
           ${['A', 'B', 'C'].map(k => `<button class="start" data-ziel="${k}" style="--c:${TEIL[k].pf}">${TEIL[k].name} ${PFEIL}</button>`).join('')}
@@ -572,7 +573,7 @@ FOLIEN.forEach(f => {
       <h2>${K[0]}</h2>
       <div class="aufg"><span>${K[1]}</span></div>
       <div class="marke">${[1, 2, 3].map(n => `<i class="${n <= t.nr ? 'voll' : ''}"></i>`).join('')}</div>
-      <div class="mini">${MINI[f.teil]()}<p>${K[2]}</p></div>
+      <div class="mini"><div class="minih"><span>${AEV[f.teil]}</span></div></div>
     </div>`;
   } else if (f.art === 'schritt') {
     const t = TEIL[teilVon(f)], farbe = farbeVon(f);

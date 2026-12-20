@@ -420,6 +420,7 @@ const HAKEN = '<svg viewBox="0 0 24 24" width="30" height="30"><circle cx="12" c
 const KAP = { A: ["Ist die Zahl rational oder irrational?", "Kann man sie als Bruch schreiben?", "Endlich oder periodisch → rational"],
   B: ["Zu welchen Zahlbereichen gehört die Zahl?", "Von innen nach außen prüfen.", "ℕ ⊂ ℤ ⊂ ℚ ⊂ ℝ"],
   C: ["Wie ordne ich reelle Zahlen?", "Alles als Dezimalzahl schreiben.", "Stelle für Stelle vergleichen"] };
+const AEV = {"A": "für AE I bis AE III", "B": "für AE I bis AE III", "C": "für AE II und AE III"};
 const MINI = { A: miniA, B: miniB, C: miniC };
 FOLIEN.forEach(f => {
   const el = document.createElement('section');
@@ -432,7 +433,7 @@ FOLIEN.forEach(f => {
         <h1>Irrationale Zahlen <span>Schritt für Schritt</span></h1>
         <div class="unter">Rational oder irrational, Zahlbereiche, Ordnen</div>
         <div class="fluss">
-          ${['A', 'B', 'C'].map((k, i) => `${i ? '<div class="strecke"></div>' : ''}<div class="station"><div class="kachel" style="background:#fff;border:3px solid ${TEIL[k].pf};font-size:30px;display:flex;align-items:center;justify-content:center">${["√2", "ℕℤℚℝ", "&lt;"][i]}</div><b>${TEIL[k].name}</b><span>${["kein Bruch möglich", "wie eine Zwiebel", "als Dezimalzahl"][i]}</span></div>`).join('')}
+          ${['A', 'B', 'C'].map((k, i) => `${i ? '<div class="strecke"></div>' : ''}<div class="station"><div class="kachel" style="background:#fff;border:3px solid ${TEIL[k].pf};font-size:30px;display:flex;align-items:center;justify-content:center">${["√2", "ℕℤℚℝ", "&lt;"][i]}</div><b>${TEIL[k].name}</b><span>${AEV[k]}</span></div>`).join('')}
         </div>
         <div class="startwahl">
           ${['A', 'B', 'C'].map(k => `<button class="start" data-ziel="${k}" style="--c:${TEIL[k].pf}">${TEIL[k].name} ${PFEIL}</button>`).join('')}
@@ -447,7 +448,7 @@ FOLIEN.forEach(f => {
       <h2>${K[0]}</h2>
       <div class="aufg"><span>${K[1]}</span></div>
       <div class="marke">${[1, 2, 3].map(n => `<i class="${n <= t.nr ? 'voll' : ''}"></i>`).join('')}</div>
-      <div class="mini">${MINI[f.teil]()}<p>${K[2]}</p></div>
+      <div class="mini"><div class="minih"><span>${AEV[f.teil]}</span></div></div>
     </div>`;
   } else if (f.art === 'schritt') {
     const t = TEIL[teilVon(f)], farbe = farbeVon(f);
