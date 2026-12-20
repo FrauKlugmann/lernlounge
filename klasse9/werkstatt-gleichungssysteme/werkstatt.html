@@ -457,10 +457,10 @@ const W2B={titel:"Steigungsdreieck anlegen und m ablesen",
   el.querySelector(".pr").onclick=pr;el.querySelector(".m").onkeydown=e=>{if(e.key==="Enter")pr()}}};
 
 /* W3 A: Gerade einstellen (S_y und Dreieck) */
-const W3A={titel:"Stell die Gerade mit S<sub>y</sub> und Steigungsdreieck ein",
+const W3A={titel:"Gerade aus der Gleichung: S<sub>y</sub> markieren und Steigungsdreieck anlegen",
  neu(st){let m,n;if(st===1){m=pick([1,2,-1,-2,3]);n=rand(-3,3)}else if(st===2){m=pick([1/2,-1/2,2/3,-2/3,3/2,-3/4]);n=rand(-3,3)}else{m=pick([2,-2,1.5,-1,0.5,3]);n=rand(-3,3);}
-  if(st===1)return{st,m,n,xs:[0,1,2],gn:0,tx:1,ty:1};if(st===3){const x0=rand(1,2);return{st,m,n,xs:[x0,x0+1,x0+2],gn:0,tx:1,ty:1}}return{st,m,n,gn:0,tx:1,ty:1}},
- html(s){return`<div class="aufg">${!s.xs?`Zeichne ${term(s.m,s.n)}. Zieh den blauen Griff auf S<sub>y</sub> und den orangen Griff ans Ende eines Steigungsdreiecks.`:s.st===1?`Zeichne die Gerade zur Wertetabelle: Zieh den blauen Griff auf den Punkt mit x = 0 und den orangen auf einen anderen Punkt aus der Tabelle.`:`Zeichne die Gerade zu dieser Wertetabelle. Zieh den blauen Griff auf S<sub>y</sub> und den orangen Griff ans Ende eines Steigungsdreiecks.`}</div>
+  if(st===3){const f=pick([[-2,3],[3,4],[-3,4],[1,3],[-1,3],[2,3]]);m=f[0]/f[1];do{n=rand(-3,3)}while(Math.abs(n+f[0])>4)}return{st,m,n,gn:0,tx:1,ty:1}},
+ html(s){return`<div class="aufg">${!s.xs?`Zeichne ${term(s.m,s.n)}. Zieh den blauen Griff auf S<sub>y</sub> (n auf der y-Achse) und den orangen Griff ans Ende des Steigungsdreiecks: erst nach rechts, dann nach oben oder unten.`:s.st===1?`Zeichne die Gerade zur Wertetabelle: Zieh den blauen Griff auf den Punkt mit x = 0 und den orangen auf einen anderen Punkt aus der Tabelle.`:`Zeichne die Gerade zu dieser Wertetabelle. Zieh den blauen Griff auf S<sub>y</sub> und den orangen Griff ans Ende eines Steigungsdreiecks.`}</div>
   ${s.xs?`<table class="wtab"><tr><th>x</th>${s.xs.map(x=>`<td>${x}</td>`).join("")}</tr><tr><th>f(x)</th>${s.xs.map(x=>`<td>${de(s.m*x+s.n)}</td>`).join("")}</tr></table>`:""}
   <svg class="flaeche us" viewBox="0 0 ${K3.W+10} ${K3.H}" style="max-width:420px"></svg><div><button class="knopf voll pr">Prüfen</button></div><div class="fbx"></div>`},
  bind(s,el,gut){const sv=el.querySelector(".us");const mal=()=>{const L=linieAus(s);zeichne(sv,K3,K3.gerade(L.m,L.n,s.fertig?GR:"#888",3)+(s.tx>0?K3.dreieck(0,s.gn,s.tx,s.ty-s.gn):"")+K3.griff(0,s.gn,BL)+K3.griff(s.tx,s.ty,OR))};
@@ -860,7 +860,27 @@ const V5B={titel:"Mischen mit System",ab:3,
    el.querySelector(".slp").innerHTML=`<div class="zwei" style="grid-template-columns:minmax(240px,400px) 1fr;align-items:center"><div>${mixGraph(s.a,s.b,s.T,s.p,x,s.N[2],s.N[0],s.N[1])}</div><div>I: ${de(x)} + ${de(y)} = ${s.T} ${WA(true)}<br>II: ${de(s.a)} · ${de(x)} + ${de(s.b)} · ${de(y)} = ${de(s.a*x+s.b*y)} ${WA(Math.abs(p-s.p)<1e-9)} (Ziel: ${de(s.p*s.T)})</div></div>`};sl.oninput=up;up()}
   xyPruef(el,s,gut,`I: x + y = ${s.T}; II: ${de(s.a)}x + ${de(s.b)}y = ${de(s.p*s.T)}. Löse z. B. mit dem Einsetzungsverfahren.`)}};
 
-const UEB={1:[W3A,W4B],2:[V2A,V2B],3:[V3P,V3A,V3B],4:[V2A,V4B,V4A],5:[W6B,V5B]};
+/* ---------- WOCHE 1 Üben: Gerade aus der Wertetabelle ---------- */
+const WTP={titel:"Punkte aus der Wertetabelle eintragen und Gerade zeichnen",
+ neu(st){let m,n,xs;for(;;){if(st===1){m=pick([1,2,-1,-2,3]);n=rand(-2,2);const a=rand(-1,0);xs=[a,a+1,a+2,a+3]}
+   else if(st===2){m=pick([0.5,-0.5,1.5,-1.5]);n=rand(-2,2);xs=[-2,0,2,4]}
+   else{const f=pick([[1,3],[2,3],[-1,3],[-2,3],[3,4],[-3,4]]);m=f[0]/f[1];n=rand(-2,2);xs=f[1]===3?[-3,0,3]:[-4,0,4]}
+   if(xs.every(x=>Math.abs(m*x+n)<=4.5))break}
+  return{st,m,n,xs,G:[]}},
+ html(s){return`<div class="aufg">Trage alle Punkte aus der Wertetabelle ins Koordinatensystem ein (tippen). Tippst du auf einen gesetzten Punkt, wird er wieder entfernt. Dann zeichnet sich die Gerade.</div>
+  <table class="wtab"><tr><th>x</th>${s.xs.map(x=>`<td>${de(x)}</td>`).join("")}</tr><tr><th>f(x)</th>${s.xs.map(x=>`<td>${de(s.m*x+s.n)}</td>`).join("")}</tr></table>
+  <svg class="flaeche us" viewBox="0 0 ${K3.W+10} ${K3.H}" style="max-width:420px"></svg><div><button class="knopf voll pr">Prüfen</button></div><div class="fbx"></div>`},
+ bind(s,el,gut){const sv=el.querySelector(".us"),Z=s.xs.map(x=>[x,s.m*x+s.n]);
+  const mal=()=>{let g="";if(s.fertig)g+=K3.gerade(s.m,s.n,GR,3.5);s.G.forEach(p=>g+=K3.pt(p[0],p[1],BL,7));zeichne(sv,K3,g)};
+  drag(sv,(p,a)=>{if(a!=="down"||!p||s.fertig)return;const x=snap(K3.ix(p.x),s.st===1?1:0.5),y=snap(K3.iy(p.y),0.5);const i=s.G.findIndex(q=>q[0]===x&&q[1]===y);
+   if(i>=0)s.G.splice(i,1);else s.G.push([x,y]);mal()});mal();
+  el.querySelector(".pr").onclick=()=>{if(s.fertig)return;const hat=q=>s.G.some(g=>g[0]===q[0]&&Math.abs(g[1]-q[1])<1e-9);
+   const fehlt=Z.filter(q=>!hat(q)).length,falsch=s.G.filter(g=>!Z.some(q=>q[0]===g[0]&&Math.abs(g[1]-q[1])<1e-9)).length;
+   if(falsch){meld(el,"no",`${falsch===1?"Ein Punkt liegt":falsch+" Punkte liegen"} falsch. Erst x nach rechts oder links, dann y nach oben oder unten.`);return}
+   if(fehlt){meld(el,"tip",`Es ${fehlt===1?"fehlt noch ein Punkt":"fehlen noch "+fehlt+" Punkte"} aus der Tabelle.`);return}
+   s.fertig=true;mal();meld(el,"ok",`Richtig! Alle Punkte liegen auf einer Geraden: ${term(s.m,s.n)}`);gut()}}};
+
+const UEB={1:[WTP,W3A,W4B],2:[V2A,V2B],3:[V3P,V3A,V3B],4:[V2A,V4B,V4A],5:[W6B,V5B]};
 function uebHTML(){const n=UEB[W].length;const k=ueb[W]||(ueb[W]={st:LH===0?1:maxStern(),ok:Array(n).fill(0),s:Array(n).fill(null)});
  if(k.st>maxStern()){k.st=maxStern();k.s=Array(n).fill(null)}
  const st=["★","★★","★★★"],AE=["","","nur AE II und AE III","nur AE III"];
