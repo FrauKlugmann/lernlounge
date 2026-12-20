@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Werkstatt Gleichungs-Labor (Quadratische Gleichungen)</title>
+<meta name="claude:search" content="Werkstatt Klasse 9 Quadratische Gleichungen im Neon-Look: Gleichung und Parabel, p-q-Formel mit Diskriminanten-Ampel, Satz von Vieta, Parabel und Gerade, Ungleichungs-Scanner, Bruchgleichungen mit verbotenen Stellen, Arbeitsbalken und Scheinlösung. Erkunden und Üben, Sprung zu #woche1 bis #woche5.">
+<style>
+:root{--t:#22D3EE;--td:#67E8F9;--tl:rgba(34,211,238,.1);--sin:#38BDF8;--cos:#4ADE80;--tan:#C084FC;--bog:#FB923C;--ink:#E6EDF3;--glass:rgba(255,255,255,.05);--line:rgba(255,255,255,.1)}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Helvetica,Arial,sans-serif;color:var(--ink);background:#0B1220;
+  background-image:radial-gradient(circle at 12% 0%,rgba(34,211,238,.16),transparent 40%),radial-gradient(circle at 92% 100%,rgba(168,85,247,.14),transparent 45%);background-attachment:fixed;min-height:100vh}
+header{padding:18px 22px 8px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;max-width:1100px;margin:0 auto}
+.back{color:#67E8F9;text-decoration:none;border:1px solid rgba(34,211,238,.5);border-radius:999px;padding:6px 14px;font-size:13px;white-space:nowrap}
+.back:hover{background:rgba(34,211,238,.12)}
+header h1{margin:0;font-size:26px;letter-spacing:.3px;font-weight:700}
+header h1 span{color:#22D3EE;text-shadow:0 0 14px rgba(34,211,238,.7)}
+header .sub{font-size:12px;color:#8BA3B8;letter-spacing:1px;text-transform:uppercase}
+.tabs{display:flex;gap:4px;max-width:1100px;margin:6px auto 0;padding:0 22px}
+.tabsin{display:inline-flex;background:var(--glass);border:1px solid var(--line);border-radius:12px;padding:4px}
+.tab{border:none;background:none;color:#9FB3C8;padding:8px 18px;border-radius:9px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit}
+.tab.on{background:#22D3EE;color:#05202A;box-shadow:0 0 16px rgba(34,211,238,.55)}
+.panel{display:none;max-width:1100px;margin:0 auto;padding:14px 22px}
+.panel.on{display:block}
+.stations{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.st{border:1px solid rgba(255,255,255,.14);background:none;color:#C9D6E2;border-radius:999px;padding:7px 14px;cursor:pointer;font-size:14px;font-family:inherit}
+.st.on{border-color:#22D3EE;color:#22D3EE;background:rgba(34,211,238,.08);box-shadow:0 0 12px rgba(34,211,238,.25)}
+.station{display:none}
+.station.on{display:block}
+.card{background:var(--glass);border:1px solid var(--line);border-radius:16px;margin-bottom:14px;overflow:hidden;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.card h2{margin:0;color:#8BA3B8;font-size:12px;letter-spacing:1.2px;text-transform:uppercase;font-weight:600;padding:12px 16px 4px}
+.card .in{padding:8px 16px 14px}
+svg{width:100%;height:auto;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+svg path[stroke-width="3"],svg path[stroke-width="3.2"],svg path[stroke-width="6"],svg line[stroke-width="4"]{filter:drop-shadow(0 0 4px rgba(255,255,255,.28))}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid rgba(34,211,238,.5);background:rgba(255,255,255,.03);color:#67E8F9;border-radius:10px;padding:6px 13px;cursor:pointer;font-size:14px;font-family:inherit}
+.btn:hover{background:rgba(34,211,238,.1)}
+.btn.on{background:#22D3EE;color:#05202A;border-color:#22D3EE;box-shadow:0 0 14px rgba(34,211,238,.5)}
+.btn:disabled{opacity:.35;cursor:default}
+.btn.sin{border-color:var(--sin);color:var(--sin)} .btn.sin.on{background:var(--sin);color:#05202A!important;box-shadow:0 0 14px rgba(56,189,248,.55)}
+.btn.cos{border-color:var(--cos);color:var(--cos)} .btn.cos.on{background:var(--cos);color:#05202A!important;box-shadow:0 0 14px rgba(74,222,128,.5)}
+.btn.tan{border-color:var(--tan);color:var(--tan)} .btn.tan.on{background:var(--tan);color:#1E0533!important;box-shadow:0 0 14px rgba(192,132,252,.5)}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.1;margin:0 2px}
+.frac>span:first-child{border-bottom:1.6px solid currentColor;padding:0 3px}
+.frac>span:last-child{padding:0 3px}
+.fox{margin:2px 0 12px}
+.fox .bub{border-left:3px solid #22D3EE;background:rgba(34,211,238,.06);border-radius:0;padding:8px 14px;font-size:15px;color:#C9D6E2;max-width:820px}
+.fox .bub b{color:#fff}
+.read{font-size:17px;line-height:2;font-variant-numeric:tabular-nums}
+.read b{color:#8BA3B8;font-weight:600}
+.eqbox{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-size:18px;display:inline-block;margin:4px 0}
+.merke{border:1px dashed rgba(34,211,238,.6);border-radius:12px;padding:8px 14px;cursor:pointer;background:rgba(34,211,238,.04);margin-top:10px}
+.merke .q{color:#22D3EE;font-weight:600}
+.merke .q::after{content:"  ▸ antippen";font-weight:normal;font-size:12px;color:#64748B}
+.merke.open .q::after{content:""}
+.merke .hid{display:none;margin-top:6px;font-size:16px;line-height:1.9}
+.merke.open .hid{display:block}
+label.ck{display:inline-flex;align-items:center;gap:6px;font-size:14px;cursor:pointer;color:#C9D6E2}
+input[type=checkbox]{accent-color:#22D3EE}
+input[type=range]{width:220px;accent-color:#22D3EE}
+input[type=number]{background:rgba(255,255,255,.06);color:#E6EDF3;border:1px solid rgba(34,211,238,.5);border-radius:8px;padding:4px 8px;font-family:inherit}
+.slrow{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:16px}
+.slrow .nm{width:26px;font-weight:700;font-size:20px;text-align:center;color:#22D3EE}
+.slrow .val{min-width:70px;font-weight:700}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}}
+.sb{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:rgba(255,255,255,.03)}
+.sb .tt{font-weight:700;color:#E6EDF3;margin-bottom:2px}
+.sb .ans{display:none;font-size:16px;margin-top:6px;line-height:1.9;color:#67E8F9}
+.sb.open .ans{display:block}
+.chips{display:flex;gap:6px;flex-wrap:wrap;min-height:28px;align-items:center}
+.chip{background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.3);border-radius:14px;padding:2px 10px;font-size:15px}
+.chip.empty{background:none;border:none;color:#64748B;font-size:13px}
+.scope{background:#050B08;border-radius:12px;display:block;width:100%;max-width:420px;height:auto;border:1px solid rgba(92,255,138,.25)}
+.foundmsg{font-weight:600;min-height:26px}
+.ph{color:#8BA3B8;font-size:16px}
+.star{color:#FACC15}
+header{padding:12px 22px 4px}
+.fox{margin:0 0 10px}.fox .bub{padding:6px 14px;font-size:14px}
+.stations{margin-bottom:10px}
+.vizwrap{position:relative;margin:0 auto}
+.s1wrap{width:min(100%,calc((100vh - 290px)*2.2778));aspect-ratio:820/360}
+.s1wrap svg{width:100%;height:100%}
+.s2wrap{width:min(100%,calc((100vh - 360px)*3.0625))}
+.bigread{position:absolute;left:39%;top:4%;display:flex;align-items:center;gap:12px;pointer-events:none}
+.bigread .tile{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;padding:6px 16px;min-width:120px}
+.bigread .k{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:#8BA3B8}
+.bigread .v{font-size:clamp(24px,3.2vw,40px);font-weight:700;font-variant-numeric:tabular-nums;line-height:1.25}
+.bigread .deg .v{color:#F472B6;text-shadow:0 0 14px rgba(244,114,182,.45)}
+.bigread .rad .v{color:#FB923C;text-shadow:0 0 14px rgba(251,146,60,.45)}
+.bigread .rad .v small{font-size:.5em;color:#FDBA74;font-weight:600}
+.bigread .eqsign{font-size:30px;color:#CBD5E1}
+.pops{position:absolute;right:1%;top:31%;display:flex;flex-direction:column;gap:7px;align-items:flex-end;z-index:6}
+.btn.pink{border-color:#F472B6;color:#F472B6}.btn.pink.on{background:#F472B6;color:#2A0616;border-color:#F472B6;box-shadow:0 0 14px rgba(244,114,182,.5)}
+.dg{color:#F472B6;font-weight:700}.bg{color:#FB923C;font-weight:700}.weak{color:#8BA3B8;font-size:.85em;font-weight:400}
+.keybox{border-color:rgba(251,146,60,.7)!important;box-shadow:0 0 16px rgba(251,146,60,.35)}
+.bigfrac{font-size:30px;padding:14px 22px}
+.popbtn{border:1px solid rgba(34,211,238,.45);background:rgba(11,18,32,.75);color:#67E8F9;border-radius:999px;padding:6px 14px;font-size:13px;cursor:pointer;font-family:inherit;backdrop-filter:blur(6px)}
+.popbtn::after{content:" ▾";opacity:.7}
+.popbtn.on{background:#22D3EE;color:#05202A;box-shadow:0 0 14px rgba(34,211,238,.5)}
+.popbtn.on::after{content:" ▴"}
+.pop{position:absolute;right:2%;top:28%;width:min(580px,66%);max-height:70%;overflow:auto;display:none;z-index:7;background:rgba(13,20,36,.95);border:1px solid rgba(34,211,238,.45);border-radius:14px;padding:10px 14px;box-shadow:0 14px 40px rgba(0,0,0,.55);backdrop-filter:blur(10px);font-size:15px}
+.pop.on{display:block;animation:popin .18s ease-out}
+@keyframes popin{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}
+.pop h3{margin:0 0 6px;font-size:15px;color:#22D3EE}
+.pop .eqbox{font-size:17px}
+.pop .x{float:right;border:none;background:none;color:#8BA3B8;font-size:18px;cursor:pointer}
+.split{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(290px,1fr);gap:14px;align-items:start}
+@media(max-width:900px){.split{grid-template-columns:1fr}}
+.split .card{margin-bottom:0}
+.dhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.dhead .ttl{font-weight:700;font-size:16px}
+.prog{display:none!important;font-size:13px;color:#8BA3B8;display:flex;align-items:center;gap:8px}
+.prog .bar{width:90px;height:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden}
+.prog .bar i{display:block;height:100%;background:linear-gradient(90deg,#22D3EE,#A855F7);transition:width .4s}
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.dt{display:flex;justify-content:space-between;align-items:center;gap:6px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:#C9D6E2;border-radius:10px;padding:7px 10px;font-size:13.5px;cursor:pointer;font-family:inherit;text-align:left}
+.dt b{font-size:12px;color:#8BA3B8;background:rgba(255,255,255,.07);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.dt.sel{border-color:#22D3EE;box-shadow:0 0 0 1px #22D3EE inset;color:#fff}
+.dt.done b{background:rgba(74,222,128,.18);color:#4ADE80}
+.ddetail{margin-top:10px;border-top:1px solid var(--line);padding-top:10px;min-height:150px}
+.ddetail .q{color:#8BA3B8;font-size:14px;margin-bottom:6px}
+.ddetail .ans{font-size:17px;line-height:1.9;color:#67E8F9;margin-top:8px;animation:popin .25s}
+.stamp{display:inline-block;border:2px solid #4ADE80;color:#4ADE80;border-radius:8px;padding:2px 10px;font-weight:800;letter-spacing:1px;transform:rotate(-4deg);margin-bottom:8px;text-shadow:0 0 10px rgba(74,222,128,.5)}
+details.snd{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:6px 10px;background:rgba(255,255,255,.02)}
+details.snd summary{cursor:pointer;color:#67E8F9;font-size:14px;padding:4px 0}
+.s4side .slrow input[type=range]{flex:1;width:auto}
+#s4info{font-size:15px;line-height:1.8}
+.utask{font-size:17px;line-height:1.8;margin-bottom:12px}
+.fb{margin-top:10px;min-height:28px;font-size:16px;line-height:1.9}
+.fb.ok{color:#4ADE80}.fb.warn{color:#FACC15}.fb.bad{color:#F87171}.fb.info{color:#8BA3B8}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin-top:10px;font-size:18px}
+.pgrid label{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.pin{width:90px;font-size:18px;background:rgba(255,255,255,.06);color:#E6EDF3;border:1px solid rgba(34,211,238,.5);border-radius:8px;padding:4px 8px;font-family:inherit}
+.pv{color:#FB923C}
+.btn.key{padding:5px 10px;min-width:38px}
+.steps{margin:4px 0 8px;padding-left:22px;color:#64748B;line-height:1.8;font-size:15px}
+.steps li.cur{color:#22D3EE;font-weight:700}.steps li.done{color:#4ADE80}.steps li.done::after{content:" ✓"}
+.inst{font-size:16px;line-height:1.7;margin-bottom:8px}
+.stp{font-weight:700;color:#22D3EE;margin:4px 0 6px}
+table.mp{border-collapse:collapse}
+table.mp th{color:#8BA3B8;font-weight:600;font-size:14px;padding:2px 6px}
+table.mp td{padding:3px 4px}
+table.mp td:first-child{color:#8BA3B8;font-size:13px}
+table.mp input{width:110px;font-size:17px;background:rgba(255,255,255,.06);color:#E6EDF3;border:1px solid rgba(34,211,238,.5);border-radius:8px;padding:3px 8px;font-family:inherit}
+table.mp input.w{border-color:#FACC15;background:rgba(250,204,21,.12)}
+table.mp input.r{border-color:#F87171;color:#F87171}
+table.mp input.g{border-color:#4ADE80}
+#printsheet{display:none}
+@media print{@page{size:A4 landscape;margin:12mm}body{background:#fff!important}body>*:not(#printsheet){display:none!important}#printsheet{display:block!important;color:#000;font-family:Arial,sans-serif}}
+footer{text-align:right;font-size:12px;color:#64748B;padding:14px 22px;max-width:1100px;margin:0 auto}
+.sternleg{font-size:14px;color:#8BA3B8;margin:-4px 0 14px 4px}
+</style>
+<body>
+<header>
+  <a class="back" href="../index.html">← Lern-Lounge</a>
+  <div>
+    <h1>Gleichungs-<span>Labor</span></h1>
+    <div class="sub">Werkstatt Quadratische Gleichungen · Klasse 9 · Emil-Petri-Schule Arnstadt</div>
+  </div>
+</header>
+<div class="tabs"><div class="tabsin">
+  <button class="tab on" data-p="erk">Erkunden</button>
+  <button class="tab" data-p="ueb">Üben</button>
+</div></div>
+
+<!-- ======================= ERKUNDEN ======================= -->
+<div class="panel on" id="p-erk">
+  <div class="stations">
+    <button class="st on" data-s="1">01 Gleichung und Parabel</button>
+    <button class="st" data-s="2">02 p-q-Formel live</button>
+    <button class="st" data-s="3">03 Parabel trifft Gerade</button>
+    <button class="st" data-s="4">04 Ungleichungs-Scanner</button>
+    <button class="st" data-s="5">05 Verbotene Stellen</button>
+  </div>
+  <div class="sternleg">★ für alle &nbsp;·&nbsp; ★★ für AE II und AE III &nbsp;·&nbsp; ★★★ nur für AE III &nbsp;·&nbsp; ohne Stern: für alle</div>
+
+  <div class="station on" id="s-1">
+    <div class="fox"><div class="bub">🦊 Jede Gleichung x² + <b style="color:#FB923C">p</b>x + <b style="color:#C084FC">q</b> = 0 hat ihr Bild: Die Lösungen sind die <b>Nullstellen</b> der Parabel. Schieb p und q – wann gibt es zwei, eine oder keine Lösung?</div></div>
+    <div class="split">
+      <div class="card"><div class="in"><svg id="s1g" viewBox="0 0 560 420"></svg></div></div>
+      <div class="card"><div class="in">
+        <div class="slrow"><span class="nm" style="color:#FB923C">p</span><input type="range" id="s1p" min="-6" max="6" step="1" value="0"><span class="val" id="s1pv"></span></div>
+        <div class="slrow"><span class="nm" style="color:#C084FC">q</span><input type="range" id="s1q" min="-9" max="5" step="1" value="-4"><span class="val" id="s1qv"></span></div>
+        <div class="eqbox" id="s1eq"></div>
+        <div class="read" id="s1r" style="font-size:16px;line-height:1.9;margin-top:6px"></div>
+        <div class="row" style="margin-top:6px"><button class="btn" id="s1aus">★★ q = 0: Ausklammern zeigen</button></div>
+        <div class="merke"><div class="q">Merke</div><div class="hid">Gleichung = 0 lösen heißt <b>Nullstellen</b> der Funktion suchen.<br>x² = r: zwei Lösungen ±√r für r &gt; 0, eine für r = 0, keine für r &lt; 0.<br>★★ Kein absolutes Glied: x · (x + p) = 0 → x = 0 oder x = −p (ein Produkt ist 0, wenn ein Faktor 0 ist).</div></div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="station" id="s-2">
+    <div class="fox"><div class="bub">🦊 Die p-q-Formel rechnet mit. Beobachte die <b>Diskriminanten-Ampel</b>: Was unter der Wurzel steht, entscheidet über die Anzahl der Lösungen.</div></div>
+    <div class="split">
+      <div class="card"><div class="in"><svg id="s2g" viewBox="0 0 560 420"></svg></div></div>
+      <div class="card"><div class="in">
+        <div class="slrow"><span class="nm" style="color:#FB923C">p</span><input type="range" id="s2p" min="-8" max="8" step="1" value="-2"><span class="val" id="s2pv"></span></div>
+        <div class="slrow"><span class="nm" style="color:#C084FC">q</span><input type="range" id="s2q" min="-9" max="9" step="1" value="-3"><span class="val" id="s2qv"></span></div>
+        <div class="eqbox" id="s2eq"></div>
+        <div class="row" style="margin:6px 0"><span id="s2amp" style="display:inline-flex;gap:6px"></span><b id="s2d" style="font-size:17px"></b></div>
+        <div class="read" id="s2r" style="font-size:16px;line-height:1.9"></div>
+        <div class="row"><label class="ck"><input type="checkbox" id="s2v"> ★★★ Satz von Vieta prüfen</label></div>
+        <div class="read" id="s2vr" style="font-size:15px;line-height:1.8"></div>
+        <div class="merke"><div class="q">Merke</div><div class="hid">★★ x<sub>1,2</sub> = −<span class="frac"><span>p</span><span>2</span></span> ± √((<span class="frac"><span>p</span><span>2</span></span>)² − q), &nbsp; D = (<span class="frac"><span>p</span><span>2</span></span>)² − q<br>D &gt; 0: zwei Lösungen · D = 0: eine Lösung · D &lt; 0: keine Lösung, L = { }<br>★★★ Vieta: x<sub>1</sub> + x<sub>2</sub> = −p, &nbsp; x<sub>1</sub> · x<sub>2</sub> = q</div></div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="station" id="s-3">
+    <div class="fox"><div class="bub">🦊 Die <b style="color:#60A5FA">Parabel</b> bleibt, die <b style="color:#4ADE80">Gerade</b> bewegst du mit m und n. Gemeinsame Punkte leuchten. Findest du die Stellung, in der die Gerade die Parabel nur <b>berührt</b>?</div></div>
+    <div class="split">
+      <div class="card"><div class="in"><svg id="s3g" viewBox="0 0 560 420"></svg></div></div>
+      <div class="card"><div class="in">
+        <div class="row" style="margin-bottom:4px"><button class="btn on" data-par="0">f(x) = x²</button><button class="btn" data-par="1">f(x) = x² − 2x − 1</button><button class="btn" data-par="2">f(x) = x² + 2x − 3</button></div>
+        <div class="slrow"><span class="nm" style="color:#4ADE80">m</span><input type="range" id="s3m" min="-4" max="4" step="0.5" value="1"><span class="val" id="s3mv"></span></div>
+        <div class="slrow"><span class="nm" style="color:#4ADE80">n</span><input type="range" id="s3n" min="-5" max="5" step="0.25" value="2"><span class="val" id="s3nv"></span></div>
+        <div class="eqbox" id="s3eq"></div>
+        <div class="read" id="s3r" style="font-size:16px;line-height:1.9;margin-top:6px"></div>
+        <div class="merke"><div class="q">Merke</div><div class="hid">Schnittpunkte: f(x) = g(x) setzen, alles auf eine Seite, ★★ p-q-Formel, dann y mit g(x) berechnen.<br>★★ D &gt; 0: Sekante (zwei Punkte) · D = 0: Tangente (ein Punkt) · D &lt; 0: kein gemeinsamer Punkt.</div></div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="station" id="s-4">
+    <div class="fox"><div class="bub">🦊 Der Scanner färbt auf der x-Achse <b style="color:#F87171">rot</b>, wo die Ungleichung stimmt. Wähle das Zeichen und verschiebe die Parabel.</div></div>
+    <div class="split">
+      <div class="card"><div class="in"><svg id="s4g" viewBox="0 0 560 420"></svg></div></div>
+      <div class="card"><div class="in">
+        <div class="slrow"><span class="nm" style="color:#FB923C">p</span><input type="range" id="s4p" min="-6" max="6" step="1" value="-2"><span class="val" id="s4pv"></span></div>
+        <div class="slrow"><span class="nm" style="color:#C084FC">q</span><input type="range" id="s4q" min="-8" max="4" step="1" value="-3"><span class="val" id="s4qv"></span></div>
+        <div class="row" style="margin:6px 0"><button class="btn on" data-rel="<">&lt; 0</button><button class="btn" data-rel="≤">≤ 0</button><button class="btn" data-rel=">">&gt; 0</button><button class="btn" data-rel="≥">≥ 0</button></div>
+        <div class="eqbox" id="s4eq"></div>
+        <div class="read" id="s4r" style="font-size:16px;line-height:1.9;margin-top:6px"></div>
+        <div class="merke"><div class="q">Merke</div><div class="hid">Erst die Nullstellen, dann eine Skizze.<br>&lt; 0: Parabel <b>unter</b> der x-Achse · &gt; 0: <b>über</b> der x-Achse.<br>★★ &lt; und &gt;: runde Klammern ( ), ≤ und ≥: eckige Klammern [ ]. Außen: (−∞; x<sub>1</sub>) ∪ (x<sub>2</sub>; ∞)</div></div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="station" id="s-5">
+    <div class="fox"><div class="bub">🦊 Bei x im Nenner gibt es eine <b style="color:#F87171">verbotene Stelle</b>: Dort wäre der Nenner 0. Der Graph von <span class="frac"><span>a</span><span>x − b</span></span> reißt dort ab. Wo trifft er die Linie y = c?</div></div>
+    <div class="split">
+      <div class="card"><div class="in"><svg id="s5g" viewBox="0 0 560 420"></svg></div></div>
+      <div class="card"><div class="in">
+        <div class="row" style="margin-bottom:4px"><button class="btn on" data-m5="0">Bruchgleichung</button><button class="btn" data-m5="1">★★ Zusammenarbeit</button><button class="btn" data-m5="2">★★★ Scheinlösung</button></div>
+        <div id="s5ctl"></div>
+        <div class="eqbox" id="s5eq"></div>
+        <div class="read" id="s5r" style="font-size:16px;line-height:1.9;margin-top:6px"></div>
+        <div class="merke"><div class="q">Merke</div><div class="hid">Zuerst die Definitionsmenge: Der Nenner darf nicht 0 werden, z. B. D = ℝ \ {2}.<br>★★ Mit dem Hauptnenner multiplizieren, lösen, Lösung mit D vergleichen.<br>★★ Zusammenarbeit: In 1 Stunde schafft A den Teil <span class="frac"><span>1</span><span>a</span></span>, B den Teil <span class="frac"><span>1</span><span>b</span></span>.<br>★★★ Eine Lösung, die nicht in D liegt, ist eine Scheinlösung.</div></div>
+      </div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= ÜBEN ======================= -->
+<div class="panel" id="p-ueb">
+  <div class="stations">
+    <button class="st on" data-u="1">01 Lösungen markieren</button>
+    <button class="st" data-u="2">02 Probe und p-q-Leiter</button>
+    <button class="st" data-u="3">03 Schnittpunkte jagen</button>
+    <button class="st" data-u="4">04 Bereich einfärben</button>
+    <button class="st" data-u="5">05 Bruch-Werkbank</button>
+  </div>
+  <div class="sternleg">★ für alle &nbsp;·&nbsp; ★★ für AE II und AE III &nbsp;·&nbsp; ★★★ nur für AE III</div>
+
+  <div class="station on" id="u-1"><div class="split">
+    <div class="card"><div class="in"><svg id="u1g" viewBox="0 0 560 420"></svg><div style="font-size:13px;color:#8BA3B8">Ziehe die beiden gelben Marker auf der x-Achse an die Stellen der Lösungen.</div></div></div>
+    <div class="card"><div class="in">
+      <div class="row" style="margin-bottom:6px"><button class="btn on" data-u1="1">★ x² = r</button><button class="btn" data-u1="2">★★ Ausklammern</button><button class="btn" data-u1="3">★★★ mit Faktor</button></div>
+      <div class="utask" id="u1task"></div>
+      <div class="read" id="u1m" style="font-size:16px"></div>
+      <div class="row" style="margin-top:10px"><button class="btn on" id="u1chk">Prüfen</button><button class="btn" id="u1kein">Es gibt keine Lösung</button><button class="btn" id="u1nxt">Nächstes Beispiel</button></div><div class="fb" id="u1fb"></div></div></div>
+  </div></div>
+
+  <div class="station" id="u-2"><div class="split">
+    <div class="card"><div class="in"><svg id="u2g" viewBox="0 0 560 420"></svg></div></div>
+    <div class="card"><div class="in">
+      <div class="row" style="margin-bottom:6px"><button class="btn on" data-u2="1">★ Probe-Waage</button><button class="btn" data-u2="2">★★ p-q-Leiter</button><button class="btn" data-u2="3">★★★ erst Normalform</button></div>
+      <div class="utask" id="u2task"></div>
+      <div id="u2in"></div>
+      <div class="row" style="margin-top:10px"><button class="btn on" id="u2chk">Prüfen</button><button class="btn" id="u2nxt">Nächstes Beispiel</button></div><div class="fb" id="u2fb"></div></div></div>
+  </div></div>
+
+  <div class="station" id="u-3"><div class="split">
+    <div class="card"><div class="in"><svg id="u3g" viewBox="0 0 560 420"></svg><div style="font-size:13px;color:#8BA3B8" id="u3hint"></div></div></div>
+    <div class="card"><div class="in">
+      <div class="row" style="margin-bottom:6px"><button class="btn on" data-u3="1">★ Punkte ziehen</button><button class="btn" data-u3="2">★★ berechnen</button><button class="btn" data-u3="3">★★★ Tangente einstellen</button></div>
+      <div class="utask" id="u3task"></div>
+      <div id="u3in"></div>
+      <div class="row" style="margin-top:10px"><button class="btn on" id="u3chk">Prüfen</button><button class="btn" id="u3nxt">Nächstes Beispiel</button></div><div class="fb" id="u3fb"></div></div></div>
+  </div></div>
+
+  <div class="station" id="u-4"><div class="split">
+    <div class="card"><div class="in"><svg id="u4g" viewBox="0 0 560 420"></svg><div style="font-size:13px;color:#8BA3B8">Ziehe die beiden Grenzen auf der x-Achse und wähle, ob der Bereich innen oder außen liegt.</div></div></div>
+    <div class="card"><div class="in">
+      <div class="row" style="margin-bottom:6px"><button class="btn on" data-u4="1">★ am Graphen</button><button class="btn" data-u4="2">★★ Ungleichung</button><button class="btn" data-u4="3">★★★ Parabel und Gerade</button></div>
+      <div class="utask" id="u4task"></div>
+      <div class="row" style="margin:6px 0"><button class="btn on" data-io="in">innen (zwischen)</button><button class="btn" data-io="out">außen</button><span id="u4kl"></span></div>
+      <div class="eqbox" id="u4iv"></div>
+      <div class="row" style="margin-top:10px"><button class="btn on" id="u4chk">Prüfen</button><button class="btn" id="u4nxt">Nächstes Beispiel</button></div><div class="fb" id="u4fb"></div></div></div>
+  </div></div>
+
+  <div class="station" id="u-5"><div class="split">
+    <div class="card"><div class="in"><svg id="u5g" viewBox="0 0 560 420"></svg></div></div>
+    <div class="card"><div class="in">
+      <div class="row" style="margin-bottom:6px"><button class="btn on" data-u5="1">★ verbotene Zahl und Überlegen</button><button class="btn" data-u5="2">★★ Arbeitsbalken</button><button class="btn" data-u5="3">★★★ Scheinlösung</button></div>
+      <div class="utask" id="u5task"></div>
+      <div id="u5in"></div>
+      <div class="row" style="margin-top:10px"><button class="btn on" id="u5chk">Prüfen</button><button class="btn" id="u5nxt">Nächstes Beispiel</button></div><div class="fb" id="u5fb"></div></div></div>
+  </div></div>
+</div>
+<footer>Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</footer>
+
+<script>
+"use strict";
+const NS="http://www.w3.org/2000/svg",$=id=>document.getElementById(id);
+const C={a:"#F87171",b:"#FB923C",x:"#4ADE80",c:"#22D3EE",d:"#60A5FA",g:"#64748B",w:"#E6EDF3"};
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+function tx(p,x,y,s,a={}){const t=el('text',Object.assign({x,y,'font-size':13,'text-anchor':'middle','font-family':'Arial',fill:'#CBD5E1'},a),p);t.textContent=s;return t;}
+const fmt=(v,d=2)=>{if(Math.abs(v)<.5*10**-d)v=0;return v.toLocaleString('de-DE',{maximumFractionDigits:d}).replace('-','−');};
+const zahl=s=>{s=String(s).trim().replace(/\s/g,'').replace(',','.').replace('−','-');if(/^-?\d+\/\d+$/.test(s)){const[a,b]=s.split('/');return a/b;}return s===''?NaN:Number(s);};
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
+const frac=(a,b)=>`<span class="frac"><span>${a}</span><span>${b}</span></span>`;
+/* Koordinatensystem */
+function KS(svg,x0,x1,y0,y1,o={}){svg.innerHTML='';const vb=svg.viewBox.baseVal,W=vb.width,H=vb.height,p=o.p||34;
+  const X=x=>p+(x-x0)/(x1-x0)*(W-2*p),Y=y=>H-p-(y-y0)/(y1-y0)*(H-2*p);const sx=o.sx||1,sy=o.sy||1;
+  for(let x=Math.ceil(x0/sx)*sx;x<=x1;x+=sx)el('line',{x1:X(x),x2:X(x),y1:Y(y0),y2:Y(y1),stroke:'rgba(255,255,255,.07)'},svg);
+  for(let y=Math.ceil(y0/sy)*sy;y<=y1;y+=sy)el('line',{x1:X(x0),x2:X(x1),y1:Y(y),y2:Y(y),stroke:'rgba(255,255,255,.07)'},svg);
+  el('line',{x1:X(x0),x2:X(x1)+8,y1:Y(0),y2:Y(0),stroke:'#94A3B8','stroke-width':1.5},svg);el('line',{x1:X(0),x2:X(0),y1:Y(y0),y2:Y(y1)-8,stroke:'#94A3B8','stroke-width':1.5},svg);
+  el('path',{d:`M${X(x1)+12},${Y(0)} l-9,-4 v8z`,fill:'#94A3B8'},svg);el('path',{d:`M${X(0)},${Y(y1)-12} l-4,9 h8z`,fill:'#94A3B8'},svg);
+  for(let x=Math.ceil(x0/sx)*sx;x<=x1;x+=sx)if(x)tx(svg,X(x),Y(0)+16,fmt(x),{fill:'#8BA3B8','font-size':12});
+  for(let y=Math.ceil(y0/sy)*sy;y<=y1;y+=sy)if(y)tx(svg,X(0)-6,Y(y)+4,fmt(y),{fill:'#8BA3B8','font-size':12,'text-anchor':'end'});
+  tx(svg,X(x1)+6,Y(0)-8,o.nx||'x',{fill:'#8BA3B8'});tx(svg,X(0)+14,Y(y1)-10,o.ny||'y',{fill:'#8BA3B8'});
+  return{X,Y,kurve(f,c,w=3,dash){const r=(y1-y0)*2;let d='',pen=false;for(let i=0;i<=800;i++){const x=x0+(x1-x0)*i/800,y=f(x);if(!isFinite(y)||y<y0-r||y>y1+r){pen=false;continue;}d+=(pen?'L':'M')+X(x).toFixed(1)+' '+Y(y).toFixed(1);pen=true;}
+    const cid='kc'+(svg.id||'')+Math.random().toString(36).slice(2,7),cp=el('clipPath',{id:cid},svg);el('rect',{x:X(x0)-2,y:Y(y1)-2,width:X(x1)-X(x0)+4,height:Y(y0)-Y(y1)+4},cp);
+    return el('path',Object.assign({d,fill:'none',stroke:c,'stroke-width':w,'stroke-linecap':'round','clip-path':`url(#${cid})`},dash?{'stroke-dasharray':dash}:{}),svg);},
+    hl(y,c,t){el('line',{x1:X(x0),x2:X(x1),y1:Y(y),y2:Y(y),stroke:c,'stroke-width':2,'stroke-dasharray':'7 5'},svg);if(t)tx(svg,X(x1)-4,Y(y)-6,t,{fill:c,'text-anchor':'end'});},
+    pt(x,y,c,t,dx=8,dy=-8){el('circle',{cx:X(x),cy:Y(y),r:5.5,fill:c,stroke:'#0B1220','stroke-width':2},svg);if(t)tx(svg,X(x)+dx,Y(y)+dy,t,{fill:c,'text-anchor':'start','font-weight':'bold'});}};}
+/* Tabs, Stationen, Merke */
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+t.dataset.p));});
+function station(kind,n){document.querySelectorAll(`[data-${kind}]`).forEach(b=>b.classList.toggle('on',b.dataset[kind]==n));document.querySelectorAll(kind==='s'?'#p-erk .station':'#p-ueb .station').forEach(s=>s.classList.toggle('on',s.id===(kind==='s'?'s-':'u-')+n));}
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>station('s',b.dataset.s));
+document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>station('u',b.dataset.u));
+document.querySelectorAll('.merke').forEach(m=>m.onclick=()=>m.classList.toggle('open'));
+function fb(id,k,t){const e=$(id);e.className='fb '+k;e.innerHTML=t;}
+
+
+/* ═══ Gleichungs-Labor: Farben wie im Hefter (Parabel blau, Gerade grün, p orange, q lila, Lösungsbereich rot) ═══ */
+const QC={p:"#FB923C",q:"#C084FC",par:"#60A5FA",ger:"#4ADE80",rot:"#F87171",gelb:"#FACC15",grau:"#64748B"};
+const col=(t,c)=>`<b style="color:${c}">${t}</b>`;
+const sg=(v,t)=>{if(!v)return"";const k=Math.abs(v);return ` ${v<0?"−":"+"} ${t&&k===1?"":fmt(k)}${t||""}`;};
+const nf=(p,q,farbig)=>"x²"+(p?` ${p<0?"−":"+"} ${farbig?col(Math.abs(p)===1?"":fmt(Math.abs(p)),QC.p):(Math.abs(p)===1?"":fmt(Math.abs(p)))}x`:"")+(q?` ${q<0?"−":"+"} ${farbig?col(fmt(Math.abs(q)),QC.q):fmt(Math.abs(q))}`:"");
+const gT=(m,n)=>(m===0?"":m===1?"x":m===-1?"−x":fmt(m)+"x")+(n?(m===0?(n<0?"−":"")+fmt(Math.abs(n)):` ${n<0?"−":"+"} ${fmt(Math.abs(n))}`):(m===0?"0":""));
+const K_=k=>k<0?"("+fmt(k)+")":fmt(k);
+const P=(x,y)=>`(${fmt(x)} | ${fmt(y)})`;
+const LM=a=>a.length?"{"+a.slice().sort((x,y)=>x-y).map(v=>fmt(v)).join("; ")+"}":"{ }";
+const v=id=>+$(id).value;
+const pq=(p,q)=>{const D=p*p/4-q;if(D<-1e-9)return[];if(Math.abs(D)<1e-9)return[-p/2];const w=Math.sqrt(D);return[-p/2-w,-p/2+w];};
+/* passender Ausschnitt, damit Nullstellen und Scheitelpunkt sichtbar sind */
+function rahmen(xs,ys){const x0=Math.min(-6,Math.floor(Math.min(...xs))-1),x1=Math.max(6,Math.ceil(Math.max(...xs))+1);
+  const y0=Math.min(-5,Math.floor(Math.min(...ys))-1),y1=Math.max(7,Math.ceil(Math.max(...ys))+1);
+  const sx=x1-x0>24?2:1,sy=y1-y0>48?10:y1-y0>24?5:y1-y0>16?2:1;return[x0,x1,y0,y1,{sx,sy}];}
+function glow(K,x,y,c,t,dx,dy){el('circle',{cx:K.X(x),cy:K.Y(y),r:11,fill:c,opacity:.25},K.svg);K.pt(x,y,c,t,dx,dy);}
+function KX(svg,x0,x1,y0,y1,o){const K=KS(svg,x0,x1,y0,y1,o);K.svg=svg;K.x0=x0;K.x1=x1;K.y0=y0;K.y1=y1;
+  K.seg=(xa,ya,xb,yb,c,w,d)=>el('line',Object.assign({x1:K.X(xa),y1:K.Y(ya),x2:K.X(xb),y2:K.Y(yb),stroke:c,'stroke-width':w||3,'stroke-linecap':'round'},d?{'stroke-dasharray':d}:{}),svg);
+  K.inv=(evt)=>{const pt=svg.createSVGPoint();pt.x=evt.clientX;pt.y=evt.clientY;const q=pt.matrixTransform(svg.getScreenCTM().inverse());const vb=svg.viewBox.baseVal,p=(o&&o.p)||34;
+    return[x0+(q.x-p)/(vb.width-2*p)*(x1-x0),y0+(vb.height-p-q.y)/(vb.height-2*p)*(y1-y0)];};
+  return K;}
+/* Ziehbare Marker */
+function dragger(svg,getK,onMove){let akt=null;svg.addEventListener('pointerdown',e=>{const t=e.target.closest('[data-drag]');if(!t)return;akt=t.dataset.drag;svg.setPointerCapture(e.pointerId);e.preventDefault();});
+  svg.addEventListener('pointermove',e=>{if(akt===null)return;const K=getK();const[x,y]=K.inv(e);onMove(akt,x,y);});
+  const end=()=>{akt=null;};svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);}
+const snap=(x,s)=>Math.round(x/s)*s;
+function marker(K,x,c,id,lab){const g=el('g',{'data-drag':id,style:'cursor:grab'},K.svg);const X=K.X(x),Y=K.Y(0);
+  el('line',{x1:X,x2:X,y1:Y-26,y2:Y+26,stroke:c,'stroke-width':2.5,'stroke-dasharray':'4 3'},g);el('circle',{cx:X,cy:Y,r:13,fill:c,opacity:.35},g);el('circle',{cx:X,cy:Y,r:7,fill:c,stroke:'#0B1220','stroke-width':2},g);
+  tx(g,X,Y-32,lab||fmt(x),{fill:c,'font-weight':'bold','font-size':14});return g;}
+function punktM(K,x,y,c,id,lab){const g=el('g',{'data-drag':id,style:'cursor:grab'},K.svg);el('circle',{cx:K.X(x),cy:K.Y(y),r:14,fill:c,opacity:.3},g);el('circle',{cx:K.X(x),cy:K.Y(y),r:7,fill:c,stroke:'#0B1220','stroke-width':2},g);tx(g,K.X(x)+10,K.Y(y)-12,lab,{fill:c,'font-weight':'bold','text-anchor':'start'});return g;}
+const inp=(id,w)=>`<input id="${id}" class="pin" autocomplete="off" style="width:${w||80}px">`;
+const istZ=(id,w,tol)=>{const z=zahl($(id).value);return !isNaN(z)&&Math.abs(z-w)<(tol||0.006);};
+function mark(id,ok){const e=$(id);if(!e)return;e.style.borderColor=ok?'#4ADE80':'#F87171';e.style.color=ok?'#E6EDF3':'#F87171';}
+function stars(prefix,fn){document.querySelectorAll(`[data-${prefix}]`).forEach(b=>b.onclick=()=>{document.querySelectorAll(`[data-${prefix}]`).forEach(x=>x.classList.toggle('on',x===b));fn(+b.dataset[prefix]);});}
+const mengeEin=s=>String(s).replace(/[{}]/g,'').split(';').map(t=>t.trim()).filter(Boolean).map(zahl);
+function mengeOk(s,soll){const a=[...new Set(mengeEin(s).map(x=>Math.round(x*1000)/1000))].sort((x,y)=>x-y),b=soll.slice().sort((x,y)=>x-y);return a.length===b.length&&a.every((x,i)=>Math.abs(x-b[i])<0.006)&&!a.some(isNaN);}
+
+/* ═══ 01 Gleichung und Parabel ═══ */
+function s1(){const p=v('s1p'),q=v('s1q');$('s1pv').textContent=fmt(p);$('s1qv').textContent=fmt(q);
+  const L=pq(p,q),xs=-p/2,ys=q-p*p/4;const R=rahmen([...L,xs-3,xs+3],[ys,q]);const K=KX($('s1g'),...R);
+  K.kurve(x=>x*x+p*x+q,QC.par,3.2);L.forEach((x,i)=>glow(K,x,0,QC.gelb,"x"+(L.length>1?["₁","₂"][i]:"")+" = "+fmt(x),i?8:-70,-12));
+  $('s1eq').innerHTML=nf(p,q,true)+" = 0";
+  let t=`Bild: f(x) = ${nf(p,q)}<br>${L.length===2?"Die Parabel schneidet die x-Achse zweimal → <b>zwei Lösungen</b>":L.length===1?"Die Parabel berührt die x-Achse → <b>eine Lösung</b>":"Die Parabel trifft die x-Achse nicht → <b>keine Lösung</b>"}<br>L = ${LM(L)}`;
+  if(q===0&&p)t+=`<br>★★ Ausklammern: x · (x ${p<0?"−":"+"} ${fmt(Math.abs(p))}) = 0 → x = 0 oder x = ${fmt(-p)}`;
+  if(p===0)t+=`<br>Reinquadratisch: x² = ${fmt(-q)}${-q>0?" → x = ±"+fmt(Math.sqrt(-q)):-q===0?" → x = 0":" → kein Quadrat ist negativ"}`;
+  $('s1r').innerHTML=t;}
+['s1p','s1q'].forEach(i=>$(i).oninput=s1);$('s1aus').onclick=()=>{$('s1q').value=0;if(!v('s1p'))$('s1p').value=-4;s1();};
+
+/* ═══ 02 p-q-Formel live ═══ */
+function s2(){const p=v('s2p'),q=v('s2q');$('s2pv').textContent=fmt(p);$('s2qv').textContent=fmt(q);const D=p*p/4-q,L=pq(p,q);
+  const R=rahmen([...L,-p/2-3,-p/2+3],[q-p*p/4,q]);const K=KX($('s2g'),...R);K.kurve(x=>x*x+p*x+q,QC.par,3.2);
+  K.seg(-p/2,K.y0,-p/2,K.y1,QC.p,1.5,'6 5');L.forEach((x,i)=>glow(K,x,0,QC.gelb,"x"+(L.length>1?["₁","₂"][i]:"")+" = "+fmt(x),i?8:-74,-12));
+  $('s2eq').innerHTML=nf(p,q,true)+" = 0";
+  const amp=[["#F87171",D<0],["#FACC15",Math.abs(D)<1e-9],["#4ADE80",D>1e-9]].map(([c,on])=>`<span style="width:22px;height:22px;border-radius:50%;display:inline-block;background:${on?c:"rgba(255,255,255,.08)"};box-shadow:${on?"0 0 12px "+c:"none"}"></span>`).join("");
+  $('s2amp').innerHTML=amp;$('s2d').innerHTML=`D = (${frac(K_(p),2)})² − ${K_(q)} = ${fmt(D)}`;
+  $('s2r').innerHTML=`x<sub>1,2</sub> = −${frac(K_(p),2)} ± √${D<0?"("+fmt(D)+")":fmt(D)}<br>`+(D<-1e-9?"Wurzel aus einer negativen Zahl gibt es nicht → L = { }":L.length===1?`√0 = 0 → x = ${fmt(L[0])} → L = ${LM(L)}`:`x<sub>1</sub> = ${fmt(L[0])}, x<sub>2</sub> = ${fmt(L[1])} → L = ${LM(L)}`);
+  $('s2vr').innerHTML=$('s2v').checked&&L.length===2?`x<sub>1</sub> + x<sub>2</sub> = ${fmt(L[0]+L[1])} = −p ✓ &nbsp; x<sub>1</sub> · x<sub>2</sub> = ${fmt(L[0]*L[1])} = q ✓`:$('s2v').checked?"Vieta braucht zwei Lösungen.":"";}
+['s2p','s2q','s2v'].forEach(i=>$(i).oninput=s2);
+
+/* ═══ 03 Parabel trifft Gerade ═══ */
+const PAR=[[0,0],[-2,-1],[2,-3]];let S3=0;
+function s3(){const[pf,qf]=PAR[S3],m=v('s3m'),n=v('s3n');$('s3mv').textContent=fmt(m);$('s3nv').textContent=fmt(n);
+  const P_=pf-m,Q_=qf-n,D=P_*P_/4-Q_,L=pq(P_,Q_);const K=KX($('s3g'),-6,6,-5,9);
+  K.kurve(x=>x*x+pf*x+qf,QC.par,3.2);K.kurve(x=>m*x+n,QC.ger,3);
+  L.forEach((x,i)=>glow(K,x,m*x+n,QC.gelb,(L.length>1?"S"+["₁","₂"][i]:"B")+P(Math.round(x*100)/100,Math.round((m*x+n)*100)/100),i?8:-150,-12));
+  $('s3eq').innerHTML=`f(x) = ${nf(pf,qf)}, &nbsp; g(x) = ${gT(m,n)}`;
+  $('s3r').innerHTML=`Gleichsetzen: ${nf(pf,qf)} = ${gT(m,n)}<br>→ ${nf(P_,Q_,true)} = 0<br>D = ${fmt(Math.round(D*10000)/10000)} → `+(D<-1e-9?"<b>kein gemeinsamer Punkt</b>":Math.abs(D)<1e-9?"<b style='color:#FACC15'>Tangente</b>: ein Berührpunkt":"<b>Sekante</b>: zwei Schnittpunkte");}
+['s3m','s3n'].forEach(i=>$(i).oninput=s3);
+document.querySelectorAll('[data-par]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-par]').forEach(x=>x.classList.toggle('on',x===b));S3=+b.dataset.par;s3();});
+
+/* ═══ 04 Ungleichungs-Scanner ═══ */
+let REL="<";
+function s4(){const p=v('s4p'),q=v('s4q');$('s4pv').textContent=fmt(p);$('s4qv').textContent=fmt(q);const L=pq(p,q),f=x=>x*x+p*x+q;
+  const R=rahmen([...L,-p/2-3,-p/2+3],[q-p*p/4,q]);const K=KX($('s4g'),...R);
+  const klein=REL==="<"||REL==="≤",mit=REL==="≤"||REL==="≥";
+  /* roten Bereich auf der x-Achse */
+  const N=600;let a=null;for(let i=0;i<=N;i++){const x=K.x0+(K.x1-K.x0)*i/N,y=f(x),ok=klein?(y<0||(mit&&Math.abs(y)<1e-9)):(y>0||(mit&&Math.abs(y)<1e-9));
+    if(ok&&a===null)a=x;if((!ok||i===N)&&a!==null){K.seg(a,0,ok?x:x-(K.x1-K.x0)/N,0,QC.rot,7);a=null;}}
+  K.kurve(f,QC.par,3.2);
+  L.forEach(x=>{el('circle',{cx:K.X(x),cy:K.Y(0),r:6.5,fill:mit?QC.rot:'#0B1220',stroke:QC.rot,'stroke-width':2.5},K.svg);});
+  $('s4eq').innerHTML=nf(p,q,true)+" "+REL+" 0";
+  let w,iv;const[x1,x2]=L.length===2?L:[L[0],L[0]];
+  if(L.length===2){if(klein){w=`für x zwischen ${fmt(x1)} und ${fmt(x2)}`+(mit?" (Grenzen gehören dazu)":"");iv=mit?`[${fmt(x1)}; ${fmt(x2)}]`:`(${fmt(x1)}; ${fmt(x2)})`;}
+    else{w=`für x kleiner als ${fmt(x1)} oder größer als ${fmt(x2)}`+(mit?" (Grenzen gehören dazu)":"");iv=mit?`(−∞; ${fmt(x1)}] ∪ [${fmt(x2)}; ∞)`:`(−∞; ${fmt(x1)}) ∪ (${fmt(x2)}; ∞)`;}}
+  else if(L.length===1){if(klein){w=mit?`nur für x = ${fmt(x1)}`:"für kein x";iv=mit?`{${fmt(x1)}}`:"{ }";}else{w=mit?"für alle x":`für alle x außer ${fmt(x1)}`;iv=mit?"ℝ":`ℝ \\ {${fmt(x1)}}`;}}
+  else{w=klein?"für kein x":"für alle x";iv=klein?"{ }":"ℝ";}
+  $('s4r').innerHTML=`Nullstellen: ${L.length?L.map(fmt).join(" und "):"keine"}<br>★ Die Ungleichung gilt ${w}.<br>★★ L = ${iv}`;}
+['s4p','s4q'].forEach(i=>$(i).oninput=s4);
+document.querySelectorAll('[data-rel]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-rel]').forEach(x=>x.classList.toggle('on',x===b));REL=b.dataset.rel;s4();});
+
+/* ═══ 05 Verbotene Stellen ═══ */
+let M5=0;
+function s5ctl(){const c={0:`<div class="slrow"><span class="nm" style="color:#60A5FA">a</span><input type="range" id="s5a" min="1" max="12" step="1" value="6"><span class="val" id="s5av"></span></div>
+  <div class="slrow"><span class="nm" style="color:#F87171">b</span><input type="range" id="s5b" min="-4" max="4" step="1" value="1"><span class="val" id="s5bv"></span></div>
+  <div class="slrow"><span class="nm" style="color:#4ADE80">c</span><input type="range" id="s5c" min="-6" max="6" step="1" value="3"><span class="val" id="s5cv"></span></div>`,
+  1:`<div class="slrow"><span class="nm" style="color:#60A5FA">a</span><input type="range" id="s5a" min="1" max="12" step="1" value="3"><span class="val" id="s5av"></span></div>
+  <div class="slrow"><span class="nm" style="color:#4ADE80">b</span><input type="range" id="s5b" min="1" max="12" step="1" value="6"><span class="val" id="s5bv"></span></div>
+  <div class="slrow"><span class="nm" style="color:#FACC15">t</span><input type="range" id="s5t" min="0" max="6" step="0.25" value="1"><span class="val" id="s5tv"></span></div>`,
+  2:`<div class="slrow"><span class="nm" style="color:#F87171">r</span><input type="range" id="s5r_" min="1" max="4" step="1" value="2"><span class="val" id="s5rv"></span></div>`}[M5];
+  $('s5ctl').innerHTML=c;$('s5ctl').querySelectorAll('input').forEach(i=>i.oninput=s5);s5();}
+function s5(){const g=$('s5g');
+  if(M5===0){let a=v('s5a'),b=v('s5b'),c=v('s5c');if(c===0){c=1;$('s5c').value=1;}$('s5av').textContent=a;$('s5bv').textContent=fmt(b);$('s5cv').textContent=fmt(c);
+    const K=KX(g,-6,8,-6,8),x=b+a/c;K.seg(b,K.y0,b,K.y1,QC.rot,2,'7 5');tx(g,K.X(b)+4,K.Y(K.y1)+14,"verboten: x = "+fmt(b),{fill:QC.rot,'text-anchor':'start','font-weight':'bold'});
+    K.kurve(t=>Math.abs(t-b)<0.02?NaN:a/(t-b),QC.par,3.2);K.hl(c,QC.ger,"y = "+fmt(c));if(x>=K.x0&&x<=K.x1)glow(K,x,c,QC.gelb,"x = "+fmt(Math.round(x*100)/100),8,-12);
+    const N=b===0?"x":`x ${b<0?"+":"−"} ${Math.abs(b)}`;
+    $('s5eq').innerHTML=`${frac(a,N)} = ${fmt(c)}`;
+    $('s5r').innerHTML=`D = ℝ \\ {${fmt(b)}} &nbsp; (Nenner ${N} = 0 für x = ${fmt(b)})<br>Überlegen: ${a} : ${fmt(a/c)} = ${fmt(c)}, also ${N} = ${fmt(Math.round(a/c*1000)/1000)}<br>x = ${fmt(Math.round(x*1000)/1000)} ∈ D → L = {${fmt(Math.round(x*1000)/1000)}}`;}
+  else if(M5===1){const a=v('s5a'),b=v('s5b'),t=v('s5t'),T=a*b/(a+b);$('s5av').textContent=a+" h";$('s5bv').textContent=b+" h";$('s5tv').textContent=fmt(t)+" h";
+    g.innerHTML='';const W=560;const bar=(y,fa,fb,lab)=>{el('rect',{x:120,y,width:400,height:46,rx:10,fill:'rgba(255,255,255,.06)',stroke:'rgba(255,255,255,.25)'},g);
+      if(fa>0)el('rect',{x:120,y,width:400*Math.min(1,fa),height:46,rx:10,fill:'#60A5FA',opacity:.85},g);
+      if(fb>0)el('rect',{x:120+400*Math.min(1,fa),y,width:Math.max(0,400*Math.min(1-Math.min(1,fa),fb)),height:46,fill:'#4ADE80',opacity:.85},g);
+      tx(g,110,y+29,lab,{'text-anchor':'end',fill:'#E6EDF3','font-size':15,'font-weight':'bold'});};
+    bar(60,t/a,0,"A allein");bar(150,0,t/b,"B allein");bar(260,t/a,t/b,"zusammen");
+    tx(g,320,230,`Nach ${fmt(t)} h: A schafft ${fmt(Math.round(t/a*1000)/1000)}, B schafft ${fmt(Math.round(t/b*1000)/1000)} des Auftrags`,{fill:'#C9D6E2','font-size':14});
+    const voll=t/a+t/b;tx(g,320,350,voll>=0.999?(Math.abs(voll-1)<0.01?"Genau fertig! 🎬":"Schon fertig – du kannst t verkleinern."):`Zusammen: ${fmt(Math.round(voll*1000)/1000)} des Auftrags`,{fill:Math.abs(voll-1)<0.01?QC.gelb:'#C9D6E2','font-size':17,'font-weight':'bold'});
+    $('s5eq').innerHTML=`${frac(1,a)} + ${frac(1,b)} = ${frac(1,"x")}`;
+    $('s5r').innerHTML=`In 1 Stunde schafft A ${frac(1,a)}, B ${frac(1,b)} des Auftrags.<br>Zusammen fertig nach x = ${frac(a+" · "+b,a+" + "+b)} = ${fmt(Math.round(T*100)/100)} h. Stell t so ein!`;}
+  else{const r=v('s5r_');$('s5rv').textContent=r;const K=KX(g,-6,6,-8,10);K.seg(r,K.y0,r,K.y1,QC.rot,2,'7 5');tx(g,K.X(r)+4,K.Y(K.y1)+14,"verboten: x = "+r,{fill:QC.rot,'text-anchor':'start','font-weight':'bold'});
+    K.kurve(x=>x*x-r*r,QC.par,3.2);glow(K,-r,0,QC.gelb,"x = −"+r,-60,-12);
+    el('path',{d:`M${K.X(r)-10},${K.Y(0)-10} l20,20 M${K.X(r)+10},${K.Y(0)-10} l-20,20`,stroke:QC.rot,'stroke-width':4},g);
+    $('s5eq').innerHTML=`${frac("x²",`x − ${r}`)} = ${frac(r*r,`x − ${r}`)}`;
+    $('s5r').innerHTML=`D = ℝ \\ {${r}}<br>· (x − ${r}): x² = ${r*r} → x = ${r} oder x = −${r}<br>Die blaue Parabel zeigt x² − ${r*r}: beide Nullstellen. Aber x = ${r} ist verboten → <b style="color:#F87171">Scheinlösung</b>.<br>L = {−${r}}`;}}
+document.querySelectorAll('[data-m5]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-m5]').forEach(x=>x.classList.toggle('on',x===b));M5=+b.dataset.m5;s5ctl();});
+
+/* ═══ Üben 01 Lösungen markieren ═══ */
+let U1,L1=1,U1K=null;
+function u1neu(){fb('u1fb','','');let gl,F,L;
+  if(L1===1){const r=rnd(1,6),t=rnd(0,4);if(t===0){gl=`x² + ${r*r} = 0`;F=x=>x*x+r*r;L=[];}else if(t<3){gl=`x² = ${r*r}`;F=x=>x*x-r*r;L=[-r,r];}else{gl=`x² − ${r*r} = 0`;F=x=>x*x-r*r;L=[-r,r];}}
+  else if(L1===2){const b=rnd(1,6)*pick([1,-1]);if(rnd(0,1)){gl=`x²${sg(-b,"x")} = 0`;}else{gl=`x² = ${b===1?"":b===-1?"−":fmt(b)}x`;}F=x=>x*x-b*x;L=[0,b];}
+  else{if(rnd(0,1)){const a=pick([2,4]),x2=pick([1.5,2.5,-1.5,-2.5,0.5,-0.5,3,-3]),b=-a*x2;gl=`${a}x²${sg(b,"x")} = 0`;F=x=>a*x*x+b*x;L=[0,x2];}
+    else{const d=rnd(-3,3),r=rnd(1,4);gl=`(x ${d<0?"−":"+"} ${Math.abs(d)})² = ${r*r}`.replace("(x + 0)","x").replace("(x − 0)","x");F=x=>(x+d)**2-r*r;L=[-d-r,-d+r];}}
+  U1={gl,F,L,m:[-1,1],kein:false};$('u1task').innerHTML=`Löse ${col(gl,"#fff")}. Ziehe die Marker an die Lösungen – oder tippe „Es gibt keine Lösung“.`;u1draw(false);}
+function u1draw(z){const xs=[...U1.L,-7,7];const ys=[];for(let x=-7;x<=7;x+=0.5)ys.push(U1.F(x));const R=rahmen(xs,[Math.min(...ys),Math.min(12,Math.max(...ys))]);R[2]=Math.max(R[2],-40);
+  const K=KX($('u1g'),R[0],R[1],R[2],Math.max(R[3],8),R[4]);U1K=K;if(z){K.kurve(U1.F,QC.par,3.2);U1.L.forEach(x=>glow(K,x,0,QC.ger,"",0,0));}
+  if(!U1.kein)U1.m.forEach((x,i)=>marker(K,x,QC.gelb,i,"x"+["₁","₂"][i]+" = "+fmt(x)));
+  $('u1m').innerHTML=U1.kein?"Deine Antwort: L = { }":`Deine Lösungsmenge: L = ${LM([...new Set(U1.m)])}`;}
+dragger($('u1g'),()=>U1K,(id,x)=>{U1.kein=false;U1.m[+id]=Math.max(U1K.x0+0.5,Math.min(U1K.x1-0.5,snap(x,0.5)));u1draw(false);});
+$('u1kein').onclick=()=>{U1.kein=true;u1draw(false);};
+$('u1chk').onclick=()=>{const ist=U1.kein?[]:[...new Set(U1.m)].sort((a,b)=>a-b),soll=U1.L.slice().sort((a,b)=>a-b);const ok=ist.length===soll.length&&ist.every((x,i)=>Math.abs(x-soll[i])<1e-9);
+  u1draw(true);let wie="";const g=U1.gl;
+  if(!soll.length)wie="Ein Quadrat ist nie negativ → keine Lösung.";else if(L1===1)wie=`x² = ${fmt(soll[1]**2)} → x = ±${fmt(soll[1])}`;else if(L1===2||g.includes("x² ")&&!g.includes("("))wie=`Ausklammern: x · (…) = 0 → x = 0 oder der zweite Faktor ist 0.`;else wie=`Klammer = ±${fmt((soll[1]-soll[0])/2)} → zwei Lösungen.`;
+  fb('u1fb',ok?'ok':'bad',(ok?'Richtig! ':'Noch nicht. ')+`L = ${LM(soll)}. ${wie} Die Parabel zeigt: Die Lösungen sind die Nullstellen.`);};
+$('u1nxt').onclick=u1neu;stars('u1',n=>{L1=n;u1neu();});
+
+/* ═══ Üben 02 Probe-Waage und p-q-Leiter ═══ */
+let U2,L2=1;
+function waage(l,r,wa){const g=$('u2g');g.innerHTML='';const d=isNaN(l)||isNaN(r)?0:Math.max(-1,Math.min(1,(r-l)/Math.max(8,Math.abs(l)+Math.abs(r))));const w=d*14*Math.PI/180;
+  el('path',{d:'M250 380 L310 380 L280 200 Z',fill:'rgba(255,255,255,.12)',stroke:'#94A3B8'},g);const cx=280,cy=200,L=190;
+  const ax=cx-L*Math.cos(w),ay=cy-L*Math.sin(w),bx=cx+L*Math.cos(w),by=cy+L*Math.sin(w);
+  el('line',{x1:ax,y1:ay,x2:bx,y2:by,stroke:'#CBD5E1','stroke-width':6,'stroke-linecap':'round'},g);
+  [[ax,ay,l,"linke Seite"],[bx,by,r,"rechte Seite"]].forEach(([x,y,val,t])=>{el('line',{x1:x,y1:y,x2:x,y2:y+60,stroke:'#94A3B8'},g);el('rect',{x:x-60,y:y+60,width:120,height:44,rx:10,fill:'rgba(96,165,250,.18)',stroke:'#60A5FA'},g);
+    tx(g,x,y+88,isNaN(val)?"?":fmt(val),{fill:'#fff','font-size':20,'font-weight':'bold'});tx(g,x,y+124,t,{fill:'#8BA3B8'});});
+  if(wa)tx(g,280,60,wa,{fill:wa==="w.A."?QC.ger:QC.rot,'font-size':28,'font-weight':'bold'});}
+function u2neu(){fb('u2fb','','');
+  if(L2===1){let x1,x2;do{x1=rnd(-7,6);x2=x1+rnd(1,8);}while(x2>8);const p=-(x1+x2),q=x1*x2,c=rnd(1,9)*pick([1,-1]);/* x² + px + c = c − q */
+    const k=pick([x1,x2,x1-1,x2+1,-x1]);const l=k*k+p*k+c,r=c-q;U2={t:1,k,l,r,wa:l===r?"w.A.":"f.A."};
+    $('u2task').innerHTML=`Ist x = ${col(fmt(k),QC.gelb)} eine Lösung von ${nf(p,c)} = ${fmt(c-q)}? Berechne beide Seiten – die Waage zeigt dir, ob sie im Gleichgewicht ist.`;
+    $('u2in').innerHTML=`<div class="pgrid"><label><span>linke Seite:</span> ${inp('u2l')}</label><label><span>rechte Seite:</span> ${inp('u2r')}</label></div><div class="row" style="margin-top:8px"><button class="btn" data-wa="w.A.">w.A.</button><button class="btn" data-wa="f.A.">f.A.</button></div>`;
+    U2.ch=null;$('u2in').querySelectorAll('[data-wa]').forEach(b=>b.onclick=()=>{$('u2in').querySelectorAll('[data-wa]').forEach(x=>x.classList.toggle('on',x===b));U2.ch=b.dataset.wa;});
+    ['u2l','u2r'].forEach(i=>$(i).oninput=()=>waage(zahl($('u2l').value),zahl($('u2r').value)));waage(NaN,NaN);return;}
+  let x1,x2,a=1,pre="";do{x1=rnd(-8,6);x2=x1+rnd(1,9);}while(x2>9);if(L2===3&&rnd(0,1)){x1=pick([-2.5,-1.5,-0.5,0.5]);x2=x1+pick([1,2,3,4,5]);}
+  const p=-(x1+x2),q=x1*x2;
+  if(L2===3){a=pick([2,-2,4]);if(!Number.isInteger(a*p)||!Number.isInteger(a*q))a=2;if(!Number.isInteger(a*p)||!Number.isInteger(a*q)){x1=-2;x2=3;}pre=`${a===-1?"−":fmt(a)}x²${sg(a*(-(x1+x2)),"x")}${sg(a*x1*x2,"")} = 0`;}
+  const P_=-(x1+x2),Q_=x1*x2;U2={t:2,p:P_,q:Q_,h:-P_/2,D:P_*P_/4-Q_,x1,x2};
+  $('u2task').innerHTML=L2===3?`Löse ${col(pre,"#fff")}. Bringe zuerst auf Normalform (durch ${fmt(a)} dividieren).`:`Löse mit der p-q-Formel: ${nf(P_,Q_,true)} = 0`;
+  $('u2in').innerHTML=`<table class="mp"><tr><td>p =</td><td>${inp('u2p')}</td><td>q =</td><td>${inp('u2q')}</td></tr><tr><td>−${frac("p",2)} =</td><td>${inp('u2h')}</td><td>D =</td><td>${inp('u2d')}</td></tr><tr><td>x<sub>1</sub> =</td><td>${inp('u2x1')}</td><td>x<sub>2</sub> =</td><td>${inp('u2x2')}</td></tr></table><div style="font-size:13px;color:#8BA3B8;margin-top:4px">x<sub>1</sub> ist die kleinere Lösung. Jede richtige Stufe erscheint im Bild.</div>`;
+  ['u2p','u2q','u2h','u2d','u2x1','u2x2'].forEach(i=>$(i).oninput=u2bild);u2bild();}
+function u2bild(){if(U2.t!==2)return;const{p,q,h,D,x1,x2}=U2;const ok=i=>$(i)&&istZ(i,{u2p:p,u2q:q,u2h:h,u2d:D,u2x1:x1,u2x2:x2}[i]);
+  const K=KX($('u2g'),...rahmen([x1,x2,h-3,h+3],[q-p*p/4,q]));
+  if(ok('u2p')&&ok('u2q'))K.kurve(x=>x*x+p*x+q,QC.par,3.2);
+  if(ok('u2h'))K.seg(h,K.y0,h,K.y1,QC.p,2,'6 5');
+  if(ok('u2d')){const c=D>0?QC.ger:D===0?QC.gelb:QC.rot;el('circle',{cx:520,cy:40,r:14,fill:c},K.svg);tx(K.svg,500,45,"D = "+fmt(D),{fill:c,'text-anchor':'end','font-weight':'bold'});}
+  if(ok('u2x1'))glow(K,x1,0,QC.gelb,"x₁",-22,-12);if(ok('u2x2'))glow(K,x2,0,QC.gelb,"x₂",8,-12);}
+$('u2chk').onclick=()=>{if(U2.t===1){const l=zahl($('u2l').value),r=zahl($('u2r').value);const r1=Math.abs(l-U2.l)<1e-9,r2=Math.abs(r-U2.r)<1e-9,r3=U2.ch===U2.wa;mark('u2l',r1);mark('u2r',r2);
+    waage(U2.l,U2.r,U2.wa);fb('u2fb',r1&&r2&&r3?'ok':'bad',(r1&&r2&&r3?'Richtig! ':'Noch nicht ganz. ')+`Links ${fmt(U2.l)}, rechts ${fmt(U2.r)} → ${U2.wa==="w.A."?"wahre Aussage: x = "+fmt(U2.k)+" ist eine Lösung.":"falsche Aussage: x = "+fmt(U2.k)+" ist keine Lösung."}`);return;}
+  const S={u2p:U2.p,u2q:U2.q,u2h:U2.h,u2d:U2.D,u2x1:U2.x1,u2x2:U2.x2};let n=0;for(const i in S){const o=istZ(i,S[i]);mark(i,o);if(o)n++;}u2bild();
+  fb('u2fb',n===6?'ok':'bad',(n===6?'Richtig! ':`${n} von 6 richtig. `)+`p = ${fmt(U2.p)}, q = ${fmt(U2.q)}; −${frac("p",2)} = ${fmt(U2.h)}; D = ${fmt(U2.D)}; x<sub>1,2</sub> = ${fmt(U2.h)} ± ${fmt(Math.sqrt(U2.D))} → L = ${LM([U2.x1,U2.x2])}`);};
+$('u2nxt').onclick=u2neu;stars('u2',n=>{L2=n;u2neu();});
+
+/* ═══ Üben 03 Schnittpunkte jagen ═══ */
+let U3,L3=1,U3K=null;
+function u3neu(){fb('u3fb','','');let x1,x2,m,n,pf,qf;
+  for(;;){[x1,x2]=[rnd(-4,2),0];x2=x1+rnd(1,5);m=L3===1?rnd(-2,2):rnd(-3,3);n=rnd(-3,3);pf=m-(x1+x2);qf=n+x1*x2;const y1=m*x1+n,y2=m*x2+n;if(Math.abs(y1)<=6&&Math.abs(y2)<=7&&Math.abs(qf)<=8&&x2<=4&&(L3>1||Math.abs(pf)<=3))break;}
+  U3={x1,x2,y1:m*x1+n,y2:m*x2+n,m,n,pf,qf,pts:[[-5,-4],[5,-4]]};
+  if(L3===3){const mm=pick([2,-2,4,-4,1,-1]),q0=rnd(-2,3);U3={tan:true,m:mm,q0,nSoll:q0-mm*mm/4,bx:mm/2,n:0};U3.by=U3.bx**2+q0;
+    $('u3task').innerHTML=`f(x) = ${nf(0,q0)}, &nbsp; g(x) = ${gT(mm,0).replace(/^$/,"")} + n. Stelle n mit dem Regler so ein, dass die Gerade die Parabel nur berührt. Bestätige mit der Rechnung.`;
+    $('u3in').innerHTML=`<div class="slrow"><span class="nm" style="color:#4ADE80">n</span><input type="range" id="u3n" min="-8" max="4" step="0.25" value="0"><span class="val" id="u3nv"></span></div><div class="pgrid"><label><span>n =</span> ${inp('u3ni')}</label><label><span>B(</span>${inp('u3bx',60)} | ${inp('u3by',60)})</label></div>`;
+    $('u3n').oninput=u3draw;$('u3hint').textContent='';u3draw();return;}
+  $('u3task').innerHTML=`f(x) = ${col(nf(pf,qf),QC.par)}, &nbsp; g(x) = ${col(gT(m,n),QC.ger)}. `+(L3===1?"Ziehe die beiden gelben Punkte auf die Schnittpunkte.":"Berechne die Schnittpunkte. Jede richtige Stufe erscheint im Bild.");
+  $('u3hint').textContent=L3===1?"Die Punkte rasten auf ganze Zahlen ein.":"";
+  $('u3in').innerHTML=L3===1?`<div class="read" id="u3pl"></div>`:`<table class="mp"><tr><td colspan="4">Gleichsetzen und ordnen: x² + p · x + q = 0</td></tr><tr><td>p =</td><td>${inp('u3p')}</td><td>q =</td><td>${inp('u3q')}</td></tr><tr><td>x<sub>1</sub> =</td><td>${inp('u3x1')}</td><td>y<sub>1</sub> =</td><td>${inp('u3y1')}</td></tr><tr><td>x<sub>2</sub> =</td><td>${inp('u3x2')}</td><td>y<sub>2</sub> =</td><td>${inp('u3y2')}</td></tr></table>`;
+  if(L3===2)['u3p','u3q','u3x1','u3y1','u3x2','u3y2'].forEach(i=>$(i).oninput=u3draw);u3draw();}
+function u3draw(){const g=$('u3g');
+  if(U3.tan){const n=v('u3n');U3.n=n;$('u3nv').textContent=fmt(n);const K=KX(g,-6,6,-6,9);U3K=K;K.kurve(x=>x*x+U3.q0,QC.par,3.2);K.kurve(x=>U3.m*x+n,QC.ger,3);
+    const L=pq(-U3.m,U3.q0-n);L.forEach(x=>glow(K,x,U3.m*x+n,QC.gelb,"",0,0));tx(g,520,40,L.length===2?"zwei Punkte":L.length===1?"berührt! ✓":"kein Punkt",{fill:L.length===1?QC.gelb:'#C9D6E2','text-anchor':'end','font-weight':'bold','font-size':16});return;}
+  const K=KX(g,-6,6,-6,9);U3K=K;K.kurve(x=>x*x+U3.pf*x+U3.qf,QC.par,3.2);K.kurve(x=>U3.m*x+U3.n,QC.ger,3);
+  if(L3===1){U3.pts.forEach((p,i)=>punktM(K,p[0],p[1],QC.gelb,i,"S"+["₁","₂"][i]));$('u3pl').innerHTML=U3.pts.map((p,i)=>"S"+["₁","₂"][i]+P(p[0],p[1])).join(" &nbsp; ");}
+  else{const P_=U3.pf-U3.m,Q_=U3.qf-U3.n;if(istZ('u3p',P_)&&istZ('u3q',Q_))tx(g,300,24,`${nf(P_,Q_)} = 0`,{fill:QC.p,'font-size':16,'font-weight':'bold'});
+    if(istZ('u3x1',U3.x1))K.seg(U3.x1,0,U3.x1,U3.y1,QC.gelb,2,'5 4');if(istZ('u3x2',U3.x2))K.seg(U3.x2,0,U3.x2,U3.y2,QC.gelb,2,'5 4');
+    if(istZ('u3x1',U3.x1)&&istZ('u3y1',U3.y1))glow(K,U3.x1,U3.y1,QC.gelb,"S₁",-26,-12);if(istZ('u3x2',U3.x2)&&istZ('u3y2',U3.y2))glow(K,U3.x2,U3.y2,QC.gelb,"S₂",8,-12);}}
+dragger($('u3g'),()=>U3K,(id,x,y)=>{if(L3!==1||U3.tan)return;U3.pts[+id]=[Math.max(-6,Math.min(6,Math.round(x))),Math.max(-6,Math.min(9,Math.round(y)))];u3draw();});
+$('u3chk').onclick=()=>{if(U3.tan){const r1=istZ('u3ni',U3.nSoll),r2=istZ('u3bx',U3.bx),r3=istZ('u3by',U3.by);mark('u3ni',r1);mark('u3bx',r2);mark('u3by',r3);$('u3n').value=U3.nSoll;u3draw();
+    fb('u3fb',r1&&r2&&r3?'ok':'bad',(r1&&r2&&r3?'Richtig! ':'Noch nicht ganz. ')+`${nf(0,U3.q0)} = ${gT(U3.m,0)} + n → ${nf(-U3.m,U3.q0)} − n = 0; D = ${fmt(U3.m*U3.m/4)} − ${K_(U3.q0)} + n = 0 → n = ${fmt(U3.nSoll)}; x = ${fmt(U3.bx)} → B${P(U3.bx,U3.by)}`);return;}
+  const soll=[[U3.x1,U3.y1],[U3.x2,U3.y2]];const P_=U3.pf-U3.m,Q_=U3.qf-U3.n;
+  if(L3===1){const ist=U3.pts.slice().sort((a,b)=>a[0]-b[0]);const ok=ist.every((p,i)=>p[0]===soll[i][0]&&p[1]===soll[i][1]);
+    fb('u3fb',ok?'ok':'bad',(ok?'Richtig! ':'Noch nicht. ')+`S₁${P(...soll[0])}, S₂${P(...soll[1])}. Probe: f(${fmt(U3.x2)}) = ${fmt(U3.y2)} und g(${fmt(U3.x2)}) = ${fmt(U3.y2)} → w.A.`);return;}
+  const S={u3p:P_,u3q:Q_,u3x1:U3.x1,u3y1:U3.y1,u3x2:U3.x2,u3y2:U3.y2};let n=0;for(const i in S){const o=istZ(i,S[i]);mark(i,o);if(o)n++;}u3draw();
+  fb('u3fb',n===6?'ok':'bad',(n===6?'Richtig! ':`${n} von 6 richtig. `)+`${nf(U3.pf,U3.qf)} = ${gT(U3.m,U3.n)} → ${nf(P_,Q_)} = 0 → x₁ = ${fmt(U3.x1)}, x₂ = ${fmt(U3.x2)}; in g einsetzen: S₁${P(...soll[0])}, S₂${P(...soll[1])}`);};
+$('u3nxt').onclick=u3neu;stars('u3',n=>{L3=n;u3neu();});
+
+/* ═══ Üben 04 Bereich einfärben ═══ */
+let U4,L4=1,U4K=null,IO="in",KL=false;
+function u4neu(){fb('u4fb','','');let x1,x2;do{x1=rnd(-5,3);x2=x1+rnd(2,6);}while(x2>5);const p=-(x1+x2),q=x1*x2;const rel=pick(["<",">","≤","≥"]);
+  let gl=`${nf(p,q)} ${rel} 0`,m=0,n=0;if(L4===3){m=rnd(-2,2);n=rnd(-3,3);gl=`${nf(p+m,q+n)} ${rel} ${gT(m,n)}`;}
+  if(L4===1){const unter=rnd(0,1);U4={x1,x2,p,q,innen:unter===1,kl:false,frage:unter?"unter":"über",m:[-1,1],sicht:true};
+    $('u4task').innerHTML=`Für welche x liegt der Graph von f(x) = ${nf(p,q)} <b>${U4.frage}</b> der x-Achse?`;}
+  else{U4={x1,x2,p,q,m2:m,n2:n,innen:rel==="<"||rel==="≤",kl:rel==="≤"||rel==="≥",m:[-1,1],sicht:false};$('u4task').innerHTML=`Löse ${col(gl,"#fff")}. Berechne die Nullstellen, stelle die Grenzen ein und wähle die Klammern.`;}
+  $('u4kl').innerHTML=L4>1?`<button class="btn on" data-kl="0">( runde )</button><button class="btn" data-kl="1">[ eckige ]</button>`:"";
+  KL=false;$('u4kl').querySelectorAll('[data-kl]').forEach(b=>b.onclick=()=>{$('u4kl').querySelectorAll('[data-kl]').forEach(x=>x.classList.toggle('on',x===b));KL=b.dataset.kl==="1";u4draw(false);});u4draw(false);}
+function u4draw(z){const f=x=>x*x+U4.p*x+U4.q;const R=rahmen([-7,7],[U4.q-U4.p*U4.p/4,8]);const K=KX($('u4g'),-7,7,R[2],R[3],R[4]);U4K=K;const[a,b]=U4.m.slice().sort((s,t)=>s-t);
+  if(IO==="in")K.seg(a,0,b,0,QC.rot,7);else{K.seg(K.x0,0,a,0,QC.rot,7);K.seg(b,0,K.x1,0,QC.rot,7);}
+  if(U4.sicht||z){K.kurve(f,QC.par,3.2);if(L4===3&&z)K.kurve(x=>U4.m2*x+U4.n2,QC.ger,3);}
+  U4.m.forEach((x,i)=>marker(K,x,QC.gelb,i,fmt(x)));
+  const ks=L4===1?"":KL?["[","]"]:["(",")"];
+  $('u4iv').innerHTML=L4===1?(IO==="in"?`für x zwischen ${fmt(a)} und ${fmt(b)}`:`für x kleiner als ${fmt(a)} oder größer als ${fmt(b)}`):(IO==="in"?`L = ${ks[0]}${fmt(a)}; ${fmt(b)}${ks[1]}`:`L = (−∞; ${fmt(a)}${ks[1]} ∪ ${ks[0]}${fmt(b)}; ∞)`);}
+dragger($('u4g'),()=>U4K,(id,x)=>{U4.m[+id]=Math.max(-6.5,Math.min(6.5,snap(x,0.5)));u4draw(false);});
+document.querySelectorAll('[data-io]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-io]').forEach(x=>x.classList.toggle('on',x===b));IO=b.dataset.io;u4draw(false);});
+$('u4chk').onclick=()=>{const[a,b]=U4.m.slice().sort((s,t)=>s-t);const r1=a===U4.x1&&b===U4.x2,r2=(IO==="in")===U4.innen,r3=L4===1||KL===U4.kl;u4draw(true);
+  const iv=U4.innen?`${U4.kl?"[":"("}${fmt(U4.x1)}; ${fmt(U4.x2)}${U4.kl?"]":")"}`:`(−∞; ${fmt(U4.x1)}${U4.kl?"]":")"} ∪ ${U4.kl?"[":"("}${fmt(U4.x2)}; ∞)`;
+  fb('u4fb',r1&&r2&&r3?'ok':'bad',(r1&&r2&&r3?'Richtig! ':`${[r1?"":"Grenzen",r2?"":"innen/außen",r3?"":"Klammern"].filter(Boolean).join(", ")} prüfen. `)+`Nullstellen ${fmt(U4.x1)} und ${fmt(U4.x2)}, Parabel nach oben geöffnet → ${U4.innen?"unter":"über"} der x-Achse ${U4.innen?"zwischen":"außerhalb"} den Nullstellen. `+(L4===1?"":`L = ${iv}`));};
+$('u4nxt').onclick=u4neu;stars('u4',n=>{L4=n;u4neu();});
+
+/* ═══ Üben 05 Bruch-Werkbank ═══ */
+let U5,L5=1,U5K=null;
+function u5neu(){fb('u5fb','','');const g=$('u5g');
+  if(L5===1){let b,c,k;do{b=rnd(-4,4);c=pick([2,3,4,-2,-3]);k=pick([1,2,3,4,-1,-2,-3]);}while(b+k===b||Math.abs(b+k)>6);const a=c*k,N=b===0?"x":`x ${b<0?"+":"−"} ${Math.abs(b)}`;
+    U5={t:1,a,b,c,xs:b+k,N,rot:-6,gr:6};$('u5task').innerHTML=`${frac(fmt(a),N)} = ${fmt(c)}<br>1. Ziehe den <b style="color:#F87171">roten</b> Marker auf die verbotene Zahl.<br>2. Ziehe den <b style="color:#4ADE80">grünen</b> Marker auf die Lösung – oben siehst du den Wert des Bruchs.`;
+    $('u5in').innerHTML=`<div class="read" id="u5live" style="font-size:17px"></div>`;u5draw(false);return;}
+  if(L5===2){const[a,b]=pick([[3,6],[2,6],[4,12],[6,3],[10,15],[12,4],[5,20],[6,12],[2,2]]);const T=a*b/(a+b);const nm=pick([["Drucker A","Drucker B","Plakate drucken"],["Lena","Tom","die Turnhalle schmücken"],["Pumpe A","Pumpe B","den Pool leeren"]]);
+    U5={t:2,a,b,T};$('u5task').innerHTML=`${nm[0]} braucht allein ${a} h, ${nm[1]} allein ${b} h, um ${nm[2]}. Wie lange brauchen beide zusammen? Teste deinen Wert am Arbeitsbalken.`;
+    $('u5in').innerHTML=`<div class="pgrid"><label><span>x =</span> ${inp('u5x')} h</label></div><div class="row"><button class="btn" id="u5test">▶ Balken testen</button></div>`;$('u5test').onclick=()=>u5balken(zahl($('u5x').value));u5balken(0);return;}
+  const r=rnd(1,4),t=rnd(0,2);let gl,soll,schein,F;
+  if(t===0){gl=`${frac("x²",`x − ${r}`)} = ${frac(r*r,`x − ${r}`)}`;soll=[-r];schein=r;F=x=>x*x-r*r;}
+  else if(t===1){gl=`${frac("x²",`x + ${r}`)} = ${frac(r*r,`x + ${r}`)}`;soll=[r];schein=-r;F=x=>x*x-r*r;}
+  else{gl=`${frac("x² + 2x",`x − ${r}`)} = ${frac(r*r+2*r,`x − ${r}`)}`;soll=[-r-2];schein=r;F=x=>(x-r)*(x+r+2);}
+  U5={t:3,soll,schein,F};$('u5task').innerHTML=`Löse ${gl}`;
+  $('u5in').innerHTML=`<div class="pgrid"><label><span>verboten: x =</span> ${inp('u5d',60)}</label><label><span>L = {</span>${inp('u5l',90)}<span>}</span></label></div><div style="font-size:13px;color:#8BA3B8">Mehrere Lösungen mit Semikolon trennen.</div>`;u5draw(false);}
+function u5balken(x){const g=$('u5g');g.innerHTML='';const{a,b}=U5;const ok=!isNaN(x)&&x>0;
+  const bar=(y,fa,fb_,lab)=>{el('rect',{x:120,y,width:400,height:46,rx:10,fill:'rgba(255,255,255,.06)',stroke:'rgba(255,255,255,.25)'},g);
+    if(fa>0)el('rect',{x:120,y,width:400*Math.min(1,fa),height:46,rx:10,fill:'#60A5FA',opacity:.85},g);
+    if(fb_>0)el('rect',{x:120+400*Math.min(1,fa),y,width:Math.max(0,400*Math.min(1-Math.min(1,fa),fb_)),height:46,fill:'#4ADE80',opacity:.85},g);
+    tx(g,110,y+29,lab,{'text-anchor':'end',fill:'#E6EDF3','font-size':15,'font-weight':'bold'});};
+  const fa=ok?x/a:0,fbb=ok?x/b:0;bar(80,fa,0,"A");bar(170,0,fbb,"B");bar(280,fa,fbb,"zusammen");
+  const s=fa+fbb;if(ok)tx(g,320,370,Math.abs(s-1)<0.005?"Genau ein ganzer Auftrag! 🎬":s>1?`Zu lang: ${fmt(Math.round(s*100))} % geschafft`:`Zu kurz: nur ${fmt(Math.round(s*100))} % geschafft`,{fill:Math.abs(s-1)<0.005?QC.gelb:'#C9D6E2','font-size':17,'font-weight':'bold'});
+  else tx(g,320,370,"Gib eine Zeit ein und teste.",{fill:'#8BA3B8','font-size':15});}
+function u5draw(z){const g=$('u5g');
+  if(U5.t===1){const{a,b,c}=U5;const K=KX(g,-7,7,-8,8);U5K=K;if(z){K.kurve(x=>Math.abs(x-b)<0.03?NaN:a/(x-b),QC.par,3.2);K.hl(c,QC.ger,"y = "+fmt(c));}
+    K.seg(b,K.y0,b,K.y1,z?QC.rot:'rgba(0,0,0,0)',2,'7 5');marker(K,U5.rot,QC.rot,"r","verboten?");marker(K,U5.gr,QC.ger,"g","x = "+fmt(U5.gr));
+    const w=U5.gr===b?"nicht definiert":fmt(Math.round(a/(U5.gr-b)*1000)/1000);$('u5live').innerHTML=`Grüner Marker: ${frac(fmt(a),`${fmt(U5.gr)} ${b<0?"+":"−"} ${Math.abs(b)}`.replace(" − 0","").replace(" + 0",""))} = ${w}`;return;}
+  if(U5.t===3){const K=KX(g,-7,7,-8,10);U5K=K;if(z){K.kurve(U5.F,QC.par,3.2);K.seg(U5.schein,K.y0,U5.schein,K.y1,QC.rot,2,'7 5');
+    el('path',{d:`M${K.X(U5.schein)-10},${K.Y(0)-10} l20,20 M${K.X(U5.schein)+10},${K.Y(0)-10} l-20,20`,stroke:QC.rot,'stroke-width':4},g);U5.soll.forEach(x=>glow(K,x,0,QC.gelb,"x = "+fmt(x),8,-12));}}}
+dragger($('u5g'),()=>U5K,(id,x)=>{if(U5.t!==1)return;const s=Math.max(-6.5,Math.min(6.5,Math.round(x)));if(id==="r")U5.rot=s;else U5.gr=s;u5draw(false);});
+$('u5chk').onclick=()=>{if(U5.t===1){const r1=U5.rot===U5.b,r2=U5.gr===U5.xs;u5draw(true);
+    fb('u5fb',r1&&r2?'ok':'bad',(r1&&r2?'Richtig! ':'Noch nicht. ')+`Der Nenner ${U5.N} wird 0 für x = ${fmt(U5.b)} → D = ℝ \\ {${fmt(U5.b)}}. ${U5.a} : ${fmt(U5.a/U5.c)} = ${fmt(U5.c)}, also ${U5.N} = ${fmt(U5.a/U5.c)} → x = ${fmt(U5.xs)}. Probe: w.A.`);return;}
+  if(U5.t===2){const x=zahl($('u5x').value);u5balken(x);const ok=Math.abs(x-U5.T)<0.006;mark('u5x',ok);
+    fb('u5fb',ok?'ok':'bad',(ok?'Richtig! ':'Noch nicht. ')+`${frac(1,U5.a)} + ${frac(1,U5.b)} = ${frac(1,"x")} → x = ${frac(U5.a+" · "+U5.b,U5.a+" + "+U5.b)} = ${fmt(Math.round(U5.T*100)/100)} h`);return;}
+  const r1=istZ('u5d',U5.schein),r2=mengeOk($('u5l').value,U5.soll);mark('u5d',r1);mark('u5l',r2);u5draw(true);
+  fb('u5fb',r1&&r2?'ok':'bad',(r1&&r2?'Richtig! ':'Noch nicht ganz. ')+`D = ℝ \\ {${fmt(U5.schein)}}. Nach dem Multiplizieren mit dem Nenner hat die Gleichung die Lösungen ${[...U5.soll,U5.schein].sort((a,b)=>a-b).map(fmt).join(" und ")}. x = ${fmt(U5.schein)} ist nicht in D → Scheinlösung. L = ${LM(U5.soll)}`);};
+$('u5nxt').onclick=u5neu;stars('u5',n=>{L5=n;u5neu();});
+
+/* Start, Sprung aus der Lern-Lounge (#woche1 … #woche5) */
+s1();s2();s3();s4();s5ctl();u1neu();u2neu();u3neu();u4neu();u5neu();
+function hash(){const m=location.hash.match(/woche(\d)/);if(m)station('s',m[1]),station('u',m[1]);}
+window.addEventListener('hashchange',hash);hash();
+</script>
+<script src="../../fortschritt.js" data-fertig-sel="#u1task,#u2task,#u3task,#u4task,#u5task" data-fertig-text="Stark, geschafft!"></script>
+</body>
+</html>
