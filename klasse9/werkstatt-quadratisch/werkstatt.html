@@ -149,6 +149,7 @@ table.mp input.g{border-color:#4ADE80}
 #printsheet{display:none}
 @media print{@page{size:A4 landscape;margin:12mm}body{background:#fff!important}body>*:not(#printsheet){display:none!important}#printsheet{display:block!important;color:#000;font-family:Arial,sans-serif}}
 footer{text-align:right;font-size:12px;color:#64748B;padding:14px 22px;max-width:1100px;margin:0 auto}
+.sternleg{font-size:14px;color:#8BA3B8;margin:-4px 0 14px 4px}
 </style>
 </head>
 <body>
@@ -173,6 +174,8 @@ footer{text-align:right;font-size:12px;color:#64748B;padding:14px 22px;max-width
     <button class="st" data-s="4">04 Nullstellen-Jagd</button>
     <button class="st" data-s="5">05 Wurfbahn</button>
   </div>
+  <div class="sternleg">★ für alle &nbsp;·&nbsp; ★★ für AE II und AE III &nbsp;·&nbsp; ★★★ nur für AE III &nbsp;·&nbsp; ohne Stern: für alle</div>
+
 
   <div class="station on" id="s-1">
     <div class="fox"><div class="bub">🦊 Die Maschine nimmt jede Zahl <b>mal sich selbst</b>. Schieb x hin und her und trage Punkte ein. Was fällt dir bei −2 und 2 auf?</div></div>
@@ -258,6 +261,8 @@ footer{text-align:right;font-size:12px;color:#64748B;padding:14px 22px;max-width
     <button class="st" data-u="4">04 Nullstellen</button>
     <button class="st" data-u="5">05 Wurf deuten</button>
   </div>
+  <div class="sternleg">★ für alle &nbsp;·&nbsp; ★★ für AE II und AE III &nbsp;·&nbsp; ★★★ nur für AE III &nbsp;·&nbsp; ohne Stern: für alle</div>
+
   <div class="station on" id="u-1"><div class="split">
     <div class="card"><div class="in"><svg id="u1g" viewBox="0 0 560 420"></svg></div></div>
     <div class="card"><div class="in"><div class="utask" id="u1task"></div><div id="u1in" class="pgrid"></div>
@@ -276,7 +281,9 @@ footer{text-align:right;font-size:12px;color:#64748B;padding:14px 22px;max-width
   </div></div>
   <div class="station" id="u-3"><div class="split">
     <div class="card"><div class="in"><svg id="u3g" viewBox="0 0 560 420"></svg></div></div>
-    <div class="card"><div class="in"><div class="utask" id="u3task"></div>
+    <div class="card"><div class="in">
+      <div class="row" style="margin-bottom:6px"><button class="btn on" id="u3s1">★ gerades p</button><button class="btn" id="u3s2">★★ ungerades p (Brüche)</button></div>
+      <div class="utask" id="u3task"></div>
       <div class="pgrid"><label><span>x<sub>S</sub> =</span> <input id="u3x" class="pin" autocomplete="off"></label><label><span>y<sub>S</sub> =</span> <input id="u3y" class="pin" autocomplete="off"></label></div>
       <div class="row" style="margin-top:10px"><button class="btn on" id="u3chk">Prüfen</button><button class="btn" id="u3nxt">Nächstes Beispiel</button></div><div class="fb" id="u3fb"></div></div></div>
   </div></div>
@@ -318,9 +325,10 @@ function KS(svg,x0,x1,y0,y1,o={}){svg.innerHTML='';const vb=svg.viewBox.baseVal,
   el('path',{d:`M${X(x1)+12},${Y(0)} l-9,-4 v8z`,fill:'#94A3B8'},svg);el('path',{d:`M${X(0)},${Y(y1)-12} l-4,9 h8z`,fill:'#94A3B8'},svg);
   for(let x=Math.ceil(x0/sx)*sx;x<=x1;x+=sx)if(x)tx(svg,X(x),Y(0)+16,fmt(x),{fill:'#8BA3B8','font-size':12});
   for(let y=Math.ceil(y0/sy)*sy;y<=y1;y+=sy)if(y)tx(svg,X(0)-6,Y(y)+4,fmt(y),{fill:'#8BA3B8','font-size':12,'text-anchor':'end'});
-  tx(svg,X(x1)+6,Y(0)-8,o.nx||'x',{fill:'#8BA3B8'});tx(svg,X(0)+12,Y(y1)-2,o.ny||'y',{fill:'#8BA3B8'});
-  return{X,Y,kurve(f,c,w=3,dash){let d='',pen=false;for(let i=0;i<=400;i++){const x=x0+(x1-x0)*i/400,y=f(x);if(!isFinite(y)||y<y0-1||y>y1+1){pen=false;continue;}d+=(pen?'L':'M')+X(x).toFixed(1)+' '+Y(Math.max(y0-.5,Math.min(y1+.5,y))).toFixed(1);pen=true;}
-    return el('path',Object.assign({d,fill:'none',stroke:c,'stroke-width':w,'stroke-linecap':'round'},dash?{'stroke-dasharray':dash}:{}),svg);},
+  tx(svg,X(x1)+6,Y(0)-8,o.nx||'x',{fill:'#8BA3B8'});tx(svg,X(0)+14,Y(y1)-10,o.ny||'y',{fill:'#8BA3B8'});
+  return{X,Y,kurve(f,c,w=3,dash){const r=(y1-y0)*2;let d='',pen=false;for(let i=0;i<=800;i++){const x=x0+(x1-x0)*i/800,y=f(x);if(!isFinite(y)||y<y0-r||y>y1+r){pen=false;continue;}d+=(pen?'L':'M')+X(x).toFixed(1)+' '+Y(y).toFixed(1);pen=true;}
+    const cid='kc'+(svg.id||'')+Math.random().toString(36).slice(2,7),cp=el('clipPath',{id:cid},svg);el('rect',{x:X(x0)-2,y:Y(y1)-2,width:X(x1)-X(x0)+4,height:Y(y0)-Y(y1)+4},cp);
+    return el('path',Object.assign({d,fill:'none',stroke:c,'stroke-width':w,'stroke-linecap':'round','clip-path':`url(#${cid})`},dash?{'stroke-dasharray':dash}:{}),svg);},
     hl(y,c,t){el('line',{x1:X(x0),x2:X(x1),y1:Y(y),y2:Y(y),stroke:c,'stroke-width':2,'stroke-dasharray':'7 5'},svg);if(t)tx(svg,X(x1)-4,Y(y)-6,t,{fill:c,'text-anchor':'end'});},
     pt(x,y,c,t,dx=8,dy=-8){el('circle',{cx:X(x),cy:Y(y),r:5.5,fill:c,stroke:'#0B1220','stroke-width':2},svg);if(t)tx(svg,X(x)+dx,Y(y)+dy,t,{fill:c,'text-anchor':'start','font-weight':'bold'});}};}
 /* Tabs, Stationen, Merke */
@@ -366,7 +374,7 @@ function s2(){const d=v('s2d'),e=v('s2e'),a=v('s2a');$('s2dv').textContent=fmt(d
 
 /* ═══ 03 Normalform ═══ */
 function s3(){const p=v('s3p'),q=v('s3q'),xs=-p/2,ys=q-p*p/4;$('s3pv').textContent=fmt(p);$('s3qv').textContent=fmt(q);
-  const K=KS($('s3g'),-6,6,-8,6);K.kurve(x=>x*x+p*x+q,QC.par,3.2);K.pt(0,q,QC.q,"Sy"+P(0,q),xs>=0?-82:8,-10);K.pt(xs,ys,"#FACC15","S"+P(xs,ys));
+  const K=KS($('s3g'),-6,6,Math.min(-8,Math.floor(ys)-1),6,{sy:ys<-12?2:1});K.kurve(x=>x*x+p*x+q,QC.par,3.2);K.pt(0,q,QC.q,"Sy"+P(0,q),xs>=0?-82:8,-10);K.pt(xs,ys,"#FACC15","S"+P(xs,ys));
   $('s3eq').innerHTML=nform(p,q,true);
   $('s3r').innerHTML=`S<sub>y</sub>(0 | ${col(fmt(q),QC.q)})<br>x<sub>S</sub> = −${frac(col(p<0?"("+fmt(p)+")":fmt(p),QC.p),2)} = ${fmt(xs)}<br>y<sub>S</sub> = f(${fmt(xs)}) = ${fmt(ys)} &nbsp;→ S${P(xs,ys)}`+
     ($('s3s').checked?`<br>quadratische Ergänzung: ${sform(1,p/2,ys,true)}`:"");}
@@ -374,7 +382,7 @@ function s3(){const p=v('s3p'),q=v('s3q'),xs=-p/2,ys=q-p*p/4;$('s3pv').textConte
 
 /* ═══ 04 Nullstellen-Jagd ═══ */
 function s4(){const p=v('s4p'),q=v('s4q'),D=p*p/4-q;$('s4pv').textContent=fmt(p);$('s4qv').textContent=fmt(q);
-  const K=KS($('s4g'),-7,7,-10,8);K.kurve(x=>x*x+p*x+q,QC.par,3.2);let n="";
+  const K=KS($('s4g'),-7,7,Math.min(-10,Math.floor(q-p*p/4)-1),8,{sy:q-p*p/4<-14?2:1});K.kurve(x=>x*x+p*x+q,QC.par,3.2);let n="";
   if(D>1e-9){const x1=-p/2-Math.sqrt(D),x2=-p/2+Math.sqrt(D);K.pt(x1,0,"#FACC15","x₁");K.pt(x2,0,"#FACC15","x₂");n=`zwei Nullstellen: x<sub>1</sub> ${Number.isInteger(x1*100)?"=":"≈"} ${fmt(x1)}, x<sub>2</sub> ${Number.isInteger(x2*100)?"=":"≈"} ${fmt(x2)}`;}
   else if(Math.abs(D)<1e-9){K.pt(-p/2,0,"#FACC15","x₁");n=`genau eine Nullstelle: x = ${fmt(-p/2)}`;}else n="keine Nullstelle";
   $('s4eq').innerHTML=nform(p,q,true)+" = 0";
@@ -426,11 +434,13 @@ $('u2chk').onclick=()=>{const d=v('u2d'),e=v('u2e'),a=U2A?v('u2a'):1;const ok=d=
 $('u2nxt').onclick=u2neu;
 
 /* ═══ Üben 03 Scheitelpunkt berechnen ═══ */
-let U3;
-function u3neu(){fb('u3fb','','');$('u3x').value='';$('u3y').value='';const p=pick([-6,-4,-2,2,4,6,-3,3,-1,1]),q=rnd(-4,5);U3={p,q,xs:-p/2,ys:q-p*p/4};
-  $('u3task').innerHTML=`Berechne den Scheitelpunkt von ${nform(p,q,true)}.`;KQ($('u3g'));}
+let U3,U3B=false;
+function u3neu(){fb('u3fb','','');$('u3x').value='';$('u3y').value='';$('u3s1').classList.toggle('on',!U3B);$('u3s2').classList.toggle('on',U3B);let p,q,ys;
+  do{p=U3B?pick([-5,-3,-1,1,3,5]):pick([-6,-4,-2,2,4,6]);q=rnd(-4,6);ys=q-p*p/4;}while(ys<-6||ys>4);U3={p,q,xs:-p/2,ys};
+  $('u3task').innerHTML=`Berechne den Scheitelpunkt von ${nform(p,q,true)}.`;KS($('u3g'),-6,6,-7,6);}
+$('u3s1').onclick=()=>{U3B=false;u3neu();};$('u3s2').onclick=()=>{U3B=true;u3neu();};
 $('u3chk').onclick=()=>{const x=zahl($('u3x').value),y=zahl($('u3y').value);if(isNaN(x)||isNaN(y))return fb('u3fb','info','Trage x<sub>S</sub> und y<sub>S</sub> ein.');
-  const ok=Math.abs(x-U3.xs)<1e-9&&Math.abs(y-U3.ys)<1e-9;const K=KS($('u3g'),-6,6,-8,6);K.kurve(t=>t*t+U3.p*t+U3.q,QC.par,3.2);K.pt(U3.xs,U3.ys,"#FACC15","S"+P(U3.xs,U3.ys));
+  const ok=Math.abs(x-U3.xs)<1e-9&&Math.abs(y-U3.ys)<1e-9;const K=KS($('u3g'),-6,6,-7,6);K.kurve(t=>t*t+U3.p*t+U3.q,QC.par,3.2);K.pt(U3.xs,U3.ys,"#FACC15","S"+P(U3.xs,U3.ys));
   fb('u3fb',ok?'ok':'bad',(ok?'Richtig! ':(Math.abs(x-U3.xs)<1e-9?'x<sub>S</sub> stimmt. ':'')+'Richtig ist: ')+`x<sub>S</sub> = −${frac(U3.p<0?"("+fmt(U3.p)+")":fmt(U3.p),2)} = ${fmt(U3.xs)}; y<sub>S</sub> = f(${fmt(U3.xs)}) = ${fmt(U3.ys)} → S${P(U3.xs,U3.ys)}`);};
 $('u3nxt').onclick=u3neu;
 
@@ -465,7 +475,6 @@ $('u5nxt').onclick=u5neu;
 s1();s2();s3();s4();s5();u1neu();u2neu();u3neu();u4neu();u5neu();
 function hash(){const m=location.hash.match(/woche(\d)/);if(m)station('s',m[1]),station('u',m[1]);}
 window.addEventListener('hashchange',hash);hash();
-
 </script>
 <script src="../../fortschritt.js" data-fertig-sel="#u1task,#u2task,#u3task,#u4task,#u5task" data-fertig-text="Stark, geschafft!"></script>
 </body>
