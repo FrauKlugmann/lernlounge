@@ -193,7 +193,7 @@ footer{text-align:right;font-size:12px;color:#64748B;padding:14px 22px;max-width
   <div class="station" id="s-2">
     <div class="fox"><div class="bub">🦊 Zieh das Streckungszentrum <b>Z</b> und stell k ein. Alle Punkte wandern auf ihren <b style="color:#94A3B8">Strahlen</b> von Z aus. Was fällt dir an den Seiten von Original und Bild auf?</div></div>
     <div class="split">
-      <div class="card"><div class="in"><svg id="s2g" viewBox="0 0 560 420"></svg><div style="font-size:13px;color:#8BA3B8">Den weißen Punkt Z kannst du ziehen. 1 Kästchen = 0,5 cm</div></div></div>
+      <div class="card"><div class="in"><svg id="s2g" viewBox="0 0 560 420"></svg><div style="font-size:13px;color:#8BA3B8">Den weißen Punkt Z kannst du ziehen. Der Ausschnitt passt sich an, damit Original und Bild immer zu sehen sind.</div></div></div>
       <div class="card"><div class="in">
         <div class="slrow"><span class="nm" style="color:#FB923C">k</span><input type="range" id="s2k" min="-3" max="3" step="0.5" value="2"><span class="val" id="s2kv"></span></div>
         <div class="row" style="margin:4px 0"><label class="ck"><input type="checkbox" id="s2p"> Parallelen zeigen</label></div>
@@ -380,8 +380,10 @@ const VG=(a,b,c,d)=>`${frac(a,b)} = ${frac(c,d)}`;
 /* Karo-Blatt mit gleichem Maßstab in x und y */
 function GB(svg,x0,x1,y0,o={}){svg.innerHTML='';const vb=svg.viewBox.baseVal,W=vb.width,H=vb.height,p=o.p??16;const s=(W-2*p)/(x1-x0);const y1=y0+(H-2*p)/s;
   const X=x=>p+(x-x0)*s,Y=y=>H-p-(y-y0)*s;
-  if(o.karo!==false){let d='';const st=o.karo||0.5;for(let x=Math.ceil(x0/st)*st;x<=x1+1e-9;x+=st)d+=`M${X(x).toFixed(1)} ${Y(y0).toFixed(1)}V${Y(y1).toFixed(1)}`;
-    for(let y=Math.ceil(y0/st)*st;y<=y1+1e-9;y+=st)d+=`M${X(x0).toFixed(1)} ${Y(y).toFixed(1)}H${X(x1).toFixed(1)}`;el('path',{d,stroke:'rgba(255,255,255,.075)','stroke-width':1,fill:'none'},svg);}
+  if(o.karo!==false){const st=o.karo||0.5;let d='',D='';const ganz=v=>Math.abs(v-Math.round(v))<1e-9;
+    for(let x=Math.ceil(x0/st)*st;x<=x1+1e-9;x+=st){const t=`M${X(x).toFixed(1)} ${Y(y0).toFixed(1)}V${Y(y1).toFixed(1)}`;if(ganz(x)&&st<1)D+=t;else d+=t;}
+    for(let y=Math.ceil(y0/st)*st;y<=y1+1e-9;y+=st){const t=`M${X(x0).toFixed(1)} ${Y(y).toFixed(1)}H${X(x1).toFixed(1)}`;if(ganz(y)&&st<1)D+=t;else d+=t;}
+    el('path',{d,stroke:'rgba(255,255,255,.26)','stroke-width':1,fill:'none'},svg);if(D)el('path',{d:D,stroke:'rgba(255,255,255,.42)','stroke-width':1.2,fill:'none'},svg);}
   const cid='c'+Math.random().toString(36).slice(2,8);const cp=el('clipPath',{id:cid},svg);el('rect',{x:p,y:p,width:W-2*p,height:H-2*p},cp);const g=el('g',{'clip-path':`url(#${cid})`},svg);
   const K={svg,g,X,Y,s,x0,x1,y0,y1,
     seg(a,b,c,w,d){return el('line',Object.assign({x1:X(a[0]),y1:Y(a[1]),x2:X(b[0]),y2:Y(b[1]),stroke:c,'stroke-width':w||3,'stroke-linecap':'round'},d?{'stroke-dasharray':d}:{}),g);},
@@ -420,7 +422,12 @@ function s1(){const k=v('s1k'),verz=$('s1v').checked;$('s1kv').textContent=fmt(k
 
 /* ═══ 02 Zentrische Streckung ═══ */
 let Z2=[3,3],K2;const T2=[[6,4],[8,4],[7,6]];
-function s2(){const k=v('s2k');$('s2kv').textContent=fmt(k);const K=GB($('s2g'),-2,26,-4);K2=K;
+let VP2=[-2,26,-4],ZIEH2=false;
+function passend(pts){const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);let x0=Math.floor(Math.min(...xs))-2,x1=Math.ceil(Math.max(...xs))+2,y0=Math.floor(Math.min(...ys))-2,y1=Math.ceil(Math.max(...ys))+2;
+  let w=Math.max(x1-x0,20,(y1-y0)*528/388);const cx=(x0+x1)/2;x0=Math.floor(cx-w/2);x1=x0+Math.ceil(w);const h=(x1-x0)*388/528;y0=Math.floor((y0+y1)/2-h/2);return[x0,x1,y0];}
+function s2(){const k=v('s2k');$('s2kv').textContent=fmt(k);
+  if(!ZIEH2){const Q0=T2.map(P=>add(Z2,sub(P,Z2),k));VP2=passend([Z2,...T2,...Q0]);}
+  const K=GB($('s2g'),VP2[0],VP2[1],VP2[2],{karo:(VP2[1]-VP2[0])>40?1:0.5});K2=K;
   const nm=['A','B','C'];
   if(k!==0)T2.forEach(P=>K.strahl(Z2,P,CR,k<0));
   K.poly(T2,CB,'rgba(96,165,250,.13)');
@@ -435,7 +442,8 @@ function s2(){const k=v('s2k');$('s2kv').textContent=fmt(k);const K=GB($('s2g'),
       ($('s2p').checked?`<br><b style="color:${CP}">AB ∥ A′B′</b> – Original- und Bildstrecke sind parallel.`:'');}
   $('s2r').innerHTML=t;}
 ['s2k','s2p'].forEach(i=>$(i).oninput=s2);
-dragger($('s2g'),()=>K2,(id,x,y)=>{Z2=[clamp(snap(x,.5),-1.5,25.5),clamp(snap(y,.5),-3.5,16)];s2();});
+dragger($('s2g'),()=>K2,(id,x,y)=>{ZIEH2=true;Z2=[clamp(snap(x,.5),K2.x0+0.5,K2.x1-0.5),clamp(snap(y,.5),K2.y0+0.5,K2.y1-0.5)];s2();});
+['pointerup','pointercancel'].forEach(t=>$('s2g').addEventListener(t,()=>{if(ZIEH2){ZIEH2=false;s2();}}));
 
 /* ═══ 03 Ähnlich oder nicht? ═══ */
 let M3=1;
