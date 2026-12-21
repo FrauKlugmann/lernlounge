@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Werkstatt Streck-Labor (Zentrische Streckung und Ähnlichkeit)</title>
+<meta name="claude:search" content="Werkstatt Klasse 9 Zentrische Streckung und Ähnlichkeit im Neon-Look: Vergrößern und Verkleinern mit k, Maßstab, Streckungszentrum ziehen, negativer Faktor, ähnliche Rechtecke und Dreiecke, Strahlensatz-Figuren V und X, Umkehrung, Schatten und Peilen. Erkunden und Üben, Sprung zu #woche1 bis #woche5.">
+<style>
+:root{--t:#22D3EE;--td:#67E8F9;--tl:rgba(34,211,238,.1);--sin:#38BDF8;--cos:#4ADE80;--tan:#C084FC;--bog:#FB923C;--ink:#E6EDF3;--glass:rgba(255,255,255,.05);--line:rgba(255,255,255,.1)}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Helvetica,Arial,sans-serif;color:var(--ink);background:#0B1220;
+  background-image:radial-gradient(circle at 12% 0%,rgba(34,211,238,.16),transparent 40%),radial-gradient(circle at 92% 100%,rgba(168,85,247,.14),transparent 45%);background-attachment:fixed;min-height:100vh}
+header{padding:18px 22px 8px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;max-width:1100px;margin:0 auto}
+.back{color:#67E8F9;text-decoration:none;border:1px solid rgba(34,211,238,.5);border-radius:999px;padding:6px 14px;font-size:13px;white-space:nowrap}
+.back:hover{background:rgba(34,211,238,.12)}
+header h1{margin:0;font-size:26px;letter-spacing:.3px;font-weight:700}
+header h1 span{color:#22D3EE;text-shadow:0 0 14px rgba(34,211,238,.7)}
+header .sub{font-size:12px;color:#8BA3B8;letter-spacing:1px;text-transform:uppercase}
+.tabs{display:flex;gap:4px;max-width:1100px;margin:6px auto 0;padding:0 22px}
+.tabsin{display:inline-flex;background:var(--glass);border:1px solid var(--line);border-radius:12px;padding:4px}
+.tab{border:none;background:none;color:#9FB3C8;padding:8px 18px;border-radius:9px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit}
+.tab.on{background:#22D3EE;color:#05202A;box-shadow:0 0 16px rgba(34,211,238,.55)}
+.panel{display:none;max-width:1100px;margin:0 auto;padding:14px 22px}
+.panel.on{display:block}
+.stations{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.st{border:1px solid rgba(255,255,255,.14);background:none;color:#C9D6E2;border-radius:999px;padding:7px 14px;cursor:pointer;font-size:14px;font-family:inherit}
+.st.on{border-color:#22D3EE;color:#22D3EE;background:rgba(34,211,238,.08);box-shadow:0 0 12px rgba(34,211,238,.25)}
+.station{display:none}
+.station.on{display:block}
+.card{background:var(--glass);border:1px solid var(--line);border-radius:16px;margin-bottom:14px;overflow:hidden;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.card h2{margin:0;color:#8BA3B8;font-size:12px;letter-spacing:1.2px;text-transform:uppercase;font-weight:600;padding:12px 16px 4px}
+.card .in{padding:8px 16px 14px}
+svg{width:100%;height:auto;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+svg path[stroke-width="3"],svg path[stroke-width="3.2"],svg path[stroke-width="6"],svg line[stroke-width="4"]{filter:drop-shadow(0 0 4px rgba(255,255,255,.28))}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid rgba(34,211,238,.5);background:rgba(255,255,255,.03);color:#67E8F9;border-radius:10px;padding:6px 13px;cursor:pointer;font-size:14px;font-family:inherit}
+.btn:hover{background:rgba(34,211,238,.1)}
+.btn.on{background:#22D3EE;color:#05202A;border-color:#22D3EE;box-shadow:0 0 14px rgba(34,211,238,.5)}
+.btn:disabled{opacity:.35;cursor:default}
+.btn.sin{border-color:var(--sin);color:var(--sin)} .btn.sin.on{background:var(--sin);color:#05202A!important;box-shadow:0 0 14px rgba(56,189,248,.55)}
+.btn.cos{border-color:var(--cos);color:var(--cos)} .btn.cos.on{background:var(--cos);color:#05202A!important;box-shadow:0 0 14px rgba(74,222,128,.5)}
+.btn.tan{border-color:var(--tan);color:var(--tan)} .btn.tan.on{background:var(--tan);color:#1E0533!important;box-shadow:0 0 14px rgba(192,132,252,.5)}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.1;margin:0 2px}
+.frac>span:first-child{border-bottom:1.6px solid currentColor;padding:0 3px}
+.frac>span:last-child{padding:0 3px}
+.fox{margin:2px 0 12px}
+.fox .bub{border-left:3px solid #22D3EE;background:rgba(34,211,238,.06);border-radius:0;padding:8px 14px;font-size:15px;color:#C9D6E2;max-width:820px}
+.fox .bub b{color:#fff}
+.read{font-size:17px;line-height:2;font-variant-numeric:tabular-nums}
+.read b{color:#8BA3B8;font-weight:600}
+.eqbox{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-size:18px;display:inline-block;margin:4px 0}
+.merke{border:1px dashed rgba(34,211,238,.6);border-radius:12px;padding:8px 14px;cursor:pointer;background:rgba(34,211,238,.04);margin-top:10px}
+.merke .q{color:#22D3EE;font-weight:600}
+.merke .q::after{content:"  ▸ antippen";font-weight:normal;font-size:12px;color:#64748B}
+.merke.open .q::after{content:""}
+.merke .hid{display:none;margin-top:6px;font-size:16px;line-height:1.9}
+.merke.open .hid{display:block}
+label.ck{display:inline-flex;align-items:center;gap:6px;font-size:14px;cursor:pointer;color:#C9D6E2}
+input[type=checkbox]{accent-color:#22D3EE}
+input[type=range]{width:220px;accent-color:#22D3EE}
+input[type=number]{background:rgba(255,255,255,.06);color:#E6EDF3;border:1px solid rgba(34,211,238,.5);border-radius:8px;padding:4px 8px;font-family:inherit}
+.slrow{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:16px}
+.slrow .nm{width:26px;font-weight:700;font-size:20px;text-align:center;color:#22D3EE}
+.slrow .val{min-width:70px;font-weight:700}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}}
+.sb{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:rgba(255,255,255,.03)}
+.sb .tt{font-weight:700;color:#E6EDF3;margin-bottom:2px}
+.sb .ans{display:none;font-size:16px;margin-top:6px;line-height:1.9;color:#67E8F9}
+.sb.open .ans{display:block}
+.chips{display:flex;gap:6px;flex-wrap:wrap;min-height:28px;align-items:center}
+.chip{background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.3);border-radius:14px;padding:2px 10px;font-size:15px}
+.chip.empty{background:none;border:none;color:#64748B;font-size:13px}
+.scope{background:#050B08;border-radius:12px;display:block;width:100%;max-width:420px;height:auto;border:1px solid rgba(92,255,138,.25)}
+.foundmsg{font-weight:600;min-height:26px}
+.ph{color:#8BA3B8;font-size:16px}
+.star{color:#FACC15}
+header{padding:12px 22px 4px}
+.fox{margin:0 0 10px}.fox .bub{padding:6px 14px;font-size:14px}
+.stations{margin-bottom:10px}
+.vizwrap{position:relative;margin:0 auto}
+.s1wrap{width:min(100%,calc((100vh - 290px)*2.2778));aspect-ratio:820/360}
+.s1wrap svg{width:100%;height:100%}
+.s2wrap{width:min(100%,calc((100vh - 360px)*3.0625))}
+.bigread{position:absolute;left:39%;top:4%;display:flex;align-items:center;gap:12px;pointer-events:none}
+.bigread .tile{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;padding:6px 16px;min-width:120px}
+.bigread .k{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:#8BA3B8}
+.bigread .v{font-size:clamp(24px,3.2vw,40px);font-weight:700;font-variant-numeric:tabular-nums;line-height:1.25}
+.bigread .deg .v{color:#F472B6;text-shadow:0 0 14px rgba(244,114,182,.45)}
+.bigread .rad .v{color:#FB923C;text-shadow:0 0 14px rgba(251,146,60,.45)}
+.bigread .rad .v small{font-size:.5em;color:#FDBA74;font-weight:600}
+.bigread .eqsign{font-size:30px;color:#CBD5E1}
+.pops{position:absolute;right:1%;top:31%;display:flex;flex-direction:column;gap:7px;align-items:flex-end;z-index:6}
+.btn.pink{border-color:#F472B6;color:#F472B6}.btn.pink.on{background:#F472B6;color:#2A0616;border-color:#F472B6;box-shadow:0 0 14px rgba(244,114,182,.5)}
+.dg{color:#F472B6;font-weight:700}.bg{color:#FB923C;font-weight:700}.weak{color:#8BA3B8;font-size:.85em;font-weight:400}
+.keybox{border-color:rgba(251,146,60,.7)!important;box-shadow:0 0 16px rgba(251,146,60,.35)}
+.bigfrac{font-size:30px;padding:14px 22px}
+.popbtn{border:1px solid rgba(34,211,238,.45);background:rgba(11,18,32,.75);color:#67E8F9;border-radius:999px;padding:6px 14px;font-size:13px;cursor:pointer;font-family:inherit;backdrop-filter:blur(6px)}
+.popbtn::after{content:" ▾";opacity:.7}
+.popbtn.on{background:#22D3EE;color:#05202A;box-shadow:0 0 14px rgba(34,211,238,.5)}
+.popbtn.on::after{content:" ▴"}
+.pop{position:absolute;right:2%;top:28%;width:min(580px,66%);max-height:70%;overflow:auto;display:none;z-index:7;background:rgba(13,20,36,.95);border:1px solid rgba(34,211,238,.45);border-radius:14px;padding:10px 14px;box-shadow:0 14px 40px rgba(0,0,0,.55);backdrop-filter:blur(10px);font-size:15px}
+.pop.on{display:block;animation:popin .18s ease-out}
+@keyframes popin{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}
+.pop h3{margin:0 0 6px;font-size:15px;color:#22D3EE}
+.pop .eqbox{font-size:17px}
+.pop .x{float:right;border:none;background:none;color:#8BA3B8;font-size:18px;cursor:pointer}
+.split{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(290px,1fr);gap:14px;align-items:start}
+@media(max-width:900px){.split{grid-template-columns:1fr}}
+.split .card{margin-bottom:0}
+.dhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.dhead .ttl{font-weight:700;font-size:16px}
+.prog{display:none!important;font-size:13px;color:#8BA3B8;display:flex;align-items:center;gap:8px}
+.prog .bar{width:90px;height:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden}
+.prog .bar i{display:block;height:100%;background:linear-gradient(90deg,#22D3EE,#A855F7);transition:width .4s}
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.dt{display:flex;justify-content:space-between;align-items:center;gap:6px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:#C9D6E2;border-radius:10px;padding:7px 10px;font-size:13.5px;cursor:pointer;font-family:inherit;text-align:left}
+.dt b{font-size:12px;color:#8BA3B8;background:rgba(255,255,255,.07);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.dt.sel{border-color:#22D3EE;box-shadow:0 0 0 1px #22D3EE inset;color:#fff}
+.dt.done b{background:rgba(74,222,128,.18);color:#4ADE80}
+.ddetail{margin-top:10px;border-top:1px solid var(--line);padding-top:10px;min-height:150px}
+.ddetail .q{color:#8BA3B8;font-size:14px;margin-bottom:6px}
+.ddetail .ans{font-size:17px;line-height:1.9;color:#67E8F9;margin-top:8px;animation:popin .25s}
+.stamp{display:inline-block;border:2px solid #4ADE80;color:#4ADE80;border-radius:8px;padding:2px 10px;font-weight:800;letter-spacing:1px;transform:rotate(-4deg);margin-bottom:8px;text-shadow:0 0 10px rgba(74,222,128,.5)}
+details.snd{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:6px 10px;background:rgba(255,255,255,.02)}
+details.snd summary{cursor:pointer;color:#67E8F9;font-size:14px;padding:4px 0}
+.s4side .slrow input[type=range]{flex:1;width:auto}
+#s4info{font-size:15px;line-height:1.8}
+.utask{font-size:17px;line-height:1.8;margin-bottom:12px}
+.fb{margin-top:10px;min-height:28px;font-size:16px;line-height:1.9}
+.fb.ok{color:#4ADE80}.fb.warn{color:#FACC15}.fb.bad{color:#F87171}.fb.info{color:#8BA3B8}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin-top:10px;font-size:18px}
+.pgrid label{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.pin{width:90px;font-size:18px;background:rgba(255,255,255,.06);color:#E6EDF3;border:1px solid rgba(34,211,238,.5);border-radius:8px;padding:4px 8px;font-family:inherit}
+.pv{color:#FB923C}
+.btn.key{padding:5px 10px;min-width:38px}
+.steps{margin:4px 0 8px;padding-left:22px;color:#64748B;line-height:1.8;font-size:15px}
+.steps li.cur{color:#22D3EE;font-weight:700}.steps li.done{color:#4ADE80}.steps li.done::after{content:" ✓"}
+.inst{font-size:16px;line-height:1.7;margin-bottom:8px}
+.stp{font-weight:700;color:#22D3EE;margin:4px 0 6px}
+table.mp{border-collapse:collapse}
+table.mp th{color:#8BA3B8;font-weight:600;font-size:14px;padding:2px 6px}
+table.mp td{padding:3px 4px}
+table.mp td:first-child{color:#8BA3B8;font-size:13px}
+table.mp input{width:110px;font-size:17px;background:rgba(255,255,255,.06);color:#E6EDF3;border:1px solid rgba(34,211,238,.5);border-radius:8px;padding:3px 8px;font-family:inherit}
+table.mp input.w{border-color:#FACC15;background:rgba(250,204,21,.12)}
+table.mp input.r{border-color:#F87171;color:#F87171}
+table.mp input.g{border-color:#4ADE80}
+#printsheet{display:none}
+@media print{@page{size:A4 landscape;margin:12mm}body{background:#fff!important}body>*:not(#printsheet){display:none!important}#printsheet{display:block!important;color:#000;font-family:Arial,sans-serif}}
+footer{text-align:right;font-size:12px;color:#64748B;padding:14px 22px;max-width:1100px;margin:0 auto}
+.sternleg{font-size:14px;color:#8BA3B8;margin:-4px 0 14px 4px}
+.ov{text-decoration:overline}
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="../index.html">← Lern-Lounge</a>
+  <div>
+    <h1>Streck-<span>Labor</span></h1>
+    <div class="sub">Werkstatt Zentrische Streckung und Ähnlichkeit · Klasse 9 · Emil-Petri-Schule Arnstadt</div>
+  </div>
+</header>
+<div class="tabs"><div class="tabsin">
+  <button class="tab on" data-p="erk">Erkunden</button>
+  <button class="tab" data-p="ueb">Üben</button>
+</div></div>
+
+<!-- ======================= ERKUNDEN ======================= -->
+<div class="panel on" id="p-erk">
+  <div class="stations">
+    <button class="st on" data-s="1">01 Vergrößern und Verkleinern</button>
+    <button class="st" data-s="2">02 Zentrische Streckung</button>
+    <button class="st" data-s="3">03 Ähnlich oder nicht?</button>
+    <button class="st" data-s="4">04 Strahlensatz-Figuren</button>
+    <button class="st" data-s="5">05 Schatten und Peilen</button>
+  </div>
+  <div class="sternleg">★ für alle &nbsp;·&nbsp; ★★ für AE II und AE III &nbsp;·&nbsp; ★★★ nur für AE III &nbsp;·&nbsp; ohne Stern: für alle</div>
+
+  <div class="station on" id="s-1">
+    <div class="fox"><div class="bub">🦊 Mit dem Faktor <b style="color:#FB923C">k</b> wird das <b style="color:#60A5FA">Haus</b> vergrößert oder verkleinert. Zähle die Kästchen: Wird <b>jede</b> Strecke k-mal so lang? Und was passiert, wenn du das Bild nur in die Breite ziehst?</div></div>
+    <div class="split">
+      <div class="card"><div class="in"><svg id="s1g" viewBox="0 0 560 420"></svg><div style="font-size:13px;color:#8BA3B8">1 Kästchen = 0,5 cm</div></div></div>
+      <div class="card"><div class="in">
+        <div class="slrow"><span class="nm" style="color:#FB923C">k</span><input type="range" id="s1k" min="0.5" max="4" step="0.5" value="2"><span class="val" id="s1kv"></span></div>
+        <div class="row" style="margin:4px 0"><label class="ck"><input type="checkbox" id="s1v"> nur in die Breite ziehen</label><label class="ck"><input type="checkbox" id="s1a"> ★★★ Flächeninhalt</label></div>
+        <div class="read" id="s1r" style="font-size:16px;line-height:1.9"></div>
+        <div class="merke"><div class="q">Merke</div><div class="hid">Bei einer maßstäblichen Vergrößerung oder Verkleinerung wird <b>jede</b> Strecke mit demselben Faktor k multipliziert. Die Winkel bleiben gleich.<br>k = Bildlänge : Originallänge. k &gt; 1: Vergrößerung · k &lt; 1: Verkleinerung.<br>Maßstab 1 : 25 000 heißt: 1 cm auf der Karte sind 25 000 cm in Wirklichkeit.<br>★★★ Flächen wachsen mit k², Volumen mit k³.</div></div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="station" id="s-2">
+    <div class="fox"><div class="bub">🦊 Zieh das Streckungszentrum <b>Z</b> und stell k ein. Alle Punkte wandern auf ihren <b style="color:#94A3B8">Strahlen</b> von Z aus. Was fällt dir an den Seiten von Original und Bild auf?</div></div>
+    <div class="split">
+      <div class="card"><div class="in"><svg id="s2g" viewBox="0 0 560 420"></svg><div style="font-size:13px;color:#8BA3B8">Den weißen Punkt Z kannst du ziehen. 1 Kästchen = 0,5 cm</div></div></div>
+      <div class="card"><div class="in">
+        <div class="slrow"><span class="nm" style="color:#FB923C">k</span><input type="range" id="s2k" min="-3" max="3" step="0.5" value="2"><span class="val" id="s2kv"></span></div>
+        <div class="row" style="margin:4px 0"><label class="ck"><input type="checkbox" id="s2p"> Parallelen zeigen</label></div>
+        <div class="read" id="s2r" style="font-size:16px;line-height:1.9"></div>
+        <div class="merke"><div class="q">Merke</div><div class="hid">Zentrische Streckung mit Zentrum Z und Faktor k: P′ liegt auf dem Strahl von Z durch P, und es gilt <span class="ov">ZP′</span> = k · <span class="ov">ZP</span>.<br>Jede Strecke wird k-mal so lang, Original- und Bildstrecke sind parallel, die Winkel bleiben gleich.<br>★★★ k negativ: P′ liegt auf der anderen Seite von Z, das Bild steht auf dem Kopf.</div></div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="station" id="s-3">
+    <div class="fox"><div class="bub">🦊 Zwei Figuren sind <b>ähnlich</b>, wenn die eine eine maßstäbliche Vergrößerung oder Verkleinerung der anderen ist. Verstelle das <b style="color:#FB923C">Bild</b> – wann passt es zum <b style="color:#60A5FA">Original</b>?</div></div>
+    <div class="split">
+      <div class="card"><div class="in"><svg id="s3g" viewBox="0 0 560 420"></svg></div></div>
+      <div class="card"><div class="in">
+        <div class="row" style="margin-bottom:4px"><button class="btn on" data-m3="1">Rechtecke</button><button class="btn" data-m3="2">★★ Dreiecke (Winkel)</button></div>
+        <div id="s3c1">
+          <div class="slrow"><span class="nm" style="color:#FB923C">b</span><input type="range" id="s3b" min="1" max="12" step="0.5" value="8"><span class="val" id="s3bv"></span></div>
+          <div class="slrow"><span class="nm" style="color:#FB923C">h</span><input type="range" id="s3h" min="1" max="12" step="0.5" value="5"><span class="val" id="s3hv"></span></div>
+          <label class="ck"><input type="checkbox" id="s3d" checked> Diagonalen-Test</label>
+        </div>
+        <div id="s3c2" style="display:none">
+          <div class="slrow"><span class="nm" style="color:#FB923C">α′</span><input type="range" id="s3al" min="20" max="110" step="5" value="50"><span class="val" id="s3alv"></span></div>
+          <div class="slrow"><span class="nm" style="color:#FB923C">β′</span><input type="range" id="s3be" min="20" max="110" step="5" value="45"><span class="val" id="s3bev"></span></div>
+          <div class="slrow"><span class="nm" style="color:#FB923C">c′</span><input type="range" id="s3c" min="2" max="10" step="0.5" value="8"><span class="val" id="s3cv"></span></div>
+        </div>
+        <div class="read" id="s3r" style="font-size:16px;line-height:1.9;margin-top:6px"></div>
+        <div class="merke"><div class="q">Merke</div><div class="hid">Ähnliche Figuren: Alle Seiten haben dasselbe Verhältnis k, alle Winkel sind gleich.<br>Rechtecke: Breite′ : Breite = Höhe′ : Höhe → ähnlich.<br>★★ Dreiecke sind ähnlich, wenn sie in zwei Winkeln übereinstimmen.</div></div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="station" id="s-4">
+    <div class="fox"><div class="bub">🦊 Zwei Strahlen von Z, zwei <b style="color:#4ADE80">parallele</b> Strecken – das ist die Strahlensatz-Figur. Verschiebe die Parallele und beobachte die Verhältnisse.</div></div>
+    <div class="split">
+      <div class="card"><div class="in"><svg id="s4g" viewBox="0 0 560 420"></svg></div></div>
+      <div class="card"><div class="in">
+        <div class="row" style="margin-bottom:4px"><button class="btn on" data-m4="V">V-Figur</button><button class="btn" data-m4="X">X-Figur</button></div>
+        <div class="slrow"><span class="nm" style="color:#FB923C">k</span><input type="range" id="s4k" min="1.25" max="3" step="0.25" value="2"><span class="val" id="s4kv"></span></div>
+        <div class="slrow"><span class="nm" style="color:#94A3B8;font-size:15px">∢</span><input type="range" id="s4w" min="20" max="55" step="5" value="35"><span class="val" id="s4wv"></span></div>
+        <label class="ck"><input type="checkbox" id="s4u"> ★★★ B′ einzeln verschieben (Umkehrung)</label>
+        <div class="slrow" id="s4ubox" style="display:none"><span class="nm" style="color:#F472B6;font-size:15px">B′</span><input type="range" id="s4kb" min="0.5" max="3" step="0.25" value="2"><span class="val" id="s4kbv"></span></div>
+        <div class="read" id="s4r" style="font-size:15.5px;line-height:1.85;margin-top:4px"></div>
+        <div class="merke"><div class="q">Merke</div><div class="hid">Voraussetzung: AB ∥ A′B′.<br>★★ 1. Strahlensatz: <span class="frac"><span><span class="ov">ZA′</span></span><span><span class="ov">ZA</span></span></span> = <span class="frac"><span><span class="ov">ZB′</span></span><span><span class="ov">ZB</span></span></span> &nbsp; ★★ 2. Strahlensatz: <span class="frac"><span><span class="ov">A′B′</span></span><span><span class="ov">AB</span></span></span> = <span class="frac"><span><span class="ov">ZA′</span></span><span><span class="ov">ZA</span></span></span><br>Alle diese Verhältnisse sind gleich k.<br>★★★ Umkehrung: Sind die Verhältnisse auf den Strahlen gleich, dann sind die Strecken parallel.</div></div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="station" id="s-5">
+    <div class="fox"><div class="bub">🦊 Zur gleichen Zeit fallen alle Sonnenstrahlen parallel ein. Zieh die <b style="color:#FACC15">Sonne</b> – das Verhältnis Höhe : Schatten ist für Stab und Baum immer gleich!</div></div>
+    <div class="split">
+      <div class="card"><div class="in"><svg id="s5g" viewBox="0 0 560 420"></svg><div style="font-size:13px;color:#8BA3B8" id="s5hint"></div></div></div>
+      <div class="card"><div class="in">
+        <div class="row" style="margin-bottom:4px"><button class="btn on" data-m5="1">Schatten</button><button class="btn" data-m5="2">★★ Peilen mit dem Lineal</button></div>
+        <div id="s5c1"><div class="slrow"><span class="nm" style="color:#4ADE80">h</span><input type="range" id="s5h" min="3" max="12" step="0.5" value="7.5"><span class="val" id="s5hv"></span></div></div>
+        <div id="s5c2" style="display:none">
+          <div class="slrow"><span class="nm" style="color:#4ADE80">h</span><input type="range" id="s5ph" min="4" max="24" step="1" value="12"><span class="val" id="s5phv"></span></div>
+          <div class="slrow"><span class="nm" style="color:#94A3B8">e</span><input type="range" id="s5pe" min="10" max="60" step="5" value="30"><span class="val" id="s5pev"></span></div>
+        </div>
+        <div class="read" id="s5r" style="font-size:16px;line-height:1.9;margin-top:6px"></div>
+        <div class="merke"><div class="q">Merke</div><div class="hid">Stab und Baum mit ihren Schatten bilden eine Strahlensatz-Figur: <span class="frac"><span>Höhe Baum</span><span>Schatten Baum</span></span> = <span class="frac"><span>Höhe Stab</span><span>Schatten Stab</span></span><br>★★ Peilen: <span class="frac"><span>Höhe</span><span>Entfernung</span></span> = <span class="frac"><span>abgedeckt am Lineal</span><span>Abstand Lineal–Auge</span></span><br>Einheiten passend machen!</div></div>
+      </div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= ÜBEN ======================= -->
+<div class="panel" id="p-ueb">
+  <div class="stations">
+    <button class="st on" data-u="1">01 Bild zeichnen</button>
+    <button class="st" data-u="2">02 Strecken von Z aus</button>
+    <button class="st" data-u="3">03 Ähnlichkeits-Check</button>
+    <button class="st" data-u="4">04 Strahlensatz-Rechner</button>
+    <button class="st" data-u="5">05 Messen im Gelände</button>
+  </div>
+  <div class="sternleg">★ für alle &nbsp;·&nbsp; ★★ für AE II und AE III &nbsp;·&nbsp; ★★★ nur für AE III</div>
+
+  <div class="station on" id="u-1"><div class="split">
+    <div class="card"><div class="in"><svg id="u1g" viewBox="0 0 560 420"></svg><div style="font-size:13px;color:#8BA3B8" id="u1hint"></div></div></div>
+    <div class="card"><div class="in">
+      <div class="row" style="margin-bottom:6px"><button class="btn on" data-u1="1">★ vergrößern</button><button class="btn" data-u1="2">★★ mit Kommafaktor</button><button class="btn" data-u1="3">★★★ Maßstab</button></div>
+      <div class="utask" id="u1task"></div>
+      <div id="u1in"></div>
+      <div class="row" style="margin-top:10px"><button class="btn on" id="u1chk">Prüfen</button><button class="btn" id="u1nxt">Nächstes Beispiel</button></div><div class="fb" id="u1fb"></div></div></div>
+  </div></div>
+
+  <div class="station" id="u-2"><div class="split">
+    <div class="card"><div class="in"><svg id="u2g" viewBox="0 0 560 420"></svg><div style="font-size:13px;color:#8BA3B8">Ziehe die orangen Punkte A′, B′ und C′ an die richtigen Stellen. 1 Kästchen = 0,5 cm</div></div></div>
+    <div class="card"><div class="in">
+      <div class="row" style="margin-bottom:6px"><button class="btn on" data-u2="1">★ k = 2 oder 3</button><button class="btn" data-u2="2">★★ Kommafaktor</button><button class="btn" data-u2="3">★★★ k negativ</button></div>
+      <div class="utask" id="u2task"></div>
+      <label class="ck"><input type="checkbox" id="u2s"> Strahlen von Z einzeichnen</label>
+      <div class="row" style="margin-top:10px"><button class="btn on" id="u2chk">Prüfen</button><button class="btn" id="u2nxt">Nächstes Beispiel</button></div><div class="fb" id="u2fb"></div></div></div>
+  </div></div>
+
+  <div class="station" id="u-3"><div class="split">
+    <div class="card"><div class="in"><svg id="u3g" viewBox="0 0 560 420"></svg><div style="font-size:13px;color:#8BA3B8">Skizze, nicht maßstäblich</div></div></div>
+    <div class="card"><div class="in">
+      <div class="row" style="margin-bottom:6px"><button class="btn on" data-u3="1">★ ähnlich?</button><button class="btn" data-u3="2">★★ fehlende Seite</button><button class="btn" data-u3="3">★★★ Fläche und Volumen</button></div>
+      <div class="utask" id="u3task"></div>
+      <div id="u3in"></div>
+      <div class="row" style="margin-top:10px"><button class="btn on" id="u3chk">Prüfen</button><button class="btn" id="u3nxt">Nächstes Beispiel</button></div><div class="fb" id="u3fb"></div></div></div>
+  </div></div>
+
+  <div class="station" id="u-4"><div class="split">
+    <div class="card"><div class="in"><svg id="u4g" viewBox="0 0 560 420"></svg><div style="font-size:13px;color:#8BA3B8">Skizze, nicht maßstäblich · AB ∥ A′B′, wenn nichts anderes steht</div></div></div>
+    <div class="card"><div class="in">
+      <div class="row" style="margin-bottom:6px"><button class="btn on" data-u4="1">★ V-Figur mit k</button><button class="btn" data-u4="2">★★ Strahlensätze</button><button class="btn" data-u4="3">★★★ X-Figur und Umkehrung</button></div>
+      <div class="utask" id="u4task"></div>
+      <div id="u4in"></div>
+      <div class="row" style="margin-top:10px"><button class="btn on" id="u4chk">Prüfen</button><button class="btn" id="u4nxt">Nächstes Beispiel</button></div><div class="fb" id="u4fb"></div></div></div>
+  </div></div>
+
+  <div class="station" id="u-5"><div class="split">
+    <div class="card"><div class="in"><svg id="u5g" viewBox="0 0 560 420"></svg><div style="font-size:13px;color:#8BA3B8" id="u5hint"></div></div></div>
+    <div class="card"><div class="in">
+      <div class="row" style="margin-bottom:6px"><button class="btn on" data-u5="1">★ Schatten</button><button class="btn" data-u5="2">★★ Peilen</button><button class="btn" data-u5="3">★★★ Rampe</button></div>
+      <div class="utask" id="u5task"></div>
+      <div id="u5in"></div>
+      <div class="row" style="margin-top:10px"><button class="btn on" id="u5chk">Prüfen</button><button class="btn" id="u5nxt">Nächstes Beispiel</button></div><div class="fb" id="u5fb"></div></div></div>
+  </div></div>
+</div>
+<footer>Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</footer>
+<script>
+"use strict";
+const NS="http://www.w3.org/2000/svg",$=id=>document.getElementById(id);
+const C={a:"#F87171",b:"#FB923C",x:"#4ADE80",c:"#22D3EE",d:"#60A5FA",g:"#64748B",w:"#E6EDF3"};
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+function tx(p,x,y,s,a={}){const t=el('text',Object.assign({x,y,'font-size':13,'text-anchor':'middle','font-family':'Arial',fill:'#CBD5E1'},a),p);t.textContent=s;return t;}
+const fmt=(v,d=2)=>{if(Math.abs(v)<.5*10**-d)v=0;return v.toLocaleString('de-DE',{maximumFractionDigits:d}).replace('-','−');};
+const zahl=s=>{s=String(s).trim().replace(/\s/g,'').replace(',','.').replace('−','-');if(/^-?\d+\/\d+$/.test(s)){const[a,b]=s.split('/');return a/b;}return s===''?NaN:Number(s);};
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
+const frac=(a,b)=>`<span class="frac"><span>${a}</span><span>${b}</span></span>`;
+/* Koordinatensystem */
+function KS(svg,x0,x1,y0,y1,o={}){svg.innerHTML='';const vb=svg.viewBox.baseVal,W=vb.width,H=vb.height,p=o.p||34;
+  const X=x=>p+(x-x0)/(x1-x0)*(W-2*p),Y=y=>H-p-(y-y0)/(y1-y0)*(H-2*p);const sx=o.sx||1,sy=o.sy||1;
+  for(let x=Math.ceil(x0/sx)*sx;x<=x1;x+=sx)el('line',{x1:X(x),x2:X(x),y1:Y(y0),y2:Y(y1),stroke:'rgba(255,255,255,.07)'},svg);
+  for(let y=Math.ceil(y0/sy)*sy;y<=y1;y+=sy)el('line',{x1:X(x0),x2:X(x1),y1:Y(y),y2:Y(y),stroke:'rgba(255,255,255,.07)'},svg);
+  el('line',{x1:X(x0),x2:X(x1)+8,y1:Y(0),y2:Y(0),stroke:'#94A3B8','stroke-width':1.5},svg);el('line',{x1:X(0),x2:X(0),y1:Y(y0),y2:Y(y1)-8,stroke:'#94A3B8','stroke-width':1.5},svg);
+  el('path',{d:`M${X(x1)+12},${Y(0)} l-9,-4 v8z`,fill:'#94A3B8'},svg);el('path',{d:`M${X(0)},${Y(y1)-12} l-4,9 h8z`,fill:'#94A3B8'},svg);
+  for(let x=Math.ceil(x0/sx)*sx;x<=x1;x+=sx)if(x)tx(svg,X(x),Y(0)+16,fmt(x),{fill:'#8BA3B8','font-size':12});
+  for(let y=Math.ceil(y0/sy)*sy;y<=y1;y+=sy)if(y)tx(svg,X(0)-6,Y(y)+4,fmt(y),{fill:'#8BA3B8','font-size':12,'text-anchor':'end'});
+  tx(svg,X(x1)+6,Y(0)-8,o.nx||'x',{fill:'#8BA3B8'});tx(svg,X(0)+14,Y(y1)-10,o.ny||'y',{fill:'#8BA3B8'});
+  return{X,Y,kurve(f,c,w=3,dash){const r=(y1-y0)*2;let d='',pen=false;for(let i=0;i<=800;i++){const x=x0+(x1-x0)*i/800,y=f(x);if(!isFinite(y)||y<y0-r||y>y1+r){pen=false;continue;}d+=(pen?'L':'M')+X(x).toFixed(1)+' '+Y(y).toFixed(1);pen=true;}
+    const cid='kc'+(svg.id||'')+Math.random().toString(36).slice(2,7),cp=el('clipPath',{id:cid},svg);el('rect',{x:X(x0)-2,y:Y(y1)-2,width:X(x1)-X(x0)+4,height:Y(y0)-Y(y1)+4},cp);
+    return el('path',Object.assign({d,fill:'none',stroke:c,'stroke-width':w,'stroke-linecap':'round','clip-path':`url(#${cid})`},dash?{'stroke-dasharray':dash}:{}),svg);},
+    hl(y,c,t){el('line',{x1:X(x0),x2:X(x1),y1:Y(y),y2:Y(y),stroke:c,'stroke-width':2,'stroke-dasharray':'7 5'},svg);if(t)tx(svg,X(x1)-4,Y(y)-6,t,{fill:c,'text-anchor':'end'});},
+    pt(x,y,c,t,dx=8,dy=-8){el('circle',{cx:X(x),cy:Y(y),r:5.5,fill:c,stroke:'#0B1220','stroke-width':2},svg);if(t)tx(svg,X(x)+dx,Y(y)+dy,t,{fill:c,'text-anchor':'start','font-weight':'bold'});}};}
+/* Tabs, Stationen, Merke */
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+t.dataset.p));});
+function station(kind,n){document.querySelectorAll(`[data-${kind}]`).forEach(b=>b.classList.toggle('on',b.dataset[kind]==n));document.querySelectorAll(kind==='s'?'#p-erk .station':'#p-ueb .station').forEach(s=>s.classList.toggle('on',s.id===(kind==='s'?'s-':'u-')+n));}
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>station('s',b.dataset.s));
+document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>station('u',b.dataset.u));
+document.querySelectorAll('.merke').forEach(m=>m.onclick=()=>m.classList.toggle('open'));
+function fb(id,k,t){const e=$(id);e.className='fb '+k;e.innerHTML=t;}
+
+
+/* Ziehbare Marker */
+function dragger(svg,getK,onMove){let akt=null;svg.addEventListener('pointerdown',e=>{const t=e.target.closest('[data-drag]');if(!t)return;akt=t.dataset.drag;svg.setPointerCapture(e.pointerId);e.preventDefault();});
+  svg.addEventListener('pointermove',e=>{if(akt===null)return;const K=getK();const[x,y]=K.inv(e);onMove(akt,x,y);});
+  const end=()=>{akt=null;};svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);}
+const snap=(x,s)=>Math.round(x/s)*s;
+function marker(K,x,c,id,lab){const g=el('g',{'data-drag':id,style:'cursor:grab'},K.svg);const X=K.X(x),Y=K.Y(0);
+  el('line',{x1:X,x2:X,y1:Y-26,y2:Y+26,stroke:c,'stroke-width':2.5,'stroke-dasharray':'4 3'},g);el('circle',{cx:X,cy:Y,r:13,fill:c,opacity:.35},g);el('circle',{cx:X,cy:Y,r:7,fill:c,stroke:'#0B1220','stroke-width':2},g);
+  tx(g,X,Y-32,lab||fmt(x),{fill:c,'font-weight':'bold','font-size':14});return g;}
+function punktM(K,x,y,c,id,lab){const g=el('g',{'data-drag':id,style:'cursor:grab'},K.svg);el('circle',{cx:K.X(x),cy:K.Y(y),r:14,fill:c,opacity:.3},g);el('circle',{cx:K.X(x),cy:K.Y(y),r:7,fill:c,stroke:'#0B1220','stroke-width':2},g);tx(g,K.X(x)+10,K.Y(y)-12,lab,{fill:c,'font-weight':'bold','text-anchor':'start'});return g;}
+const inp=(id,w)=>`<input id="${id}" class="pin" autocomplete="off" style="width:${w||80}px">`;
+const istZ=(id,w,tol)=>{const z=zahl($(id).value);return !isNaN(z)&&Math.abs(z-w)<(tol||0.006);};
+function mark(id,ok){const e=$(id);if(!e)return;e.style.borderColor=ok?'#4ADE80':'#F87171';e.style.color=ok?'#E6EDF3':'#F87171';}
+function stars(prefix,fn){document.querySelectorAll(`[data-${prefix}]`).forEach(b=>b.onclick=()=>{document.querySelectorAll(`[data-${prefix}]`).forEach(x=>x.classList.toggle('on',x===b));fn(+b.dataset[prefix]);});}
+/* ═══ Streck-Labor: Original blau, Bild orange, Parallelen grün, Strahlen grau ═══ */
+const CB="#60A5FA",CO="#FB923C",CP="#4ADE80",CR="#64748B",CY="#FACC15",CX="#F472B6",CW="#E6EDF3";
+const v=id=>+$(id).value;
+const ov=t=>`<span class="ov">${t}</span>`;
+const cm=x=>fmt(x)+" cm";
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const ms=k=>k>=1?`${fmt(k)} : 1`:`1 : ${fmt(1/k)}`;
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+const add=(a,b,k=1)=>[a[0]+k*b[0],a[1]+k*b[1]];
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1]];
+const gleich=(a,b)=>Math.abs(a[0]-b[0])<1e-6&&Math.abs(a[1]-b[1])<1e-6;
+const rad=w=>w*Math.PI/180;
+const VG=(a,b,c,d)=>`${frac(a,b)} = ${frac(c,d)}`;
+
+/* Karo-Blatt mit gleichem Maßstab in x und y */
+function GB(svg,x0,x1,y0,o={}){svg.innerHTML='';const vb=svg.viewBox.baseVal,W=vb.width,H=vb.height,p=o.p??16;const s=(W-2*p)/(x1-x0);const y1=y0+(H-2*p)/s;
+  const X=x=>p+(x-x0)*s,Y=y=>H-p-(y-y0)*s;
+  if(o.karo!==false){let d='';const st=o.karo||0.5;for(let x=Math.ceil(x0/st)*st;x<=x1+1e-9;x+=st)d+=`M${X(x).toFixed(1)} ${Y(y0).toFixed(1)}V${Y(y1).toFixed(1)}`;
+    for(let y=Math.ceil(y0/st)*st;y<=y1+1e-9;y+=st)d+=`M${X(x0).toFixed(1)} ${Y(y).toFixed(1)}H${X(x1).toFixed(1)}`;el('path',{d,stroke:'rgba(255,255,255,.075)','stroke-width':1,fill:'none'},svg);}
+  const cid='c'+Math.random().toString(36).slice(2,8);const cp=el('clipPath',{id:cid},svg);el('rect',{x:p,y:p,width:W-2*p,height:H-2*p},cp);const g=el('g',{'clip-path':`url(#${cid})`},svg);
+  const K={svg,g,X,Y,s,x0,x1,y0,y1,
+    seg(a,b,c,w,d){return el('line',Object.assign({x1:X(a[0]),y1:Y(a[1]),x2:X(b[0]),y2:Y(b[1]),stroke:c,'stroke-width':w||3,'stroke-linecap':'round'},d?{'stroke-dasharray':d}:{}),g);},
+    poly(P,c,fill,w,d){return el('polygon',Object.assign({points:P.map(q=>X(q[0]).toFixed(1)+','+Y(q[1]).toFixed(1)).join(' '),stroke:c,'stroke-width':w||3,fill:fill||'none','stroke-linejoin':'round'},d?{'stroke-dasharray':d}:{}),g);},
+    pt(q,c,t,dx=8,dy=-8,r=5){el('circle',{cx:X(q[0]),cy:Y(q[1]),r,fill:c,stroke:'#0B1220','stroke-width':2},g);if(t)tx(g,X(q[0])+dx,Y(q[1])+dy,t,{fill:c,'font-weight':'bold','font-size':15,'text-anchor':'middle'});},
+    lab(q,t,c,a={}){return tx(g,X(q[0]),Y(q[1]),t,Object.assign({fill:c||'#CBD5E1','font-size':14},a));},
+    strahl(Z,P,c,beide){const d=sub(P,Z),L=Math.hypot(...d)||1,f=80/L;return this.seg(beide?add(Z,d,-f):Z,add(Z,d,f),c||CR,1.6,'6 5');},
+    inv(e){const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(svg.getScreenCTM().inverse());return[x0+(q.x-p)/s,y0+(H-p-q.y)/s];},
+    drag(q,c,id,t){const gg=el('g',{'data-drag':id,style:'cursor:grab'},svg);el('circle',{cx:X(q[0]),cy:Y(q[1]),r:16,fill:c,opacity:.28},gg);el('circle',{cx:X(q[0]),cy:Y(q[1]),r:7,fill:c,stroke:'#0B1220','stroke-width':2},gg);
+      if(t)tx(gg,X(q[0])+12,Y(q[1])-12,t,{fill:c,'font-weight':'bold','text-anchor':'start','font-size':15});return gg;},
+    /* Maßlinie zwischen a und b, seitlich versetzt um off (in Einheiten) */
+    mass(a,b,t,c,off){const d=sub(b,a),L=Math.hypot(...d),n=[-d[1]/L*off,d[0]/L*off];const A=add(a,n),B=add(b,n);
+      el('line',{x1:X(A[0]),y1:Y(A[1]),x2:X(B[0]),y2:Y(B[1]),stroke:c,'stroke-width':1.2},g);
+      [A,B].forEach(q=>{const m=[n[0]/Math.abs(off)*0.25,n[1]/Math.abs(off)*0.25];el('line',{x1:X(q[0]-m[0]),y1:Y(q[1]-m[1]),x2:X(q[0]+m[0]),y2:Y(q[1]+m[1]),stroke:c,'stroke-width':1.2},g);});
+      const M=add([(A[0]+B[0])/2,(A[1]+B[1])/2],n,0.55/Math.abs(off)*1);const t2=tx(g,X(M[0]),Y(M[1])+5,t,{fill:c,'font-size':14,'font-weight':'bold'});
+      const bb=t2.getBBox?null:null;return t2;}};
+  return K;}
+function rechterWinkel(K,P,u,w,c,g=0.45){const a=add(P,u,g),b=add(add(P,u,g),w,g),d=add(P,w,g);el('polyline',{points:[a,b,d].map(q=>K.X(q[0])+','+K.Y(q[1])).join(' '),fill:'none',stroke:c,'stroke-width':1.5},K.g);}
+
+/* ═══ 01 Vergrößern und Verkleinern ═══ */
+const HAUS=[[0,0],[3,0],[3,2],[1.5,3.5],[0,2]];
+function s1(){const k=v('s1k'),verz=$('s1v').checked;$('s1kv').textContent=fmt(k);
+  const K=GB($('s1g'),0,22,0);const O=[1,1],Bp=[7,1],ky=verz?1:k;
+  const P=HAUS.map(q=>add(O,q)),Q=HAUS.map(q=>[Bp[0]+k*q[0],Bp[1]+ky*q[1]]);
+  K.poly(P,CB,'rgba(96,165,250,.13)');K.poly(Q,CO,'rgba(251,146,60,.13)');
+  rechterWinkel(K,P[0],[1,0],[0,1],CB);rechterWinkel(K,Q[0],[1,0],[0,1],CO);
+  K.lab([O[0]+1.5,0.4],'3 cm',CB,{'font-weight':'bold'});K.lab([Bp[0]+1.5*k,0.4],cm(3*k),CO,{'font-weight':'bold'});
+  K.lab([O[0]+3.4,O[1]+1],'2 cm',CB,{'font-weight':'bold','text-anchor':'start'});K.lab([Bp[0]+3*k+0.4,Bp[1]+ky],cm(2*ky),CO,{'font-weight':'bold','text-anchor':'start'});
+  K.lab([O[0]+1.5,O[1]+4.2],'Original',CB);K.lab([Bp[0]+1.5*k,Bp[1]+3.5*ky+0.7],'Bild',CO);
+  let t;
+  if(!verz){t=`Breite: 3 cm → ${cm(3*k)} &nbsp;·&nbsp; Höhe: 2 cm → ${cm(2*k)}<br>k = ${cm(3*k)} : 3 cm = <b style="color:${CO}">${fmt(k)}</b> → ${k>1?'<b>Vergrößerung</b>':k<1?'<b>Verkleinerung</b>':'gleich groß'}<br>Maßstab ${ms(k)} · Alle Winkel bleiben gleich.`;
+    if($('s1a').checked)t+=`<br>★★★ A = 8,25 cm² → A′ = k² · 8,25 cm² = ${fmt(k*k)} · 8,25 cm² = ${fmt(k*k*8.25)} cm²`;}
+  else t=`Breite ×${fmt(k)}, Höhe ×1 → <b style="color:#F87171">verschiedene Faktoren</b>.<br>Das Bild ist verzerrt, keine maßstäbliche Vergrößerung: Das Dach wird flacher, der Winkel an der Spitze ändert sich.`;
+  $('s1r').innerHTML=t;}
+['s1k','s1v','s1a'].forEach(i=>$(i).oninput=s1);
+
+/* ═══ 02 Zentrische Streckung ═══ */
+let Z2=[3,3],K2;const T2=[[6,4],[8,4],[7,6]];
+function s2(){const k=v('s2k');$('s2kv').textContent=fmt(k);const K=GB($('s2g'),-2,26,-4);K2=K;
+  const nm=['A','B','C'];
+  if(k!==0)T2.forEach(P=>K.strahl(Z2,P,CR,k<0));
+  K.poly(T2,CB,'rgba(96,165,250,.13)');
+  let Q=null;if(k!==0){Q=T2.map(P=>add(Z2,sub(P,Z2),k));K.poly(Q,CO,'rgba(251,146,60,.13)');}
+  if($('s2p').checked&&Q){K.seg(T2[0],T2[1],CP,5);K.seg(Q[0],Q[1],CP,5);}
+  T2.forEach((P,i)=>K.pt(P,CB,nm[i],0,-11));if(Q)Q.forEach((P,i)=>K.pt(P,CO,nm[i]+'′',0,-11));
+  K.drag(Z2,CW,'z','Z');
+  let t;if(k===0)t='k = 0 geht nicht: Alle Punkte würden auf Z fallen.';
+  else{const za=dist(Z2,T2[0]),ab=dist(T2[0],T2[1]);
+    t=`${ov('ZA')} = ${cm(za)} &nbsp;→&nbsp; ${ov('ZA′')} = ${fmt(Math.abs(k))} · ${cm(za)} = ${cm(Math.abs(k)*za)}<br>${ov('AB')} = ${cm(ab)} &nbsp;→&nbsp; ${ov('A′B′')} = ${cm(Math.abs(k)*ab)}<br>`+
+      (k<0?'★★★ k negativ: Das Bild liegt auf der anderen Seite von Z und steht auf dem Kopf.':k>1?'k &gt; 1: Das Bild ist größer und weiter von Z weg.':k<1?'0 &lt; k &lt; 1: Das Bild ist kleiner und näher an Z.':'k = 1: Bild und Original sind gleich.')+
+      ($('s2p').checked?`<br><b style="color:${CP}">AB ∥ A′B′</b> – Original- und Bildstrecke sind parallel.`:'');}
+  $('s2r').innerHTML=t;}
+['s2k','s2p'].forEach(i=>$(i).oninput=s2);
+dragger($('s2g'),()=>K2,(id,x,y)=>{Z2=[clamp(snap(x,.5),-1.5,25.5),clamp(snap(y,.5),-3.5,16)];s2();});
+
+/* ═══ 03 Ähnlich oder nicht? ═══ */
+let M3=1;
+function dreieck(A,c,al,be){const ga=180-al-be,b=c*Math.sin(rad(be))/Math.sin(rad(ga));return[A,add(A,[c,0]),add(A,[b*Math.cos(rad(al)),b*Math.sin(rad(al))])];}
+function winkelBogen(K,P,a1,a2,c,t){const r=0.9,n=16;let d='';for(let i=0;i<=n;i++){const w=rad(a1+(a2-a1)*i/n);d+=(i?'L':'M')+K.X(P[0]+r*Math.cos(w)).toFixed(1)+' '+K.Y(P[1]+r*Math.sin(w)).toFixed(1);}
+  el('path',{d,fill:'none',stroke:c,'stroke-width':1.6},K.g);const m=rad((a1+a2)/2);K.lab([P[0]+1.55*Math.cos(m),P[1]+1.55*Math.sin(m)-0.15],t,c,{'font-size':12.5});}
+function s3(){const K=GB($('s3g'),0,28,0);
+  if(M3===1){const b=v('s3b'),h=v('s3h');$('s3bv').textContent=cm(b);$('s3hv').textContent=cm(h);
+    const O=[1,1],B=[8,1];K.poly([O,add(O,[4,0]),add(O,[4,3]),add(O,[0,3])],CB,'rgba(96,165,250,.13)');
+    K.poly([B,add(B,[b,0]),add(B,[b,h]),add(B,[0,h])],CO,'rgba(251,146,60,.13)');
+    K.lab([3,0.4],'4 cm',CB,{'font-weight':'bold'});K.lab([5.4,2.5],'3 cm',CB,{'font-weight':'bold','text-anchor':'start'});
+    K.lab([B[0]+b/2,0.4],cm(b),CO,{'font-weight':'bold'});K.lab([B[0]+b+0.4,B[1]+h/2],cm(h),CO,{'font-weight':'bold','text-anchor':'start'});
+    if($('s3d').checked){K.seg(B,add(B,[16,12]),CB,1.6,'6 5');K.seg(B,add(B,[b,h]),CO,3);}
+    const kb=b/4,kh=h/3,ok=Math.abs(kb-kh)<1e-9;
+    $('s3r').innerHTML=`Breite′ : Breite = ${cm(b)} : 4 cm = ${fmt(kb,3)}<br>Höhe′ : Höhe = ${cm(h)} : 3 cm = ${fmt(kh,3)}<br>`+
+      (ok?`<b style="color:${CP}">gleiche Faktoren → ähnlich, k = ${fmt(kb,3)}</b>`:`<b style="color:#F87171">verschiedene Faktoren → nicht ähnlich</b>`)+
+      ($('s3d').checked?`<br>Diagonalen-Test: ${ok?'Die Diagonale liegt genau auf der verlängerten blauen Diagonale.':'Die Diagonalen laufen auseinander.'}`:'');}
+  else{const al=v('s3al'),be=v('s3be'),c=v('s3c');$('s3alv').textContent=al+'°';$('s3bev').textContent=be+'°';$('s3cv').textContent=cm(c);
+    const ga=180-al-be,P=dreieck([1,1],4,50,60);K.poly(P,CB,'rgba(96,165,250,.13)');
+    winkelBogen(K,P[0],0,50,CB,'50°');winkelBogen(K,P[1],120,180,CB,'60°');winkelBogen(K,P[2],230,300,CB,'70°');
+    if(ga<=0){$('s3r').innerHTML=`α′ + β′ = ${al+be}° – das ist kein Dreieck mehr (Winkelsumme 180°).`;return;}
+    const Q=dreieck([8,1],c,al,be);K.poly(Q,CO,'rgba(251,146,60,.13)');
+    winkelBogen(K,Q[0],0,al,CO,al+'°');winkelBogen(K,Q[1],180-be,180,CO,be+'°');const wC=Math.atan2(Q[0][1]-Q[2][1],Q[0][0]-Q[2][0])*180/Math.PI,wD=Math.atan2(Q[1][1]-Q[2][1],Q[1][0]-Q[2][0])*180/Math.PI;
+    winkelBogen(K,Q[2],(wC+360)%360,(wD+360)%360<(wC+360)%360?(wD+360)%360+360:(wD+360)%360,CO,ga+'°');
+    const w1=[50,60,70].join(),w2=[al,be,ga].sort((a,b)=>a-b).join(),ok=w1===w2;
+    const s1=[4,dist(P[1],P[2]),dist(P[0],P[2])].sort((a,b)=>a-b),s2=[c,dist(Q[1],Q[2]),dist(Q[0],Q[2])].sort((a,b)=>a-b);
+    $('s3r').innerHTML=`Original: 50°, 60°, 70° · Bild: ${al}°, ${be}°, γ′ = 180° − ${al}° − ${be}° = ${ga}°<br>`+
+      (ok?`<b style="color:${CP}">Die Winkel stimmen überein → ähnlich</b>, k = ${fmt(s2[0]/s1[0],2)}`:`<b style="color:#F87171">Die Winkel stimmen nicht überein → nicht ähnlich</b>`);}}
+['s3b','s3h','s3d','s3al','s3be','s3c'].forEach(i=>$(i).oninput=s3);
+document.querySelectorAll('[data-m3]').forEach(b=>b.onclick=()=>{M3=+b.dataset.m3;document.querySelectorAll('[data-m3]').forEach(x=>x.classList.toggle('on',x===b));$('s3c1').style.display=M3===1?'':'none';$('s3c2').style.display=M3===2?'':'none';s3();});
+
+/* ═══ 04 Strahlensatz-Figuren ═══ */
+let M4='V';
+function s4(){const k=v('s4k'),w=v('s4w'),um=$('s4u').checked,kb=um?v('s4kb'):k;$('s4kv').textContent=fmt(k);$('s4wv').textContent=w+'°';$('s4kbv').textContent=fmt(kb);$('s4ubox').style.display=um?'':'none';
+  const V=M4==='V',K=V?GB($('s4g'),-1,14,-0.6):GB($('s4g'),-8.5,6.5,-5.5);const Z=[0,0],e1=[1,0],e2=[Math.cos(rad(w)),Math.sin(rad(w))];
+  const A=add(Z,e1,4),B=add(Z,e2,3),s=V?1:-1,A2=add(Z,e1,s*k*4),B2=add(Z,e2,s*kb*3);
+  K.seg(add(Z,e1,V?-1:-20),add(Z,e1,20),CR,1.6,'6 5');K.seg(add(Z,e2,V?-1:-20),add(Z,e2,20),CR,1.6,'6 5');
+  K.seg(Z,A2,CO,4);K.seg(Z,B2,CO,4);K.seg(Z,A,CB,4);K.seg(Z,B,CB,4);
+  const par=Math.abs(kb-k)<1e-9;K.seg(A,B,CP,3.5);K.seg(A2,B2,par?CP:CX,3.5);
+  K.pt(Z,CW,'Z',V?-2:0,V?18:20);K.pt(A,CB,'A',0,20);K.pt(B,CB,'B',-12,-6);K.pt(A2,CO,'A′',0,20);K.pt(B2,CO,'B′',-14,-6);
+  const za=4,zb=3,za2=k*4,zb2=kb*3,ab=dist(A,B),a2b2=dist(A2,B2);
+  const r=(x,y)=>fmt(x/y,3);
+  let t=`<table class="mp" style="font-size:15px"><tr><td>${ov('ZA')}</td><td>${cm(za)}</td><td>${ov('ZA′')}</td><td>${cm(za2)}</td></tr><tr><td>${ov('ZB')}</td><td>${cm(zb)}</td><td>${ov('ZB′')}</td><td>${cm(zb2)}</td></tr><tr><td>${ov('AB')}</td><td>${cm(ab)}</td><td>${ov('A′B′')}</td><td>${cm(a2b2)}</td></tr></table>`;
+  t+=`${frac(ov('ZA′'),ov('ZA'))} = ${r(za2,za)} &nbsp; ${frac(ov('ZB′'),ov('ZB'))} = ${r(zb2,zb)} &nbsp; ${frac(ov('A′B′'),ov('AB'))} = ${r(a2b2,ab)}<br>`;
+  if(V&&par)t+=`★★ auch: ${frac(ov('AA′'),ov('ZA'))} = ${r(za2-za,za)} = ${frac(ov('BB′'),ov('ZB'))} = ${r(zb2-zb,zb)}<br>`;
+  t+=par?`<b style="color:${CP}">AB ∥ A′B′ → alle Verhältnisse sind gleich k = ${fmt(k)}</b>`:`<b style="color:${CX}">Verhältnisse auf den Strahlen verschieden → AB und A′B′ sind nicht parallel</b>`;
+  $('s4r').innerHTML=t;}
+['s4k','s4w','s4u','s4kb'].forEach(i=>$(i).oninput=s4);
+document.querySelectorAll('[data-m4]').forEach(b=>b.onclick=()=>{M4=b.dataset.m4;document.querySelectorAll('[data-m4]').forEach(x=>x.classList.toggle('on',x===b));
+  const sk=$('s4k'),kb=$('s4kb');if(M4==='V'){sk.min=1.25;sk.max=3;sk.value=2;kb.min=0.5;kb.max=3;kb.value=2;}else{sk.min=0.5;sk.max=2;sk.value=1.5;kb.min=0.5;kb.max=2;kb.value=1.5;}s4();});
+
+/* ═══ 05 Schatten und Peilen ═══ */
+let M5=1,SUN=[4,14],K5;
+function sonne(K,P){const g=el('g',{'data-drag':'sun',style:'cursor:grab'},K.svg);el('circle',{cx:K.X(P[0]),cy:K.Y(P[1]),r:26,fill:CY,opacity:.18},g);el('circle',{cx:K.X(P[0]),cy:K.Y(P[1]),r:15,fill:CY},g);
+  for(let i=0;i<8;i++){const w=i*Math.PI/4;el('line',{x1:K.X(P[0])+20*Math.cos(w),y1:K.Y(P[1])+20*Math.sin(w),x2:K.X(P[0])+28*Math.cos(w),y2:K.Y(P[1])+28*Math.sin(w),stroke:CY,'stroke-width':2.5},g);}}
+function baum(K,x,h,c){K.seg([x,0],[x,h],'#A16207',5);el('circle',{cx:K.X(x),cy:K.Y(h-Math.min(1.6,h*.2)),r:Math.min(1.8,h*.22)*K.s,fill:c,opacity:.85},K.g);}
+function s5(){if(M5===1){const h=v('s5h');$('s5hv').textContent=fmt(h)+' m';const K=GB($('s5g'),0,32,-1.5,{karo:1});K5=K;
+    const e=clamp(Math.atan2(SUN[1],18-SUN[0]),rad(20),rad(70)),tn=Math.tan(e);const st=1.5,xs=2,xb=10;
+    el('rect',{x:K.X(0),y:K.Y(0),width:K.X(32)-K.X(0),height:K.Y(-1.5)-K.Y(0),fill:'rgba(74,222,128,.08)'},K.g);K.seg([0,0],[32,0],'#94A3B8',2);
+    const s1=st/tn,s2=h/tn;K.seg([xs,0],[xs+s1,0],'#475569',7);K.seg([xb,0],[xb+s2,0],'#475569',7);
+    K.seg([xs,st],[xs+s1,0],CY,1.6,'5 4');K.seg([xb,h],[xb+s2,0],CY,1.6,'5 4');
+    K.seg([xs,0],[xs,st],CW,4);baum(K,xb,h,'#22C55E');sonne(K,SUN);
+    K.lab([xs+s1/2,-0.9],fmt(s1)+' m','#CBD5E1');K.lab([xb+s2/2,-0.9],fmt(s2)+' m','#CBD5E1');
+    $('s5hint').textContent='Zieh die Sonne. 1 Kästchen = 1 m';
+    $('s5r').innerHTML=`Sonnenhöhe ${Math.round(e*180/Math.PI)}°<br>Stab: 1,5 m hoch, Schatten ${fmt(s1)} m<br>Baum: ${fmt(h)} m hoch, Schatten ${fmt(s2)} m<br>${frac('Höhe Baum','Schatten Baum')} = ${fmt(h/s2,3)} = ${frac('Höhe Stab','Schatten Stab')} = ${fmt(st/s1,3)}<br>Die Sonne ändert die Schatten – das Verhältnis bleibt für beide gleich.`;}
+  else{const h=v('s5ph'),e=v('s5pe');$('s5phv').textContent=h+' m';$('s5pev').textContent=e+' m';const K=GB($('s5g'),0,32,-1.5,{karo:1});K5=K;
+    const E=[1.5,4],xl=5,xo=6+e*0.42,hd=2+h*0.45,O0=[xo,0],O1=[xo,hd];K.seg([0,0],[32,0],'#94A3B8',2);
+    K.seg([xo,0],[xo,hd],CP,6);K.seg(E,O1,CY,1.6,'5 4');K.seg(E,O0,CY,1.6,'5 4');
+    const yl=P=>E[1]+(P[1]-E[1])*(xl-E[0])/(P[0]-E[0]);K.seg([xl,yl(O0)-0.6],[xl,yl(O1)+0.6],'#CBD5E1',5);K.seg([xl,yl(O0)],[xl,yl(O1)],CO,6);
+    el('circle',{cx:K.X(E[0]),cy:K.Y(E[1]),r:9,fill:'#fff'},K.g);el('circle',{cx:K.X(E[0])+3,cy:K.Y(E[1]),r:4,fill:'#0B1220'},K.g);
+    K.lab([E[0],E[1]+0.9],'Auge',CW);K.lab([xl+0.4,yl(O1)+1.3],'Lineal',CO,{'text-anchor':'start'});K.lab([(xl+xo)/2,-0.9],'Entfernung '+e+' m','#CBD5E1');K.lab([xo+0.4,hd/2],h+' m',CP,{'text-anchor':'start','font-weight':'bold'});
+    const a=h*60/e;$('s5hint').textContent='Skizze, nicht maßstäblich';
+    $('s5r').innerHTML=`Lineal 60 cm vor dem Auge. Es deckt ${fmt(a)} cm ab.<br>${VG('x',e+' m',fmt(a)+' cm','60 cm')}<br>x = ${fmt(a)} cm · ${e} m : 60 cm = <b style="color:${CP}">${h} m</b><br>Je weiter weg, desto weniger deckt das gleiche Objekt am Lineal ab.`;}}
+['s5h','s5ph','s5pe'].forEach(i=>$(i).oninput=s5);
+dragger($('s5g'),()=>K5,(id,x,y)=>{if(id==='sun'){SUN=[clamp(x,0.5,16),clamp(y,4,22)];s5();}});
+document.querySelectorAll('[data-m5]').forEach(b=>b.onclick=()=>{M5=+b.dataset.m5;document.querySelectorAll('[data-m5]').forEach(x=>x.classList.toggle('on',x===b));$('s5c1').style.display=M5===1?'':'none';$('s5c2').style.display=M5===2?'':'none';s5();});
+
+/* ════════════════ ÜBEN ════════════════ */
+/* 01 Bild zeichnen */
+let L1=1,U1,K1u;
+function u1neu(){fb('u1fb','','');$('u1in').innerHTML='';
+  if(L1===3){u1mass();return;}
+  const k=L1===1?pick([2,3]):pick([0.5,1.5,2.5]);let bx,by,cx,cy,ok=false;
+  while(!ok){const mx=k<=1?6:Math.min(6,Math.floor(13/k)),my=k<=1?6:Math.min(5,Math.floor(12/k));bx=rnd(2,mx);by=pick([0,0,1,-1]);cx=rnd(0,bx);cy=rnd(2,my);
+    by=Math.abs(by);ok=Math.abs(bx*cy-by*cx)>=4&&k*Math.max(bx,cx)<=10&&k*(cy+by)<=11.5&&cy+by<=8&&(k!==0.5||bx>=2&&cy>=2);}
+  U1={k,A:[1,4],v:[[bx,by],[cx,cy]],Ap:[9,2],Q:[[11,0.5],[13,0.5]]};
+  $('u1task').innerHTML=`${k>1?'Vergrößere':'Verkleinere'} das blaue Dreieck mit <b style="color:${CO}">k = ${fmt(k)}</b>. A′ ist schon gesetzt. Ziehe B′ und C′ an die richtigen Stellen.`;
+  $('u1hint').textContent='1 Kästchen = 0,5 cm. Zähle, wie weit B und C von A entfernt sind.';u1draw();}
+function u1draw(){if(L1===3)return;const K=GB($('u1g'),0,20,0);K1u=K;const{A,v:w,Ap,Q,k}=U1;const P=[A,add(A,w[0]),add(A,w[1])];
+  K.poly(P,CB,'rgba(96,165,250,.13)');['A','B','C'].forEach((n,i)=>K.pt(P[i],CB,n,0,-11));
+  K.poly([Ap,...Q],CO,'rgba(251,146,60,.08)',2,'6 4');K.pt(Ap,CO,'A′',0,-11);K.drag(Q[0],CO,'b','B′');K.drag(Q[1],CO,'c','C′');}
+dragger($('u1g'),()=>K1u,(id,x,y)=>{if(L1===3)return;const q=[clamp(snap(x,.5),0.5,19.5),clamp(snap(y,.5),0.5,14)];U1.Q[id==='b'?0:1]=q;u1draw();});
+function u1mass(){const t=rnd(0,2);let task,soll,ein,erk;
+  if(t===0){const M=pick([25000,50000,100000,200000]),c=pick([2,3,4,4.5,6,7.5,8]);soll=c*M/100000;task=`Auf einer Karte im Maßstab 1 : ${M.toLocaleString('de-DE')} ist ein Radweg ${fmt(c)} cm lang. Wie lang ist er in Wirklichkeit?`;ein='km';
+    erk=`${VG('x',fmt(c)+' cm',M.toLocaleString('de-DE'),'1')} → x = ${fmt(c)} cm · ${M.toLocaleString('de-DE')} : 1 = ${(c*M).toLocaleString('de-DE')} cm = ${fmt(soll)} km`;}
+  else if(t===1){const[M,m]=pick([[87,17.4],[87,26.1],[87,13.05],[160,16],[160,24],[160,32]]);soll=m*100/M;task=`Eine echte Lok ist ${fmt(m)} m lang. Wie lang ist das Modell im Maßstab 1 : ${M} (in cm)?`;ein='cm';
+    erk=`${VG('x',fmt(m)+' m','1',String(M))} → x = ${fmt(m)} m · 1 : ${M} = ${fmt(m/M,4)} m = ${fmt(soll)} cm`;}
+  else{const M=pick([25000,50000]),km=pick([1,1.5,2,3,4]);soll=km*100000/M;task=`Zwei Dörfer sind ${fmt(km)} km voneinander entfernt. Wie weit liegen sie auf einer Karte im Maßstab 1 : ${M.toLocaleString('de-DE')} auseinander (in cm)?`;ein='cm';
+    erk=`${km} km = ${(km*100000).toLocaleString('de-DE')} cm → ${VG('x',(km*100000).toLocaleString('de-DE')+' cm','1',M.toLocaleString('de-DE'))} → x = ${(km*100000).toLocaleString('de-DE')} cm · 1 : ${M.toLocaleString('de-DE')} = ${fmt(soll)} cm`;}
+  U1={soll,erk};$('u1task').innerHTML=task;$('u1in').innerHTML=`<div class="pgrid"><label>x = ${inp('u1x')} ${ein}</label></div>`;$('u1hint').textContent='Tipp: Verhältnisgleichung aufstellen und Einheiten beachten.';
+  const K=GB($('u1g'),0,28,0,{karo:1});K.lab([14,12],'1 : …',CY,{'font-size':60,'font-weight':'bold',opacity:.5});K1u=K;}
+$('u1chk').onclick=()=>{if(L1===3){const ok=istZ('u1x',U1.soll,0.011);mark('u1x',ok);fb('u1fb',ok?'ok':'bad',(ok?'Richtig! ':'Noch nicht. ')+U1.erk);return;}
+  const{A,v:w,Ap,Q,k}=U1,s1=add(Ap,w[0],k),s2=add(Ap,w[1],k),o1=gleich(Q[0],s1),o2=gleich(Q[1],s2);
+  const wo=(w,n)=>`${n}: ${fmt(Math.abs(w[0]))} cm ${w[0]>=0?'nach rechts':'nach links'}${w[1]?`, ${fmt(Math.abs(w[1]))} cm ${w[1]>0?'nach oben':'nach unten'}`:''}`;
+  if(o1&&o2){fb('u1fb','ok',`Richtig! Jede Strecke ist ${fmt(k)}-mal so lang. Von A′ aus: ${wo([w[0][0]*k,w[0][1]*k],'B′')} · ${wo([w[1][0]*k,w[1][1]*k],'C′')}`);U1.Q=[s1,s2];u1draw();}
+  else fb('u1fb','bad',`${o1?'B′ stimmt.':'B′ noch nicht.'} ${o2?'C′ stimmt.':'C′ noch nicht.'} Von A aus: ${wo(w[0],'B')} → mal ${fmt(k)} nehmen.`);};
+$('u1nxt').onclick=u1neu;stars('u1',n=>{L1=n;u1neu();});
+
+/* 02 Strecken von Z aus */
+let L2=1,U2,K2u;
+function u2neu(){fb('u2fb','','');const k=L2===1?pick([2,3]):L2===2?pick([0.5,1.5]):pick([-1,-2,-0.5]);let Z,V,ok=false;
+  const rein=q=>q[0]>=0.5&&q[0]<=19.5&&q[1]>=1.5&&q[1]<=14;
+  while(!ok){Z=k<0?[rnd(8,12),rnd(6,8)]:[rnd(1,4),rnd(2,4)];const m=Math.abs(k)>=2?3:k===0.5?3:4;V=[0,1,2].map(()=>k<0?[rnd(-m,m),rnd(-m,m)]:[rnd(1,m+1),rnd(0,m)]);
+    if(k===0.5)V=V.map(w=>[w[0]*2,w[1]*2]);
+    const P=V.map(w=>add(Z,w)),Q=V.map(w=>add(Z,w,k));const fl=Math.abs((P[1][0]-P[0][0])*(P[2][1]-P[0][1])-(P[2][0]-P[0][0])*(P[1][1]-P[0][1]));
+    ok=[...P,...Q].every(rein)&&fl>=3&&V.every(w=>Math.hypot(...w)>=1.4)&&new Set(P.map(String)).size===3;}
+  U2={k,Z,V,M:[[15,0.5],[17,0.5],[19,0.5]]};
+  $('u2task').innerHTML=`Strecke das blaue Dreieck vom Zentrum Z aus mit <b style="color:${CO}">k = ${fmt(k)}</b>.${k<0?' Achtung: k ist negativ!':''}`;u2draw();}
+function u2draw(){const K=GB($('u2g'),0,20,0);K2u=K;const{Z,V,M}=U2,P=V.map(w=>add(Z,w));
+  if($('u2s').checked)P.forEach(q=>K.strahl(Z,q,CR,U2.k<0));
+  K.poly(P,CB,'rgba(96,165,250,.13)');['A','B','C'].forEach((n,i)=>K.pt(P[i],CB,n,0,-11));K.pt(Z,CW,'Z',0,-11,6);
+  K.poly(M,CO,'rgba(251,146,60,.06)',2,'6 4');['a','b','c'].forEach((n,i)=>K.drag(M[i],CO,n,n.toUpperCase()+'′'));}
+dragger($('u2g'),()=>K2u,(id,x,y)=>{U2.M['abc'.indexOf(id)]=[clamp(snap(x,.5),0.5,19.5),clamp(snap(y,.5),0.5,14)];u2draw();});
+$('u2s').oninput=u2draw;
+$('u2chk').onclick=()=>{const{Z,V,M,k}=U2,S=V.map(w=>add(Z,w,k)),ok=S.map((s,i)=>gleich(s,M[i]));
+  if(ok.every(Boolean)){fb('u2fb','ok',`Richtig! Jeder Punkt liegt auf seinem Strahl, ${ov('ZA′')} = ${fmt(Math.abs(k))} · ${ov('ZA')}${k<0?', auf der anderen Seite von Z':''}.`);}
+  else{const w=V[0];fb('u2fb','bad',ok.map((o,i)=>'ABC'[i]+'′ '+(o?'stimmt':'noch nicht')).join(' · ')+`<br>Tipp: Von Z zu A geht es ${fmt(w[0])} nach rechts und ${fmt(w[1])} nach oben. Mal ${fmt(k)}: ${fmt(w[0]*k)} und ${fmt(w[1]*k)} – von Z aus.`);}};
+$('u2nxt').onclick=u2neu;stars('u2',n=>{L2=n;u2neu();});
+
+/* 03 Ähnlichkeits-Check */
+let L3=1,U3,AE3=null;
+function rechteckZ(K,P,b,h,c,lb,lh){K.poly([P,add(P,[b,0]),add(P,[b,h]),add(P,[0,h])],c,c===CB?'rgba(96,165,250,.13)':'rgba(251,146,60,.13)');K.lab([P[0]+b/2,P[1]-0.7],lb,c,{'font-weight':'bold'});K.lab([P[0]+b+0.4,P[1]+h/2],lh,c,{'font-weight':'bold','text-anchor':'start'});}
+function u3neu(){fb('u3fb','','');AE3=null;const K=GB($('u3g'),0,28,0,{karo:false});
+  if(L3===1){const w=rnd(2,6),h=rnd(2,6),k=pick([1.5,2,2.5,3]),aehn=Math.random()<.5;let w2=w*k,h2=h*k;if(!aehn){if(rnd(0,1))w2+=pick([1,2]);else h2+=pick([1,2]);}
+    U3={aehn,k,w,h,w2,h2};const sc=Math.min(1,10/Math.max(w,h),15/Math.max(w2,h2))*0.9;
+    rechteckZ(K,[1.5,2],w*sc*0.9,h*sc*0.9,CB,cm(w),cm(h));rechteckZ(K,[11,2],Math.min(15,w2*sc),Math.min(16,h2*sc),CO,cm(w2),cm(h2));
+    $('u3task').innerHTML='Sind die beiden Rechtecke ähnlich? Wenn ja, gib den Faktor k an.';
+    $('u3in').innerHTML=`<div class="row"><button class="btn" data-ae="1">ähnlich</button><button class="btn" data-ae="0">nicht ähnlich</button></div><div class="pgrid"><label>k = ${inp('u3k')}</label></div>`;
+    document.querySelectorAll('[data-ae]').forEach(b=>b.onclick=()=>{AE3=+b.dataset.ae;document.querySelectorAll('[data-ae]').forEach(x=>x.classList.toggle('on',x===b));});}
+  else if(L3===2){const T=pick([[4,5,6],[3,5,6],[4,6,7],[5,6,8],[3,4,5]]),k=pick([1.5,2,2.5]),f=pick([1,2]);const[a,b,c]=T.map(x=>x*f/(f===2?1:1));
+    const al=Math.acos((b*b+c*c-a*a)/(2*b*c));const P=c=>[[0,0],[c,0],[b/c*0,0]];
+    const sc=6/Math.max(a,b,c);const A=[1,2],Bq=[1+c*sc,2],Cq=[1+b*sc*Math.cos(al),2+b*sc*Math.sin(al)];const sc2=sc*1.45,A2=[11,2],B2=[11+c*sc2,2],C2=[11+b*sc2*Math.cos(al),2+b*sc2*Math.sin(al)];
+    K.poly([A,Bq,Cq],CB,'rgba(96,165,250,.13)');K.poly([A2,B2,C2],CO,'rgba(251,146,60,.13)');
+    [['A',A,0,-0.9],['B',Bq,0,-0.9],['C',Cq,0,0.6]].forEach(([n,q,dx,dy])=>K.lab([q[0]+dx,q[1]+dy],n,CB,{'font-weight':'bold'}));[['A′',A2,0,-0.9],['B′',B2,0,-0.9],['C′',C2,0,0.6]].forEach(([n,q,dx,dy])=>K.lab([q[0]+dx,q[1]+dy],n,CO,{'font-weight':'bold'}));
+    const frag=rnd(0,1);U3={k,soll:frag?a*k:b*k,a,b,c};
+    K.lab([(A[0]+Bq[0])/2,1.2],cm(c),CB,{'font-weight':'bold'});K.lab([(Bq[0]+Cq[0])/2+0.5,(Bq[1]+Cq[1])/2],cm(a),CB,{'font-weight':'bold','text-anchor':'start'});K.lab([(A[0]+Cq[0])/2-0.5,(A[1]+Cq[1])/2],cm(b),CB,{'font-weight':'bold','text-anchor':'end'});
+    K.lab([(A2[0]+B2[0])/2,1.2],cm(c*k),CO,{'font-weight':'bold'});
+    if(frag)K.lab([(B2[0]+C2[0])/2+0.5,(B2[1]+C2[1])/2],'x',CX,{'font-weight':'bold','font-size':18,'text-anchor':'start'});else K.lab([(A2[0]+C2[0])/2-0.5,(A2[1]+C2[1])/2],'x',CX,{'font-weight':'bold','font-size':18,'text-anchor':'end'});
+    U3.gegeben=frag?a:b;
+    $('u3task').innerHTML=`△ABC ~ △A′B′C′. Berechne die Länge x.`;$('u3in').innerHTML=`<div class="pgrid"><label>x = ${inp('u3x')} cm</label></div>`;}
+  else{const art=rnd(0,1),k=pick([1.5,2,2.5,3]);
+    if(art===0){const A=pick([6,8,12,20,24]),l=pick([2,4]);U3={soll:k*k*A,erk:`k = ${cm(l*k)} : ${cm(l)} = ${fmt(k)}, k² = ${fmt(k*k)} → A′ = ${fmt(k*k)} · ${A} cm² = ${fmt(k*k*A)} cm²`};
+      $('u3task').innerHTML=`Ein Logo hat den Flächeninhalt ${A} cm². Es wird so vergrößert, dass eine ${l} cm lange Seite ${cm(l*k)} lang wird. Wie groß ist der neue Flächeninhalt?`;$('u3in').innerHTML=`<div class="pgrid"><label>A′ = ${inp('u3x')} cm²</label></div>`;
+      K.poly([[3,4],[7,4],[7,8],[3,8]],CB,'rgba(96,165,250,.13)');K.poly([[11,4],[11+4*k*1.2,4],[11+4*k*1.2,4+4*k*1.2],[11,4+4*k*1.2]].map(q=>[Math.min(q[0],27),Math.min(q[1],19)]),CO,'rgba(251,146,60,.13)');K.lab([5,3.2],cm(l),CB,{'font-weight':'bold'});K.lab([16,3.2],cm(l*k),CO,{'font-weight':'bold'});}
+    else{const V=pick([8,16,20,27,40]);U3={soll:k**3*V,erk:`k = ${fmt(k)}, k³ = ${fmt(k**3)} → V′ = ${fmt(k**3)} · ${V} cm³ = ${fmt(k**3*V)} cm³`};
+      $('u3task').innerHTML=`Ein Schokoladen-Würfel hat das Volumen ${V} cm³. Ein ähnlicher Würfel ist in jeder Richtung ${fmt(k)}-mal so groß. Welches Volumen hat er?`;$('u3in').innerHTML=`<div class="pgrid"><label>V′ = ${inp('u3x')} cm³</label></div>`;
+      const wue=(P,a,c)=>{const d=a*0.45;K.poly([P,add(P,[a,0]),add(P,[a,a]),add(P,[0,a])],c);K.poly([add(P,[0,a]),add(P,[d,a+d]),add(P,[a+d,a+d]),add(P,[a,a])],c);K.poly([add(P,[a,0]),add(P,[a+d,d]),add(P,[a+d,a+d]),add(P,[a,a])],c);};
+      wue([3,4],3,CB);wue([11,3],3*Math.min(k,2.6),CO);}}}
+$('u3chk').onclick=()=>{if(L3===1){const{aehn,k,w,h,w2,h2}=U3;const okA=AE3===(aehn?1:0),okK=!aehn||istZ('u3k',k);if(aehn)mark('u3k',okK);
+    fb('u3fb',okA&&okK?'ok':'bad',(okA&&okK?'Richtig! ':AE3===null?'Wähle zuerst „ähnlich“ oder „nicht ähnlich“. ':'Noch nicht. ')+`${cm(w2)} : ${cm(w)} = ${fmt(w2/w,3)}, ${cm(h2)} : ${cm(h)} = ${fmt(h2/h,3)} → ${aehn?`gleich → ähnlich, k = ${fmt(k)}`:'verschieden → nicht ähnlich'}`);}
+  else if(L3===2){const{k,soll,gegeben,c}=U3,ok=istZ('u3x',soll);mark('u3x',ok);fb('u3fb',ok?'ok':'bad',(ok?'Richtig! ':'Noch nicht. ')+`${VG('x',cm(gegeben),cm(c*k),cm(c))} → x = ${cm(c*k)} · ${cm(gegeben)} : ${cm(c)} = ${cm(soll)}`);}
+  else{const ok=istZ('u3x',U3.soll);mark('u3x',ok);fb('u3fb',ok?'ok':'bad',(ok?'Richtig! ':'Noch nicht. ')+U3.erk);}};
+$('u3nxt').onclick=u3neu;stars('u3',n=>{L3=n;u3neu();});
+
+/* 04 Strahlensatz-Rechner */
+let L4=1,U4,PAR4=null;
+function figur4(typ,za,za2,zb,zb2,lab){const K=GB($('u4g'),typ==='V'?-1:-14,typ==='V'?16:3,typ==='V'?-1.5:-6,{karo:false});const w=rad(30),e1=[1,0],e2=[Math.cos(w),Math.sin(w)];
+  const sc=typ==='V'?14/Math.max(za2,za):Math.min(8/za,8/za2),s=typ==='V'?1:-1;const Z=[0,0],A=add(Z,e1,za*sc),B=add(Z,e2,zb*sc),A2=add(Z,e1,s*za2*sc),B2=add(Z,e2,s*zb2*sc);
+  const pts=[Z,A,B,A2,B2],xs=pts.map(q=>q[0]),ys=pts.map(q=>q[1]),xa=Math.min(...xs)-2,xb=Math.max(...xs)+2.5,ya=Math.min(...ys)-3,yb=Math.max(...ys)+3;
+  const Wd=Math.max(xb-xa,(yb-ya)*528/388),K2=GB($('u4g'),xa-(Wd-(xb-xa))/2,xa-(Wd-(xb-xa))/2+Wd,ya,{karo:false});
+  const k=K2;k.seg(add(Z,e1,typ==='V'?-.5:-30),add(Z,e1,30),CR,1.4,'6 5');k.seg(add(Z,e2,typ==='V'?-.5:-30),add(Z,e2,30),CR,1.4,'6 5');
+  k.seg(Z,A2,CO,3.5);k.seg(Z,B2,CO,3.5);k.seg(Z,A,CB,3.5);k.seg(Z,B,CB,3.5);k.seg(A,B,CP,3);k.seg(A2,B2,CP,3);
+  k.pt(Z,CW,'Z',0,typ==='V'?18:20);k.pt(A,CB,'A',0,20);k.pt(B,CB,'B',-12,-8);k.pt(A2,CO,'A′',0,20);k.pt(B2,CO,'B′',-14,-8);
+  const L=(a,b,t,c,off)=>{if(t)k.lab(add([(a[0]+b[0])/2,(a[1]+b[1])/2],[-(b[1]-a[1]),b[0]-a[0]],off/Math.hypot(b[0]-a[0],b[1]-a[1])),t,c,{'font-weight':'bold','font-size':t==='x'?18:14});};
+  const off=typ==='V'?1:1;
+  L(Z,A,lab.za,CB,-0.9);L(A,A2,lab.aa2,CO,-0.9);L(Z,B,lab.zb,CB,0.9);L(B,B2,lab.bb2,CO,0.9);L(A,B,lab.ab,CP,typ==='V'?0.9:0.9);L(A2,B2,lab.a2b2,CP,-1);
+  if(lab.za2)k.mass(Z,A2,lab.za2,lab.za2==='x'?CX:CO,typ==='V'?-1.9:1.9);if(lab.zb2)k.mass(Z,B2,lab.zb2,lab.zb2==='x'?CX:CO,typ==='V'?1.9:-1.9);
+  return k;}
+function u4neu(){fb('u4fb','','');PAR4=null;
+  if(L4===1){const za=pick([2,2.5,3,4,5]),k=pick([1.5,2,2.5,3]),ab=pick([1.2,1.6,2,2.4,3]);U4={k,soll:k*ab,za,za2:za*k,ab};
+    figur4('V',za,za*k,za*0.8,za*0.8*k,{za:cm(za),za2:cm(za*k),ab:cm(ab),a2b2:'x'});
+    $('u4task').innerHTML=`Bestimme den Faktor k und berechne x = ${ov('A′B′')}.`;$('u4in').innerHTML=`<div class="pgrid"><label>k = ${inp('u4k')}</label><label>x = ${inp('u4x')} cm</label></div>`;}
+  else if(L4===2){const t=rnd(0,1);
+    if(t===0){const za=pick([3,4,5,6]),aa2=pick([1.5,2,3,4.5]),ab=pick([2,2.5,3,4]);const za2=za+aa2,soll=za2*ab/za;U4={soll,erk:`${ov('ZA′')} = ${cm(za)} + ${cm(aa2)} = ${cm(za2)}<br>${VG('x',cm(ab),cm(za2),cm(za))} → x = ${cm(za2)} · ${cm(ab)} : ${cm(za)} = ${cm(soll)}`};
+      figur4('V',za,za2,za*0.8,za2*0.8,{za:cm(za),aa2:cm(aa2),ab:cm(ab),a2b2:'x'});$('u4task').innerHTML=`Berechne x = ${ov('A′B′')}.`;}
+    else{const za=pick([2,3,4,5]),za2=za+pick([2,3,4]),zb=pick([2.5,3,3.5,4,6]);const soll=za2*zb/za;U4={soll,erk:`${VG('x',cm(zb),cm(za2),cm(za))} → x = ${cm(za2)} · ${cm(zb)} : ${cm(za)} = ${cm(soll)}`};
+      figur4('V',za,za2,zb,soll,{za:cm(za),za2:cm(za2),zb:cm(zb),zb2:'x'});$('u4task').innerHTML=`Berechne x = ${ov('ZB′')}.`;}
+    $('u4in').innerHTML=`<div class="pgrid"><label>x = ${inp('u4x')} cm</label></div>`;}
+  else{const t=rnd(0,1);
+    if(t===0){const za=pick([2,2.5,3,4]),k=pick([1.5,2,2.5]),zb=pick([2,3,3.5,4.5]);const soll=zb*k;U4={soll,erk:`${VG('x',cm(zb),cm(za*k),cm(za))} → x = ${cm(za*k)} · ${cm(zb)} : ${cm(za)} = ${cm(soll)}`};
+      figur4('X',za,za*k,zb,soll,{za:cm(za),za2:cm(za*k),zb:cm(zb),zb2:'x'});$('u4task').innerHTML=`X-Figur mit AB ∥ A′B′. Berechne x = ${ov('ZB′')}.`;$('u4in').innerHTML=`<div class="pgrid"><label>x = ${inp('u4x')} cm</label></div>`;}
+    else{const za=pick([3,4,5,6]),k=pick([1.5,2,2.5]),zb=pick([2,4,5]),par=Math.random()<.5,zb2=par?zb*k:zb*k+pick([0.5,1,-0.5]);U4={par,erk:`${cm(za*k)} : ${cm(za)} = ${fmt(k,3)}, ${cm(zb2)} : ${cm(zb)} = ${fmt(zb2/zb,3)} → ${par?'gleich → parallel':'verschieden → nicht parallel'}`};
+      figur4('V',za,za*k,zb,zb2,{za:cm(za),za2:cm(za*k),zb:cm(zb),zb2:cm(zb2)});$('u4task').innerHTML=`Hier ist nicht bekannt, ob AB und A′B′ parallel sind. Prüfe mit der Umkehrung des Strahlensatzes.`;
+      $('u4in').innerHTML=`<div class="row"><button class="btn" data-par="1">parallel</button><button class="btn" data-par="0">nicht parallel</button></div>`;
+      document.querySelectorAll('[data-par]').forEach(b=>b.onclick=()=>{PAR4=+b.dataset.par;document.querySelectorAll('[data-par]').forEach(x=>x.classList.toggle('on',x===b));});}}}
+$('u4chk').onclick=()=>{if(L4===1){const{k,soll,za,za2,ab}=U4,o1=istZ('u4k',k),o2=istZ('u4x',soll);mark('u4k',o1);mark('u4x',o2);
+    fb('u4fb',o1&&o2?'ok':'bad',(o1&&o2?'Richtig! ':'Noch nicht. ')+`k = ${cm(za2)} : ${cm(za)} = ${fmt(k)} → x = ${fmt(k)} · ${cm(ab)} = ${cm(soll)}`);}
+  else if(U4.par!==undefined){const ok=PAR4===(U4.par?1:0);fb('u4fb',ok?'ok':'bad',(ok?'Richtig! ':PAR4===null?'Wähle „parallel“ oder „nicht parallel“. ':'Noch nicht. ')+U4.erk);}
+  else{const ok=istZ('u4x',U4.soll);mark('u4x',ok);fb('u4fb',ok?'ok':'bad',(ok?'Richtig! ':'Noch nicht. ')+U4.erk);}};
+$('u4nxt').onclick=u4neu;stars('u4',n=>{L4=n;u4neu();});
+
+/* 05 Messen im Gelände */
+let L5=1,U5;
+function u5bild(probe){const K=GB($('u5g'),0,32,-1.5,{karo:1});const{st,ss,S}=U5,tn=st/ss;
+  K.seg([0,0],[32,0],'#94A3B8',2);sonne(K,[1.5,20]);K.seg([2,0],[2+ss,0],'#475569',7);K.seg([2,0],[2,st],CW,4);K.seg([2,st],[2+ss,0],CY,1.6,'5 4');
+  const xb=8;K.seg([xb,0],[xb+S,0],'#475569',7);el('path',{d:`M${K.X(xb+S)} ${K.Y(0)}v-28l14 6-14 6`,fill:CX,stroke:CX,'stroke-width':2},K.g);
+  K.lab([2+ss/2,-0.9],fmt(ss)+' m','#CBD5E1');K.lab([xb+S/2,-0.9],fmt(S)+' m','#CBD5E1');K.lab([2.4,st+0.5],fmt(st)+' m',CW,{'text-anchor':'start'});
+  if(probe&&!isNaN(probe)&&probe>0){baum(K,xb,Math.min(probe,30),'#22C55E');K.seg([xb,Math.min(probe,30)],[xb+probe/tn,0],CY,1.6,'5 4');}
+  else K.lab([xb+0.3,4],'?',CX,{'font-size':40,'font-weight':'bold','text-anchor':'start'});}
+function u5neu(){fb('u5fb','','');
+  if(L5===1){const[st,ss]=pick([[1,1.5],[1.5,2],[2,2.5],[1,2],[1.5,1.2],[1.2,1.6]]),f=pick([4,5,6,8]),S=ss*f;U5={st,ss,S,soll:st*f};
+    $('u5task').innerHTML=`Ein ${fmt(st)} m langer Stab wirft einen ${fmt(ss)} m langen Schatten. Zur gleichen Zeit ist der Schatten eines Baums ${fmt(S)} m lang. Wie hoch ist der Baum?`;
+    $('u5in').innerHTML=`<div class="pgrid"><label>Höhe = ${inp('u5x')} m</label></div><div class="row" style="margin-top:6px"><button class="btn" id="u5pr">Probe zeichnen</button></div>`;$('u5pr').onclick=()=>u5bild(zahl($('u5x').value));
+    $('u5hint').textContent='Der Schatten des Baums endet an der rosa Fahne. Mit „Probe zeichnen“ siehst du, ob dein Baum passt.';u5bild();}
+  else if(L5===2){const d=pick([50,60]),e=pick([20,30,40,50,80]),h=pick([6,8,9,12,15]),a=h*d/e;
+    if(Math.abs(a*10-Math.round(a*10))>1e-9){u5neu();return;}U5={soll:h,erk:`${VG('x',e+' m',fmt(a)+' cm',d+' cm')} → x = ${fmt(a)} cm · ${e} m : ${d} cm = ${h} m`};
+    $('u5task').innerHTML=`Du hältst ein Lineal ${d} cm vor dein Auge. Ein Turm ist ${e} m entfernt und deckt am Lineal ${fmt(a)} cm ab. Wie hoch ist der Turm?`;
+    $('u5in').innerHTML=`<div class="pgrid"><label>Höhe = ${inp('u5x')} m</label></div>`;$('u5hint').textContent='Skizze, nicht maßstäblich';
+    const K=GB($('u5g'),0,32,-1.5,{karo:1});const E=[1.5,4],xl=5,xo=26,hd=12;K.seg([0,0],[32,0],'#94A3B8',2);K.seg([xo,0],[xo,hd],CP,6);K.seg(E,[xo,hd],CY,1.6,'5 4');K.seg(E,[xo,0],CY,1.6,'5 4');
+    const yl=P=>E[1]+(P[1]-E[1])*(xl-E[0])/(P[0]-E[0]);K.seg([xl,yl([xo,0])],[xl,yl([xo,hd])],CO,6);el('circle',{cx:K.X(E[0]),cy:K.Y(E[1]),r:9,fill:'#fff'},K.g);
+    K.lab([xl+0.5,yl([xo,hd])+1],fmt(a)+' cm',CO,{'text-anchor':'start','font-weight':'bold'});K.lab([3.2,1.4],d+' cm',CW);K.lab([16,-0.9],e+' m','#CBD5E1');K.lab([xo+0.5,hd/2],'x',CX,{'text-anchor':'start','font-size':20,'font-weight':'bold'});}
+  else{const[L,H]=pick([[5,1.2],[6,1.5],[8,2],[4,1],[10,2.5]]),s=pick([1,2,2.5,3]),soll=H*s/L;U5={soll,erk:`${VG('x',fmt(s)+' m',fmt(H)+' m',fmt(L)+' m')} → x = ${fmt(H)} m · ${fmt(s)} m : ${fmt(L)} m = ${fmt(soll,3)} m`};
+    $('u5task').innerHTML=`Eine Rampe steigt auf ${fmt(L)} m (waagerecht gemessen) um ${fmt(H)} m an. ${fmt(s)} m nach dem Anfang soll eine senkrechte Stütze stehen. Wie hoch ist sie?`;
+    $('u5in').innerHTML=`<div class="pgrid"><label>Höhe = ${inp('u5x')} m</label></div>`;$('u5hint').textContent='Skizze, nicht maßstäblich';
+    const K=GB($('u5g'),0,32,-1.5,{karo:false});const Z=[2,0],E=[29,10],S=[2+27*s/L,0];K.seg([0,0],[32,0],'#94A3B8',2);el('polygon',{points:[Z,E,[29,0]].map(q=>K.X(q[0])+','+K.Y(q[1])).join(' '),fill:'rgba(96,165,250,.12)',stroke:CB,'stroke-width':3},K.g);
+    K.seg(S,[S[0],10*s/L],CO,5);K.lab([15.5,-0.9],fmt(L)+' m','#CBD5E1');K.lab([29.5,5],fmt(H)+' m',CB,{'text-anchor':'start','font-weight':'bold'});K.lab([(2+S[0])/2,0.7],fmt(s)+' m',CO,{'font-weight':'bold'});K.lab([S[0]-0.4,10*s/L/2],'x',CX,{'text-anchor':'end','font-size':20,'font-weight':'bold'});}}
+$('u5chk').onclick=()=>{if(L5===1){const{st,ss,S,soll}=U5,ok=istZ('u5x',soll);mark('u5x',ok);u5bild(zahl($('u5x').value));
+    fb('u5fb',ok?'ok':'bad',(ok?'Richtig! ':'Noch nicht. ')+`${VG('x',fmt(S)+' m',fmt(st)+' m',fmt(ss)+' m')} → x = ${fmt(st)} m · ${fmt(S)} m : ${fmt(ss)} m = ${fmt(soll)} m`);}
+  else{const ok=istZ('u5x',U5.soll,0.011);mark('u5x',ok);fb('u5fb',ok?'ok':'bad',(ok?'Richtig! ':'Noch nicht. ')+U5.erk);}};
+$('u5nxt').onclick=u5neu;stars('u5',n=>{L5=n;u5neu();});
+
+/* Start, Sprung aus der Lern-Lounge (#woche1 … #woche5) */
+s1();s2();s3();s4();s5();u1neu();u2neu();u3neu();u4neu();u5neu();
+function hash(){const m=location.hash.match(/woche(\d)/);if(m)station('s',m[1]),station('u',m[1]);}
+window.addEventListener('hashchange',hash);hash();
+/* Testhilfe */
+window.WSTEST={U:()=>({U1,U2,U3,U4,U5,L1,L2,L3,L4,L5})};
+
+</script>
+<script src="../../fortschritt.js" data-fertig-sel="#u1task,#u2task,#u3task,#u4task,#u5task" data-fertig-text="Stark, geschafft!"></script>
+</body>
+</html>
