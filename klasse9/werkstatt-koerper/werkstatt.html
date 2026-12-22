@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Werkstatt Körper-Labor (Zusammengesetzte Körper)</title>
+<meta name="claude:search" content="Werkstatt Klasse 9 Zusammengesetzte Körper im Neon-Look: 3D-Körper drehen und auseinanderziehen, Zweitafelbild live, Teilkörper zusammenbauen und aushöhlen, Waage mit Stoffwahl, anfassbare Flächen antippen, Klebeflächen. Erkunden und Üben, Sprung zu #woche1 bis #woche3.">
+<style>
+:root{--t:#22D3EE;--td:#67E8F9;--tl:rgba(34,211,238,.1);--sin:#38BDF8;--cos:#4ADE80;--tan:#C084FC;--bog:#FB923C;--ink:#E6EDF3;--glass:rgba(255,255,255,.05);--line:rgba(255,255,255,.1)}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Helvetica,Arial,sans-serif;color:var(--ink);background:#0B1220;
+  background-image:radial-gradient(circle at 12% 0%,rgba(34,211,238,.16),transparent 40%),radial-gradient(circle at 92% 100%,rgba(168,85,247,.14),transparent 45%);background-attachment:fixed;min-height:100vh}
+header{padding:18px 22px 8px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;max-width:1100px;margin:0 auto}
+.back{color:#67E8F9;text-decoration:none;border:1px solid rgba(34,211,238,.5);border-radius:999px;padding:6px 14px;font-size:13px;white-space:nowrap}
+.back:hover{background:rgba(34,211,238,.12)}
+header h1{margin:0;font-size:26px;letter-spacing:.3px;font-weight:700}
+header h1 span{color:#22D3EE;text-shadow:0 0 14px rgba(34,211,238,.7)}
+header .sub{font-size:12px;color:#8BA3B8;letter-spacing:1px;text-transform:uppercase}
+.tabs{display:flex;gap:4px;max-width:1100px;margin:6px auto 0;padding:0 22px}
+.tabsin{display:inline-flex;background:var(--glass);border:1px solid var(--line);border-radius:12px;padding:4px}
+.tab{border:none;background:none;color:#9FB3C8;padding:8px 18px;border-radius:9px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit}
+.tab.on{background:#22D3EE;color:#05202A;box-shadow:0 0 16px rgba(34,211,238,.55)}
+.panel{display:none;max-width:1100px;margin:0 auto;padding:14px 22px}
+.panel.on{display:block}
+.stations{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.st{border:1px solid rgba(255,255,255,.14);background:none;color:#C9D6E2;border-radius:999px;padding:7px 14px;cursor:pointer;font-size:14px;font-family:inherit}
+.st.on{border-color:#22D3EE;color:#22D3EE;background:rgba(34,211,238,.08);box-shadow:0 0 12px rgba(34,211,238,.25)}
+.station{display:none}
+.station.on{display:block}
+.card{background:var(--glass);border:1px solid var(--line);border-radius:16px;margin-bottom:14px;overflow:hidden;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.card h2{margin:0;color:#8BA3B8;font-size:12px;letter-spacing:1.2px;text-transform:uppercase;font-weight:600;padding:12px 16px 4px}
+.card .in{padding:8px 16px 14px}
+svg{width:100%;height:auto;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+svg path[stroke-width="3"],svg path[stroke-width="3.2"],svg path[stroke-width="6"],svg line[stroke-width="4"]{filter:drop-shadow(0 0 4px rgba(255,255,255,.28))}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid rgba(34,211,238,.5);background:rgba(255,255,255,.03);color:#67E8F9;border-radius:10px;padding:6px 13px;cursor:pointer;font-size:14px;font-family:inherit}
+.btn:hover{background:rgba(34,211,238,.1)}
+.btn.on{background:#22D3EE;color:#05202A;border-color:#22D3EE;box-shadow:0 0 14px rgba(34,211,238,.5)}
+.btn:disabled{opacity:.35;cursor:default}
+.btn.sin{border-color:var(--sin);color:var(--sin)} .btn.sin.on{background:var(--sin);color:#05202A!important;box-shadow:0 0 14px rgba(56,189,248,.55)}
+.btn.cos{border-color:var(--cos);color:var(--cos)} .btn.cos.on{background:var(--cos);color:#05202A!important;box-shadow:0 0 14px rgba(74,222,128,.5)}
+.btn.tan{border-color:var(--tan);color:var(--tan)} .btn.tan.on{background:var(--tan);color:#1E0533!important;box-shadow:0 0 14px rgba(192,132,252,.5)}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.1;margin:0 2px}
+.frac>span:first-child{border-bottom:1.6px solid currentColor;padding:0 3px}
+.frac>span:last-child{padding:0 3px}
+.fox{margin:2px 0 12px}
+.fox .bub{border-left:3px solid #22D3EE;background:rgba(34,211,238,.06);border-radius:0;padding:8px 14px;font-size:15px;color:#C9D6E2;max-width:820px}
+.fox .bub b{color:#fff}
+.read{font-size:17px;line-height:2;font-variant-numeric:tabular-nums}
+.read b{color:#8BA3B8;font-weight:600}
+.eqbox{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-size:18px;display:inline-block;margin:4px 0}
+.merke{border:1px dashed rgba(34,211,238,.6);border-radius:12px;padding:8px 14px;cursor:pointer;background:rgba(34,211,238,.04);margin-top:10px}
+.merke .q{color:#22D3EE;font-weight:600}
+.merke .q::after{content:"  ▸ antippen";font-weight:normal;font-size:12px;color:#64748B}
+.merke.open .q::after{content:""}
+.merke .hid{display:none;margin-top:6px;font-size:16px;line-height:1.9}
+.merke.open .hid{display:block}
+label.ck{display:inline-flex;align-items:center;gap:6px;font-size:14px;cursor:pointer;color:#C9D6E2}
+input[type=checkbox]{accent-color:#22D3EE}
+input[type=range]{width:220px;accent-color:#22D3EE}
+input[type=number]{background:rgba(255,255,255,.06);color:#E6EDF3;border:1px solid rgba(34,211,238,.5);border-radius:8px;padding:4px 8px;font-family:inherit}
+.slrow{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:16px}
+.slrow .nm{width:26px;font-weight:700;font-size:20px;text-align:center;color:#22D3EE}
+.slrow .val{min-width:70px;font-weight:700}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}}
+.sb{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:rgba(255,255,255,.03)}
+.sb .tt{font-weight:700;color:#E6EDF3;margin-bottom:2px}
+.sb .ans{display:none;font-size:16px;margin-top:6px;line-height:1.9;color:#67E8F9}
+.sb.open .ans{display:block}
+.chips{display:flex;gap:6px;flex-wrap:wrap;min-height:28px;align-items:center}
+.chip{background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.3);border-radius:14px;padding:2px 10px;font-size:15px}
+.chip.empty{background:none;border:none;color:#64748B;font-size:13px}
+.scope{background:#050B08;border-radius:12px;display:block;width:100%;max-width:420px;height:auto;border:1px solid rgba(92,255,138,.25)}
+.foundmsg{font-weight:600;min-height:26px}
+.ph{color:#8BA3B8;font-size:16px}
+.star{color:#FACC15}
+header{padding:12px 22px 4px}
+.fox{margin:0 0 10px}.fox .bub{padding:6px 14px;font-size:14px}
+.stations{margin-bottom:10px}
+.vizwrap{position:relative;margin:0 auto}
+.s1wrap{width:min(100%,calc((100vh - 290px)*2.2778));aspect-ratio:820/360}
+.s1wrap svg{width:100%;height:100%}
+.s2wrap{width:min(100%,calc((100vh - 360px)*3.0625))}
+.bigread{position:absolute;left:39%;top:4%;display:flex;align-items:center;gap:12px;pointer-events:none}
+.bigread .tile{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;padding:6px 16px;min-width:120px}
+.bigread .k{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:#8BA3B8}
+.bigread .v{font-size:clamp(24px,3.2vw,40px);font-weight:700;font-variant-numeric:tabular-nums;line-height:1.25}
+.bigread .deg .v{color:#F472B6;text-shadow:0 0 14px rgba(244,114,182,.45)}
+.bigread .rad .v{color:#FB923C;text-shadow:0 0 14px rgba(251,146,60,.45)}
+.bigread .rad .v small{font-size:.5em;color:#FDBA74;font-weight:600}
+.bigread .eqsign{font-size:30px;color:#CBD5E1}
+.pops{position:absolute;right:1%;top:31%;display:flex;flex-direction:column;gap:7px;align-items:flex-end;z-index:6}
+.btn.pink{border-color:#F472B6;color:#F472B6}.btn.pink.on{background:#F472B6;color:#2A0616;border-color:#F472B6;box-shadow:0 0 14px rgba(244,114,182,.5)}
+.dg{color:#F472B6;font-weight:700}.bg{color:#FB923C;font-weight:700}.weak{color:#8BA3B8;font-size:.85em;font-weight:400}
+.keybox{border-color:rgba(251,146,60,.7)!important;box-shadow:0 0 16px rgba(251,146,60,.35)}
+.bigfrac{font-size:30px;padding:14px 22px}
+.popbtn{border:1px solid rgba(34,211,238,.45);background:rgba(11,18,32,.75);color:#67E8F9;border-radius:999px;padding:6px 14px;font-size:13px;cursor:pointer;font-family:inherit;backdrop-filter:blur(6px)}
+.popbtn::after{content:" ▾";opacity:.7}
+.popbtn.on{background:#22D3EE;color:#05202A;box-shadow:0 0 14px rgba(34,211,238,.5)}
+.popbtn.on::after{content:" ▴"}
+.pop{position:absolute;right:2%;top:28%;width:min(580px,66%);max-height:70%;overflow:auto;display:none;z-index:7;background:rgba(13,20,36,.95);border:1px solid rgba(34,211,238,.45);border-radius:14px;padding:10px 14px;box-shadow:0 14px 40px rgba(0,0,0,.55);backdrop-filter:blur(10px);font-size:15px}
+.pop.on{display:block;animation:popin .18s ease-out}
+@keyframes popin{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}
+.pop h3{margin:0 0 6px;font-size:15px;color:#22D3EE}
+.pop .eqbox{font-size:17px}
+.pop .x{float:right;border:none;background:none;color:#8BA3B8;font-size:18px;cursor:pointer}
+.split{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(290px,1fr);gap:14px;align-items:start}
+@media(max-width:900px){.split{grid-template-columns:1fr}}
+.split .card{margin-bottom:0}
+.dhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.dhead .ttl{font-weight:700;font-size:16px}
+.prog{display:none!important;font-size:13px;color:#8BA3B8;display:flex;align-items:center;gap:8px}
+.prog .bar{width:90px;height:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden}
+.prog .bar i{display:block;height:100%;background:linear-gradient(90deg,#22D3EE,#A855F7);transition:width .4s}
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.dt{display:flex;justify-content:space-between;align-items:center;gap:6px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:#C9D6E2;border-radius:10px;padding:7px 10px;font-size:13.5px;cursor:pointer;font-family:inherit;text-align:left}
+.dt b{font-size:12px;color:#8BA3B8;background:rgba(255,255,255,.07);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.dt.sel{border-color:#22D3EE;box-shadow:0 0 0 1px #22D3EE inset;color:#fff}
+.dt.done b{background:rgba(74,222,128,.18);color:#4ADE80}
+.ddetail{margin-top:10px;border-top:1px solid var(--line);padding-top:10px;min-height:150px}
+.ddetail .q{color:#8BA3B8;font-size:14px;margin-bottom:6px}
+.ddetail .ans{font-size:17px;line-height:1.9;color:#67E8F9;margin-top:8px;animation:popin .25s}
+.stamp{display:inline-block;border:2px solid #4ADE80;color:#4ADE80;border-radius:8px;padding:2px 10px;font-weight:800;letter-spacing:1px;transform:rotate(-4deg);margin-bottom:8px;text-shadow:0 0 10px rgba(74,222,128,.5)}
+details.snd{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:6px 10px;background:rgba(255,255,255,.02)}
+details.snd summary{cursor:pointer;color:#67E8F9;font-size:14px;padding:4px 0}
+.s4side .slrow input[type=range]{flex:1;width:auto}
+#s4info{font-size:15px;line-height:1.8}
+.utask{font-size:17px;line-height:1.8;margin-bottom:12px}
+.fb{margin-top:10px;min-height:28px;font-size:16px;line-height:1.9}
+.fb.ok{color:#4ADE80}.fb.warn{color:#FACC15}.fb.bad{color:#F87171}.fb.info{color:#8BA3B8}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin-top:10px;font-size:18px}
+.pgrid label{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.pin{width:90px;font-size:18px;background:rgba(255,255,255,.06);color:#E6EDF3;border:1px solid rgba(34,211,238,.5);border-radius:8px;padding:4px 8px;font-family:inherit}
+.pv{color:#FB923C}
+.btn.key{padding:5px 10px;min-width:38px}
+.steps{margin:4px 0 8px;padding-left:22px;color:#64748B;line-height:1.8;font-size:15px}
+.steps li.cur{color:#22D3EE;font-weight:700}.steps li.done{color:#4ADE80}.steps li.done::after{content:" ✓"}
+.inst{font-size:16px;line-height:1.7;margin-bottom:8px}
+.stp{font-weight:700;color:#22D3EE;margin:4px 0 6px}
+table.mp{border-collapse:collapse}
+table.mp th{color:#8BA3B8;font-weight:600;font-size:14px;padding:2px 6px}
+table.mp td{padding:3px 4px}
+table.mp td:first-child{color:#8BA3B8;font-size:13px}
+table.mp input{width:110px;font-size:17px;background:rgba(255,255,255,.06);color:#E6EDF3;border:1px solid rgba(34,211,238,.5);border-radius:8px;padding:3px 8px;font-family:inherit}
+table.mp input.w{border-color:#FACC15;background:rgba(250,204,21,.12)}
+table.mp input.r{border-color:#F87171;color:#F87171}
+table.mp input.g{border-color:#4ADE80}
+#printsheet{display:none}
+@media print{@page{size:A4 landscape;margin:12mm}body{background:#fff!important}body>*:not(#printsheet){display:none!important}#printsheet{display:block!important;color:#000;font-family:Arial,sans-serif}}
+footer{text-align:right;font-size:12px;color:#64748B;padding:14px 22px;max-width:1100px;margin:0 auto}
+.sternleg{font-size:14px;color:#8BA3B8;margin:-4px 0 14px 4px}
+.ov{text-decoration:overline}
+</style>
+<style>.c3{width:100%;height:min(52vh,440px);display:block;touch-action:none;cursor:grab;border-radius:12px;background:radial-gradient(ellipse at 50% 40%,rgba(34,211,238,.09),transparent 65%)}.c3:active{cursor:grabbing}
+.lb{font-size:14px;color:#9FB3C8;min-width:88px}.wz{display:flex;gap:8px;align-items:center;margin:5px 0}.wz .lb{min-width:46px}.zwb{display:flex;gap:14px;align-items:flex-start;margin:8px 0}.zwb>div:first-child{flex:0 0 auto;background:#fff;border-radius:10px;padding:5px;max-width:48%}.zwb svg{filter:none!important;width:auto;height:auto;max-height:250px;max-width:100%}
+.read.klein{font-size:14.5px;line-height:1.75}.gg{color:#4ADE80!important}.fl div{border:1px dashed rgba(255,255,255,.22);border-radius:8px;padding:4px 10px;margin:4px 0;font-size:14px;color:#64748B}.fl div.an{border:1px solid #22EEDC;color:#CFFAFE;background:rgba(34,238,220,.1)}
+.hin{font-size:13px;color:#8BA3B8;margin-top:6px}.gs{margin-top:8px;color:#4ADE80;font-weight:700}.slrow{margin:4px 0}.slrow input[type=range]{min-width:80px}.split .card .in{padding:12px 14px}.btn{padding:5px 11px;font-size:13.5px}</style></head>
+<body>
+<header>
+  <a class="back" href="../index.html">← Lern-Lounge</a>
+  <div>
+    <h1>Körper-<span>Labor</span></h1>
+    <div class="sub">Werkstatt Zusammengesetzte Körper · Klasse 9 · Emil-Petri-Schule Arnstadt</div>
+  </div>
+</header>
+<div class="tabs"><div class="tabsin">
+  <button class="tab on" data-p="erk">Erkunden</button>
+  <button class="tab" data-p="ueb">Üben</button>
+</div></div>
+
+<div class="panel on" id="p-erk">
+  <div class="stations">
+    <button class="st on" data-s="1">01 Körper auseinanderziehen</button>
+    <button class="st" data-s="2">02 Bauen und wiegen</button>
+    <button class="st" data-s="3">03 Flächen antippen</button>
+  </div>
+  <div class="sternleg">★ für alle &nbsp;·&nbsp; ★★ für AE II und AE III &nbsp;·&nbsp; ★★★ nur für AE III &nbsp;·&nbsp; ohne Stern: für alle</div>
+
+  <div class="station on" id="s-1">
+    <div class="fox"><div class="bub">Drehe den Körper mit dem Finger. Zieh ihn dann mit dem Regler auseinander: Welche Teilkörper stecken darin?</div></div>
+    <div class="split">
+      <div class="card"><div class="in"><canvas class="c3" id="c1"></canvas>
+        <div class="slrow"><span class="lb">auseinanderziehen</span><input type="range" id="s1x" min="0" max="100" value="0" style="flex:1"></div></div></div>
+      <div class="card"><div class="in">
+        <div class="row" id="s1k" style="margin-bottom:6px"></div>
+        <div id="s1sl"></div>
+        <div class="zwb"><div id="s1z"></div><div class="read klein" id="s1r"></div></div>
+        <label class="ck"><input type="checkbox" id="s1p"> ★★ Pythagoras zeigen</label>
+        <div class="merke"><div class="q">Merke</div><div class="hid"><b>Angesetzt</b> → V = V₁ + V₂ &nbsp; <b>Ausgehöhlt</b> → V = V₁ − V₂<br>Aufriss (von vorn): Höhen. Grundriss (von oben): Radius und Breite.<br>★★ Kegel: s² = r² + h² · Pyramide: h<sub>s</sub>² = h² + (halbe Grundkante)²</div></div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="station" id="s-2">
+    <div class="fox"><div class="bub">Baue deinen eigenen Körper: Wähle unten und oben ein Teil, höhle ihn aus und such dir einen Stoff aus. Die Waage rechnet mit.</div></div>
+    <div class="split">
+      <div class="card"><div class="in"><canvas class="c3" id="c2"></canvas><div id="s2w"></div></div></div>
+      <div class="card"><div class="in">
+        <div class="wz"><span class="lb">unten</span><span class="row" id="s2u"></span></div>
+        <div class="wz"><span class="lb">oben</span><span class="row" id="s2o"></span></div>
+        <div id="s2sl"></div>
+        <div class="row" style="margin:4px 0"><label class="ck"><input type="checkbox" id="s2h"> aushöhlen</label><span class="slrow" id="s2wb" style="display:none;margin:0"><span class="lb">Wand</span><input type="range" id="s2wd" min="0.5" max="3" step="0.5" value="1" style="width:120px"><span class="val" id="s2wv"></span></span></div>
+        <div class="wz"><span class="lb">Stoff</span><span class="row" id="s2s"></span></div>
+        <div class="read klein" id="s2r"></div>
+        <div class="merke"><div class="q">Merke</div><div class="hid">Teilkörper einzeln berechnen, dann addieren oder subtrahieren.<br>Radius innen = Radius außen − Wanddicke<br><b>m = ρ · V</b> &nbsp; V in cm³, ρ in g/cm³ → m in g</div></div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="station" id="s-3">
+    <div class="fox"><div class="bub">Tippe jede Fläche an, die du anfassen könntest. Dreh den Körper auch von unten! Zieh ihn auseinander: Rot leuchten die Klebeflächen, sie zählen nicht.</div></div>
+    <div class="split">
+      <div class="card"><div class="in"><canvas class="c3" id="c3"></canvas>
+        <div class="slrow"><span class="lb">auseinanderziehen</span><input type="range" id="s3x" min="0" max="100" value="0" style="flex:1"></div></div></div>
+      <div class="card"><div class="in">
+        <div class="row" id="s3k" style="margin-bottom:6px"></div>
+        <div id="s3l" class="fl"></div>
+        <div class="read klein" id="s3r"></div>
+        <button class="btn" id="s3n">Von vorn</button>
+        <div class="merke"><div class="q">Merke</div><div class="hid">Zur Oberfläche gehören nur Flächen, die du anfassen kannst.<br>Klebeflächen zählen nicht.<br>★★ Ausgehöhlt: Die Innenwand kommt dazu, oben und unten bleibt ein Kreisring.</div></div>
+      </div></div>
+    </div>
+  </div>
+</div>
+
+<div class="panel" id="p-ueb">
+  <div class="stations">
+    <button class="st on" data-u="1">01 Nachbauen</button>
+    <button class="st" data-u="2">02 Die Waage</button>
+    <button class="st" data-u="3">03 Streichen</button>
+  </div>
+  <div class="sternleg">★ für alle &nbsp;·&nbsp; ★★ für AE II und AE III &nbsp;·&nbsp; ★★★ nur für AE III</div>
+
+  <div class="station on" id="u-1"><div class="split">
+    <div class="card"><div class="in"><canvas class="c3" id="cu1"></canvas><div class="hin">Dein Körper. Drehen: mit dem Finger ziehen.</div></div></div>
+    <div class="card"><div class="in">
+      <div class="row" style="margin-bottom:6px"><button class="btn on" data-u1="1">★ nach Bild</button><button class="btn" data-u1="2">★★ mit Maßstab</button><button class="btn" data-u1="3">★★★ nach Text</button></div>
+      <div class="utask" id="u1task"></div>
+      <div class="wz"><span class="lb">unten</span><span class="row" id="u1u"></span></div>
+      <div class="wz"><span class="lb">oben</span><span class="row" id="u1o"></span></div>
+      <div id="u1sl"></div>
+      <div class="row" style="margin-top:10px"><button class="btn on" id="u1chk">Prüfen</button><button class="btn" id="u1nxt">Nächster Körper</button></div><div class="fb" id="u1fb"></div></div></div>
+  </div></div>
+
+  <div class="station" id="u-2"><div class="split">
+    <div class="card"><div class="in"><canvas class="c3" id="cu2"></canvas><div id="u2w"></div></div></div>
+    <div class="card"><div class="in">
+      <div class="row" style="margin-bottom:6px"><button class="btn on" data-u2="1">★ Was zeigt die Waage?</button><button class="btn" data-u2="2">★★ Wanddicke einstellen</button><button class="btn" data-u2="3">★★★ Höhe einstellen</button></div>
+      <div class="utask" id="u2task"></div>
+      <div id="u2in"></div>
+      <div class="row" style="margin-top:10px"><button class="btn on" id="u2chk">Prüfen</button><button class="btn" id="u2nxt">Nächster Körper</button></div><div class="fb" id="u2fb"></div></div></div>
+  </div></div>
+
+  <div class="station" id="u-3"><div class="split">
+    <div class="card"><div class="in"><canvas class="c3" id="cu3"></canvas><div class="hin">Tippe die Flächen direkt am Körper an. Drehe ihn auch von unten.</div></div></div>
+    <div class="card"><div class="in">
+      <div class="row" style="margin-bottom:6px"><button class="btn on" data-u3="1">★ alle Flächen</button><button class="btn" data-u3="2">★★ ausgehöhlt</button><button class="btn" data-u3="3">★★★ Auftrag</button></div>
+      <div class="utask" id="u3task"></div>
+      <div id="u3in"></div>
+      <div class="row" style="margin-top:10px"><button class="btn on" id="u3chk">Prüfen</button><button class="btn" id="u3nxt">Nächster Körper</button></div><div class="fb" id="u3fb"></div></div></div>
+  </div></div>
+</div>
+<footer>Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</footer>
+<script>
+/* ═══ Körper-Zeichner: Stapel aus Teilkörpern räumlich (KF.st) und als Zweitafelbild (KF.zt) ═══
+   Teil: {t:'zyl'|'kegel'|'kegelu'|'halb'|'halbu'|'kugel'|'quad'|'pyr'|'loch'|'qloch', r | a,b, h, lab:{r,d,a,b,h,s,hs}, f} – von unten nach oben */
+const KF=(()=>{
+const BL="#1565C0",OR="#C2410C",GR="#2E7D32",LI="#6A1B9A",RO="#C62828",K=.28,Q=.354;
+const FF=["rgba(21,101,192,.18)","rgba(194,65,12,.18)","rgba(46,125,50,.18)","rgba(106,27,154,.14)"];
+const n=x=>(+x).toFixed(1);
+const line=(x1,y1,x2,y2,c,w,d)=>`<line x1="${n(x1)}" y1="${n(y1)}" x2="${n(x2)}" y2="${n(y2)}" stroke="${c||"#000"}" stroke-width="${w||2}" stroke-linecap="round"${d?` stroke-dasharray="${d}"`:""}/>`;
+const hid=(a,b,c,d)=>line(a,b,c,d,"#777",1.5,"5 4");
+const path=(d,f,c,w,ds)=>`<path d="${d}" fill="${f||"none"}" stroke="${c||"none"}" stroke-width="${w||0}"${ds?` stroke-dasharray="${ds}"`:""}/>`;
+const poly=(P,f,c,w)=>`<polygon points="${P.map(p=>n(p[0])+","+n(p[1])).join(" ")}" fill="${f}" stroke="${c||"none"}" stroke-width="${w||0}" stroke-linejoin="round"/>`;
+const halo='paint-order="stroke" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"';
+const arcE=(cx,cy,r,front,c,w,d)=>path(`M${n(cx-r)} ${n(cy)} A${n(r)} ${n(r*K)} 0 0 ${front?0:1} ${n(cx+r)} ${n(cy)}`,"none",c||"#000",w||2,d);
+const ell=(cx,cy,r,m,f)=>m==="voll"?`<ellipse cx="${n(cx)}" cy="${n(cy)}" rx="${n(r)}" ry="${n(r*K)}" fill="${f||"none"}" stroke="#000" stroke-width="2"/>`:m==="halb"?arcE(cx,cy,r,false,"#777",1.5,"5 4")+arcE(cx,cy,r,true):m==="hohl"?`<ellipse cx="${n(cx)}" cy="${n(cy)}" rx="${n(r)}" ry="${n(r*K)}" fill="none" stroke="#777" stroke-width="1.6" stroke-dasharray="5 4"/>`:"";
+const rund=p=>["zyl","kegel","kegelu","halb","halbu","kugel"].includes(p.t);
+const hoehe=p=>p.t==="halb"||p.t==="halbu"?p.r:p.t==="kugel"?2*p.r:p.h;
+const loecher=P=>P.filter(p=>p.t==="loch"||p.t==="qloch"),voll=P=>P.filter(p=>p.t!=="loch"&&p.t!=="qloch");
+function st(P,o){o=o||{};let g="",box=[1e9,1e9,-1e9,-1e9];const see=(x,y)=>{box=[Math.min(box[0],x),Math.min(box[1],y),Math.max(box[2],x),Math.max(box[3],y)]};
+ const T=(x,y,t,c,an,fs)=>{if(t==null||t==="")return"";fs=fs||14;const tx=String(t).replace(/<[^>]+>/g,""),w=tx.length*fs*.58;see(an==="start"?x:an==="end"?x-w:x-w/2,y-fs*.7);see(an==="start"?x+w:an==="end"?x:x+w/2,y+fs*.7);
+  return `<text x="${n(x)}" y="${n(y+fs*.35)}" font-family="Arial,Liberation Sans,sans-serif" font-size="${fs}" font-weight="bold" fill="${/^(x|\?|h = \?|.*\?)$/.test(tx)?RO:c}" text-anchor="${an||"middle"}" ${halo}>${t}</text>`};
+ const V=voll(P),L=loecher(P);const bw=Math.max(...V.map(p=>rund(p)?2*p.r:p.a+Q*(p.b||p.a))),bh=V.reduce((s,p)=>s+hoehe(p),0);
+ const s=Math.min((o.w||130)/bw,(o.h||150)/bh);
+ const PX=V.map(p=>rund(p)?{r:Math.max(13,p.r*s)}:{a:Math.max(24,p.a*s),d:Math.max(24,(p.b||p.a)*s)});
+ const PH=V.map((p,i)=>p.t==="halb"||p.t==="halbu"?PX[i].r:p.t==="kugel"?2*PX[i].r:Math.max(o.minh||(p.t==="quad"?30:22),p.h*s));
+ let cy=0,cx=0,inner="",lab="",maxR=-1e9;
+ const right=[];
+ V.forEach((p,i)=>{const f=p.f||FF[i%4],q=PX[i],h=PH[i],y0=cy,y1=cy-h,l=p.lab||{};const nx=V[i+1],nr=nx?(rund(nx)?PX[i+1].r:null):null;
+  const offen=L.find(z=>z.in===i||(z.in==null&&i===V.length-1));
+  if(p.t==="zyl"){const r=q.r,ry=r*K;inner+=path(`M${n(cx-r)} ${n(y1)} L${n(cx-r)} ${n(y0)} A${n(r)} ${n(ry)} 0 0 0 ${n(cx+r)} ${n(y0)} L${n(cx+r)} ${n(y1)} ${nx&&nr!=null&&Math.abs(nr-r)<1?"L":`A${n(r)} ${n(ry)} 0 0 0`} ${n(cx-r)} ${n(y1)} Z`,f)+(i&&rund(V[i-1])&&Math.abs(PX[i-1].r-r)<1?"":ell(cx,y0,r,"halb"))+line(cx-r,y0,cx-r,y1)+line(cx+r,y0,cx+r,y1);
+   inner+=ell(cx,y1,r,nx&&nr!=null&&nr>r-1?"halb":"voll");see(cx-r,y0+ry);see(cx+r,y1-ry);maxR=Math.max(maxR,cx+r);}
+  if(p.t==="kegel"){const r=q.r,ry=r*K;inner+=path(`M${n(cx-r)} ${n(y0)} A${n(r)} ${n(ry)} 0 0 0 ${n(cx+r)} ${n(y0)} L${n(cx)} ${n(y1)} Z`,f)+line(cx-r,y0,cx,y1)+line(cx+r,y0,cx,y1)+(i&&rund(V[i-1])&&Math.abs(PX[i-1].r-r)<1?"":ell(cx,y0,r,"halb"));if(o.hoehen!==false)inner+=line(cx,y0,cx,y1,GR,1.4,"5 4");see(cx-r,y0+ry);see(cx,y1);maxR=Math.max(maxR,cx+r);}
+  if(p.t==="kegelu"){const r=q.r,ry=r*K;inner+=path(`M${n(cx-r)} ${n(y1)} ${nx?"L":`A${n(r)} ${n(ry)} 0 0 1`} ${n(cx+r)} ${n(y1)} L${n(cx)} ${n(y0)} Z`,f)+line(cx-r,y1,cx,y0)+line(cx+r,y1,cx,y0)+ell(cx,y1,r,nx?"halb":"voll");see(cx-r,y1-ry);see(cx+r,y0);maxR=Math.max(maxR,cx+r);}
+  if(p.t==="halb"){const r=q.r;inner+=path(`M${n(cx-r)} ${n(y0)} A${n(r)} ${n(r)} 0 0 1 ${n(cx+r)} ${n(y0)} Z`,f)+path(`M${n(cx-r)} ${n(y0)} A${n(r)} ${n(r)} 0 0 1 ${n(cx+r)} ${n(y0)}`,"none","#000",2)+(i&&rund(V[i-1])&&Math.abs(PX[i-1].r-r)<1?"":ell(cx,y0,r,"halb"));see(cx-r,y0+r*K);see(cx+r,y1);maxR=Math.max(maxR,cx+r);}
+  if(p.t==="halbu"){const r=q.r;inner+=path(`M${n(cx-r)} ${n(y1)} A${n(r)} ${n(r)} 0 0 0 ${n(cx+r)} ${n(y1)} Z`,f)+path(`M${n(cx-r)} ${n(y1)} A${n(r)} ${n(r)} 0 0 0 ${n(cx+r)} ${n(y1)}`,"none","#000",2)+ell(cx,y1,r,nx?"halb":"voll");see(cx-r,y1-r*K);see(cx+r,y0);maxR=Math.max(maxR,cx+r);}
+  if(p.t==="kugel"){const r=q.r,m=(y0+y1)/2;inner+=`<circle cx="${n(cx)}" cy="${n(m)}" r="${n(r)}" fill="${f}" stroke="#000" stroke-width="2"/>`+arcE(cx,m,r,false,"#777",1.3,"4 4")+arcE(cx,m,r,true,"#777",1.3);see(cx-r,y0);see(cx+r,y1);maxR=Math.max(maxR,cx+r);}
+  if(p.t==="quad"){const w=q.a,of=q.d*Q,x=cx-w/2-of/2,yb=y0+of/2,A=(a,b,c)=>[x+a*w+b*of,yb-c*h-b*of];
+   inner+=poly([A(0,0,0),A(1,0,0),A(1,1,0),A(1,1,1),A(0,1,1),A(0,0,1)],f);const e=(a,b,H)=>(H?hid:line)(...A(...a),...A(...b));
+   inner+=e([0,0,0],[0,1,0],1)+e([0,1,0],[1,1,0],1)+e([0,1,0],[0,1,1],1)+e([0,0,0],[1,0,0])+e([1,0,0],[1,1,0])+e([0,0,0],[0,0,1])+e([1,0,0],[1,0,1])+e([1,1,0],[1,1,1])+e([0,0,1],[1,0,1])+e([1,0,1],[1,1,1])+e([1,1,1],[0,1,1])+e([0,1,1],[0,0,1]);
+   see(x,yb);see(x+w+of,yb-h-of);maxR=Math.max(maxR,x+w+of);q.x=x;q.yb=yb;q.of=of;
+   if(l.a){if(i===0)lab+=dh(x,x+w,yb+13,l.a,BL,1);else lab+=T(cx+of/2,yb-h-of-11,l.a,BL,"middle",13);}
+   if(l.b){lab+=T(x+w+of/2+6,yb-of/2+8,l.b,BL,"start",13);}}
+  if(p.t==="pyr"){const w=q.a,of=q.d*Q,x=cx-w/2-of/2,yb=y0+of/2,A=[x,yb],B=[x+w,yb],C=[x+w+of,yb-of],D=[x+of,yb-of],S=[cx,y1];
+   inner+=poly([A,B,C,S],f)+hid(...D,...S)+hid(...A,...D)+hid(...D,...C)+line(...A,...B)+line(...B,...C)+line(...A,...S)+line(...B,...S)+line(...C,...S);if(o.hoehen!==false)inner+=line(cx,y0,cx,y1,GR,1.4,"5 4");
+   see(x,yb);see(x+w+of,y1);maxR=Math.max(maxR,x+w+of);
+   if(l.a&&i===0)lab+=dh(x,x+w,yb+13,l.a,BL,1);
+   if(l.hs){lab+=line(cx,y1,x+w/2,yb,LI,2.4)+T(x+w*.25-4,(y0+y1)/2-6,l.hs,LI,"end",13);}}
+  if(l.s){lab+=T(cx-q.r/2-9,(y0+y1)/2-4,l.s,LI,"end",13);inner+=line(cx-q.r,p.t==="kegelu"?y1:y0,cx,p.t==="kegelu"?y0:y1,LI,2.6);}
+  if(rund(p)&&(l.r||l.d)){const r=q.r,t=l.d||l.r,x1=l.d?cx-r:cx;const pos=l.pos||(i===0&&(p.t==="zyl"||p.t==="kegel")?"u":(p.t==="zyl"&&!nx)||p.t==="kegelu"&&!nx?"o":"i");
+   if(pos==="u")lab+=dh(x1,cx+r,y0+r*K+12,t,BL,1);
+   else if(pos==="o"){if(offen)lab+=dh(x1,cx+r,y0+r*K+12,t,BL,1);else lab+=dh(x1,cx+r,y1-r*K-9,t,BL,0);}
+   else{const yy=p.t==="kugel"?(y0+y1)/2:p.t==="halbu"||p.t==="kegelu"?y1:y0;lab+=line(x1,yy,cx+r,yy,BL,2.2)+T((x1+cx+r)/2,yy-(p.t==="kegelu"||p.t==="halbu"?-9:9),t,BL,"middle",13);}}
+  if(l.h)right.push([y0,y1,l.h,p.t==="quad"?q.of/2:0,GR]);
+  L.filter(z=>(z.in==null?V.length-1:z.in)===i).forEach(z=>{const lz=z.lab||{};const t=z.h==null||z.h>=hoehe(p)?h:Math.max(14,z.h*s);
+   if(z.t==="loch"){const r=Math.max(7,z.r*s),yb=y1+t;const G=line(cx-r,y1,cx-r,yb,"#777",1.5,"5 4")+line(cx+r,y1,cx+r,yb,"#777",1.5,"5 4");inner+=path(`M${n(cx-r)} ${n(y1)} L${n(cx-r)} ${n(yb)} A${n(r)} ${n(r*K)} 0 0 0 ${n(cx+r)} ${n(yb)} L${n(cx+r)} ${n(y1)} Z`,"rgba(110,110,110,.24)")+G+ell(cx,yb,r,"hohl")+ell(cx,y1,r,"voll","#d9d9d9");
+    const tt=lz.d||lz.r;if(tt){const oben=p.t==="quad"?y1-PX[i].of/2-11:y1-PX[i].r*K-10;lab+=dh(lz.d?cx-r:cx,cx+r,oben,tt,"#444",0)+line(cx+r,oben,cx+r,y1,"#888",1,"2 3")+(lz.d?line(cx-r,oben,cx-r,y1,"#888",1,"2 3"):"");}
+    if(lz.h)lab+=line(cx,y1,cx,yb,"#444",1.4)+T(cx+4,(y1+yb)/2,lz.h,"#444","start",12);}
+   if(z.t==="qloch"){const w=z.a*s,of=(z.b||z.a)*s*Q,R=y=>[[cx-w/2-of/2,y+of/2],[cx+w/2-of/2,y+of/2],[cx+w/2+of/2,y-of/2],[cx-w/2+of/2,y-of/2]],a=R(y1),b=R(y1+t);inner+=poly([a[0],b[0],b[1],b[2],a[2],a[1]],"rgba(110,110,110,.24)")+a.map((u,j)=>hid(...u,...b[j])).join("")+b.map((u,j)=>hid(...u,...b[(j+1)%4])).join("")+poly(a,"#d9d9d9","#000",2);
+    if(lz.a)lab+=T(cx,y1-PX[i].of/2-11,lz.a,"#444","middle",13)+line(cx,y1-PX[i].of/2-4,cx,y1-1,"#888",1,"2 3");}
+   });
+  cy=y1;});
+ function dh(x1,x2,y,t,c,unten){see(x1,y);see(x2,y);return line(x1,y,x2,y,c,1.3)+line(x1,y-4,x1,y+4,c,1.3)+line(x2,y-4,x2,y+4,c,1.3)+T((x1+x2)/2,y+(unten?12:-11),t,c)}
+ const X=maxR+13;right.forEach(([a,b,t,of,c])=>{const y0=a-of,y1=b-of;lab+=line(X,y0,X,y1,c,1.3)+line(X-4,y0,X+4,y0,c,1.3)+line(X-4,y1,X+4,y1,c,1.3)+T(X+8,(y0+y1)/2,t,c,"start");see(X+4,y0);see(X+4,y1)});
+ if(o.hges){const X2=box[0]-14,y0=0,y1=cy;lab+=line(X2,y0,X2,y1,GR,1.3)+line(X2-4,y0,X2+4,y0,GR,1.3)+line(X2-4,y1,X2+4,y1,GR,1.3)+T(X2-7,(y0+y1)/2,o.hges,GR,"end");see(X2-4,y0);}
+ return wrap(inner+lab,box,o)}
+function wrap(g,b,o){const p=6,W=b[2]-b[0]+2*p,H=b[3]-b[1]+2*p;return `<svg class="kf" viewBox="${n(b[0]-p)} ${n(b[1]-p)} ${n(W)} ${n(H)}" width="${n(W*(o.sk||1))}" style="max-width:100%;height:auto" role="img" aria-label="${o.al||"Skizze des Körpers"}">${g}</svg>`}
+/* Zweitafelbild auf Karopapier: oben Aufriss, unten Grundriss. ein = Kästchen je Einheit */
+function zt(P,o){o=o||{};const V=voll(P),L=loecher(P),e=(o.ein||1)*(o.g||10),g=o.g||10;const half=Math.max(...V.map(p=>rund(p)?p.r:p.a/2)),tief=Math.max(...V.map(p=>rund(p)?p.r:(p.b||p.a)/2)),hh=V.reduce((s,p)=>s+hoehe(p),0);
+ const mL=o.masse?4.6*g:1.5*g,mR=(o.namen===false?1.5:o.masse?5:1.5)*g;const W0=2*half*e+mL+mR,W=Math.ceil(W0/g)*g,cx=mL+half*e,ax=Math.ceil((hh*e+1.4*g)/g)*g,gy=ax+g+tief*e,H=Math.ceil((gy+tief*e+(o.masse?2.6:1.2)*g)/g)*g;
+ let s="",d="";for(let x=0;x<=W;x+=g)d+=`M${x} 0V${H}`;for(let y=0;y<=H;y+=g)d+=`M0 ${y}H${W}`;s+=path(d,"none","#c3d2de",.8)+line(0,ax,W,ax,"#000",1.6);
+ let y=ax;const G=[];
+ V.forEach((p,i)=>{const f=p.f||FF[i%4],h=hoehe(p)*e,w=(rund(p)?p.r:p.a/2)*e;
+  if(p.t==="zyl"||p.t==="quad")s+=poly([[cx-w,y],[cx+w,y],[cx+w,y-h],[cx-w,y-h]],f,"#000",2);
+  if(p.t==="kegel"||p.t==="pyr")s+=poly([[cx-w,y],[cx+w,y],[cx,y-h]],f,"#000",2);
+  if(p.t==="kegelu")s+=poly([[cx-w,y-h],[cx+w,y-h],[cx,y]],f,"#000",2);
+  if(p.t==="halb")s+=path(`M${cx-w} ${y} A${w} ${w} 0 0 1 ${cx+w} ${y} Z`,f,"#000",2);
+  if(p.t==="halbu")s+=path(`M${cx-w} ${y-h} A${w} ${w} 0 0 0 ${cx+w} ${y-h} Z`,f,"#000",2);
+  if(p.t==="kugel")s+=`<circle cx="${cx}" cy="${y-w}" r="${w}" fill="${f}" stroke="#000" stroke-width="2"/>`;
+  const tb=(p.b||p.a)/2*e;
+  const verdeckt=V.slice(i+1).some(q=>(rund(q)?q.r:q.a/2)>(rund(p)?p.r:p.a/2)+1e-9);
+  if(rund(p))G.push([p.r,`<circle cx="${cx}" cy="${gy}" r="${w}" fill="${f}" stroke="${verdeckt?"#777":"#000"}" stroke-width="${verdeckt?1.5:2}"${verdeckt?' stroke-dasharray="5 4"':""}/>`+(p.t==="kegel"&&i===V.length-1?`<circle cx="${cx}" cy="${gy}" r="2.4"/>`:"")]);
+  else G.push([p.a/2,poly([[cx-w,gy-tb],[cx+w,gy-tb],[cx+w,gy+tb],[cx-w,gy+tb]],f,verdeckt?"#777":"#000",2)+(p.t==="pyr"?line(cx-w,gy-tb,cx+w,gy+tb)+line(cx-w,gy+tb,cx+w,gy-tb):"")]);
+  if(i===V.length-1)L.forEach(z=>{const zh=(z.h==null?hoehe(p):z.h)*e,zw=(z.t==="loch"?z.r:z.a/2)*e;s+=line(cx-zw,y-h,cx-zw,y-h+zh,"#555",1.6,"5 4")+line(cx+zw,y-h,cx+zw,y-h+zh,"#555",1.6,"5 4")+(z.h!=null&&z.h<hoehe(p)?line(cx-zw,y-h+zh,cx+zw,y-h+zh,"#555",1.6,"5 4"):"");G.push([z.t==="loch"?z.r:z.a/2,z.t==="loch"?`<circle cx="${cx}" cy="${gy}" r="${zw}" fill="#d9d9d9" stroke="#000" stroke-width="2"/>`:poly([[cx-zw,gy-zw],[cx+zw,gy-zw],[cx+zw,gy+zw],[cx-zw,gy+zw]],"#d9d9d9","#000",2)])});
+  y-=h;});
+ s+=G.map(x=>x[1]).join("");
+ return `<svg class="kf zweit" viewBox="0 0 ${W} ${H}" width="${n(W*(o.sk||1.4))}" style="max-width:100%;height:auto" role="img" aria-label="Zweitafelbild">${s}</svg>`}
+/* Hantel: waagerechter Zylinder mit zwei Kugeln (oder zwei Scheiben) */
+function hantel(l,o){o=o||{};const T=(x,y,t,c,a)=>`<text x="${x}" y="${y}" font-family="Arial" font-size="14" font-weight="bold" fill="${c}" text-anchor="${a||"middle"}" ${halo}>${t}</text>`;let g="";
+ g+=path("M58 40 L152 40 A3.4 12 0 0 1 152 64 L58 64 Z",FF[0])+line(58,40,152,40)+line(58,64,152,64);
+ [38,172].forEach(x=>{g+=`<circle cx="${x}" cy="52" r="26" fill="${FF[1]}" stroke="#000" stroke-width="2"/>`+arcE(x,52,26,false,"#777",1.3,"4 4")+arcE(x,52,26,true,"#777",1.3)});
+ g+=path("M62 40 A3.4 12 0 0 0 62 64","none","#000",1.6)+path("M148 40 A3.4 12 0 0 1 148 64","none","#000",1.6);
+ if(l.R)g+=line(38,52,64,52,OR,2.4)+T(46,44,l.R,OR);if(l.D)g+=line(12,88,64,88,OR,1.3)+line(12,84,12,92,OR,1.3)+line(64,84,64,92,OR,1.3)+T(38,106,l.D,OR);
+ if(l.l)g+=line(62,22,148,22,GR,1.3)+line(62,18,62,26,GR,1.3)+line(148,18,148,26,GR,1.3)+T(105,15,l.l,GR);
+ if(l.d)g+=T(105,57,l.d,BL);
+ return `<svg class="kf" viewBox="4 0 202 112" width="${220*(o.sk||1)}" style="max-width:100%;height:auto" role="img" aria-label="Hantel">${g}</svg>`}
+/* Volumen und Oberfläche eines Stapels (für Kontrollen) */
+const pi=Math.PI;
+const VOL=p=>({zyl:()=>pi*p.r**2*p.h,kegel:()=>pi*p.r**2*p.h/3,kegelu:()=>pi*p.r**2*p.h/3,halb:()=>2/3*pi*p.r**3,halbu:()=>2/3*pi*p.r**3,kugel:()=>4/3*pi*p.r**3,quad:()=>p.a*(p.b||p.a)*p.h,pyr:()=>p.a*(p.b||p.a)*p.h/3,loch:()=>pi*p.r**2*p.h,qloch:()=>p.a*(p.b||p.a)*p.h})[p.t]();
+return{st,zt,hantel,VOL,BL,OR,GR,LI,RO}})();
+
+"use strict";
+const $=id=>document.getElementById(id),pi=Math.PI;
+const fmt=(v,d=1)=>v.toLocaleString('de-DE',{maximumFractionDigits:d,useGrouping:true}).replace('-','−').replace(/\.(?=\d{3})/g,'\u00a0');
+const zahl=s=>{s=String(s).trim().replace(/\s/g,'').replace(',','.');return s===''?NaN:Number(s);};
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
+const cm=x=>fmt(x)+'\u00a0cm',frac=(a,b)=>`<span class="frac"><span>${a}</span><span>${b}</span></span>`;
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+t.dataset.p));alle();});
+function station(kind,n){document.querySelectorAll(`[data-${kind}]`).forEach(b=>b.classList.toggle('on',b.dataset[kind]==n));document.querySelectorAll(kind==='s'?'#p-erk .station':'#p-ueb .station').forEach(s=>s.classList.toggle('on',s.id===(kind==='s'?'s-':'u-')+n));alle();}
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>station('s',b.dataset.s));
+document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>station('u',b.dataset.u));
+document.querySelectorAll('.merke').forEach(m=>m.onclick=()=>m.classList.toggle('open'));
+function fb(id,k,t){const e=$(id);e.className='fb '+k;e.innerHTML=t;}
+function stars(prefix,fn){document.querySelectorAll(`[data-${prefix}]`).forEach(b=>b.onclick=()=>{document.querySelectorAll(`[data-${prefix}]`).forEach(x=>x.classList.toggle('on',x===b));fn(+b.dataset[prefix]);});}
+
+/* ═══ 3D-Zeichner: gestapelte Körper, mit dem Finger drehbar, Flächen antippbar ═══ */
+const FARB=[[56,150,255],[255,140,66],[74,222,128],[192,132,252]],ROT_=[255,60,70],GOLD=[250,204,21],CYAN=[34,238,220];
+const hoch=p=>p.t==='halb'||p.t==='halbu'?p.r:p.h;
+const rundT=p=>['zyl','kegel','kegelu','halb','halbu'].includes(p.t);
+const NAME={zyl:'Zylinder',kegel:'Kegel',kegelu:'Kegel',halb:'Halbkugel',halbu:'Halbkugel',quad:'Quader',pyr:'Pyramide'};
+function flaechen(p){/* → {id:[Polygone als {p:[[x,y,z]…]}]} , y nach oben, Boden bei 0 */
+  const F={},add=(id,pts)=>{(F[id]=F[id]||[]).push(pts);},N=40,h=hoch(p);
+  const ring=(r,y)=>Array.from({length:N},(_,i)=>[r*Math.cos(i/N*2*pi),y,r*Math.sin(i/N*2*pi)]);
+  const band=(id,a,b,innen)=>{for(let i=0;i<N;i++){const j=(i+1)%N,q=[a[i],a[j],b[j],b[i]];add(id,innen?q.reverse():q);}};
+  const deckel=(id,r,y,auf,ri)=>{const a=ring(r,y);if(!ri){add(id,auf?a.slice().reverse():a);return;}const b=ring(ri,y);for(let i=0;i<N;i++){const j=(i+1)%N,q=[a[i],a[j],b[j],b[i]];add(id,auf?q.reverse():q);}};
+  if(p.t==='zyl'){const o=ring(p.r,h),u=ring(p.r,0);band('mantel',o,u);if(p.ri){const t=p.tief&&p.tief<h?h-p.tief:0;band('innen',ring(p.ri,h),ring(p.ri,t),true);if(t){add('innenboden',ring(p.ri,t).reverse());deckel('unten',p.r,0,false);}else deckel('unten',p.r,0,false,p.ri);deckel('oben',p.r,h,true,p.ri);}else{deckel('unten',p.r,0,false);deckel('oben',p.r,h,true);}}
+  if(p.t==='kegel'){const u=ring(p.r,0);for(let i=0;i<N;i++)add('mantel',[u[i],[0,h,0],u[(i+1)%N]]);deckel('unten',p.r,0,false);}
+  if(p.t==='kegelu'){const o=ring(p.r,h);for(let i=0;i<N;i++)add('mantel',[o[(i+1)%N],[0,0,0],o[i]]);deckel('oben',p.r,h,true);}
+  if(p.t==='halb'||p.t==='halbu'){const M=10,up=p.t==='halb',R=k=>{const w=k/M*pi/2;return ring(p.r*Math.cos(w),up?p.r*Math.sin(w):p.r-p.r*Math.sin(w));};for(let k=0;k<M;k++){const a=R(k),b=R(k+1);up?band('woelbung',b,a):band('woelbung',a,b);}deckel(up?'unten':'oben',p.r,up?0:p.r,!up);}
+  if(p.t==='quad'){const a=p.a/2,b=(p.b||p.a)/2,U=[[-a,0,b],[a,0,b],[a,0,-b],[-a,0,-b]],O=U.map(q=>[q[0],h,q[2]]);for(let i=0;i<4;i++){const j=(i+1)%4;add('seite'+i,[U[i],U[j],O[j],O[i]]);}
+    if(p.ri){const c=p.ri,n=N;const kr=ring(c,h),ku=ring(c,0);band('innen',kr,ku,true);const kante=(y,auf)=>{const Rk=i=>{const w=i/n*2*pi,x=Math.cos(w),z=Math.sin(w),k=Math.min(a/Math.abs(x||1e-9),b/Math.abs(z||1e-9));return[x*k,y,z*k];},K=y?kr:ku;for(let i=0;i<n;i++){const j=(i+1)%n,q=[Rk(i),Rk(j),K[j],K[i]];add(auf?'oben':'unten',auf?q.reverse():q);}};kante(h,true);kante(0,false);}
+    else{add('oben',O);add('unten',U.slice().reverse());}}
+  if(p.t==='pyr'){const a=p.a/2,b=(p.b||p.a)/2,U=[[-a,0,b],[a,0,b],[a,0,-b],[-a,0,-b]];for(let i=0;i<4;i++)add('drei'+i,[U[i],U[(i+1)%4],[0,h,0]]);add('unten',U.slice().reverse());}
+  return F;}
+class D3{
+  constructor(id,o={}){this.c=$(id);this.P=[];this.x=0;this.yaw=.55;this.el=.42;this.an=new Set();this.o=o;this.kern=0;this.f=[];
+    const c=this.c;let d=null;
+    c.addEventListener('pointerdown',e=>{d={x:e.clientX,y:e.clientY,m:0,yaw:this.yaw,el:this.el};c.setPointerCapture(e.pointerId);e.preventDefault();});
+    c.addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;d.m=Math.max(d.m,Math.hypot(dx,dy));if(d.m>6){this.yaw=d.yaw-dx*.011;this.el=Math.max(-1.2,Math.min(1.3,d.el+dy*.009));this.zeichne();}});
+    const end=e=>{if(d&&d.m<=6&&o.tap){const r=c.getBoundingClientRect(),k=c.width/r.width,h=this.treffer((e.clientX-r.left)*k,(e.clientY-r.top)*k);if(h)o.tap(h);}d=null;};
+    c.addEventListener('pointerup',end);c.addEventListener('pointercancel',()=>d=null);
+    try{new ResizeObserver(()=>this.zeichne()).observe(c);}catch(e){addEventListener('resize',()=>this.zeichne());}}
+  setze(P){this.P=P;this.zeichne();}
+  klebt(){/* Klebeflächen je Teil: volle Fläche oder Teilfläche */const K={};this.P.forEach((p,i)=>{if(i){K[i+'unten']=1;const q=this.P[i-1],w=z=>rundT(z)?z.r:z.a/2;if(Math.abs(w(p)-w(q))<1e-9&&rundT(p)===rundT(q))K[(i-1)+'oben']=1;else K[(i-1)+'teil']=1;}});return K;}
+  treffer(X,Y){const g=this.c.getContext('2d');for(let i=this.f.length-1;i>=0;i--){const f=this.f[i];if(f.id&&g.isPointInPath(f.path,X,Y))return f.id;}return null;}
+  zeichne(){const c=this.c,b=c.getBoundingClientRect();if(b.width<10)return;const dpr=Math.min(2,devicePixelRatio||1);if(c.width!==Math.round(b.width*dpr)||c.height!==Math.round(b.height*dpr)){c.width=Math.round(b.width*dpr);c.height=Math.round(b.height*dpr);}
+    const g=c.getContext('2d'),W=c.width,H=c.height;g.clearRect(0,0,W,H);const P=this.P;if(!P.length)return;
+    const R=Math.max(...P.map(p=>rundT(p)?p.r:Math.hypot(p.a,p.b||p.a)/2)),hh=P.reduce((s,p)=>s+hoch(p),0);const lk=this.x/100*(R*.5+.6);const kernH=this.kern&&P[0].ri?this.x/100*(P[0].h*1.15):0;
+    const tot=hh+lk*(P.length-1)+kernH,max=this.fest||(hh+(this.o.zieh?(R*.5+.6)*(P.length-1)+(this.kern&&P[0].ri?P[0].h*1.15:0):0));
+    const cy=Math.cos(this.yaw),sy=Math.sin(this.yaw),ce=Math.cos(this.el),se=Math.sin(this.el);const s=Math.min(W*.86/(2*R),H*.86/(max*Math.abs(ce)+2*R*Math.abs(se)));
+    const mid=tot/2;const T=q=>{const x=q[0]*cy+q[2]*sy,z=-q[0]*sy+q[2]*cy,y=q[1]-mid;return[W/2+x*s,H/2-(y*ce-z*se)*s,z*ce+y*se];};
+    /* Boden-Gitter */g.lineWidth=dpr;g.strokeStyle='rgba(34,211,238,.13)';const G=Math.ceil(R*1.7);for(let i=-G;i<=G;i+=Math.max(1,Math.round(G/6))){[[[i,0,-G],[i,0,G]],[[-G,0,i],[G,0,i]]].forEach(l=>{const a=T(l[0]),e=T(l[1]);g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(e[0],e[1]);g.stroke();});}
+    this.f=[];const K=this.klebt(),rotAn=this.o.kleb&&this.x>4;const L=[.35,.75,.56];
+    let y=0;const teile=P.map((p,i)=>{const o={p,i,y};y+=hoch(p)+lk;return o;});
+    if(kernH)teile.push({p:{t:'zyl',r:P[0].ri*.985,h:P[0].h},i:9,y:P[0].h*.12+kernH,kern:1});
+    if(this.el<0)teile.reverse();
+    teile.forEach(({p,i,y,kern})=>{const F=flaechen(p),col=kern?[148,163,184]:FARB[i%4];const list=[];
+      for(const id in F)for(const poly of F[id]){const q=poly.map(v=>[v[0],v[1]+y,v[2]]);const a=q[0],b2=q[1],c2=q[2];let n=[(b2[1]-a[1])*(c2[2]-a[2])-(b2[2]-a[2])*(c2[1]-a[1]),(b2[2]-a[2])*(c2[0]-a[0])-(b2[0]-a[0])*(c2[2]-a[2]),(b2[0]-a[0])*(c2[1]-a[1])-(b2[1]-a[1])*(c2[0]-a[0])];const l=Math.hypot(...n)||1;n=n.map(v=>v/l);
+        const nz=-n[0]*sy+n[2]*cy,nx=n[0]*cy+n[2]*sy;const vor=nz*ce+n[1]*se;if(vor<=1e-4)continue;list.push({id,q,n:[nx,n[1],nz]});}
+      const rang=id=>id==='innenboden'?0:id==='innen'?1:2;list.sort((a,b)=>rang(a.id)-rang(b.id));
+      list.forEach(({id,q,n})=>{const key=i+id,m=q.map(T);const pa=new Path2D();m.forEach((v,j)=>j?pa.lineTo(v[0],v[1]):pa.moveTo(v[0],v[1]));pa.closePath();
+        const hell=.42+.58*Math.max(0,n[0]*L[0]+n[1]*L[1]+n[2]*L[2]);let k=col;if(id==='innen'||id==='innenboden')k=[150,170,195];
+        const kl=rotAn&&K[key];if(kl)k=ROT_;else if(this.an.has(key))k=CYAN;
+        const f=`rgb(${k.map(v=>Math.round(v*(kl?Math.max(.8,hell):hell))).join()})`;g.fillStyle=f;g.strokeStyle=f;g.lineWidth=1*dpr;g.fill(pa);g.stroke(pa);this.f.push({path:pa,id:kern?null:key});});
+      /* Teil-Klebefläche auf größerem Deckel */
+      if(rotAn&&K[i+'teil']&&this.el>0){const u=P[i+1],yy=y+hoch(p)+.01;const pts=rundT(u)?Array.from({length:40},(_,j)=>[u.r*Math.cos(j/20*pi),yy,u.r*Math.sin(j/20*pi)]):[[-1,1],[1,1],[1,-1],[-1,-1]].map(v=>[v[0]*u.a/2,yy,v[1]*(u.b||u.a)/2]);const pa=new Path2D();pts.map(T).forEach((v,j)=>j?pa.lineTo(v[0],v[1]):pa.moveTo(v[0],v[1]));pa.closePath();g.fillStyle='rgb(255,60,70)';g.fill(pa);}
+      /* Neon-Kanten */g.lineWidth=1.7*dpr;g.strokeStyle='rgba(235,248,255,.85)';g.lineJoin='round';
+      const kreis=(r,yy,ganz)=>{const n=[0,1,0];const pts=Array.from({length:61},(_,j)=>{const w=j/60*2*pi;return[r*Math.cos(w),yy,r*Math.sin(w)];});g.beginPath();let off=false;pts.forEach(v=>{const z=-v[0]*sy+v[2]*cy;const sicht=ganz||z>=-1e-6;const t=T(v);if(sicht){off?g.lineTo(t[0],t[1]):g.moveTo(t[0],t[1]);off=true;}else off=false;});g.stroke();};
+      const oben=this.el>=0,Y0=y,Y1=y+hoch(p);const seg=(a,b)=>{const A=T(a),B=T(b);g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke();};
+      if(p.t==='zyl'){kreis(p.r,Y0,!oben);kreis(p.r,Y1,oben);if(p.ri)kreis(p.ri,oben?Y1:Y0,true);}
+      if(p.t==='kegel'||p.t==='halb')kreis(p.r,Y0,!oben);if(p.t==='kegelu'||p.t==='halbu')kreis(p.r,Y1,oben);
+      if(p.t==='quad'||p.t==='pyr'){const a=p.a/2,b=(p.b||p.a)/2,E=[[-a,b],[a,b],[a,-b],[-a,-b]];const N2=[[0,1],[1,0],[0,-1],[-1,0]];const vis=N2.map(v=>{const z=-v[0]*sy+v[1]*cy;const s2=p.t==='pyr'?Math.hypot(p.h,b):1;return(p.t==='pyr'?z*ce*p.h/s2+se*b/s2:z*ce)>1e-4;});
+        for(let j=0;j<4;j++){const k=(j+1)%4,vor=(j+3)%4;if(vis[j]||!oben)seg([E[j][0],Y0,E[j][1]],[E[k][0],Y0,E[k][1]]);if(p.t==='quad'){if(vis[j]||oben)seg([E[j][0],Y1,E[j][1]],[E[k][0],Y1,E[k][1]]);if(vis[j]||vis[vor])seg([E[j][0],Y0,E[j][1]],[E[j][0],Y1,E[j][1]]);}else if(vis[j]||vis[vor])seg([E[j][0],Y0,E[j][1]],[0,Y1,0]);}if(p.ri)kreis(p.ri,oben?Y1:Y0,true);}
+    });}
+}
+const ALLE3=[];function alle(){ALLE3.forEach(d=>d.zeichne());}
+/* Rechnungen */
+const vol=p=>{const h=hoch(p);const v={zyl:()=>pi*p.r*p.r*p.h,kegel:()=>pi*p.r*p.r*p.h/3,kegelu:()=>pi*p.r*p.r*p.h/3,halb:()=>2/3*pi*p.r**3,halbu:()=>2/3*pi*p.r**3,quad:()=>p.a*(p.b||p.a)*p.h,pyr:()=>p.a*(p.b||p.a)*p.h/3}[p.t]();return v;};
+const loch=p=>p.ri?pi*p.ri*p.ri*(p.tief||p.h):0;
+const formel=(p,n)=>{const N=`V${['₁','₂','₃'][n]}`;return p.t==='zyl'?`${N} = π · (${cm(p.r)})² · ${cm(p.h)}`:p.t==='kegel'||p.t==='kegelu'?`${N} = ${frac(1,3)} · π · (${cm(p.r)})² · ${cm(p.h)}`:p.t==='halb'||p.t==='halbu'?`${N} = ${frac(2,3)} · π · (${cm(p.r)})³`:p.t==='quad'?`${N} = ${cm(p.a)} · ${cm(p.a)} · ${cm(p.h)}`:`${N} = ${frac(1,3)} · ${cm(p.a)} · ${cm(p.a)} · ${cm(p.h)}`;};
+const kfT=P=>{const Q=P.map(p=>({t:p.t,r:p.r,a:p.a,b:p.b,h:p.h}));if(P[0].ri&&P.length===1)Q.push({t:'loch',r:P[0].ri});return Q;};
+function regler(box,L,fn){/* L: [id,name,min,max,step,wert,einheit?] */$(box).innerHTML=L.map(l=>`<div class="slrow"><span class="lb">${l[1]}</span><input type="range" id="${box}_${l[0]}" min="${l[2]}" max="${l[3]}" step="${l[4]}" value="${l[5]}" style="flex:1"><span class="val" id="${box}_${l[0]}v">${cm(+l[5])}</span></div>`).join('');
+  L.forEach(l=>{const e=$(`${box}_${l[0]}`);e.oninput=()=>{$(`${box}_${l[0]}v`).textContent=cm(+e.value);fn(l[0],+e.value);};});}
+function knoepfe(box,L,akt,fn){$(box).innerHTML=L.map(([k,n])=>`<button class="btn${k===akt?' on':''}" data-k="${k}">${n}</button>`).join('');$(box).querySelectorAll('button').forEach(b=>b.onclick=()=>{$(box).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));fn(b.dataset.k);});}
+
+/* ═══ 01 Auseinanderziehen ═══ */
+const K1={turm:['Turm',()=>[{t:'zyl',r:3,h:5},{t:'kegel',r:3,h:4}]],leucht:['Leuchtturm',()=>[{t:'zyl',r:3,h:6},{t:'halb',r:3}]],haus:['Haus',()=>[{t:'quad',a:6,h:4},{t:'pyr',a:6,h:4}]],rakete:['Rakete',()=>[{t:'halbu',r:2},{t:'zyl',r:2,h:6},{t:'kegel',r:2,h:3}]],rohr:['Rohr',()=>[{t:'zyl',r:4,h:6,ri:3}]],podest:['Podest',()=>[{t:'quad',a:8,h:2},{t:'quad',a:4,h:2}]]};
+const d1=new D3('c1',{zieh:1});ALLE3.push(d1);d1.kern=1;let A1='turm',P1=K1.turm[1]();
+function s1regler(){const p=P1,L=[];const z=p.find(q=>q.t==='zyl')||p[0];const rund=rundT(z);L.push(['r',rund?(z.ri?'r außen':'Radius r'):'Breite a',rund?2:4,rund?5:9,rund?.5:1,rund?z.r:z.a]);if(z.ri)L.push(['ri','r innen',1,4.5,.5,z.ri]);L.push(['h',p.length>1?'h unten':'Höhe h',2,8,1,z.h]);const o=p[p.length-1];if(o!==z&&o.h)L.push(['H','h oben',2,8,1,o.h]);
+  regler('s1sl',L,(k,v)=>{if(k==='r')p.forEach((q,i)=>{if(rundT(q))q.r=v;else if(A1!=='podest'||i===0)q.a=v;});if(A1==='podest'&&k==='r')p[1].a=Math.max(2,v-4);if(k==='ri'||k==='r'){if(z.ri){if(k==='ri')z.ri=v;z.ri=Math.min(z.ri,z.r-.5);const e=$('s1sl_ri');if(e){e.value=z.ri;$('s1sl_riv').textContent=cm(z.ri);}}}if(k==='h')z.h=v;if(k==='H')o.h=v;s1();});}
+function s1(){d1.x=+$('s1x').value;d1.setze(P1);const z=P1[0].ri;
+  $('s1z').innerHTML=KF.zt(kfT(P1),{sk:1.15});
+  let t=`<span class="weak">1 Kästchen = 1 cm</span><br>`+P1.map((p,i)=>`<span style="color:rgb(${FARB[i]})">■</span> ${NAME[p.t]}: ${rundT(p)?'r = '+cm(p.r):'a = '+cm(p.a)}${p.h?', h = '+cm(p.h):''}`).join('<br>');
+  t+=z?`<br><span style="color:#94A3B8">■</span> Hohlraum: Zylinder, r = ${cm(P1[0].ri)}<br><b class="gg">ausgehöhlt → V = V₁ − V₂</b>`:`<br><b class="gg">angesetzt → V = ${P1.map((_,i)=>'V'+['₁','₂','₃'][i]).join(' + ')}</b>`;
+  if($('s1p').checked){const o=P1[P1.length-1];if(o.t==='kegel')t+=`<br>★★ s² = (${cm(o.r)})² + (${cm(o.h)})² → s ≈ ${cm(Math.hypot(o.r,o.h))}`;else if(o.t==='pyr')t+=`<br>★★ h<sub>s</sub>² = (${cm(o.h)})² + (${cm(o.a/2)})² → h<sub>s</sub> ≈ ${cm(Math.hypot(o.h,o.a/2))}`;else t+='<br>★★ Wähle einen Körper mit Kegel oder Pyramide.';}
+  $('s1r').innerHTML=t;}
+knoepfe('s1k',Object.entries(K1).map(([k,v])=>[k,v[0]]),A1,k=>{A1=k;P1=K1[k][1]();s1regler();s1();});$('s1x').oninput=s1;$('s1p').onchange=s1;
+
+/* ═══ Waage ═══ */
+const STOFF={holz:['Holz',.5,'#C8955A'],beton:['Beton',2.4,'#9CA3AF'],alu:['Alu',2.7,'#CBD5E1'],eisen:['Eisen',7.9,'#64748B'],gold:['Gold',19.3,'#FACC15']};
+const VERGL=[[50,'ein Ei'],[200,'ein Smartphone'],[600,'ein Basketball'],[1500,'ein Laptop'],[3000,'ein Skateboard'],[5000,'eine Katze'],[9000,'ein Kleinkind'],[15000,'ein Fahrrad'],[30000,'ein großer Hund'],[60000,'ein Mensch'],[1e9,'mehr als ein Mensch']];
+const gew=m=>m>=1000?fmt(m/1000,2)+'\u00a0kg':fmt(m,1)+'\u00a0g';
+function waage(id,m,text){const w=Math.min(1,Math.log10(1+m)/5.2);$(id).innerHTML=`<svg viewBox="0 0 420 92" style="max-width:420px;margin:0 auto"><path d="M60 ${8+w*9} H360 L340 ${20+w*9} H80Z" fill="rgba(34,211,238,.18)" stroke="#67E8F9" stroke-width="2"/><path d="M190 ${20+w*9}V34H230V${20+w*9}" fill="#1E293B" stroke="#67E8F9" stroke-width="1.6"/><rect x="100" y="34" width="220" height="50" rx="10" fill="#07120d" stroke="#22D3EE" stroke-width="2"/><text x="210" y="69" text-anchor="middle" font-family="Consolas,'Courier New',monospace" font-weight="bold" font-size="28" fill="#5CFF8A" style="filter:drop-shadow(0 0 5px #22ff66)">${text||gew(m)}</text></svg>`;}
+/* ═══ 02 Bauen und wiegen ═══ */
+const d2=new D3('c2');ALLE3.push(d2);const S2={u:'zyl',o:'halb',r:3,h:5,H:4,hohl:false,w:1,s:'eisen'};
+const oben=(u)=>u==='zyl'?[['kegel','Kegel'],['halb','Halbkugel'],['klein','kleiner Zylinder'],['nix','nichts']]:[['pyr','Pyramide'],['klein','kleiner Quader'],['nix','nichts']];
+function bau(S){const P=[];if(S.u==='zyl')P.push({t:'zyl',r:S.r,h:S.h});else P.push({t:'quad',a:2*S.r,h:S.h});
+  if(S.o==='kegel')P.push({t:'kegel',r:S.r,h:S.H});if(S.o==='halb')P.push({t:'halb',r:S.r});if(S.o==='pyr')P.push({t:'pyr',a:2*S.r,h:S.H});if(S.o==='klein')P.push(S.u==='zyl'?{t:'zyl',r:S.r/2,h:S.H}:{t:'quad',a:S.r,h:S.H});
+  if(S.hohl&&S.o==='nix')P[0].ri=S.r-S.w;return P;}
+function s2regler(){const L=[['r',S2.u==='zyl'?'Radius r':'halbe Breite',2,6,1,S2.r],['h','h unten',2,10,1,S2.h]];if(!['nix','halb'].includes(S2.o))L.push(['H','h oben',2,9,1,S2.H]);regler('s2sl',L,(k,v)=>{S2[k]=v;s2();});}
+function s2(){if(S2.hohl){if(S2.o!=='nix'){S2.o='nix';s2o();s2regler();}S2.w=Math.min(S2.w,S2.r-1);$('s2wd').max=S2.r-1;$('s2wd').value=S2.w;}
+  $('s2wb').style.display=S2.hohl?'flex':'none';$('s2wv').textContent=cm(S2.w);const P=bau(S2);d2.setze(P);const V=P.reduce((s,p)=>s+vol(p),0)-loch(P[0]),[n,ro]=STOFF[S2.s],m=ro*V;
+  let t=P.map((p,i)=>`<span style="color:rgb(${FARB[i]})">■</span> ${formel(p,i)} ≈ ${fmt(vol(p))} cm³`).join('<br>');
+  if(P[0].ri)t+=`<br><span style="color:#94A3B8">■</span> Hohlraum: r = ${cm(S2.r)} − ${cm(S2.w)} = ${cm(P[0].ri)}<br>V₂ = π · (${cm(P[0].ri)})² · ${cm(S2.h)} ≈ ${fmt(loch(P[0]))} cm³`;
+  t+=`<br><b class="gg">V ${P[0].ri?'= V₁ − V₂ ':P.length>1?'= V₁ + V₂ ':''}≈ ${fmt(V)} cm³</b><br>m = ${fmt(ro)} g/cm³ · ${fmt(V)} cm³ ≈ ${fmt(m)} g<br><span class="weak">So schwer wie ungefähr ${VERGL.find(v=>m<=v[0]*1.35)[1]}.</span>`;$('s2r').innerHTML=t;waage('s2w',m);}
+function s2o(){knoepfe('s2o',oben(S2.u),S2.o,k=>{S2.o=k;if(k!=='nix'){S2.hohl=false;$('s2h').checked=false;}s2regler();s2();});}
+knoepfe('s2u',[['zyl','Zylinder'],['quad','Quader']],S2.u,k=>{S2.u=k;S2.o=S2.o==='nix'||S2.o==='klein'?S2.o:oben(k)[0][0];if(k==='quad'){S2.r=Math.min(S2.r,5);}s2o();s2regler();s2();});
+knoepfe('s2s',Object.entries(STOFF).map(([k,v])=>[k,`${v[0]} ${fmt(v[1])}`]),S2.s,k=>{S2.s=k;s2();});
+$('s2h').onchange=e=>{S2.hohl=e.target.checked;s2();};$('s2wd').oninput=e=>{S2.w=+e.target.value;s2();};
+
+/* ═══ 03 Flächen antippen ═══ */
+function flListe(P){/* → [{keys,n(ame),A,weg}] der anfassbaren Flächen */const L=[];const w=z=>rundT(z)?z.r:z.a/2;const c=(s)=>cm(s);
+  P.forEach((p,i)=>{const u=P[i-1],o=P[i+1],W=NAME[p.t],dop=P.filter(q=>q.t===p.t).length>1?(i?' oben':' unten'):'';
+    if(p.t==='zyl'){if(!i)L.push(p.ri?{k:[i+'unten'],n:'Kreisring unten',A:pi*(p.r**2-p.ri**2),w:`π · (${c(p.r)})² − π · (${c(p.ri)})²`}:{k:[i+'unten'],n:'Boden (Kreis)',A:pi*p.r**2,w:`π · (${c(p.r)})²`});
+      L.push({k:[i+'mantel'],n:(p.ri?'Mantel außen':'Mantel '+W+dop),A:2*pi*p.r*p.h,w:`2 · π · ${c(p.r)} · ${c(p.h)}`});if(p.ri)L.push({k:[i+'innen'],n:'Mantel innen',A:2*pi*p.ri*p.h,w:`2 · π · ${c(p.ri)} · ${c(p.h)}`});
+      if(!o)L.push(p.ri?{k:[i+'oben'],n:'Kreisring oben',A:pi*(p.r**2-p.ri**2),w:`π · (${c(p.r)})² − π · (${c(p.ri)})²`}:{k:[i+'oben'],n:'Deckel (Kreis)'+dop,A:pi*p.r**2,w:`π · (${c(p.r)})²`});else if(w(o)<w(p)-1e-9)L.push({k:[i+'oben'],n:'Kreisring in der Mitte',A:pi*(p.r**2-o.r**2),w:`π · (${c(p.r)})² − π · (${c(o.r)})²`});}
+    if(p.t==='kegel'){const s=Math.hypot(p.r,p.h);L.push({k:[i+'mantel'],n:'Kegelmantel',A:pi*p.r*s,w:`π · ${c(p.r)} · ${c(s)}`});}
+    if(p.t==='halb')L.push({k:[i+'woelbung'],n:'Halbkugel (gewölbt)',A:2*pi*p.r**2,w:`2 · π · (${c(p.r)})²`});
+    if(p.t==='quad'){const g=p.a*p.a;if(!i)L.push(p.ri?{k:[i+'unten'],n:'Boden mit Loch',A:g-pi*p.ri**2,w:`(${c(p.a)})² − π · (${c(p.ri)})²`}:{k:[i+'unten'],n:'Boden (Quadrat)',A:g,w:`(${c(p.a)})²`});L.push({k:[0,1,2,3].map(j=>i+'seite'+j),n:'4 Seiten'+dop,A:4*p.a*p.h,w:`4 · ${c(p.a)} · ${c(p.h)}`});if(p.ri)L.push({k:[i+'innen'],n:'Wand im Loch',A:2*pi*p.ri*p.h,w:`2 · π · ${c(p.ri)} · ${c(p.h)}`});
+      if(!o)L.push(p.ri?{k:[i+'oben'],n:'Deckel mit Loch',A:g-pi*p.ri**2,w:`(${c(p.a)})² − π · (${c(p.ri)})²`}:{k:[i+'oben'],n:'Deckel'+dop,A:g,w:`(${c(p.a)})²`});else if(w(o)<w(p)-1e-9){const G=o.a*o.a;L.push({k:[i+'oben'],n:'Rand um den oberen Quader',A:g-G,w:`(${c(p.a)})² − (${c(o.a)})²`});}}
+    if(p.t==='pyr'){const hs=Math.hypot(p.h,p.a/2);L.push({k:[0,1,2,3].map(j=>i+'drei'+j),n:'4 Dreiecke',A:2*p.a*hs,w:`4 · ${c(p.a)} · ${c(hs)} : 2`});}});
+  return L;}
+const K3={turm:['Turm',()=>[{t:'zyl',r:3,h:5},{t:'kegel',r:3,h:4}]],leucht:['Leuchtturm',()=>[{t:'zyl',r:3,h:6},{t:'halb',r:3}]],haus:['Haus',()=>[{t:'quad',a:6,h:5},{t:'pyr',a:6,h:4}]],podest:['★★ Podest',()=>[{t:'quad',a:8,h:3},{t:'quad',a:4,h:3}]],rohr:['★★ Rohr',()=>[{t:'zyl',r:4,h:6,ri:3}]],wuerfel:['★★ Würfel mit Loch',()=>[{t:'quad',a:6,h:6,ri:2}]]};
+let P3=K3.turm[1](),L3=flListe(P3);const d3=new D3('c3',{zieh:1,kleb:1,tap:k=>{const f=L3.find(q=>q.k.includes(k));if(!f){fbk('s3r','Das ist eine Klebefläche. Sie zählt nicht.');return;}const an=d3.an.has(f.k[0]);f.k.forEach(q=>an?d3.an.delete(q):d3.an.add(q));s3();}});ALLE3.push(d3);
+function fbk(id,t){const e=$(id);e.innerHTML=`<span style="color:#F87171;font-weight:700">${t}</span>`;setTimeout(s3,1700);}
+function s3(){d3.x=+$('s3x').value;d3.setze(P3);const da=L3.filter(f=>d3.an.has(f.k[0]));$('s3l').innerHTML=L3.map(f=>d3.an.has(f.k[0])?`<div class="an">${f.n}: ${f.w} ≈ ${fmt(f.A)} cm²</div>`:'<div>noch nicht gefunden</div>').join('');
+  $('s3r').innerHTML=da.length===L3.length?`<b class="gg">Alle gefunden: A<sub>O</sub> ≈ ${fmt(da.reduce((s,f)=>s+f.A,0))} cm²</b>`:`${da.length} von ${L3.length} Flächenarten gefunden`;}
+knoepfe('s3k',Object.entries(K3).map(([k,v])=>[k,v[0]]),'turm',k=>{P3=K3[k][1]();L3=flListe(P3);d3.an.clear();s3();});$('s3x').oninput=s3;$('s3n').onclick=()=>{d3.an.clear();$('s3x').value=0;d3.yaw=.55;d3.el=.42;s3();};
+
+/* ═══ Üben ═══ */
+const GUT={1:0,2:0,3:0};function gut(n){GUT[n]++;return ' <span class="weak">'+(GUT[n]<3?`${GUT[n]} von 3 geschafft`:'')+'</span>';}
+function geschafft(n){if(GUT[n]>=3){const e=$('u'+n+'task');if(!e.querySelector('.gs'))e.insertAdjacentHTML('beforeend','<div class="gs">Stark, geschafft!</div>');}}
+const inp=(id,w)=>`<input id="${id}" class="pin" inputmode="decimal" autocomplete="off" style="width:${w||100}px">`;
+/* 01 Nachbauen */
+const du1=new D3('cu1');ALLE3.push(du1);let L1=1,Z1=null,B1={u:'quad',o:'nix',r:4,h:6,H:3},ok1=false;
+const obenU=u=>u==='zyl'?[['kegel','Kegel'],['halb','Halbkugel'],['klein','kleiner Zylinder']]:[['pyr','Pyramide'],['klein','kleiner Quader']];
+function u1regler(){const L=[['r',B1.u==='zyl'?'Radius':'halbe Breite',2,L1===2?20:8,L1===2?2:1,B1.r],['h','h unten',2,L1===2?30:12,L1===2?2:1,B1.h]];if(B1.o!=='halb')L.push(['H','h oben',2,L1===2?30:12,L1===2?2:1,B1.H]);regler('u1sl',L,(k,v)=>{B1[k]=v;du1.setze(bau(B1));});}
+function u1o(){knoepfe('u1o',obenU(B1.u),B1.o,k=>{B1.o=k;u1regler();du1.setze(bau(B1));});}
+function u1u(){knoepfe('u1u',[['zyl','Zylinder'],['quad','Quader']],B1.u,k=>{B1.u=k;if(!obenU(k).some(q=>q[0]===B1.o))B1.o=obenU(k)[0][0];u1o();u1regler();du1.setze(bau(B1));});}
+function u1neu(){ok1=false;const u=pick(['zyl','quad']),o=pick(obenU(u))[0];const e=L1===2?pick([2]):1;let r=rnd(2,4),h=rnd(3,6),H=rnd(2,5);if(o==='klein'&&r%2)r=4;Z1={u,o,r:r*e,h:h*e,H:H*e};let t;
+  if(L1<3){t=`<div class="zwb"><div>${KF.zt(kfT(bau({u,o,r,h,H})),{sk:1.25})}</div><div>Baue diesen Körper nach.<br>1 Kästchen = ${L1===2?'<b>2 cm</b>':'1 cm'}</div></div>`;}
+  else{if(u==='zyl'){const[a,b,c]=pick([[3,4,5],[4,3,5],[6,8,10],[8,6,10]]);Z1={u,o:'kegel',r:a,h:rnd(3,8),H:b};t=`Unten ein Zylinder mit dem Durchmesser ${cm(2*a)} und der Höhe ${cm(Z1.h)}. Darauf ein Kegel mit der <b>Mantellinie ${cm(c)}</b>.`;}
+    else{const[a,b,c]=pick([[3,4,5],[4,3,5],[6,8,10],[8,6,10],[5,12,13]]);Z1={u,o:'pyr',r:a,h:rnd(3,8),H:b};t=`Unten ein Quader mit quadratischer Grundfläche, <b>Kante ${cm(2*a)}</b>, Höhe ${cm(Z1.h)}. Darauf eine Pyramide mit der <b>Seitenhöhe ${cm(c)}</b>.`;}}
+  $('u1task').innerHTML=t;B1={u:u==='zyl'?'quad':'zyl',o:u==='zyl'?'pyr':'kegel',r:L1===2?6:3,h:L1===2?8:4,H:L1===2?6:3};u1u();u1o();u1regler();du1.setze(bau(B1));fb('u1fb','','');geschafft(1);}
+$('u1chk').onclick=()=>{const f=[];if(B1.u!==Z1.u)f.push('Unten: Schau auf den Grundriss – rund oder eckig?');else{if(B1.o!==Z1.o)f.push('Der obere Teilkörper passt noch nicht.');if(B1.r!==Z1.r)f.push(L1===3&&Z1.u==='zyl'?'Radius: Der Durchmesser ist gegeben.':L1===3?'Halbe Breite: Die Grundkante ist gegeben.':'Die Breite passt noch nicht. Zähle im Grundriss.');if(B1.h!==Z1.h)f.push('Die Höhe unten passt noch nicht.');if(B1.o===Z1.o&&Z1.o!=='halb'&&B1.H!==Z1.H)f.push(L1===3?(Z1.u==='zyl'?'Höhe oben: h² = s² − r²':'Höhe oben: h² = h<sub>s</sub>² − (halbe Kante)²'):'Die Höhe oben passt noch nicht.');}
+  if(f.length)fb('u1fb','bad','Noch nicht. '+f[0]);else{fb('u1fb','ok','Genau so sieht er aus!'+(ok1?'':gut(1)));ok1=true;geschafft(1);}};
+$('u1nxt').onclick=u1neu;stars('u1',n=>{L1=n;u1neu();});
+/* 02 Waage */
+const du2=new D3('cu2');ALLE3.push(du2);let L2=1,U2=null,ok2=false;
+function u2neu(){ok2=false;fb('u2fb','','');waage('u2w',0,'? ? ?');du2.fest=0;
+  if(L2===1){const s=pick(['holz','beton','alu','eisen','gold']),S={u:pick(['zyl','quad']),r:rnd(2,4),h:rnd(2,8),H:pick([3,6])};S.o=pick(obenU(S.u).slice(0,S.u==='zyl'?2:1))[0];const P=bau(S),ro=STOFF[s][1],V=P.reduce((a,p)=>a+vol(p),0);U2={P,V,ro,m:ro*V};
+    $('u2task').innerHTML=`Der Körper ist aus <b>${STOFF[s][0]}</b> (ρ = ${fmt(ro)} g/cm³). Runde auf eine Nachkommastelle.<br>`+P.map((p,i)=>`<span style="color:rgb(${FARB[i]})">■</span> ${NAME[p.t]}: ${rundT(p)?'r = '+cm(p.r):'Kante '+cm(p.a)}${p.h?', h = '+cm(p.h):''}`).join('<br>');
+    $('u2in').innerHTML=`<div class="pgrid"><label>V ≈ ${inp('u2v')} cm³</label><label>m ≈ ${inp('u2m')} g</label></div>`;du2.setze(P);}
+  if(L2===2){const s=pick(['alu','eisen','beton']),r=pick([4,5,6]),h=pick([5,8,10]),w=pick([.5,1,1.5,2]),ro=STOFF[s][1];const m=ro*pi*(r*r-(r-w)**2)*h;U2={r,h,w,ro,m,cur:3};if(w===3)U2.cur=2.5;
+    $('u2task').innerHTML=`Das Rohr aus <b>${STOFF[s][0]}</b> (ρ = ${fmt(ro)} g/cm³) ist außen r = ${cm(r)} und ${cm(h)} lang. Es soll ungefähr <b>${fmt(m,0)} g</b> wiegen. Stelle die Wanddicke ein.`;
+    $('u2in').innerHTML='<div id="u2sl"></div>';regler('u2sl',[['w','Wanddicke',.5,3,.5,U2.cur]],(k,v)=>{U2.cur=v;du2.setze([{t:'zyl',r,h,ri:r-v}]);waage('u2w',0,'? ? ?');});du2.setze([{t:'zyl',r,h,ri:r-U2.cur}]);}
+  if(L2===3){const s=pick(['holz','alu','eisen']),r=pick([2,3,4]),h=rnd(3,11),ro=STOFF[s][1],o=pick(['halb','kegel']),H=pick([3,6]);const V2=o==='halb'?2/3*pi*r**3:pi*r*r*H/3;const m=ro*(pi*r*r*h+V2);U2={r,h,o,H,ro,m,V2,cur:h===2?3:2};du2.fest=12+(o==='halb'?r:H);
+    $('u2task').innerHTML=`Ein Zylinder mit ${o==='halb'?'Halbkugel':'Kegel (h = '+cm(H)+')'} aus <b>${STOFF[s][0]}</b> (ρ = ${fmt(ro)} g/cm³), r = ${cm(r)}. Er soll ungefähr <b>${fmt(m,0)} g</b> wiegen. Stelle die Höhe des Zylinders ein.`;
+    $('u2in').innerHTML='<div id="u2sl"></div>';const z=()=>du2.setze([{t:'zyl',r,h:U2.cur},o==='halb'?{t:'halb',r}:{t:'kegel',r,h:H}]);regler('u2sl',[['h','Höhe h',2,12,1,U2.cur]],(k,v)=>{U2.cur=v;z();waage('u2w',0,'? ? ?');});z();}
+  geschafft(2);}
+const nah=(id,w,t)=>{const z=zahl($(id).value),ok=!isNaN(z)&&Math.abs(z-w)<=t;$(id).style.borderColor=ok?'#4ADE80':'#F87171';return ok;};
+$('u2chk').onclick=()=>{const u=U2;let ok,t;
+  if(L2===1){const a=nah('u2v',u.V,.16),b=nah('u2m',u.m,u.ro*.16+.06);ok=a&&b;waage('u2w',ok?u.m:0,ok?'':'? ? ?');t=ok?'Richtig! Die Waage gibt dir recht.':(a?'V stimmt. Jetzt m = ρ · V.':'Noch nicht. '+u.P.map((p,i)=>formel(p,i)).join(', '));}
+  else if(L2===2){const m=u.ro*pi*(u.r**2-(u.r-u.cur)**2)*u.h;waage('u2w',m);ok=u.cur===u.w;t=ok?`Richtig! V = m : ρ ≈ ${fmt(u.m/u.ro)} cm³, innen r = ${cm(u.r-u.w)}.`:`Noch nicht: Dein Rohr wiegt ${fmt(m,0)} g. ${m>u.m?'Zu schwer.':'Zu leicht.'} Rechne: V = m : ρ ≈ ${fmt(u.m/u.ro)} cm³`;}
+  else{const m=u.ro*(pi*u.r**2*u.cur+u.V2);waage('u2w',m);ok=u.cur===u.h;t=ok?`Richtig! V₁ ≈ ${fmt(u.m/u.ro-u.V2)} cm³ → h = V₁ : (π · r²) ≈ ${cm(u.h)}`:`Noch nicht: Dein Körper wiegt ${fmt(m,0)} g. Rechne: V = m : ρ ≈ ${fmt(u.m/u.ro)} cm³, davon oben ${fmt(u.V2)} cm³`;}
+  fb('u2fb',ok?'ok':'bad',t+(ok&&!ok2?gut(2):''));if(ok){ok2=true;geschafft(2);}};
+$('u2nxt').onclick=u2neu;stars('u2',n=>{L2=n;u2neu();});
+/* 03 Streichen */
+let L3u=1,U3=null,ok3=false;const du3=new D3('cu3',{tap:k=>{if(!U3||ok3)return;const f=U3.L.find(q=>q.k.includes(k)),ks=f?f.k:[k];const an=du3.an.has(ks[0]);ks.forEach(q=>an?du3.an.delete(q):du3.an.add(q));du3.zeichne();fb('u3fb','','');}});ALLE3.push(du3);
+function u3neu(){ok3=false;du3.an.clear();du3.yaw=.55;du3.el=.42;let P,t,weg=[];
+  if(L3u===1){P=pick([()=>{const r=rnd(2,4);return[{t:'zyl',r,h:rnd(3,7)},{t:'halb',r}];},()=>{const[a,b]=pick([[3,4],[4,3]]);return[{t:'zyl',r:a,h:rnd(3,7)},{t:'kegel',r:a,h:b}];},()=>{const[a,b]=pick([[3,4],[4,3]]);return[{t:'quad',a:2*a,h:rnd(3,7)},{t:'pyr',a:2*a,h:b}];}])();t='Tippe alle Flächen an, die zur Oberfläche gehören. Berechne dann den Oberflächeninhalt.';}
+  if(L3u===2){P=pick([()=>{const r=rnd(3,5);return[{t:'zyl',r,h:rnd(4,8),ri:r-1}];},()=>[{t:'quad',a:6,h:rnd(4,8),ri:pick([1,2])}],()=>[{t:'zyl',r:5,h:rnd(2,4)},{t:'zyl',r:pick([2,3]),h:rnd(3,6)}]])();t='Tippe alle Flächen an, die zur Oberfläche gehören, auch innen. Berechne dann den Oberflächeninhalt.';}
+  if(L3u===3){const f=pick([[()=>{const a=pick([6,8]);return[{t:'quad',a,h:2},{t:'quad',a:a-4,h:2}];},'Ein Podest steht fest auf dem Boden und wird türkis gestrichen.',['0unten']],[()=>{const r=pick([2,3]);return[{t:'zyl',r,h:rnd(5,8)},{t:'halb',r}];},'Eine Säule steht auf dem Boden. Nur der <b>gerade Teil</b> wird rundherum mit Plakaten beklebt.',['0unten','1woelbung']],[()=>{const[a,b]=pick([[3,4],[4,3]]);return[{t:'quad',a:2*a,h:rnd(4,6)},{t:'pyr',a:2*a,h:b}];},'Nur das <b>Dach</b> dieses Turms wird mit Kupfer gedeckt.',['0unten','0seite0']],[()=>{const r=pick([4,5]);return[{t:'zyl',r,h:rnd(5,8),ri:r-1}];},'Ein Rohr wird <b>nur innen</b> beschichtet.',['0unten','0mantel','0oben']]]);P=f[0]();weg=f[2];t=f[1]+' Tippe genau diese Flächen an und berechne den Flächeninhalt.';}
+  const L=flListe(P),S=L.filter(f=>!f.k.some(k=>weg.includes(k)));U3={P,L,S,A:S.reduce((s,f)=>s+f.A,0)};
+  $('u3task').innerHTML=t+'<br>'+P.map((p,i)=>`<span style="color:rgb(${FARB[i]})">■</span> ${NAME[p.t]}: ${rundT(p)?(p.ri?'r außen = ':'r = ')+cm(p.r):'Kante '+cm(p.a)}${p.ri?', Loch r = '+cm(p.ri):''}${p.h?', h = '+cm(p.h):''}`).join('<br>');
+  $('u3in').innerHTML=`<div class="pgrid"><label>A ≈ ${inp('u3a')} cm²</label></div>`;fb('u3fb','','');du3.setze(P);geschafft(3);}
+$('u3chk').onclick=()=>{const soll=new Set(U3.S.flatMap(f=>f.k)),an=du3.an;const zu=[...an].filter(k=>!soll.has(k)),fe=[...soll].filter(k=>!an.has(k));
+  if(zu.length||fe.length){fb('u3fb','bad',zu.length?(zu.length===1?'Eine angetippte Fläche gehört nicht dazu.':'Einige angetippte Flächen gehören nicht dazu.'):'Es fehlt noch mindestens eine Fläche. Drehe den Körper!');return;}
+  const ok=nah('u3a',U3.A,.21);fb('u3fb',ok?'ok':'warn',ok?`Richtig! A ≈ ${fmt(U3.A)} cm²`+(ok3?'':gut(3)):`Die Flächen stimmen. Rechne: ${U3.S.map(f=>`${f.n}: ${f.w}`).join(', ')}`);if(ok){ok3=true;geschafft(3);}};
+$('u3nxt').onclick=u3neu;stars('u3',n=>{L3u=n;u3neu();});
+
+/* Start, Sprung aus der Lern-Lounge (#woche1 … #woche3) */
+s1regler();s1();s2o();s2regler();s2();s3();u1neu();u2neu();u3neu();
+function hash(){const m=location.hash.match(/woche(\d)/);if(m){station('s',m[1]);station('u',m[1]);}}
+window.addEventListener('hashchange',hash);hash();setTimeout(alle,80);
+window.WSTEST={get Z1(){return Z1},get B1(){return B1},get U2(){return U2},get U3(){return U3},d3,du3,setB(o){Object.assign(B1,o)}};
+
+</script>
+<script src="../../fortschritt.js" data-fertig-sel="#u1task,#u2task,#u3task" data-fertig-text="Stark, geschafft!"></script>
+</body>
+</html>
