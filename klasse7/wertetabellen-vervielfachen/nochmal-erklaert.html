@@ -463,7 +463,7 @@ function setzeBogen() {} function setzeRolle() {}
 const fest = t => t.replace(/([\dkxy,]+) ([:·]) ([\dkxy,]+)( = [\dkxy,]+)?/g, m => m.replace(/ /g, '\u00a0')).replace(/\((\d+) \| (\d+)\)/g, '($1\u00a0|\u00a0$2)').replace(/(\d+) (€|Kugeln|Kinder)/g, '$1\u00a0$2');
 let sprecher = null;
 const still = () => { try { speechSynthesis.cancel(); } catch (e) {} if (sprecher) sprecher.classList.remove('an'); sprecher = null; };
-const sprich = t => t.replace(/<[^>]+>/g, '').replace(/„|“/g, '').replace(/(\d+),(\d+)/g, '$1 Komma $2').replace(/€/g, 'Euro').replace(/ : /g, ' geteilt durch ').replace(/ · /g, ' mal ').replace(/ = /g, ' ist ').replace(/ – /g, ', ').replace(/→/g, ', ').replace(/\(0 \| 0\)/g, 'null, null').replace(/…/g, '').replace(/★/g, '');
+const sprich = t => t.replace(/\u00ad/g, '').replace(/<[^>]+>/g, '').replace(/„|“/g, '').replace(/(\d+),(\d+)/g, '$1 Komma $2').replace(/€/g, 'Euro').replace(/ : /g, ' geteilt durch ').replace(/ · /g, ' mal ').replace(/ = /g, ' ist ').replace(/ – /g, ', ').replace(/→/g, ', ').replace(/\(0 \| 0\)/g, 'null, null').replace(/…/g, '').replace(/★/g, '');
 const LAUT = '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" stroke="none"/><path class="w" d="M16 9a4 4 0 0 1 0 6"/><path class="w" d="M18.5 6.5a8 8 0 0 1 0 11"/></svg>';
 const laut = t => (t.match(/[.!?](\s|$)/g) || []).length > 1 ? `<button class="laut" data-say="${sprich(t).replace(/"/g, '&quot;')}" aria-label="Vorlesen">${LAUT}</button>` : '';
 document.addEventListener('click', e => { const k = e.target.closest('.laut'); if (!k) return; e.stopPropagation(); if (sprecher === k) { still(); return; } still(); if (!('speechSynthesis' in window)) return;

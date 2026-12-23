@@ -398,7 +398,7 @@ function bogen(T, id, von, nach, eb, oben, text, f) {
 const svgT = s => `<svg class="tab" viewBox="0 0 1080 724">${s}</svg>`;
 
 const TEIL = {
-  A: { nr: 1, name: 'Proportional', pf: BL, merke: 'Merke: Proportional → k = y : x' },
+  A: { nr: 1, name: 'Proportional', pf: BL, merke: 'Merke: Proportional → k = y : x (Proportionalitätsfaktor)' },
   B: { nr: 2, name: 'Antiproportional', pf: OR, merke: 'Merke: Antiproportional → k = x · y' }
 };
 const fz = (t, id, y, f) => z(id, 735, y, 315, t, `height:64px;font-size:36px;color:${f};justify-content:center;background:#fff;border:3px solid ${f};border-radius:12px`);
@@ -411,7 +411,7 @@ const FOLIEN = [
     { t: 'Drei Felder sind noch leer. Die rosa Felder rechnest du mit Hilfe von k aus.', blick: ['ta'] } ]),
   S('A', 'k berechnen', [
     { t: 'Suche eine Spalte, in der oben und unten schon eine Zahl steht. Das ist die erste Spalte.', add: ['such'] },
-    { t: 'Bei proportional gilt immer: k = y : x', add: ['f1'] },
+    { t: 'Bei proportional gilt immer: k = y : x. Das kleine k heißt Proportionalitäts\u00adfaktor.', add: ['f1'], notiz: `<div class="kasten">k ist der <b>Proportionalitätsfaktor</b></div>` },
     { t: 'Setze die beiden Zahlen ein. Unten steht 12, oben steht 3', add: ['k1'], notiz: re(`k = y : x = 12 : 3 = ${gr('4')}`) },
     { t: 'Was bedeutet k? Zu jedem Armband gehören 4 Perlen.', add: ['armt'], notiz: re(`k = ${gr('4')}`) } ]),
   S('A', 'y fehlt: k · x', [
@@ -467,7 +467,7 @@ function setzeBogen() {} function setzeRolle() {}
 const fest = t => t.replace(/([\dkxy,]+) ([:·]) ([\dkxy,]+)( = [\dkxy,]+)?/g, m => m.replace(/ /g, '\u00a0')).replace(/\((\d+) \| (\d+)\)/g, '($1\u00a0|\u00a0$2)').replace(/(\d+) (€|Kugeln|Kinder)/g, '$1\u00a0$2');
 let sprecher = null;
 const still = () => { try { speechSynthesis.cancel(); } catch (e) {} if (sprecher) sprecher.classList.remove('an'); sprecher = null; };
-const sprich = t => t.replace(/<[^>]+>/g, '').replace(/„|“/g, '').replace(/(\d+),(\d+)/g, '$1 Komma $2').replace(/€/g, 'Euro').replace(/ : /g, ' geteilt durch ').replace(/ · /g, ' mal ').replace(/ = /g, ' ist ').replace(/ – /g, ', ').replace(/→/g, ', ').replace(/\(0 \| 0\)/g, 'null, null').replace(/…/g, '').replace(/★/g, '');
+const sprich = t => t.replace(/\u00ad/g, '').replace(/<[^>]+>/g, '').replace(/„|“/g, '').replace(/(\d+),(\d+)/g, '$1 Komma $2').replace(/€/g, 'Euro').replace(/ : /g, ' geteilt durch ').replace(/ · /g, ' mal ').replace(/ = /g, ' ist ').replace(/ – /g, ', ').replace(/→/g, ', ').replace(/\(0 \| 0\)/g, 'null, null').replace(/…/g, '').replace(/★/g, '');
 const LAUT = '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" stroke="none"/><path class="w" d="M16 9a4 4 0 0 1 0 6"/><path class="w" d="M18.5 6.5a8 8 0 0 1 0 11"/></svg>';
 const laut = t => (t.match(/[.!?](\s|$)/g) || []).length > 1 ? `<button class="laut" data-say="${sprich(t).replace(/"/g, '&quot;')}" aria-label="Vorlesen">${LAUT}</button>` : '';
 document.addEventListener('click', e => { const k = e.target.closest('.laut'); if (!k) return; e.stopPropagation(); if (sprecher === k) { still(); return; } still(); if (!('speechSynthesis' in window)) return;
@@ -487,7 +487,7 @@ const steuer = document.getElementById('steuer');
 const teilVon = f => f.teil || f.g;
 const farbeVon = f => TEIL[teilVon(f)] ? TEIL[teilVon(f)].pf : '#334';
 const HAKEN = '<svg viewBox="0 0 24 24" width="30" height="30"><circle cx="12" cy="12" r="11" fill="#2E7D32"/><path d="M6.5 12.5 l3.5 3.5 7-8" stroke="#fff" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const KAP = { A: ['Lücken füllen mit k = y : x', 'Armbänder und Perlen', ''], B: ['Lücken füllen mit k = x · y', 'Ein Kartenspiel verteilen', ''] };
+const KAP = { A: ['Lücken füllen mit k = y : x', 'Armbänder und Perlen', ''], B: ['Lücken füllen mit k = x · y', 'Ein Kartenspiel verteilen', ''] };
 const AEV = {"A": "für AE I bis AE III", "B": "für AE I bis AE III", "C": "für AE I bis AE III", "D": "für AE I bis AE III"};
 const MINI = { A: miniA, B: miniB };
 FOLIEN.forEach(f => {

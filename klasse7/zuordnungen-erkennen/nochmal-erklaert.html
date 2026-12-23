@@ -352,7 +352,7 @@
 .bA .notiz,.bB .notiz,.bC .notiz,.bD .notiz{top:480px!important;left:44px!important;right:40px!important;bottom:26px!important;width:auto!important}
 .kinnen .minih{font-size:22px;white-space:normal;gap:10px}
 .bA .zeile,.bB .zeile,.bC .zeile,.bD .zeile{justify-content:flex-start}.klein2{font-size:.6em;color:#5b5f6b;margin-left:.6em}.minih svg{max-width:100%}
-</style><style>.titelkarte h1{font-size:74px}.titelkarte h1 span{font-size:54px}.satz .laut{display:none}.satz.jetzt .laut{display:grid}.start{font-size:23px;white-space:nowrap;padding:15px 22px 15px 26px}.startwahl{gap:14px}.rechnung{font-size:40px}.merke{font-size:31px}.kapitel h2{max-width:800px;font-size:74px}.minih svg{display:block}.zeile{z-index:1}svg.tab{z-index:2}.notiz{z-index:3}.ebene{z-index:4}.bD .notiz{top:560px!important}.kinnen{grid-template-columns:400px 1fr}@media(max-width:1px){}</style></head>
+</style><style>.titelkarte h1{font-size:74px}.titelkarte h1 span{font-size:54px}.satz .laut{display:none}.satz.jetzt .laut{display:grid}.start{font-size:23px;white-space:nowrap;padding:15px 22px 15px 26px}.startwahl{gap:14px}.rechnung{font-size:40px}.merke{font-size:31px}.kapitel h2{max-width:800px;font-size:74px}.minih svg{display:block}.zeile{z-index:1}svg.tab{z-index:2}.notiz{z-index:3}.ebene{z-index:4}.bA .notiz{top:512px!important}.bD .notiz{top:560px!important}.kinnen{grid-template-columns:400px 1fr}@media(max-width:1px){}</style></head>
 <body><div class="ll-oben ll-fix"><div class="ll-leiste"><a class="ll-zurueck" id="ll-zurueck" href="../">← Lern-Lounge</a></div></div>
 
 <div class="hinten"></div>
@@ -396,6 +396,53 @@ function bogen(T, id, von, nach, eb, oben, text, f) {
     `<g class="tel" data-id="${id}s"><polygon points="${x2 - 10},${y0 + k * 18} ${x2 + 10},${y0 + k * 18} ${x2},${y0}" fill="${f}"/><rect x="${mx - 38}" y="${my - 22}" width="76" height="44" rx="8" fill="#fff" stroke="${f}" stroke-width="3"/><text x="${mx}" y="${my + 11}" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="31" fill="${f}">${text}</text></g>`;
 }
 const svgT = s => `<svg class="tab" viewBox="0 0 1080 724">${s}</svg>`;
+/* ---------- Eistüten: gezeichnet mit Licht, Schatten und Struktur ---------- */
+let eisNr = 0;
+const eisNeu = () => { const u = 'eis' + (++eisNr) + '_';
+  const S = [['#FFE3EC', '#F78FB0', '#C94A78', '#8E2450'], ['#B98563', '#6B3E26', '#3E2013', '#1F0E07'], ['#FFFBE0', '#FBE08A', '#DDAA3C', '#9A6A12'], ['#EDF6C9', '#A9C96B', '#6F9438', '#3F5C1B'], ['#E3F5FF', '#7CC8F2', '#3586C4', '#174F82'], ['#EBD3F5', '#A86AC0', '#6C3388', '#3E1653']];
+  const zuf = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const glatt = p => { const n = p.length; let d = `M${p[0][0].toFixed(1)} ${p[0][1].toFixed(1)}`; for (let i = 0; i < n; i++) { const a = p[(i + n - 1) % n], b = p[i], c = p[(i + 1) % n], e = p[(i + 2) % n]; d += `C${(b[0] + (c[0] - a[0]) / 6).toFixed(1)} ${(b[1] + (c[1] - a[1]) / 6).toFixed(1)} ${(c[0] - (e[0] - b[0]) / 6).toFixed(1)} ${(c[1] - (e[1] - b[1]) / 6).toFixed(1)} ${c[0].toFixed(1)} ${c[1].toFixed(1)}`; } return d + 'z'; };
+  const defs = `<defs>${S.map((c, i) => `<radialGradient id="${u}ek${i}" cx=".5" cy=".5" r=".62" fx=".33" fy=".22"><stop offset="0" stop-color="${c[0]}"/><stop offset=".42" stop-color="${c[1]}"/><stop offset=".82" stop-color="${c[2]}"/><stop offset="1" stop-color="${c[3]}"/></radialGradient>`).join('')}
+    <radialGradient id="${u}eglanz"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".45" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <radialGradient id="${u}eschatt"><stop offset="0" stop-color="#1a0a05" stop-opacity=".6"/><stop offset=".6" stop-color="#1a0a05" stop-opacity=".28"/><stop offset="1" stop-color="#1a0a05" stop-opacity="0"/></radialGradient>
+    <linearGradient id="${u}ewaff" x1="0" x2="1"><stop offset="0" stop-color="#A9682A"/><stop offset=".3" stop-color="#F3C178"/><stop offset=".5" stop-color="#E5A552"/><stop offset=".8" stop-color="#B06E2C"/><stop offset="1" stop-color="#74401A"/></linearGradient>
+    <linearGradient id="${u}erand" x1="0" x2="1"><stop offset="0" stop-color="#B87733"/><stop offset=".3" stop-color="#FFDBA0"/><stop offset=".6" stop-color="#DB9A48"/><stop offset="1" stop-color="#80491D"/></linearGradient>
+    <linearGradient id="${u}etief" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b1a06" stop-opacity=".62"/><stop offset=".4" stop-color="#3b1a06" stop-opacity="0"/></linearGradient>
+    <clipPath id="${u}eclip"><path d="M-29 0L-3.5 84Q0 91 3.5 84L29 0Z"/></clipPath></defs>`;
+  /* eine Kugel: unregelmäßige Kuppel mit ausgefranstem Rand */
+  const kugel = (n, x, y, saat) => {
+    const r = 31, z = zuf(saat * 7919 + n * 104729 + 13), c = S[n], p = [], kr = (a, b, q) => `M${(a - q).toFixed(1)} ${b.toFixed(1)}a${q} ${q} 0 1 0 ${2 * q} 0a${q} ${q} 0 1 0 ${-2 * q} 0`;
+    for (let i = 0; i <= 14; i++) { const w = Math.PI * (1 + i / 14), q = r * (.985 + z() * .04); p.push([Math.cos(w) * q, Math.sin(w) * q * .98]); }
+    p.push([r * .985, 7], [r * 1.07, 12]);
+    for (let i = 0; i <= 10; i++) { const t = 1 - 2 * i / 10; p.push([t * r * 1.05 + z() * 2 - 1, 16 + Math.sqrt(1 - t * t * .96) * 9 + (i % 2 ? 1.8 : -1.4) + z() * 2.6]); }
+    p.push([-r * 1.07, 12], [-r * .985, 7]);
+    const innen = f => { const w = z() * 6.283, q = Math.sqrt(z()) * r * f; return [Math.cos(w) * q, Math.sin(w) * q * .92]; };
+    let dun = '', hel = '', ein = '';
+    for (let i = 0; i < 38; i++) { const [a, b] = innen(.9), q = +(.3 + z() * .75).toFixed(1); dun += kr(a, b, q); hel += kr(a + .7, b + .9, +(q * .7).toFixed(1)); }
+    let rill = ''; for (let i = 0; i < 5; i++) { const b = -19 + i * 8.5 + z() * 5, l = Math.sqrt(Math.max(0, r * r - b * b)) * .86, a = -l + z() * 12; rill += `M${a.toFixed(1)} ${(b + 3).toFixed(1)}q${(l * .6).toFixed(1)} ${(-7 - z() * 4).toFixed(1)} ${(l * (1.1 + z() * .4)).toFixed(1)} ${(z() * 3).toFixed(1)}`; }
+    const stk = (m, f, g) => { let s = ''; for (let i = 0; i < m; i++) { const [a, b] = innen(.8), w = Math.floor(z() * 180); s += `<g transform="translate(${a.toFixed(1)} ${b.toFixed(1)}) rotate(${w})">${f(z, i)}</g>`; } return s; };
+    if (n === 0) ein = stk(6, q => `<path d="M-3-1.5Q0-4 3-1Q3.5 2 0 2.6Q-3.6 2-3-1.5z" fill="#C2185B"/><path d="M-1.6-1.4Q0-2.6 1.6-1.2" stroke="#FFB3C9" stroke-width=".9" fill="none"/>`);
+    if (n === 1) ein = stk(8, q => `<path d="M-3.4-1.6L2.8-2.2L3.6 1.4L-2.6 2.2z" fill="#1d0b05"/><path d="M-3.2-1.5L2.7-2.1" stroke="#A9745A" stroke-width=".9"/>`);
+    if (n === 2) { let v = ''; for (let i = 0; i < 26; i++) { const [a, b] = innen(.88); v += kr(a, b, .55); } ein = `<path d="${v}" fill="#4a3008"/>`; }
+    if (n === 3) ein = stk(8, q => `<ellipse rx="3.4" ry="2" fill="#5E7F22"/><ellipse rx="2" ry=".8" cy="-.7" fill="#D7E8A0"/>`);
+    if (n === 4) ein = stk(11, (q, i) => `<rect x="-3" y="-1" width="6" height="2" rx="1" fill="${['#FF5D8F', '#FFD23F', '#fff', '#6BE07A'][i % 4]}"/>`);
+    if (n === 5) ein = stk(6, q => `<circle r="2.7" fill="#2E1065"/><circle r=".9" cx="-.8" cy="-.9" fill="#C9A7F0"/>`);
+    const d = glatt(p);
+    return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(z() * 8 - 4).toFixed(1)})"><path d="${d}" fill="url(#${u}ek${n})"/><path d="${rill}" fill="none" stroke="${c[3]}" stroke-opacity=".2" stroke-width="2.2" stroke-linecap="round"/><path d="${rill}" transform="translate(.4 1.5)" fill="none" stroke="${c[0]}" stroke-opacity=".32" stroke-width="1.3" stroke-linecap="round"/>
+      <path d="${dun}" fill="${c[3]}" fill-opacity=".34"/><path d="${hel}" fill="${c[0]}" fill-opacity=".5"/>${ein}<path d="${d}" fill="none" stroke="${c[3]}" stroke-opacity=".55" stroke-width="1"/>
+      <ellipse cx="-10" cy="-14" rx="15" ry="11" fill="url(#${u}eglanz)" transform="rotate(-32 -10 -14)" opacity=".75"/><path d="M${r * .74} -14Q${r * .98} 0 ${r * .86} 12" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2.2" stroke-linecap="round"/></g>`;
+  };
+  let gitter = '', licht = ''; for (let i = -9; i <= 9; i++) { gitter += `M${i * 9} -4L${i * 9 + 44} 92M${i * 9} -4L${i * 9 - 44} 92`; } licht = gitter;
+  const tropf = (x, l, b, c) => `<path d="M${x - b} -3Q${x - b} ${l * .5} ${x - b * .8} ${l - b}Q${x - b} ${l + b * .7} ${x} ${l + b * .8}Q${x + b} ${l + b * .7} ${x + b * .8} ${l - b}Q${x + b} ${l * .5} ${x + b} -3z" fill="${c[1]}" stroke="${c[2]}" stroke-width=".8"/><path d="M${x - b * .4} 3V${l - b}" stroke="#fff" stroke-opacity=".7" stroke-width="${b * .35}" stroke-linecap="round"/>`;
+  /* Tüte mit n Kugeln, Spitze bei (x, y), Maßstab s */
+  const tuete = (n, x, y, s, ab) => { const z = zuf(n * 991 + 7), H = 88, c = S[0]; let g = `<g transform="translate(${x} ${y}) scale(${s || 1})"><ellipse cx="4" cy="1" rx="22" ry="4" fill="url(#${u}eschatt)"/><g transform="translate(0 ${-H})">
+      <g clip-path="url(#${u}eclip)"><rect x="-32" y="-2" width="64" height="96" fill="url(#${u}ewaff)"/><path d="${gitter}" stroke="#6E3B12" stroke-opacity=".62" stroke-width="1.7" fill="none"/><path d="${licht}" transform="translate(1.3 .9)" stroke="#FFE7BC" stroke-opacity=".6" stroke-width="1" fill="none"/><path d="M2-2L29-2L29 0L3 90z" fill="#5a2d0c" fill-opacity=".16"/><rect x="-32" y="-2" width="64" height="96" fill="url(#${u}etief)"/></g>
+      <path d="M-31-4Q0 5 31-4L29.5 5Q0 14-29.5 5z" fill="url(#${u}erand)" stroke="#80491D" stroke-width=".8"/><path d="M-29-1.5Q0 7 29-1.5" stroke="#FFF0CF" stroke-opacity=".8" stroke-width="1.2" fill="none"/>`;
+    g += tropf(-14, 19, 3.4, c) + tropf(13, 29, 2.9, c) + tropf(20, 11, 2.2, c);
+    for (let i = 0; i < n; i++) { const kx = i ? (z() * 5 - 2.5) : 0, ky = -20 - i * 34; if (i) g += `<ellipse cx="${kx}" cy="${ky + 21}" rx="29" ry="10" fill="url(#${u}eschatt)"/>`; g += `<g class="${i === ab ? 'plopp' : ''}">${kugel(i, kx, ky, n + 3)}</g>`; }
+    return g + '</g></g>'; };
+  return { defs, tuete };
+};
 
 const TEIL = {
   A: { nr: 1, name: 'Proportional', pf: BL, merke: 'Merke: Je mehr, desto mehr – und y : x ist immer gleich.' },
@@ -403,6 +450,7 @@ const TEIL = {
   C: { nr: 3, name: 'Weder noch', pf: GRAU, merke: 'Merke: „Je mehr, desto mehr“ reicht nicht. Du musst immer nachrechnen!' },
   D: { nr: 4, name: 'Am Graphen', pf: '#00796B', merke: 'Merke: Gerade durch den Ursprung → proportional, Hyperbel → antiproportional' }
 };
+const PF = `<div class="reihe">${re('k = y : x')}<div class="kasten" style="font-size:32px">k heißt <b>Proportionalitätsfaktor</b></div></div>`;
 const FOLIEN = [
   { art: 'titel' },
   { art: 'kapitel', teil: 'A', ziel: 'A' },
@@ -414,12 +462,12 @@ const FOLIEN = [
     { t: 'Und was macht das y? Das y wird auch größer.', add: ['py'] },
     { t: 'Also gilt: Je mehr Kugeln, desto höher der Preis. Jetzt könnte es proportional sein. Sicher ist das noch nicht!', notiz: `<div class="kasten"><b>Je mehr</b> Kugeln, <b>desto</b> höher der Preis.</div>${mk('proportional? → Prüfe y : x')}` } ]),
   S('A', 'Nachrechnen: y : x', [
-    { t: 'Dividiere in jeder Spalte den unteren Wert durch den oberen Wert. Erste Spalte: 4 : 2 = 2', add: ['q0'], notiz: re(`k = y : x`) },
-    { t: 'Zweite Spalte: 6 : 3 = 2', add: ['q1'], notiz: re(`k = y : x`) },
-    { t: 'Dritte Spalte: 10 : 5 = 2', add: ['q2'], notiz: re(`k = y : x`) } ]),
+    { t: 'Dividiere in jeder Spalte den unteren Wert durch den oberen Wert. Erste Spalte: 4 : 2 = 2', add: ['q0'], notiz: PF },
+    { t: 'Zweite Spalte: 6 : 3 = 2', add: ['q1'], notiz: PF },
+    { t: 'Dritte Spalte: 10 : 5 = 2', add: ['q2'], notiz: PF } ]),
   S('A', 'Entscheiden', [
     { t: 'Vergleiche die drei Ergebnisse. Überall kommt 2 heraus.', blick: ['q0', 'q1', 'q2'] },
-    { t: 'Der Quotient y : x ist immer gleich. Darum ist die Zuordnung proportional. Man sagt auch: quotientengleich.', blick: ['q0', 'q1', 'q2'], notiz: `<span class="pille">→ proportional</span><div class="tipp2">k = 2 heißt hier: Jede Kugel kostet 2 €</div>` } ]),
+    { t: 'Der Quotient y : x ist immer gleich. Darum ist die Zuordnung proportional. Man sagt auch: quotientengleich.', blick: ['q0', 'q1', 'q2'], notiz: `<span class="pille">→ proportional</span><div class="tipp2">Proportionalitätsfaktor k = 2 → Jede Kugel kostet 2 €</div>` } ]),
   { art: 'schluss', teil: 'A' },
   { art: 'kapitel', teil: 'B', ziel: 'B' },
   S('B', 'Die Tabelle lesen', [
@@ -468,15 +516,14 @@ const FOLIEN = [
   { art: 'schluss', teil: 'D' }
 ];
 const Tn = (id, kx, ky, xs, ys) => ({ id, x: 60, y: 210, l: 280, w: 190, h: 78, kx, ky, xs, ys, kf: 25 });
-const TA = Tn('ta', 'x: Kugeln', 'y: Preis in €', [2, 3, 5], [4, 6, 10]), TB = Tn('tb', 'x: Kinder', 'y: Beeren je Kind', [2, 3, 5], [15, 10, 6]), TC = Tn('tc', 'x: Spiele', 'y: Preis in €', [1, 2, 3], [7, 11, 15]), TD = Tn('td', 'x: Zeit in h', 'y: Akku in %', [1, 2, 4], [90, 80, 60]);
+const TA = { ...Tn('ta', 'x: Kugeln', 'y: Preis in €', [2, 3, 5], [4, 6, 10]), y: 286 }, TB = Tn('tb', 'x: Kinder', 'y: Beeren je Kind', [2, 3, 5], [15, 10, 6]), TC = Tn('tc', 'x: Spiele', 'y: Preis in €', [1, 2, 3], [7, 11, 15]), TD = Tn('td', 'x: Zeit in h', 'y: Akku in %', [1, 2, 4], [90, 80, 60]);
 const pf = (id, y, t, f) => z(id, 922, y, 140, t, `height:60px;font-size:27px;color:${f};justify-content:center`);
 const q = (T, id, i, t, f) => unter(T, id, i, `<span style="color:${f};background:#fff;padding:2px 8px;border-radius:8px">${t}</span>`);
 const KUG = ['#F48FB1', '#8D6E63', '#FFF176', '#A5D6A7', '#90CAF9'];
-const eisB = n => `<path d="M-20 150 L0 192 L20 150 z" fill="#E0A458" stroke="#333" stroke-width="2"/>` + Array.from({ length: n }, (_, j) => `<circle cx="0" cy="${140 - j * 24}" r="17" fill="${KUG[j]}" stroke="#333" stroke-width="2"/>`).join('');
 const spalten = f => [0, 1, 2].map(i => `<g transform="translate(${95 + i * 190},0)">${f(i)}</g>`).join('');
 const punkte = (n, x, y, pro, d, fk) => Array.from({ length: n }, (_, j) => fk(x + (j % pro) * d, y + Math.floor(j / pro) * d)).join('');
 const erdb = (x, y) => `<circle cx="${x}" cy="${y}" r="7.5" fill="#D32F2F"/><path d="M${x - 5} ${y - 6} L${x} ${y - 11} L${x + 5} ${y - 6} z" fill="#2E7D32"/>`;
-function blattA() { return tab(TA) + bild('eis', 340, 6, 570, 198, spalten(i => eisB([2, 3, 5][i]))) + pf('px', 219, 'größer ↗', BL) + pf('py', 297, 'größer ↗', BL) +
+function blattA() { return tab(TA) + bild('eis', 340, 0, 570, 282, (E => E.defs + spalten(i => E.tuete([2, 3, 5][i], 0, 277, .95)))(eisNeu())) + pf('px', 295, 'größer ↗', BL) + pf('py', 373, 'größer ↗', BL) +
   q(TA, 'q0', 0, '4 : 2 = 2', BL) + q(TA, 'q1', 1, '6 : 3 = 2', BL) + q(TA, 'q2', 2, '10 : 5 = 2', BL); }
 function blattB() { return tab(TB) + bild('erd', 340, 6, 570, 198, spalten(i => { const n = [2, 3, 5][i], m = [15, 10, 6][i], a = 34; return Array.from({ length: n }, (_, j) => kind((j - (n - 1) / 2) * a, 70, 1.05, ['#0E8A8A', '#5A3E9E', '#C2410C', '#1565C0', '#8E24AA'][j])).join('') + `<text x="0" y="112" font-size="17" text-anchor="middle" fill="#555">für jedes Kind:</text>` + punkte(m, -((Math.min(m, 8) - 1) * 21) / 2, 140, 8, 21, erdb); })) + pf('px', 219, 'größer ↗', OR) + pf('py', 297, 'kleiner ↘', OR) +
   q(TB, 'q0', 0, '2 · 15 = 30', OR) + q(TB, 'q1', 1, '3 · 10 = 30', OR) + q(TB, 'q2', 2, '5 · 6 = 30', OR); }
@@ -512,7 +559,7 @@ function setzeBogen() {} function setzeRolle() {}
 const fest = t => t.replace(/([\dkxy,]+) ([:·]) ([\dkxy,]+)( = [\dkxy,]+)?/g, m => m.replace(/ /g, '\u00a0')).replace(/\((\d+) \| (\d+)\)/g, '($1\u00a0|\u00a0$2)').replace(/(\d+) (€|Kugeln|Kinder)/g, '$1\u00a0$2');
 let sprecher = null;
 const still = () => { try { speechSynthesis.cancel(); } catch (e) {} if (sprecher) sprecher.classList.remove('an'); sprecher = null; };
-const sprich = t => t.replace(/<[^>]+>/g, '').replace(/„|“/g, '').replace(/(\d+),(\d+)/g, '$1 Komma $2').replace(/€/g, 'Euro').replace(/ : /g, ' geteilt durch ').replace(/ · /g, ' mal ').replace(/ = /g, ' ist ').replace(/ – /g, ', ').replace(/→/g, ', ').replace(/\(0 \| 0\)/g, 'null, null').replace(/…/g, '').replace(/★/g, '');
+const sprich = t => t.replace(/\u00ad/g, '').replace(/<[^>]+>/g, '').replace(/„|“/g, '').replace(/(\d+),(\d+)/g, '$1 Komma $2').replace(/€/g, 'Euro').replace(/ : /g, ' geteilt durch ').replace(/ · /g, ' mal ').replace(/ = /g, ' ist ').replace(/ – /g, ', ').replace(/→/g, ', ').replace(/\(0 \| 0\)/g, 'null, null').replace(/…/g, '').replace(/★/g, '');
 const LAUT = '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" stroke="none"/><path class="w" d="M16 9a4 4 0 0 1 0 6"/><path class="w" d="M18.5 6.5a8 8 0 0 1 0 11"/></svg>';
 const laut = t => (t.match(/[.!?](\s|$)/g) || []).length > 1 ? `<button class="laut" data-say="${sprich(t).replace(/"/g, '&quot;')}" aria-label="Vorlesen">${LAUT}</button>` : '';
 document.addEventListener('click', e => { const k = e.target.closest('.laut'); if (!k) return; e.stopPropagation(); if (sprecher === k) { still(); return; } still(); if (!('speechSynthesis' in window)) return;
@@ -590,7 +637,7 @@ FOLIEN.forEach(f => {
     const t = TEIL[f.teil];
     el.classList.add('hell');
     const sprung = (ziel, klein, vor) => `<button class="sprung ${klein ? 'klein' : ''}" data-ziel="${ziel}" style="--c:${TEIL[ziel].pf}"><small>${vor}</small>${TEIL[ziel].name} ${PFEIL}</button>`;
-    const liste = { A: ['Wird y größer, wenn x größer wird?', 'In jeder Spalte y : x rechnen', 'Immer gleich → proportional (quotientengleich)'],
+    const liste = { A: ['Wird y größer, wenn x größer wird?', 'In jeder Spalte y : x rechnen', 'Immer gleich → proportional (quotientengleich)', 'Der Quotient heißt Proportionalitätsfaktor k'],
  B: ['Wird y kleiner, wenn x größer wird?', 'In jeder Spalte x · y rechnen', 'Immer gleich → antiproportional (produktgleich)'],
  C: ['Mehr oder weniger? Das ist nur die Startfrage', 'y : x oder x · y in jeder Spalte rechnen', 'Nicht überall gleich → weder noch'],
  D: ['Gerade durch (0 | 0) → proportional', 'Hyperbel → antiproportional', 'Alles andere → weder noch'] }[f.teil];
