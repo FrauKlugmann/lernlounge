@@ -280,7 +280,8 @@ function punkte(d,mi,ma,o){o=o||{};const w=o.w||320,X=v=>22+(w-44)*(v-mi)/(ma-mi
  Object.keys(z).forEach(v=>{for(let i=0;i<z[v];i++)b+=`<circle cx="${n(X(+v))}" cy="${h-34-i*18}" r="7.5" fill="${o.c||"#6A1B9A"}"/>`;});return W(w,h,b,o,"Punktdiagramm");}
 function kreis(l,p,o){o=o||{};const C=["#1565C0","#C2410C","#2E7D32","#6A1B9A","#B58900"],c=80,R=70;let a=-Math.PI/2,b="";p.forEach((q,i)=>{const e=a+2*Math.PI*q/100,m=(a+e)/2;b+=`<path d="M${c},${c} L${n(c+R*Math.cos(a))},${n(c+R*Math.sin(a))} A${R},${R} 0 ${q>50?1:0} 1 ${n(c+R*Math.cos(e))},${n(c+R*Math.sin(e))} Z" fill="${C[i%5]}" stroke="#fff" stroke-width="2"/>`;a=e;});
  l.forEach((t,i)=>{b+=`<rect x="166" y="${22+i*26}" width="16" height="16" rx="3" fill="${C[i%5]}"/>`+roh(188,35+i*26,t,14,"#000","start");});return W(o.w||320,160,b,o,"Kreisdiagramm");}
-return {rad,kugeln,baum,venn,vt,saeulen,punkte,kreis,tx,FA};})();
+const XQ="<span style='display:inline-block;position:relative;line-height:1' aria-label='x quer'>x<i style='position:absolute;left:.02em;right:.02em;top:.17em;border-top:.085em solid currentColor'><\/i><\/span>",XW="<span style='display:inline-block;position:relative;line-height:1' aria-label='x Welle'>x<svg viewBox='0 0 10 4' style='position:absolute;left:.01em;top:-.03em;width:.54em;height:.2em;overflow:visible' aria-hidden='true'><path d='M.6 3 C2.2 -.8 4 .2 5 1.7 C6 3.2 7.9 4 9.4 .8' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round'/><\/svg><\/span>",XI="x<sub style='font-size:.62em;line-height:0'>min<\/sub>",XA="x<sub style='font-size:.62em;line-height:0'>max<\/sub>";
+return {XQ,XW,XI,XA,rad,kugeln,baum,venn,vt,saeulen,punkte,kreis,tx,FA};})();
 if(typeof module!=="undefined")module.exports=SF;
 
 let UE;
@@ -660,10 +661,10 @@ UE={
   L("★★ Fair vergleichen","In der 9a haben 9 von 20 einen Nebenjob, in der 9b 10 von 25.",["9a: [45] %","9b: [40] %","Der größere Anteil ist in der ((*9a|9b))."]),
   L("★★★ Kreisdiagramm","150 Leute wurden befragt. Das Feld „Serien“ hat im Kreisdiagramm einen Winkel von 144°.",["Anteil: [40] %","Das sind [60] Leute."])]},
  {reiter:"Z2 Kenngrößen",titel:"Kenngrößen von Daten",lh:"Für alle",aufgaben:[
-  L("★ Alle sechs Kenngrößen","Daten: 7; 3; 9; 3; 8",["sortiert: [3]; [3]; [7]; [8]; [9]","Minimum: [3], Maximum: [9], Spannweite: [6]","arithmetisches Mittel: [6]","Median: [7], Modalwert: [3]"]),
-  L("★ Aus dem Leben","So viele Tausend Schritte ist Paul an sechs Tagen gelaufen: 12; 6; 8; 6; 9; 7",["Spannweite: [6] Tausend","arithmetisches Mittel: [8] Tausend","Median: [7,5] Tausend","Modalwert: [6] Tausend"]),
-  L("★★ Ein Ausreißer","Schulweg in Minuten: 10; 12; 9; 11; 58",["arithmetisches Mittel: [20] min","Median: [11] min","Den typischen Schulweg beschreibt besser: ((arithmetisches Mittel|*Median))"],SF.punkte([10,12,9,11,58],0,60,{st:10})),
-  L("★★ Vergleichen","Punkte in vier Spielen. Team A: 20; 21; 19; 20. Team B: 10; 30; 15; 25.",["arithmetisches Mittel: A [20], B [20]","Spannweite: A [2], B [20]","Gleichmäßiger spielt ((*Team A|Team B))."]),
+  L("★ Alle sechs Kenngrößen","Urliste: 7; 3; 9; 3; 8",["Rangliste: [3]; [3]; [7]; [8]; [9]",`Minimum ${SF.XI} = [3], Maximum ${SF.XA} = [9], Spannweite d = [6]`,`arithmetisches Mittel ${SF.XQ} = [6]`,`Median ${SF.XW} = [7], Modalwert m = [3]`]),
+  L("★ Aus dem Leben","So viele Tausend Schritte ist Paul an sechs Tagen gelaufen: 12; 6; 8; 6; 9; 7",["Rangliste: [6]; [6]; [7]; [8]; [9]; [12]","Spannweite d = [6] Tausend",`arithmetisches Mittel ${SF.XQ} = [8] Tausend`,`Median ${SF.XW} = [7,5] Tausend`,"Modalwert m = [6] Tausend"]),
+  L("★★ Ein Ausreißer","Schulweg in Minuten: 10; 12; 9; 11; 58",[`arithmetisches Mittel ${SF.XQ} = [20] min`,`Median ${SF.XW} = [11] min`,"Den typischen Schulweg beschreibt besser: ((arithmetisches Mittel|*Median))"],SF.punkte([10,12,9,11,58],0,60,{st:10})),
+  L("★★ Vergleichen","Punkte in vier Spielen. Team A: 20; 21; 19; 20. Team B: 10; 30; 15; 25.",[`arithmetisches Mittel ${SF.XQ}: A [20], B [20]`,"Spannweite d: A [2], B [20]","Gleichmäßiger spielt ((*Team A|Team B))."]),
   L("★★★ Knifflig","Nach vier Läufen hat Nele ein arithmetisches Mittel von 12,5 s. Nach dem fünften Lauf soll es 12,4 s sein.",["Summe der vier Läufe: [50] s","Der fünfte Lauf muss [12] s dauern."])]},
  {reiter:"Z3 Vierfeldertafel",titel:"Die Vierfeldertafel",lh:"Für AE III",aufgaben:[
   VTF("★★★ Ergänzen","80 Jugendliche wurden befragt.",[[18,"⟦12⟧",30],["⟦27⟧","⟦23⟧","⟦50⟧"],[45,"⟦35⟧",80]],{a:"Haustier",b:"Garten"}),
@@ -989,7 +990,7 @@ function vorbereiten(){
   document.querySelectorAll(".od-hat").forEach(function(x){x.classList.remove("od-hat");});
   var st=document.getElementById("stand"),k=document.createElement("div");k.className="od-kopf";
   var d=new Date().toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric"});
-  var kl=/klasse7/.test(location.pathname)?"7":/klasse9/.test(location.pathname)?"9":"10";
+  var kl=(location.pathname.match(/klasse(\d+)/)||[,"10"])[1];
   k.innerHTML="<span>EMIL-PETRI-SCHULE ARNSTADT · Mathematik Klasse "+kl+"</span><span>"+(st?st.textContent:"")+"</span><span>Datum: <b>"+d+"</b></span>";
   B.insertBefore(k,B.firstChild);
   B.querySelectorAll("input.ein.antw").forEach(function(i){
@@ -1042,7 +1043,7 @@ function malen(B){
   var g=c.getContext("2d");g.scale(sk,sk);g.fillStyle="#fff";g.fillRect(0,0,W,H);
   var ox=PAD-R.left,oy=PAD+KOPF-R.top,jobs=[],nachher=[];
   /* Kopfzeile */
-  var kl=/klasse7/.test(location.pathname)?"7":/klasse9/.test(location.pathname)?"9":"10",d=new Date().toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric"});
+  var kl=(location.pathname.match(/klasse(\d+)/)||[,"10"])[1],d=new Date().toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric"});
   g.font="13px Arial, sans-serif";g.fillStyle="#555";g.textBaseline="middle";g.textAlign="left";
   g.fillText("EMIL-PETRI-SCHULE ARNSTADT · Mathematik Klasse "+kl,PAD,PAD+10);
   g.textAlign="right";var st=document.getElementById("stand");
