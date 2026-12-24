@@ -248,8 +248,8 @@ function dia(o){const U=10,k=o.k||"s",n=o.c.length,st=o.st||1,r=o.r||8,s0=o.star
   for(let i=0;i<=r;i++){const x=x0+i*U;t+=`<line x1="${x}" x2="${x}" y1="${top}" y2="${y0}" class="gi"/>`;if(r<=6||i%2===0)t+=`<text x="${x}" y="${y0+9}" font-size="7.5" text-anchor="middle">${lt(lab[i])}</text>`;}
   for(let c=0;c<=gh/U;c++)t+=`<line x1="${x0}" x2="${x0+gw}" y1="${y0-c*U}" y2="${y0-c*U}" class="gi"/>`;t+=`<text x="${x0+gw+10}" y="${y0+20}" font-size="7.5" font-weight="bold" text-anchor="end">${o.la||"Anzahl"}</text>`;}
  if(o.ti)t+=`<text x="${W/2}" y="10" font-size="9" font-weight="bold" text-anchor="middle">${o.ti}</text>`;
- o.c.forEach((c,i)=>{const p=U+i*P,b=o.breit&&o.breit[i]?o.breit[i]*U:bw,q=p-(b-bw)/2;
-  t+=k==="s"?`<text x="${x0+p+bw/2}" y="${y0+10}" font-size="7.5" text-anchor="middle">${c}</text>`:`<text x="${x0-3}" y="${top+p+bw/2+2.7}" font-size="7.5" text-anchor="end">${c}</text>`;
+ o.c.forEach((c,i)=>{const p=U+i*P,b=o.breit&&o.breit[i]?o.breit[i]*U:bw,q=p;
+  t+=k==="s"?`<text x="${x0+p+b/2}" y="${y0+10}" font-size="7.5" text-anchor="middle">${c}</text>`:`<text x="${x0-3}" y="${top+p+b/2+2.7}" font-size="7.5" text-anchor="end">${c}</text>`;
   if(o.tap){inp+=`<input ${o.tap(i)} data-sae="${i}" readonly tabindex="-1" aria-label="Säule ${c}">`;
    hit+=`<rect class="saeule" data-i="${i}" data-x="${k==="s"?x0+p:x0}" data-y="${k==="s"?y0:top+p}" data-st="${st}" data-sn="${o.sn||st}" data-k="${k}" data-b="${bw}" data-m="${r*st}" width="0" height="0"/>`+(k==="s"?`<rect class="hit" data-i="${i}" x="${x0+p-5}" y="${top-4}" width="30" height="${r*U+8}"/>`:`<rect class="hit" data-i="${i}" x="${x0-4}" y="${top+p-5}" width="${r*U+8}" height="${bw+10}"/>`);}
   else if(o.v&&o.v[i]!=null){const h=(o.skala?o.v[i]:(o.v[i]-s0)/st)*U,f=o.f||"#00838F";t+=k==="s"?`<rect x="${x0+q}" y="${y0-h}" width="${b}" height="${h}" fill="${f}" fill-opacity=".88"/>`:`<rect x="${x0}" y="${top+q}" width="${h}" height="${b}" fill="${f}" fill-opacity=".88"/>`;}});
