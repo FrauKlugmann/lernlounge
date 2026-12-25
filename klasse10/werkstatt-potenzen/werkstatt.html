@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Werkstatt Zoom-Reise (Potenzen Klasse 10)</title>
+<style>
+:root{--t:#22D3EE;--td:#67E8F9;--tl:rgba(34,211,238,.1);--sin:#38BDF8;--cos:#4ADE80;--tan:#C084FC;--bog:#FB923C;--ink:#E6EDF3;--glass:rgba(255,255,255,.05);--line:rgba(255,255,255,.1)}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Helvetica,Arial,sans-serif;color:var(--ink);background:#0B1220;
+  background-image:radial-gradient(circle at 12% 0%,rgba(34,211,238,.16),transparent 40%),radial-gradient(circle at 92% 100%,rgba(168,85,247,.14),transparent 45%);background-attachment:fixed;min-height:100vh}
+header{padding:18px 22px 8px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;max-width:1100px;margin:0 auto}
+.back{color:#67E8F9;text-decoration:none;border:1px solid rgba(34,211,238,.5);border-radius:999px;padding:6px 14px;font-size:13px;white-space:nowrap}
+.back:hover{background:rgba(34,211,238,.12)}
+header h1{margin:0;font-size:26px;letter-spacing:.3px;font-weight:700}
+header h1 span{color:#22D3EE;text-shadow:0 0 14px rgba(34,211,238,.7)}
+header .sub{font-size:12px;color:#8BA3B8;letter-spacing:1px;text-transform:uppercase}
+.tabs{display:flex;gap:4px;max-width:1100px;margin:6px auto 0;padding:0 22px}
+.tabsin{display:inline-flex;background:var(--glass);border:1px solid var(--line);border-radius:12px;padding:4px}
+.tab{border:none;background:none;color:#9FB3C8;padding:8px 18px;border-radius:9px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit}
+.tab.on{background:#22D3EE;color:#05202A;box-shadow:0 0 16px rgba(34,211,238,.55)}
+.panel{display:none;max-width:1100px;margin:0 auto;padding:14px 22px}
+.panel.on{display:block}
+.stations{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.st{border:1px solid rgba(255,255,255,.14);background:none;color:#C9D6E2;border-radius:999px;padding:7px 14px;cursor:pointer;font-size:14px;font-family:inherit}
+.st.on{border-color:#22D3EE;color:#22D3EE;background:rgba(34,211,238,.08);box-shadow:0 0 12px rgba(34,211,238,.25)}
+.station{display:none}
+.station.on{display:block}
+.card{background:var(--glass);border:1px solid var(--line);border-radius:16px;margin-bottom:14px;overflow:hidden;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.card h2{margin:0;color:#8BA3B8;font-size:12px;letter-spacing:1.2px;text-transform:uppercase;font-weight:600;padding:12px 16px 4px}
+.card .in{padding:8px 16px 14px}
+svg{width:100%;height:auto;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+svg path[stroke-width="3"],svg path[stroke-width="3.2"],svg path[stroke-width="6"],svg line[stroke-width="4"]{filter:drop-shadow(0 0 4px rgba(255,255,255,.28))}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid rgba(34,211,238,.5);background:rgba(255,255,255,.03);color:#67E8F9;border-radius:10px;padding:6px 13px;cursor:pointer;font-size:14px;font-family:inherit}
+.btn:hover{background:rgba(34,211,238,.1)}
+.btn.on{background:#22D3EE;color:#05202A;border-color:#22D3EE;box-shadow:0 0 14px rgba(34,211,238,.5)}
+.btn:disabled{opacity:.35;cursor:default}
+.btn.sin{border-color:var(--sin);color:var(--sin)} .btn.sin.on{background:var(--sin);color:#05202A!important;box-shadow:0 0 14px rgba(56,189,248,.55)}
+.btn.cos{border-color:var(--cos);color:var(--cos)} .btn.cos.on{background:var(--cos);color:#05202A!important;box-shadow:0 0 14px rgba(74,222,128,.5)}
+.btn.tan{border-color:var(--tan);color:var(--tan)} .btn.tan.on{background:var(--tan);color:#1E0533!important;box-shadow:0 0 14px rgba(192,132,252,.5)}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.1;margin:0 2px}
+.frac>span:first-child{border-bottom:1.6px solid currentColor;padding:0 3px}
+.frac>span:last-child{padding:0 3px}
+.fox{margin:2px 0 12px}
+.fox .bub{border-left:3px solid #22D3EE;background:rgba(34,211,238,.06);border-radius:0;padding:8px 14px;font-size:15px;color:#C9D6E2;max-width:820px}
+.fox .bub b{color:#fff}
+.read{font-size:17px;line-height:2;font-variant-numeric:tabular-nums}
+.read b{color:#8BA3B8;font-weight:600}
+.eqbox{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-size:18px;display:inline-block;margin:4px 0}
+.merke{border:1px dashed rgba(34,211,238,.6);border-radius:12px;padding:8px 14px;cursor:pointer;background:rgba(34,211,238,.04);margin-top:10px}
+.merke .q{color:#22D3EE;font-weight:600}
+.merke .q::after{content:"  ▸ antippen";font-weight:normal;font-size:12px;color:#64748B}
+.merke.open .q::after{content:""}
+.merke .hid{display:none;margin-top:6px;font-size:16px;line-height:1.9}
+.merke.open .hid{display:block}
+label.ck{display:inline-flex;align-items:center;gap:6px;font-size:14px;cursor:pointer;color:#C9D6E2}
+input[type=checkbox]{accent-color:#22D3EE}
+input[type=range]{width:220px;accent-color:#22D3EE}
+input[type=number]{background:rgba(255,255,255,.06);color:#E6EDF3;border:1px solid rgba(34,211,238,.5);border-radius:8px;padding:4px 8px;font-family:inherit}
+.slrow{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:16px}
+.slrow .nm{width:26px;font-weight:700;font-size:20px;text-align:center;color:#22D3EE}
+.slrow .val{min-width:70px;font-weight:700}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}}
+.sb{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:rgba(255,255,255,.03)}
+.sb .tt{font-weight:700;color:#E6EDF3;margin-bottom:2px}
+.sb .ans{display:none;font-size:16px;margin-top:6px;line-height:1.9;color:#67E8F9}
+.sb.open .ans{display:block}
+.chips{display:flex;gap:6px;flex-wrap:wrap;min-height:28px;align-items:center}
+.chip{background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.3);border-radius:14px;padding:2px 10px;font-size:15px}
+.chip.empty{background:none;border:none;color:#64748B;font-size:13px}
+.scope{background:#050B08;border-radius:12px;display:block;width:100%;max-width:420px;height:auto;border:1px solid rgba(92,255,138,.25)}
+.foundmsg{font-weight:600;min-height:26px}
+.ph{color:#8BA3B8;font-size:16px}
+.star{color:#FACC15}
+header{padding:12px 22px 4px}
+.fox{margin:0 0 10px}.fox .bub{padding:6px 14px;font-size:14px}
+.stations{margin-bottom:10px}
+.vizwrap{position:relative;margin:0 auto}
+.s1wrap{width:min(100%,calc((100vh - 290px)*2.2778));aspect-ratio:820/360}
+.s1wrap svg{width:100%;height:100%}
+.s2wrap{width:min(100%,calc((100vh - 360px)*3.0625))}
+.bigread{position:absolute;left:39%;top:4%;display:flex;align-items:center;gap:12px;pointer-events:none}
+.bigread .tile{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;padding:6px 16px;min-width:120px}
+.bigread .k{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:#8BA3B8}
+.bigread .v{font-size:clamp(24px,3.2vw,40px);font-weight:700;font-variant-numeric:tabular-nums;line-height:1.25}
+.bigread .deg .v{color:#F472B6;text-shadow:0 0 14px rgba(244,114,182,.45)}
+.bigread .rad .v{color:#FB923C;text-shadow:0 0 14px rgba(251,146,60,.45)}
+.bigread .rad .v small{font-size:.5em;color:#FDBA74;font-weight:600}
+.bigread .eqsign{font-size:30px;color:#CBD5E1}
+.pops{position:absolute;right:1%;top:31%;display:flex;flex-direction:column;gap:7px;align-items:flex-end;z-index:6}
+.btn.pink{border-color:#F472B6;color:#F472B6}.btn.pink.on{background:#F472B6;color:#2A0616;border-color:#F472B6;box-shadow:0 0 14px rgba(244,114,182,.5)}
+.dg{color:#F472B6;font-weight:700}.bg{color:#FB923C;font-weight:700}.weak{color:#8BA3B8;font-size:.85em;font-weight:400}
+.keybox{border-color:rgba(251,146,60,.7)!important;box-shadow:0 0 16px rgba(251,146,60,.35)}
+.bigfrac{font-size:30px;padding:14px 22px}
+.popbtn{border:1px solid rgba(34,211,238,.45);background:rgba(11,18,32,.75);color:#67E8F9;border-radius:999px;padding:6px 14px;font-size:13px;cursor:pointer;font-family:inherit;backdrop-filter:blur(6px)}
+.popbtn::after{content:" ▾";opacity:.7}
+.popbtn.on{background:#22D3EE;color:#05202A;box-shadow:0 0 14px rgba(34,211,238,.5)}
+.popbtn.on::after{content:" ▴"}
+.pop{position:absolute;right:2%;top:28%;width:min(580px,66%);max-height:70%;overflow:auto;display:none;z-index:7;background:rgba(13,20,36,.95);border:1px solid rgba(34,211,238,.45);border-radius:14px;padding:10px 14px;box-shadow:0 14px 40px rgba(0,0,0,.55);backdrop-filter:blur(10px);font-size:15px}
+.pop.on{display:block;animation:popin .18s ease-out}
+@keyframes popin{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}
+.pop h3{margin:0 0 6px;font-size:15px;color:#22D3EE}
+.pop .eqbox{font-size:17px}
+.pop .x{float:right;border:none;background:none;color:#8BA3B8;font-size:18px;cursor:pointer}
+.split{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(290px,1fr);gap:14px;align-items:start}
+@media(max-width:900px){.split{grid-template-columns:1fr}}
+.split .card{margin-bottom:0}
+.dhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.dhead .ttl{font-weight:700;font-size:16px}
+.prog{display:none!important;font-size:13px;color:#8BA3B8;display:flex;align-items:center;gap:8px}
+.prog .bar{width:90px;height:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden}
+.prog .bar i{display:block;height:100%;background:linear-gradient(90deg,#22D3EE,#A855F7);transition:width .4s}
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.dt{display:flex;justify-content:space-between;align-items:center;gap:6px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:#C9D6E2;border-radius:10px;padding:7px 10px;font-size:13.5px;cursor:pointer;font-family:inherit;text-align:left}
+.dt b{font-size:12px;color:#8BA3B8;background:rgba(255,255,255,.07);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.dt.sel{border-color:#22D3EE;box-shadow:0 0 0 1px #22D3EE inset;color:#fff}
+.dt.done b{background:rgba(74,222,128,.18);color:#4ADE80}
+.ddetail{margin-top:10px;border-top:1px solid var(--line);padding-top:10px;min-height:150px}
+.ddetail .q{color:#8BA3B8;font-size:14px;margin-bottom:6px}
+.ddetail .ans{font-size:17px;line-height:1.9;color:#67E8F9;margin-top:8px;animation:popin .25s}
+.stamp{display:inline-block;border:2px solid #4ADE80;color:#4ADE80;border-radius:8px;padding:2px 10px;font-weight:800;letter-spacing:1px;transform:rotate(-4deg);margin-bottom:8px;text-shadow:0 0 10px rgba(74,222,128,.5)}
+details.snd{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:6px 10px;background:rgba(255,255,255,.02)}
+details.snd summary{cursor:pointer;color:#67E8F9;font-size:14px;padding:4px 0}
+.s4side .slrow input[type=range]{flex:1;width:auto}
+#s4info{font-size:15px;line-height:1.8}
+.utask{font-size:17px;line-height:1.8;margin-bottom:12px}
+.fb{margin-top:10px;min-height:28px;font-size:16px;line-height:1.9}
+.fb.ok{color:#4ADE80}.fb.warn{color:#FACC15}.fb.bad{color:#F87171}.fb.info{color:#8BA3B8}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin-top:10px;font-size:18px}
+.pgrid label{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.pin{width:90px;font-size:18px;background:rgba(255,255,255,.06);color:#E6EDF3;border:1px solid rgba(34,211,238,.5);border-radius:8px;padding:4px 8px;font-family:inherit}
+.pv{color:#FB923C}
+.btn.key{padding:5px 10px;min-width:38px}
+.steps{margin:4px 0 8px;padding-left:22px;color:#64748B;line-height:1.8;font-size:15px}
+.steps li.cur{color:#22D3EE;font-weight:700}.steps li.done{color:#4ADE80}.steps li.done::after{content:" ✓"}
+.inst{font-size:16px;line-height:1.7;margin-bottom:8px}
+.stp{font-weight:700;color:#22D3EE;margin:4px 0 6px}
+table.mp{border-collapse:collapse}
+table.mp th{color:#8BA3B8;font-weight:600;font-size:14px;padding:2px 6px}
+table.mp td{padding:3px 4px}
+table.mp td:first-child{color:#8BA3B8;font-size:13px}
+table.mp input{width:110px;font-size:17px;background:rgba(255,255,255,.06);color:#E6EDF3;border:1px solid rgba(34,211,238,.5);border-radius:8px;padding:3px 8px;font-family:inherit}
+table.mp input.w{border-color:#FACC15;background:rgba(250,204,21,.12)}
+table.mp input.r{border-color:#F87171;color:#F87171}
+table.mp input.g{border-color:#4ADE80}
+#printsheet{display:none}
+@media print{@page{size:A4 landscape;margin:12mm}body{background:#fff!important}body>*:not(#printsheet){display:none!important}#printsheet{display:block!important;color:#000;font-family:Arial,sans-serif}}
+footer{text-align:right;font-size:12px;color:#64748B;padding:14px 22px;max-width:1100px;margin:0 auto}
+.sternleg{font-size:14px;color:#8BA3B8;margin:-4px 0 14px 4px}
+.ov{text-decoration:overline}
+
+svg{touch-action:manipulation}svg.zieh{touch-action:none;cursor:grab}svg.klein,svg.rund{filter:none}
+.neon text{fill:#E6EDF3;font-family:"Segoe UI",Arial,sans-serif}
+.lz{font-size:13px;color:#8BA3B8;margin:10px 0 5px}.lb{font-size:15px;font-weight:700;min-width:76px;color:#C9D6E2}
+.slrow{margin:6px 0}.slrow input[type=range]{flex:1;min-width:80px;width:auto;height:28px}.slrow .val{min-width:58px;text-align:right}
+.modus{margin-bottom:10px}.utask{margin-bottom:8px;line-height:1.65}.hin{font-size:13.5px;color:#8BA3B8;margin-top:6px;line-height:1.5}
+.sternleg{font-size:14px;color:#8BA3B8;margin:-2px 0 10px 4px}.gs{color:#4ADE80;font-weight:700}
+.btn{padding:8px 13px;font-size:14px}.btn.key{min-width:44px;font-size:18px}.ov{text-decoration:none;border-top:1.6px solid currentColor;padding:0 3px}
+.kt{width:100%;border-collapse:collapse;font-size:15px;margin-top:6px}.kt td{padding:4px 6px;border-bottom:1px solid rgba(255,255,255,.1)}.kt td:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}.k3 td:not(:first-child){text-align:right}
+.pers{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.pers button{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.05);color:#E6EDF3;border-radius:10px;padding:8px 11px;font:inherit;font-size:15px;cursor:pointer}.pers button.an{border-color:#FACC15;background:rgba(250,204,21,.18);box-shadow:0 0 12px rgba(250,204,21,.35)}
+.lampe{display:flex;gap:9px;align-items:center;font-size:15px;color:#8BA3B8;padding:4px 0}.lampe i{flex:0 0 16px;height:16px;border-radius:50%;background:#7f1d1d;border:1px solid #F87171}.lampe.an{color:#fff}.lampe.an i{background:#4ADE80;border-color:#4ADE80;box-shadow:0 0 12px #4ADE80}
+.dreh{transform-origin:125px 125px;transition:transform 1.6s cubic-bezier(.15,.7,.2,1)}.kipp{transition:transform .35s}
+.kachel{animation:auf .3s both}@keyframes auf{from{opacity:0;transform:translateY(8px)}}
+.gross{display:flex;gap:22px;font-size:22px;font-weight:700}.formel{font-size:20px;line-height:2;margin-top:4px}.formel sup{font-size:.7em}
+.fn,.ueb .fn{color:#38BDF8!important}.fk,.ueb .fk{color:#FB923C!important}.fp{color:#4ADE80}
+.ueb{display:inline-flex;align-items:center;vertical-align:middle;line-height:1}.ueb>i{font-style:normal;font-size:2.1em;font-weight:300;transform:scaleY(1.15)}.ueb>span{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:.85em}
+.infok{background:#FEF6D8;color:#222;border-left:5px solid #E0A800;border-radius:6px;padding:8px 12px;font-size:14px;line-height:1.5;margin-top:10px}
+.zgr{display:grid;gap:8px;max-width:460px;margin:10px auto}.zgr button{aspect-ratio:1.35;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.05);color:#E6EDF3;border-radius:12px;font:inherit;font-size:22px;font-weight:700;cursor:pointer}.zgr button.an,.pfad button.an{background:#FB923C;color:#1b0d02;border-color:#FB923C;box-shadow:0 0 14px rgba(251,146,60,.5)}
+.pfad{display:flex;justify-content:center;gap:10px;margin-top:18px}.pfad button{width:62px;height:62px;border-radius:50%;border:2px solid #94A3B8;background:none;color:#E6EDF3;font:inherit;font-size:24px;font-weight:700;cursor:pointer}
+button.chip{color:#E6EDF3;font:inherit;font-size:16px;padding:6px 12px;cursor:pointer}
+.beh{border:1.5px solid rgba(255,255,255,.18);border-radius:12px;padding:8px 10px;margin:7px 0;font-size:15px;line-height:1.5}.beh .row{gap:6px;margin-top:5px}.beh .btn{padding:6px 9px;font-size:13px}
+.skarte{display:block;width:100%;text-align:left;border:1.5px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#E6EDF3;border-radius:10px;padding:8px 11px;margin:6px 0;font:inherit;font-size:15px;line-height:1.4;cursor:pointer}.skarte.an{border-color:#FACC15;background:rgba(250,204,21,.15)}.skarte small{display:block;color:#FACC15;margin-top:3px}
+.fach{border:2px dashed;border-radius:14px;padding:8px 10px;min-height:120px;cursor:pointer}
+.legen{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;font-size:22px;margin:26px 0 20px}.legen sup{align-self:flex-start;margin-left:-6px}.slot{min-width:58px;height:50px;border:2px dashed #64748B;border-radius:10px;background:rgba(255,255,255,.05);color:#fff;font:inherit;font-size:21px;font-weight:700;cursor:pointer}.slot.kl{min-width:44px;height:40px;font-size:17px}.slot.an{border-color:#FACC15;box-shadow:0 0 12px rgba(250,204,21,.4)}
+.legen .pot{display:inline-flex;align-items:center}.legen .pot sup{margin:0 0 0 2px;align-self:flex-start;transform:translateY(-14px)}.karten{display:flex;flex-wrap:wrap;gap:9px;justify-content:center}.karten button{min-width:62px;padding:11px 12px;border-radius:10px;border:1px solid #22D3EE;background:rgba(34,211,238,.14);color:#E6EDF3;font:inherit;font-size:20px;font-weight:700;cursor:pointer}
+@media(min-width:901px){.split .card svg.neon:not(.klein):not(.rund){max-height:62vh}}
+@media(max-width:600px){.panel{padding:12px 10px}header{padding:12px 12px 4px}.tabs{padding:0 10px}.st{padding:7px 11px;font-size:13px}.pfad{gap:6px}.pfad button{width:52px;height:52px}.legen{font-size:18px;gap:5px}.legen .slot{min-width:40px;font-size:16px;height:42px}.legen .slot.kl{min-width:30px;height:32px;padding:0 3px;font-size:14px}.legen{gap:3px;font-size:16px}}
+.ex{color:#4ADE80;font-weight:700}sup{font-size:.68em;line-height:0;vertical-align:.55em}.wzl{white-space:nowrap}.wq{display:inline-block;position:relative;padding-left:.62em}.wq>svg{position:absolute;left:0;top:0;width:.66em;height:100%;overflow:visible;filter:none}.wq>svg path{fill:none;stroke:currentColor;stroke-width:2px}.wrd{border-top:2px solid currentColor;padding:.04em .15em 0 .1em;display:inline-block;line-height:1.2}.wix{margin-right:-.35em;vertical-align:.75em;font-size:.6em}.exb{display:inline-flex;align-items:center;font-size:.58em;position:relative;top:-.75em;vertical-align:middle;line-height:1;margin-left:3px;color:#4ADE80}.exb .frac{color:#E6EDF3}.hf{vertical-align:.7em}.hf .pin{font-size:16px;padding:3px 6px;margin-left:3px}.aufg{min-height:240px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:19px;line-height:1.7;padding:14px}select.pin option{color:#000;background:#fff}.wrd .pin{margin:3px 0}.slrow .lb{min-width:92px}.slrow .val{min-width:64px}
+</style>
+</head>
+<body>
+<header><a class="back" href="../index.html">← Lern-Lounge</a><div><h1>Zoom-<span>Reise</span></h1><div class="sub">Werkstatt Potenzen Klasse 10, Emil-Petri-Schule Arnstadt</div></div></header>
+<div class="tabs"><div class="tabsin"><button class="tab on" data-p="erk">Erkunden</button><button class="tab" data-p="ueb">Üben</button></div></div>
+<div class="panel on" id="p-erk"></div>
+<div class="panel" id="p-ueb"></div>
+<footer>Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</footer>
+<script>
+"use strict";
+/* ───── Helfer ───── */
+const $=id=>document.getElementById(id),NB='\u00a0';
+const NN='#38BDF8',PP='#4ADE80',KK='#FB923C',LI='#C084FC',GE='#FACC15',RO='#F87171',GR='#8BA3B8';
+const fmt=(v,d=2)=>{if(Math.abs(v)<.5*10**-d)v=0;return v.toLocaleString('de-DE',{maximumFractionDigits:d,useGrouping:false}).replace('-','−');};
+const pz=(v,d=1)=>fmt(v*100,d)+NB+'%';
+const zahl=s=>{s=String(s).trim().replace(/\s/g,'').replace(',','.');const q=s.endsWith('%')?.01:1;s=s.replace('%','');if(/^-?\d+\/\d+$/.test(s)){const[a,b]=s.split('/');return a/b*q;}return s===''?NaN:Number(s)*q;};
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
+const misch=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]];}return a;};
+const fr=(a,b)=>`<span class="frac"><span>${a}</span><span>${b}</span></span>`;
+const merke=(q,h)=>`<div class="merke"><div class="q">${q}</div><div class="hid">${h}</div></div>`;
+const reg=(id,n,a,b,s,w,e,c)=>`<div class="slrow"><span class="lb" ${c?`style="color:${c}"`:''}>${n}</span><input type="range" id="${id}" min="${a}" max="${b}" step="${s}" value="${w}" aria-label="${n}"><span class="val" id="${id}v">${fmt(+w)}${e||''}</span></div>`;
+const T=(x,y,t,s,c,a,b)=>`<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}" font-size="${s||14}" text-anchor="${a||'middle'}" style="${c?'fill:'+c+';':''}${b?'font-weight:700':''}">${t}</text>`;
+const bild=(w,h,b,c)=>`<svg class="neon ${c||''}" viewBox="0 0 ${w} ${h}">${b}</svg>`;
+/* Bruch im Bild mit waagerechtem Strich */
+const TB=(x,y,a,b,s,c)=>{const w=Math.max(String(a).length,String(b).length)*s*.58+4;return T(x,y-s*.18,a,s,c,'middle',1)+`<line x1="${x-w/2}" x2="${x+w/2}" y1="${y}" y2="${y}" stroke="${c}" stroke-width="1.5"/>`+T(x,y+s*.95,b,s,c,'middle',1);};
+const fein=`<div class="row" style="justify-content:center;margin-top:4px"><button class="btn key" data-dd="-1" aria-label="nach links">◀</button><span class="hin" style="margin:0">feiner Schritt</span><button class="btn key" data-dd="1" aria-label="nach rechts">▶</button></div>`;
+const inp=(id,w)=>`<input id="${id}" class="pin" inputmode="decimal" autocomplete="off" style="width:${w||100}px">`;
+const info=t=>`<div class="infok"><b>Geschichte:</b> ${t}</div>`;
+function fb(id,k,t){const e=$(id);e.className='fb '+k;e.innerHTML=t;}
+function tippe(sel,fn){document.querySelectorAll(sel).forEach(e=>e.onclick=()=>fn(e.dataset,e));}
+function regler(id,fn,e){const r=$(id);r.oninput=()=>{$(id+'v').textContent=fmt(+r.value)+(e||'');fn(+r.value);};}
+const wahl=(name,o,an)=>`<div class="row">${o.map(([v,t])=>`<button class="btn ${v==an?'on':''}" data-${name}="${v}">${t}</button>`).join('')}</div>`;
+/* Ziehen: start(x,y) liefert einen Griff oder null, zieh(griff,x,y) */
+function zug(box,start,zieh,ende){const B=$(box);const P=q=>{const s=B.querySelector('svg.zieh');if(!s)return null;const r=s.getBoundingClientRect(),v=s.viewBox.baseVal;return[(q.clientX-r.left)*v.width/r.width,(q.clientY-r.top)*v.height/r.height];};
+ B.onpointerdown=start&&(e=>{if(!e.target.closest('svg.zieh'))return;const a=P(e);const g=start(a[0],a[1]);if(g===null||g===undefined)return;e.preventDefault();const mv=q=>{const b=P(q);if(b)zieh(g,b[0],b[1]);},up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);if(ende)ende(g);};addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up);zieh(g,a[0],a[1]);});}
+const zugAus=b=>{$(b).onpointerdown=null;};
+/* Reiter, Stationen, Modi */
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+t.dataset.p));});
+const E={},U={},MO={};/* Seiten füllen: E[n][m]() und U[n][m] */
+const EM={1:['★★ Zoomen','★★ Mal und geteilt','★★★ Zwei Reisen'],2:['★★ Gepäck vergleichen','★★ Hineinzoomen'],3:['★★★ Zweimal vergrößern','★★★ Klammer hoch'],4:['★★ Gleiche Etappen','★★ Halbe Strecke'],5:['★★★ Quadrat zerlegen','★★★ Zurückzoomen','★★★ Planetenreise']};
+const UM={1:['★★ Abtrennen','★★ Berechnen','★★★ Zusammenfassen'],2:['★★ Wie oft?','★★ Rational?'],3:['★★★ Clever rechnen','★★★ Vereinfachen'],4:['★★ Wurzel ziehen','★★ Umwandeln','★★ Brüche'],5:['★★★ Teilweise ziehen','★★★ Gleichungen','★★★ Sachaufgaben']};
+const HI={'e1-1':'Reise vom Atom bis zur Milchstraße. Wie verändert sich der Exponent, wenn du 10-mal so weit weggehst?','e1-2':'Es geht auch mit anderen Zoomfaktoren. Was passiert, wenn der Exponent null oder negativ wird?','e1-3':'Erst eine Reise, dann noch eine. Wo landest du?',
+'e2-1':'Der Fuchs vergleicht Reiseziele. Rate zuerst: Wie viele Füchse passen hintereinander quer durch die Erde?','e2-2':'Zoome immer näher an die Zahl heran. Kommst du irgendwann genau an?',
+'e3-1':'Vergrößere zweimal hintereinander. Wie viele kleine Teile entstehen?','e3-2':'Zähle die Faktoren. Wann wird addiert, wann multipliziert?',
+'e4-1':'Die Reise soll in gleichen Etappen gelingen. Wie stark musst du in jeder Etappe zoomen?','e4-2':'Du fährst nur einen Teil der Etappen. Welcher Exponent gehört dazu?',
+'e5-1':'Teile das Quadrat in gleiche Kästchen. Wann steht überall eine ganze Zahl?','e5-2':'Von welchen Zahlen x aus landest du genau bei a?','e5-3':'Ziel der Reise: das Sonnensystem. Je weiter weg ein Planet ist, desto länger dauert sein Jahr. Wie viel länger?'};
+function seite(k,n){const M=k==='e'?EM:UM;return `<div class="station" id="${k}-${n}">${`<div class="row modus">${M[n].map((t,i)=>`<button class="btn" data-mo="${k}${n}-${i+1}">${t}</button>`).join('')}</div>`}<div class="fox"><div class="bub" id="${k}${n}h"></div></div><div class="split"><div class="card"><div class="in"><div id="${k}${n}b"></div></div></div><div class="card"><div class="in"><div id="${k}${n}r"></div>${k==='u'?`<div class="row" style="margin-top:10px"><button class="btn on" id="u${n}chk">Prüfen</button><button class="btn" id="u${n}nxt">Nächstes Beispiel</button></div><div class="fb" id="u${n}fb"></div>`:''}</div></div></div></div>`;}
+const NA={1:'Woche 1: Vom Atom zur Galaxie',2:'Woche 2 AE II: Größen und √2',3:'Woche 2 AE III: Potenzgesetze',4:'Woche 3: Etappen',5:'Woche 4: Zurück'};
+for(const k of['e','u'])$('p-'+(k==='e'?'erk':'ueb')).innerHTML='<div class="stations">'+[1,2,3,4,5].map(n=>`<button class="st" data-st="${n}">${NA[n]}</button>`).join('')+'</div><div class="sternleg">★★ für AE II und AE III &nbsp;&nbsp; ★★★ nur für AE III</div>'+[1,2,3,4,5].map(n=>seite(k,n)).join('');
+function station(n){document.querySelectorAll('[data-st]').forEach(b=>b.classList.toggle('on',b.dataset.st==n));document.querySelectorAll('.station').forEach(s=>s.classList.toggle('on',s.id.endsWith('-'+n)));}
+function modus(s){const[a,m]=s.split('-'),k=a[0],n=+a[1];MO[a]=+m;document.querySelectorAll(`[data-mo^="${a}-"]`).forEach(b=>b.classList.toggle('on',b.dataset.mo===s));$(a+'h').innerHTML=HI[s]||'';$(a+'h').parentNode.style.display=HI[s]?'':'none';zugAus(a+'b');if(k==='e')E[n][m]();else uneu(n);}
+document.addEventListener('click',e=>{const m=e.target.closest('.merke');if(m)m.classList.toggle('open');});
+
+/* ───── Potenzen: Schreibweise ───── */
+const OR='#FB923C',GN='#4ADE80',BL='#38BDF8',W0=(i,x)=>`<span class="wzl">${i?`<sup class="wix">${i}</sup>`:''}<span class="wq"><svg viewBox="0 0 10 20" preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" d="M.6 12.5 L2.8 11 L5.8 19 L10 .6"/></svg><span class="wrd">${x}</span></span></span>`;
+const mz=v=>String(v).replace('-','−'),kl=v=>v<0?`(${mz(v)})`:v;
+const pw=(b,e)=>`<b style="color:${OR}">${b}</b><sup class="ex">${mz(e)}</sup>`;
+const tsd=v=>{let[a,b]=fmt(v,12).split(',');a=a.replace(/\B(?=(\d{3})+(?!\d))/g,NB);return b?a+','+b:a;};
+const lang=n=>n>=0?tsd(10**n).replace(/,.*/,''):('0,'+'0'.repeat(-n-1)+'1').replace(/(\d{3})(?=\d)/g,(m,q,o)=>o<2?m:m);
+const erg=(id,h)=>{$(id).innerHTML=h;};
+/* ───── Dinge auf der Reise: Name, Zeichen, Größe a · 10^e m, Text ───── */
+const DI=[['Atom','⚛️',1,-10,'Breite'],['DNA-Strang','🧬',2,-9,'Breite'],['Virus','🦠',1,-7,'Breite'],['Bakterium','🧫',2,-6,'Länge'],['Blutkörperchen','🩸',8,-6,'Breite'],['Haar','💇',7,-5,'Dicke'],['Ameise','🐜',5,-3,'Länge'],['Maus','🐭',9,-2,'Länge'],['Fuchs','🦊',8,-1,'Länge'],['Bus','🚌',1.2,1,'Länge'],['Eiffelturm','🗼',3.3,2,'Höhe'],['Zugspitze','🏔️',3,3,'Höhe'],['Thüringen','🗺️',1.6,5,'Breite'],['Mond','🌕',3.5,6,'Durchmesser'],['Erde','🌍',1.3,7,'Durchmesser'],['Sonne','☀️',1.4,9,'Durchmesser'],['Erdbahn','⭕',3,11,'Durchmesser'],['Sonnensystem','🪐',9,12,'Durchmesser der Neptunbahn'],['Weg zum nächsten Stern','✨',4,16,'Länge'],['Milchstraße','🌌',1,21,'Durchmesser']];
+const groe=d=>`${fmt(d[2])} · ${pw(10,d[3])} m`;
+const HINW={};
+const EH=(n)=>{const v={'-9':'1 Nanometer (nm)','-6':'1 Mikrometer (µm)','-3':'1 Millimeter (mm)','-2':'1 Zentimeter (cm)','-1':'1 Dezimeter (dm)','0':'1 Meter (m)','3':'1 Kilometer (km)','6':'1000 Kilometer','9':'1 Million Kilometer','12':'1 Milliarde Kilometer','15':'1 Billion Kilometer','18':'1 Billiarde Kilometer','21':'1 Trillion Kilometer'};return v[n]||'';};
+let Z={z:0,n:0,raf:0};
+E[1]={1(){const s=Z;s.n=Math.round(s.n);
+  erg('e1r',`<div class="lz">Dein Bild ist so breit:</div><div class="eqbox" id="z1a" style="font-size:26px"></div><div id="z1b" class="read" style="font-size:16px;line-height:1.6"></div>`+reg('z1n','Exponent',-10,21,1,s.n,'',GN)+`<div class="row"><button class="btn on" data-zo="-1">🔬 näher: durch 10</button><button class="btn on" data-zo="1">🔭 weiter weg: mal 10</button></div><div class="fb info" id="z1c"></div>`+merke('Was passiert bei jedem Schritt?','Weiter weg: mal 10, der Exponent wird um <b>1 größer</b>.<br>Näher heran: durch 10, der Exponent wird um <b>1 kleiner</b>.<br>Bei 10<sup>0</sup> bist du genau bei <b>1 Meter</b>.')+merke('Was heißt ein negativer Exponent?',`10<sup>−3</sup> = ${fr(1,'10<sup>3</sup>')} = ${fr(1,1000)}. Die Zahl ist klein, aber <b>nicht negativ</b>.`));
+  erg('e1b','<div id="z1s"></div><div class="hin">Der gestrichelte Rahmen zeigt, was nach einem Schritt „näher“ noch zu sehen ist.</div>');
+  const W=560,H=360;const mal=()=>{const z=s.z;let b=`<rect x="1" y="1" width="${W-2}" height="${H-2}" rx="14" fill="${z<-3?'#1a0f2e':z<4?'#0d2430':'#05070f'}"/>`;
+   if(z>5)for(let i=0;i<60;i++)b+=`<circle cx="${(i*97)%W}" cy="${(i*53)%H}" r="${i%3?.8:1.4}" fill="#fff" opacity=".5"/>`;
+   for(let f=Math.ceil(z)-2;f<=Math.ceil(z);f++){const w=(W-30)*10**(f-z);if(w<26||w>W)continue;const hh=w*(H-30)/(W-30);b+=`<rect x="${W/2-w/2}" y="${H/2-hh/2}" width="${w}" height="${hh}" rx="8" fill="none" stroke="#22D3EE" stroke-opacity=".55" stroke-width="1.6" stroke-dasharray="7 6"/>`+(w>90?`<text x="${W/2-w/2+8}" y="${H/2-hh/2+17}" font-size="13" style="fill:#67E8F9">10<tspan dy="-5" font-size="10">${mz(f)}</tspan><tspan dy="5"> m</tspan></text>`:'');}
+   const tex=[];DI.map((d,i)=>[d,i,d[2]*10**(d[3]-z)]).filter(a=>a[2]>.035&&a[2]<1.6).sort((a,c)=>c[2]-a[2]).forEach(([d,i,q])=>{const g=q*(H-60),op=q>1?Math.max(0,1-(q-1)/.6):q<.07?(q-.035)/.035:1,x=W/2+(i%2?1:-1)*(.27*W)*Math.max(0,1-q*1.1),y=H/2+(i%3-1)*50*Math.max(0,1-q*1.4);b+=`<text x="${x}" y="${y+g*.35}" font-size="${g}" text-anchor="middle" opacity="${op}">${d[1]}</text>`;if(q>.1&&q<=1.05)tex.push([x,Math.min(H-14,y+g*.5+18),d[0]]);});
+   tex.forEach(t=>b+=`<text x="${t[0]}" y="${t[1]}" font-size="15" text-anchor="middle" style="font-weight:700;paint-order:stroke;stroke:#05070f;stroke-width:4px">${t[2]}</text>`);
+   $('z1s').innerHTML=bild(W,H,b,'zieh');};
+  const text=()=>{const n=s.n;erg('z1a',`${pw(10,n)} m`);erg('z1b',`= ${n>=0?lang(n)+' m':`${n>=-6?lang(n)+' m':'0,'+'0'.repeat(-n-1)+'1 m'}`}${EH(n)?`<br>= <b style="color:#fff">${EH(n)}</b>`:''}`);const d=DI.filter(d=>d[3]===n-1||(d[3]===n&&d[2]===1));erg('z1c',d.length?d.map(d=>`${d[1]} ${d[0]}, ${d[4]}: ${groe(d)}`).join('<br>'):'Hier ist gerade viel leerer Raum.');$('z1n').value=n;$('z1nv').textContent=mz(n);};
+  const los=n=>{s.n=Math.max(-10,Math.min(21,n));text();cancelAnimationFrame(s.raf);const f=()=>{const d=s.n-s.z;if(!$('z1s'))return;if(Math.abs(d)<.004){s.z=s.n;mal();return;}s.z+=d*.13;mal();s.raf=requestAnimationFrame(f);};f();};
+  $('z1n').oninput=e=>los(+e.target.value);tippe('[data-zo]',d=>los(s.n+ +d.zo));let y0=0,n0=0;zug('e1b',(x,y)=>{y0=y;n0=s.n;return 1;},(g,x,y)=>{const n=n0+Math.round((y0-y)/45);if(n!==s.n)los(n);});mal();text();},
+ 2(){const s=this.b||(this.b={b:2,e:3});
+  erg('e1r',`<div class="lz">Zoomfaktor (Basis)</div><div id="b1w"></div>`+reg('b1e','Exponent',-4,5,1,s.e,'',GN)+`<div class="eqbox" id="b1a" style="font-size:24px"></div><div class="fb info" id="b1c"></div>`+merke('Warum ist jede Potenz mit Exponent 0 gleich 1?','Ein Schritt nach links heißt: durch die Basis teilen. Von 2<sup>1</sup> = 2 geht es zu 2<sup>0</sup> = 2 : 2 = <b>1</b>. Das klappt mit jeder Basis außer 0.')+merke('Und bei negativen Exponenten?',`Du teilst einfach weiter: 2<sup>−1</sup> = 1 : 2 = ${fr(1,2)}, 2<sup>−2</sup> = ${fr(1,2)} : 2 = ${fr(1,4)}`));
+  const mal=()=>{const W=560,H=340,n=10,bw=(W-40)/n,mx=s.b**5;erg('b1w',wahl('bb',[[2,'2'],[3,'3'],[1.5,'1,5']],s.b));tippe('[data-bb]',d=>{s.b=+d.bb;mal();});let b='';for(let e=-4;e<=5;e++){const v=s.b**e,h=Math.max(1.2,v/mx*(H-90)),x=20+(e+4)*bw,an=e===s.e;b+=`<rect data-be="${e}" x="${x}" y="10" width="${bw}" height="${H-12}" fill="transparent" style="cursor:pointer"/><rect x="${x+4}" y="${H-50-h}" width="${bw-8}" height="${h}" rx="3" fill="${an?GE:OR}" fill-opacity="${an?1:.55}" pointer-events="none"/>`+T(x+bw/2,H-28,`<tspan fill="${OR}">${fmt(s.b)}</tspan><tspan dy="-7" font-size="13" fill="${GN}">${mz(e)}</tspan>`,17,'','middle',1)+(an?T(x+bw/2,Math.max(20,H-58-h),s.b===1.5?fmt(v,2):e<0?`1/${fmt(s.b**-e)}`:fmt(v),15,GE,'middle',1):'');}
+   if(s.e<5){const x=20+(s.e+4.5)*bw;b+=`<path d="M${x} ${H-14} h${bw-6}" stroke="${GN}" stroke-width="2.5"/><path d="M${x+bw-12} ${H-19} l8 5 -8 5" fill="none" stroke="${GN}" stroke-width="2.5"/>`+T(x+bw/2,H-1,'· '+fmt(s.b),13,GN,'middle',1);}if(s.e>-4){const x=20+(s.e+4.5)*bw;b+=`<path d="M${x-2} ${H-14} h${-bw+8}" stroke="${BL}" stroke-width="2.5"/><path d="M${x-bw+14} ${H-19} l-8 5 8 5" fill="none" stroke="${BL}" stroke-width="2.5"/>`+T(x-bw/2,H-1,': '+fmt(s.b),13,BL,'middle',1);}
+   erg('e1b',bild(W,H,b)+'<div class="hin">Tippe eine Säule an.</div>');tippe('[data-be]',d=>{s.e=+d.be;$('b1e').value=s.e;$('b1ev').textContent=mz(s.e);mal();});
+   const e=s.e,B=fmt(s.b);erg('b1a',e>1?`${pw(B,e)} = ${Array(e).fill(B).join(' · ')} = ${fmt(s.b**e,3)}`:e===1?`${pw(B,1)} = ${B}`:e===0?`${pw(B,0)} = 1`:s.b===1.5?`${pw(B,e)} = ${fr(1,pw(B,-e))} ≈ ${fmt(s.b**e,3)}`:`${pw(B,e)} = ${fr(1,pw(B,-e))} = ${fr(1,s.b**-e)}`);
+   erg('b1c',e>0?'Nach rechts wird immer mit der Basis multipliziert.':e===0?'Hier ist der Startpunkt der Reise: 1':'Nach links wird immer durch die Basis geteilt. Die Zahl wird kleiner, aber nie negativ.');};regler('b1e',v=>{s.e=v;mal();});$('b1ev').textContent=mz(s.e);mal();},
+ 3(){const s=this.c||(this.c={b:'10',m:5,n:-2,o:'m'});
+  erg('e1r',`<div class="lz">Basis</div><div id="c1w"></div>`+reg('c1m','1. Reise',-6,6,1,s.m,'',GN)+reg('c1n','2. Reise',-6,6,1,s.n,'',BL)+`<div class="lz">Rechnung</div><div id="c1o"></div><div class="eqbox" id="c1a" style="font-size:24px;line-height:2"></div>`+merke('Welche Regel steckt dahinter?','Gleiche Basis und mal: Exponenten <b>addieren</b>.<br>Gleiche Basis und geteilt: Exponenten <b>subtrahieren</b>.')+merke('Gilt das auch für plus?','Nein! 10<sup>2</sup> + 10<sup>3</sup> = 100 + 1000 = 1100. Das ist keine Zehnerpotenz.'));
+  const mal=()=>{const W=560,H=300,X=v=>W/2+v*21,m=s.m,n=s.o==='m'?s.n:-s.n,z=m+n;erg('c1w',wahl('cb',[['10','10'],['2','2'],['x','x']],s.b));erg('c1o',wahl('co',[['m','mal'],['g','geteilt']],s.o));tippe('[data-cb]',d=>{s.b=d.cb;mal();});tippe('[data-co]',d=>{s.o=d.co;mal();});
+   let b=`<line x1="14" x2="${W-14}" y1="210" y2="210" stroke="#E6EDF3" stroke-width="2"/>`;for(let i=-12;i<=12;i++)b+=`<line x1="${X(i)}" x2="${X(i)}" y1="${i%2?205:202}" y2="${i%2?215:218}" stroke="#E6EDF3"/>`+(i%2?'':T(X(i),238,mz(i),13,i?GR:'#fff','middle',!i));
+   const pf=(a,c,y,f,t)=>{if(a===c)return`<circle cx="${X(a)}" cy="${y}" r="6" fill="${f}"/>`+T(X(a)+30,y+5,t,16,f,'middle',1);const r=c>a?1:-1;return`<line x1="${X(a)}" x2="${X(c)-r*8}" y1="${y}" y2="${y}" stroke="${f}" stroke-width="7" stroke-linecap="round"/><path d="M${X(c)-r*16} ${y-11} L${X(c)} ${y} L${X(c)-r*16} ${y+11}z" fill="${f}"/>`+T((X(a)+X(c))/2,y-15,t,17,f,'middle',1);};
+   b+=pf(0,m,150,GN,(m>0?'+':'')+mz(m))+`<line x1="${X(m)}" x2="${X(m)}" y1="80" y2="210" stroke="#fff" stroke-opacity=".3" stroke-dasharray="4 4"/>`+pf(m,z,80,BL,(n>0?'+':'')+mz(n));b+=`<circle cx="${X(0)}" cy="210" r="6" fill="#fff"/><circle cx="${X(z)}" cy="210" r="11" fill="${GE}"/>`+T(X(z),270,`Ziel: Exponent ${mz(z)}`,17,GE,z>8?'end':z<-8?'start':'middle',1);
+   erg('e1b',bild(W,H,b)+'<div class="hin">Jeder Schritt nach rechts heißt „mal Basis“, jeder Schritt nach links „geteilt durch Basis“.</div>');
+   erg('c1a',(s.o==='m'?`${pw(s.b,m)} · ${pw(s.b,s.n)} = ${pw(s.b,`${m} + ${kl(s.n)}`)}`:`${fr(pw(s.b,m),pw(s.b,s.n))} = ${pw(s.b,`${m} − ${kl(s.n)}`)}`)+` = ${pw(s.b,z)}`);};
+  regler('c1m',v=>{s.m=v;mal();});regler('c1n',v=>{s.n=v;mal();});mal();}};
+E[2]={1(){const s=this.a||(this.a={a:14,b:8});const op=i=>DI.map((d,j)=>`<option value="${j}" ${j===i?'selected':''}>${d[1]} ${d[0]}</option>`).join('');
+  erg('e2r',`<div class="lz">Das Große</div><select class="pin" style="width:100%" id="g2a">${op(s.a)}</select><div class="lz">Das Kleine</div><select class="pin" style="width:100%" id="g2b">${op(s.b)}</select><button class="btn" style="margin-top:8px" id="g2t">⇅ tauschen</button><div class="lz">Wie oft passt das Kleine nebeneinander in das Große?</div><div class="eqbox" id="g2r" style="font-size:19px;line-height:2.1"></div>`+merke('So geht es im Kopf','Erst die <b>Zahlen</b> teilen, dann die <b>Zehnerpotenzen</b> teilen. Steht vorn eine Zahl kleiner als 1, schiebst du das Komma um eine Stelle und machst den Exponenten um 1 kleiner.')+merke('Mit dem Taschenrechner','Setze jede Größe in <b>Klammern</b>: (1,3 · 10<sup>7</sup>) : (8 · 10<sup>−1</sup>). Die Anzeige 1,6E7 bedeutet 1,6 · 10<sup>7</sup>.'));
+  const mal=()=>{const A=DI[s.a],B=DI[s.b],W=560,H=300,L=d=>Math.log10(d[2])+d[3],X=v=>34+(v+10.5)/32.5*(W-60);let b=`<line x1="24" x2="${W-14}" y1="190" y2="190" stroke="#E6EDF3" stroke-width="2"/>`;for(let i=-9;i<=21;i+=3)b+=`<line x1="${X(i)}" x2="${X(i)}" y1="184" y2="196" stroke="#E6EDF3"/>`+T(X(i),217,`10<tspan dy="-6" font-size="10">${mz(i)}</tspan>`,13,GR);b+=T(W/2,248,'Größe in Meter',13,GR);
+   DI.forEach((d,i)=>{if(i!==s.a&&i!==s.b)b+=`<text x="${X(L(d))}" y="${176-(i%2)*18}" font-size="15" text-anchor="middle" opacity=".35">${d[1]}</text>`;});
+   [[A,GE],[B,BL]].forEach(([d,f])=>{b+=`<circle cx="${X(L(d))}" cy="190" r="8" fill="${f}"/><text x="${X(L(d))}" y="118" font-size="44" text-anchor="middle">${d[1]}</text>`;});const q=L(A)-L(B),xa=X(L(A)),xb=X(L(B));if(Math.abs(xa-xb)>12)b+=`<path d="M${xb} 66 Q${(xa+xb)/2} 8 ${xa} 66" fill="none" stroke="${GN}" stroke-width="3"/>`+T((xa+xb)/2,22,`rund ${fmt(Math.abs(q),0)} Zehnerschritte`,15,GN,(xa+xb)/2<120?'start':(xa+xb)/2>W-120?'end':'middle',1);
+   erg('e2b',bild(W,H,b)+`<div class="read" style="font-size:16px;line-height:1.7">${A[1]} ${A[0]} (${A[4]}): ${groe(A)}<br>${B[1]} ${B[0]} (${B[4]}): ${groe(B)}</div>`);
+   const v=A[2]/B[2],e=A[3]-B[3];let v2=v,e2=e;while(v2<1){v2*=10;e2--;}while(v2>=10){v2/=10;e2++;}const gl=x=>Math.abs(x-+x.toFixed(2))<1e-9?'=':'≈';
+   erg('g2r',`(${fmt(A[2])} · 10<sup>${mz(A[3])}</sup>) : (${fmt(B[2])} · 10<sup>${mz(B[3])}</sup>)<br>${gl(v)} ${fmt(v)} · 10<sup class="ex">${mz(e)}</sup>${v2!==v?`<br>${gl(v2)} ${fmt(v2)} · 10<sup class="ex">${mz(e2)}</sup>`:''}${q<0?'<br><span class="weak">Es passt nicht einmal ganz hinein. Tausche die beiden!</span>':''}`);};
+  $('g2a').onchange=e=>{s.a=+e.target.value;mal();};$('g2b').onchange=e=>{s.b=+e.target.value;mal();};$('g2t').onclick=()=>{[s.a,s.b]=[s.b,s.a];$('g2a').value=s.a;$('g2b').value=s.b;mal();};mal();},
+ 2(){const s=this.w||(this.w={r:'2',k:0,lo:1n,ex:false});const R={'2':2n,'3':3n,'5':5n,'2,25':225n};
+  erg('e2r',`<div class="lz">Welche Zahl suchst du?</div><div id="w2w"></div><div class="fb" id="w2f"></div><div class="lz">Protokoll deiner Reise</div><div id="w2p" class="read" style="font-size:16px;line-height:1.7"></div><button class="btn pink" id="w2z" style="margin-top:8px">von vorn</button>`+merke('Kommst du jemals an?','Bei √2, √3 und √5 nie. Es geht immer weiter, ohne Muster und ohne Periode. Solche Zahlen sind <b>irrational</b>. √2,25 = 1,5 triffst du dagegen genau. Diese Zahl ist <b>rational</b>.'));
+  const st=(v,k)=>{let t=v.toString().padStart(k+1,'0');return k?t.slice(0,-k)+','+t.slice(-k):t;};/* v/10^k */
+  const gross=(v,k)=>{const[r,z]=s.r==='2,25'?[225n,2]:[R[s.r],0];const l=v*v*10n**BigInt(z),q=r*10n**BigInt(2*k);return l<q?-1:l===q?0:1;};
+  const start=()=>{s.k=0;s.lo=s.r==='5'?2n:1n;s.ex=false;s.l=[];};if(!s.l)start();
+  const mal=()=>{erg('w2w',wahl('wr',Object.keys(R).map(k=>[k,'√'+k]),s.r));tippe('[data-wr]',d=>{s.r=d.wr;start();fb('w2f','','');mal();});const W=560,H=250,k=s.k+1,X=i=>30+i*(W-60)/10;let b='';for(let i=0;i<10;i++)b+=`<rect data-wi="${i}" x="${X(i)}" y="70" width="${(W-60)/10}" height="80" fill="rgba(34,211,238,${i%2?.16:.07})" stroke="rgba(34,211,238,.35)" style="cursor:pointer"/>`;for(let i=0;i<=10;i++){const v=s.lo*10n+BigInt(i);b+=`<line x1="${X(i)}" x2="${X(i)}" y1="60" y2="160" stroke="#E6EDF3" stroke-width="${i%10?1:2.5}"/>`;if(k<3||i%5===0)b+=T(X(i),182,st(v,k),k>6?12:14,'#E6EDF3',i===0&&k>4?'start':i===10&&k>4?'end':'middle',1);}
+   b+=T(W/2,34,`Zwischen ${st(s.lo,s.k)} und ${st(s.lo+1n,s.k)}, ${s.k}-mal hineingezoomt`,16,GE,'middle',1)+T(W/2,215,'Zwischen welchen beiden Strichen liegt die Zahl?',14,GR);erg('e2b',bild(W,H,b)+`<div class="hin">Rechne mit dem Taschenrechner: Ist die linke Zahl zum Quadrat kleiner und die rechte größer als ${s.r}?</div>`);erg('w2p',s.l.join('<br>')||'noch leer');
+   tippe('[data-wi]',d=>{if(s.ex||s.k>=9)return;const v=s.lo*10n+BigInt(d.wi),a=gross(v,k),c=gross(v+1n,k);if(a===0||c===0){const t=st(a===0?v:v+1n,k);s.ex=true;s.l.push(`${t}<sup>2</sup> = ${s.r} <b style="color:${GN}">genau!</b>`);fb('w2f','ok',`Volltreffer! √${s.r} = ${t}. Die Reise ist zu Ende.`);erg('w2p',s.l.join('<br>'));}else if(a<0&&c>0){s.lo=v;s.k=k;s.l.push(`${st(v,k)} &lt; √${s.r} &lt; ${st(v+1n,k)}`);fb('w2f','ok',k>=9?'Neun Stellen und immer noch kein Ende!':'Richtig! Du zoomst 10-mal näher heran.');mal();}else fb('w2f','warn',a>0?`Zu weit rechts: ${st(v,k)} zum Quadrat ist schon größer als ${s.r}.`:`Zu weit links: ${st(v+1n,k)} zum Quadrat ist noch kleiner als ${s.r}.`);});};
+  $('w2z').onclick=()=>{start();fb('w2f','','');mal();};mal();}};
+E[3]={1(){const s=this.a||(this.a={a:2,b:3,n:2});
+  erg('e3r',`<div class="lz">Figur</div><div id="k3w"></div>`+reg('k3a','1. Zoom',1,4,1,s.a,'-fach',OR)+reg('k3b','2. Zoom',1,4,1,s.b,'-fach',BL)+`<div class="eqbox" id="k3e" style="font-size:22px;line-height:2"></div><div class="fb info" id="k3f"></div>`+merke('Welche Regel siehst du?','Gleicher Exponent und mal: Du darfst die <b>Basen zusammenfassen</b>. a<sup>n</sup> · b<sup>n</sup> = (a · b)<sup>n</sup>'));
+  const mal=()=>{erg('k3w',wahl('kn',[[2,'Quadrat'],[3,'Würfel']],s.n));tippe('[data-kn]',d=>{s.n=+d.kn;mal();});const{a,b,n}=s,g=a*b,W=560,H=340;let t='';const F=['#FB923C','#FDBA74'];
+   if(n===2){const q=300/g,x0=130,y0=20;for(let i=0;i<g;i++)for(let j=0;j<g;j++){const c=(Math.floor(i/b)+Math.floor(j/b))%2;t+=`<rect x="${x0+i*q}" y="${y0+j*q}" width="${q}" height="${q}" fill="${F[c]}" fill-opacity=".75" stroke="#0B1220" stroke-width="1"/>`;}for(let i=0;i<=a;i++)t+=`<path d="M${x0+i*b*q} ${y0}v300M${x0} ${y0+i*b*q}h300" stroke="${BL}" stroke-width="3.5" fill="none"/>`;}
+   else{const q=205/g,x0=130,y0=120,dx=q*.45,dy=-q*.45;const R=(p,c)=>`<path d="M${p.map(z=>z.map(v=>v.toFixed(1)).join(' ')).join('L')}z" fill="${c}" stroke="#0B1220" stroke-width="1"/>`,k=(i,j)=>(Math.floor(i/b)+Math.floor(j/b))%2;for(let i=0;i<g;i++)for(let j=0;j<g;j++){t+=R([[x0+i*q,y0+j*q],[x0+(i+1)*q,y0+j*q],[x0+(i+1)*q,y0+(j+1)*q],[x0+i*q,y0+(j+1)*q]],F[k(i,j)]);const X=x0+i*q+j*dx,Y=y0+j*dy;t+=R([[X,Y],[X+q,Y],[X+q+dx,Y+dy],[X+dx,Y+dy]],k(i,j)?'#FED7AA':'#FDBA74');const U=x0+g*q+i*dx,V=y0+i*dy+j*q;t+=R([[U,V],[U+dx,V+dy],[U+dx,V+dy+q],[U,V+q]],k(i,j)?'#EA580C':'#C2410C');}}
+   erg('e3b',bild(W,H,t)+`<div class="hin">Erst wird jede Kante ${a}-mal so lang, dann noch einmal ${b}-mal so lang. ${n===2?'Blau umrandet sind die Teile nach dem ersten Zoom.':''}</div>`);
+   erg('k3e',`${pw(a,n)} · ${pw(b,n)} = ${a**n} · ${b**n} = ${(a*b)**n}<br>(${a} · ${b})<sup class="ex">${n}</sup> = ${pw(g,n)} = ${g**n}`);erg('k3f',`${g**n} kleine ${n===2?'Quadrate':'Würfel'}: ${a**n} Blöcke mit je ${b**n} Stück`);};regler('k3a',v=>{s.a=v;mal();},'-fach');regler('k3b',v=>{s.b=v;mal();},'-fach');mal();},
+ 2(){const s=this.b||(this.b={m:3,n:2,o:'h'});
+  erg('e3r',reg('m3m','Exponent m',1,5,1,s.m,'',GN)+reg('m3n','Exponent n',1,4,1,s.n,'',BL)+`<div class="lz">Was wird gerechnet?</div><div id="m3o"></div><div class="eqbox" id="m3e" style="font-size:22px;line-height:2"></div>`+merke('Addieren oder multiplizieren?','a<sup>m</sup> <b>mal</b> a<sup>n</sup>: Exponenten addieren.<br>(a<sup>m</sup>)<sup>n</sup>, also <b>Klammer hoch</b>: Exponenten multiplizieren.')+merke('Gibt es Zufälle?','Bei m = 2 und n = 2 kommt beide Male a<sup>4</sup> heraus. Deshalb nie mit 2 und 2 testen!'));
+  const mal=()=>{erg('m3o',wahl('mo3',[['h','(aᵐ)ⁿ'],['m','aᵐ · aⁿ']],s.o));tippe('[data-mo3]',d=>{s.o=d.mo3;mal();});const{m,n}=s,W=560,H=300,gr=s.o==='h'?Array(n).fill(m):[m,n],q=44;let t='';gr.forEach((l,i)=>{const w=l*q,y=20+i*66,x=W/2-m*q/2-(s.o==='m'?q:0);t+=`<rect x="${x-9}" y="${y-7}" width="${w+18}" height="${q+14}" rx="12" fill="none" stroke="${i%2?BL:GN}" stroke-width="2.5"/>`;for(let j=0;j<l;j++)t+=`<rect x="${x+j*q+3}" y="${y+3}" width="${q-6}" height="${q-6}" rx="8" fill="${OR}"/>`+T(x+j*q+q/2,y+q/2+7,'a',21,'#1b0d02','middle',1);t+=T(x+w+36,y+q/2+6,`a<tspan dy="-7" font-size="13">${l}</tspan>`,19,i%2?BL:GN,'middle',1);});
+   const z=s.o==='h'?m*n:m+n;t+=T(W/2,H-12,`zusammen ${z} ${z===1?'Faktor':'Faktoren'} a`,18,GE,'middle',1);erg('e3b',bild(W,H,t));erg('m3e',s.o==='h'?`(${pw('a',m)})<sup style="color:${BL}">${n}</sup> = ${pw('a',`${m} · ${n}`)} = ${pw('a',z)}`:`${pw('a',m)} · <b style="color:${OR}">a</b><sup style="color:${BL}">${n}</sup> = ${pw('a',`${m} + ${n}`)} = ${pw('a',z)}`);};regler('m3m',v=>{s.m=v;mal();});regler('m3n',v=>{s.n=v;mal();});mal();}};
+const G4=[4,8,9,10,16,27,64,81,1000];
+E[4]={1(){const s=this.a||(this.a={g:8,n:3,q:1.2});
+  erg('e4r',`<div class="lz">Zoom insgesamt</div><div id="q4w"></div><div class="lz">Anzahl gleicher Etappen</div><div id="q4n"></div>`+reg('q4q','pro Etappe',1,11,.01,s.q,'-fach',OR)+`<div class="row"><button class="btn key" data-qd="-1">−0,1</button><button class="btn key" data-qd="-.1">−0,01</button><button class="btn key" data-qd=".1">+0,01</button><button class="btn key" data-qd="1">+0,1</button></div><div class="fb" id="q4f"></div>`+merke('Wie heißt die gesuchte Zahl?',`Drei gleiche Etappen, zusammen 8-fach: q<sup>3</sup> = 8. Dann ist q die <b>dritte Wurzel</b> aus 8, also q = ${W0(3,8)} = 2.`));
+  const mal=()=>{const{g,n,q}=s;erg('q4w',wahl('qg',G4.map(v=>[v,v+'-fach']),g));erg('q4n',wahl('qn',[2,3,4,5,6].map(v=>[v,v]),n));tippe('[data-qg]',d=>{s.g=+d.qg;s.q=1;setz();});tippe('[data-qn]',d=>{s.n=+d.qn;s.q=1;setz();});
+   const W=560,H=320,yb=H-34,Y=v=>yb-Math.min(1.12,v/g)*(yb-60),bw=(W-90)/(n+1);let b='';for(let i=0;i<=n;i++){const v=q**i,x=60+i*bw;b+=`<rect x="${x}" y="${Y(v)}" width="${bw-10}" height="${yb-Y(v)}" rx="4" fill="${i===n?GE:OR}" fill-opacity=".8"/>`+T(x+bw/2-5,yb+18,i?`nach ${i}`:'Start',13,GR)+T(x+bw/2-5,Math.max(34,Y(v)-7),v>=1e5?'riesig':fmt(v,v>=100?0:2),14,'#fff','middle',1);}b+=`<line x1="44" x2="${W-8}" y1="${Y(g)}" y2="${Y(g)}" stroke="${GN}" stroke-width="3" stroke-dasharray="9 6"/>`+T(40,Y(g)+5,g,15,GN,'end',1);erg('e4b',bild(W,H,b)+'<div class="hin">Triff mit der letzten Säule genau die grüne Linie.</div>');
+   const w=g**(1/n),d=q-w,ganz=Math.abs(w-Math.round(w))<1e-9;if(Math.abs(d)<(ganz?.004:.0051))fb('q4f','ok',`Getroffen! ${W0(n===2?'':n,g)} ${ganz?'=':'≈'} ${fmt(w)}<br>Probe: ${fmt(q)}<sup>${n}</sup> ${ganz?'=':'≈'} ${g}`);else fb('q4f','info',`${fmt(q)}<sup>${n}</sup> ≈ ${fmt(q**n,q**n<100?2:0)}, das ist ${d<0?'zu klein':'zu groß'}.`);};
+  const setz=()=>{s.q=Math.max(1,Math.min(11,+s.q.toFixed(2)));$('q4q').value=s.q;$('q4qv').textContent=fmt(s.q)+'-fach';mal();};regler('q4q',v=>{s.q=v;mal();},'-fach');tippe('[data-qd]',d=>{s.q+=+d.qd/10;setz();});mal();},
+ 2(){const s=this.b||(this.b={g:8,n:3,m:2});
+  erg('e4r',`<div class="lz">Zoom insgesamt</div><div id="p4w"></div><div class="lz">Anzahl gleicher Etappen</div><div id="p4n"></div>`+reg('p4m','Etappen',-4,8,1,s.m,'',GN)+`<div class="eqbox" id="p4e" style="font-size:23px;line-height:2.2"></div>`+merke('Was bedeutet der Bruch im Exponenten?',`Der <b>Nenner</b> sagt, in wie viele Etappen die Reise geteilt ist. Das ist die Wurzel.<br>Der <b>Zähler</b> sagt, wie viele Etappen du fährst. Das ist die Potenz.`)+merke('Und ein Minus davor?','Du fährst rückwärts vom Start weg. Jede Etappe wird geteilt statt multipliziert.'));
+  const mal=()=>{const{g,n,m}=s,q=g**(1/n);erg('p4w',wahl('pg',[8,16,27,64,81].map(v=>[v,v+'-fach']),g));erg('p4n',wahl('pn',[2,3,4].map(v=>[v,v]),n));tippe('[data-pg]',d=>{s.g=+d.pg;mal();});tippe('[data-pn]',d=>{s.n=+d.pn;mal();});const W=560,H=280,X=i=>40+(i+4)*(W-80)/12;let b=`<line x1="20" x2="${W-20}" y1="170" y2="170" stroke="#E6EDF3" stroke-width="2"/>`;for(let i=-4;i<=8;i++){const ga=i%n===0,v=q**i;b+=`<circle cx="${X(i)}" cy="170" r="${i===m?11:ga?7:4}" fill="${i===m?GE:ga?GN:'#94A3B8'}"/>`+(ga?T(X(i),202,`${g}<tspan dy="-6" font-size="11">${mz(i/n)}</tspan>`,15,GN,'middle',1):'');}
+   const st=m>0?1:-1;for(let i=0;i!==m;i+=st)b+=`<path d="M${X(i)} 158 Q${(X(i)+X(i+st))/2} 118 ${X(i+st)} 158" fill="none" stroke="${m>0?OR:BL}" stroke-width="3.5"/>`;b+=T(X(0),232,'Start',14,'#fff')+T(X(m),88,(Math.abs(q**m-+(q**m).toFixed(3))<1e-9?'':'≈ ')+fmt(q**m,3),22,GE,m>6?'end':m<-2?'start':'middle',1);erg('e4b',bild(W,H,b)+`<div class="hin">Jede Etappe: ${m<0?'geteilt durch':'mal'} ${W0(n===2?'':n,g)} ${Math.abs(q-Math.round(q))<1e-9?'=':'≈'} ${fmt(q)}</div>`);
+   const wz=W0(n===2?'':`<span style="color:${BL}">${n}</span>`,`<b style="color:${OR}">${g}</b>`),a=Math.abs(m),bru=`<span class="exb">${m<0?'−':''}${fr(`<span style="color:${GN}">${a}</span>`,`<span style="color:${BL}">${n}</span>`)}</span>`;const v=q**m,ex=Math.abs(v-+v.toFixed(4))<1e-9;erg('p4e',`<b style="color:${OR}">${g}</b>${bru} = ${m<0?fr(1,`(${wz})<sup class="ex">${a}</sup>`):`(${wz})<sup class="ex">${m}</sup>`} ${ex?'=':'≈'} ${m<0&&Math.abs(q-Math.round(q))<1e-9?fr(1,Math.round(q)**a):fmt(v,3)}`);};regler('p4m',v=>{s.m=v;mal();});mal();}};
+const PL=[['Merkur','⚫',.39],['Venus','🟡',.72],['Erde','🌍',1],['Mars','🔴',1.52],['Jupiter','🟠',5.2],['Saturn','🪐',9.58],['Uranus','🔵',19.2],['Neptun','🔷',30.1]];
+const qf=v=>{for(let k=Math.floor(Math.sqrt(v));k>1;k--)if(v%(k*k)===0)return k;return 1;};
+E[5]={1(){const s=this.a||(this.a={a:72,k:1});
+  erg('e5r',`<div class="lz">Fläche des Quadrats</div><div id="t5w"></div>`+reg('t5k','Teile je Seite',1,9,1,s.k,'',GN)+`<div class="eqbox" id="t5e" style="font-size:23px;line-height:2"></div><div class="fb" id="t5f"></div>`+merke('Wie findest du das ohne Zeichnung?','Suche die <b>größte Quadratzahl</b>, durch die du den Radikanden teilen kannst: 4; 9; 16; 25; 36; 49; 64; 81')+merke('Und Wurzeln mal Wurzeln?','√2 · √18 = √36 = 6. Bei mal und geteilt darfst du unter <b>eine</b> Wurzel gehen, bei plus nicht: √9 + √16 = 7, aber √25 = 5.'));
+  const mal=()=>{const{a,k}=s,t=a/(k*k),gz=Number.isInteger(t),W=560,H=340,x0=130,y0=22,q=296/k;erg('t5w',wahl('ta',[72,50,48,45,98,32,75].map(v=>[v,v]),a));tippe('[data-ta]',d=>{s.a=+d.ta;s.k=1;$('t5k').value=1;$('t5kv').textContent='1';mal();});let b='';for(let i=0;i<k;i++)for(let j=0;j<k;j++)b+=`<rect x="${x0+i*q}" y="${y0+j*q}" width="${q}" height="${q}" fill="${gz?GN:OR}" fill-opacity="${(i+j)%2?.35:.6}" stroke="#0B1220" stroke-width="2"/>`+(q>30?T(x0+i*q+q/2,y0+j*q+q/2+6,gz?t:fmt(t,1),Math.min(26,q*.36),'#fff','middle',1):'');b+=`<rect x="${x0}" y="${y0}" width="296" height="296" fill="none" stroke="#fff" stroke-width="3"/>`+T(x0-12,y0+154,`√${a}`,20,GE,'end',1);
+   erg('e5b',bild(W,H,b)+`<div class="hin">Im Kästchen steht seine Fläche. ${k*k} Kästchen, zusammen ${a}.</div>`);erg('t5e',k===1?`${W0('',a)}`:`${W0('',a)} = ${W0('',`${k*k} · ${gz?t:fmt(t,2)}`)} = ${k} · ${W0('',gz?t:fmt(t,2))}`);fb('t5f',gz&&k>1?(qf(t)===1?'ok':'info'):'warn',k===1?'Teile die Seiten so, dass in jedem Kästchen eine ganze Zahl steht.':!gz?'Keine ganze Zahl im Kästchen. Probiere eine andere Teilung.':qf(t)===1?`Perfekt! ${t} lässt sich nicht weiter zerlegen.`:`Gut, aber in ${t} steckt noch eine Quadratzahl. Es geht noch weiter!`);};regler('t5k',v=>{s.k=v;mal();});mal();},
+ 2(){const s=this.b||(this.b={n:2,a:9});
+  erg('e5r',`<div class="lz">Exponent n</div><div id="l5w"></div>`+reg('l5a','a',-20,20,1,s.a,'',GE)+`<div class="eqbox" id="l5e" style="font-size:22px;line-height:2"></div><div class="fb info" id="l5f"></div>`+merke('Wovon hängt die Anzahl der Lösungen ab?','<b>n gerade:</b> a größer als 0: zwei Lösungen; a = 0: eine Lösung; a kleiner als 0: keine Lösung<br><b>n ungerade:</b> immer genau eine Lösung')+merke('Warum gibt es bei x⁴ = −16 keine Lösung?','Eine Zahl hoch 4 ist nie negativ. Die Linie trifft den Graphen nicht.'));
+  const W=560,H=360,X=x=>W/2+x*52,Y=y=>H/2-y*8;const mal=()=>{const{n,a}=s;erg('l5w',wahl('ln',[2,3,4,5].map(v=>[v,v]),n));tippe('[data-ln]',d=>{s.n=+d.ln;mal();});let b='';for(let i=-5;i<=5;i++)b+=`<line x1="${X(i)}" x2="${X(i)}" y1="6" y2="${H-6}" stroke="rgba(255,255,255,.1)"/>`+(i?T(X(i),Y(0)+17,mz(i),12,GR):'');for(let i=-20;i<=20;i+=5)b+=`<line x1="10" x2="${W-10}" y1="${Y(i)}" y2="${Y(i)}" stroke="rgba(255,255,255,.1)"/>`+(i?T(X(0)-6,Y(i)+4,mz(i),12,GR,'end'):'');b+=`<path d="M10 ${Y(0)}H${W-10}M${X(0)} 6V${H-6}" stroke="#E6EDF3" stroke-width="1.8"/>`+T(W-14,Y(0)-8,'x',14)+T(X(0)+13,16,'y',14);
+   let p='';for(let x=-5;x<=5;x+=.02){const y=x**n;if(Math.abs(y)<=22)p+=(p?'L':'M')+X(x).toFixed(1)+' '+Y(y).toFixed(1);}b+=`<path d="${p}" fill="none" stroke="${OR}" stroke-width="3.2"/><line x1="10" x2="${W-10}" y1="${Y(a)}" y2="${Y(a)}" stroke="${GE}" stroke-width="3.5"/>`;const w=Math.abs(a)**(1/n),l=a===0?[0]:n%2?[Math.sign(a)*w]:a>0?[-w,w]:[];l.forEach(x=>b+=`<line x1="${X(x)}" x2="${X(x)}" y1="${Y(a)}" y2="${Y(0)}" stroke="${GN}" stroke-width="2" stroke-dasharray="5 4"/><circle cx="${X(x)}" cy="${Y(a)}" r="7" fill="${GN}"/><circle cx="${X(x)}" cy="${Y(0)}" r="5" fill="${GN}"/>`);
+   erg('e5b',bild(W,H,b,'zieh')+'<div class="hin">Zieh die gelbe Linie nach oben oder unten.</div>');const gz=Math.abs(w-Math.round(w))<1e-9;erg('l5e',`x<sup class="ex">${n}</sup> = ${mz(a)}<br>${l.length===0?'L = { }':l.length===2?`x<sub>1</sub> ${gz?'=':'≈'} −${fmt(w)}, &ensp;x<sub>2</sub> ${gz?'=':'≈'} ${fmt(w)}`:`x ${gz?'=':'≈'} ${fmt(l[0])}`}`);erg('l5f',['keine Lösung','eine Lösung','zwei Lösungen'][l.length]+(l.length===2?` &ensp;(${W0(n===2?'':n,a)} und ihre Gegenzahl)`:''));$('l5a').value=a;$('l5av').textContent=mz(a);};
+  $('l5a').oninput=e=>{s.a=+e.target.value;mal();};zug('e5b',()=>1,(g,x,y)=>{s.a=Math.max(-20,Math.min(20,Math.round((H/2-y)/8)));mal();});mal();},
+ 3(){const s=this.c||(this.c={a:1.52});
+  erg('e5r',`<div class="lz">Planet</div><div id="k5w" class="row" style="gap:6px">${PL.map(p=>`<button class="btn" style="padding:6px 9px" data-pl="${p[2]}">${p[1]} ${p[0]}</button>`).join('')}</div>`+reg('k5a','Abstand a',.2,31,.01,s.a,'',OR)+`<div class="eqbox" id="k5e" style="font-size:20px;line-height:2.1"></div>`+merke('Rückwärts: Wie weit ist ein Planet weg, der 8 Jahre braucht?',`a<sup>3</sup> = 8<sup>2</sup> = 64 → a = ${W0(3,64)} = <b>4</b>. Er wäre 4-mal so weit von der Sonne entfernt wie die Erde.`)+info('Johannes Kepler fand 1618 heraus: T<sup>2</sup> = a<sup>3</sup>. Dabei ist T die Umlaufzeit in Jahren und a der Abstand, verglichen mit dem der Erde.'));
+  const mal=()=>{const a=s.a,W=560,H=340,m=Math.max(a,1),R=v=>v/m*150,T0=Math.sqrt(a**3);let b=`<rect width="${W}" height="${H}" rx="14" fill="#05070f"/>`;PL.forEach(p=>{if(p[2]<m*1.75)b+=`<circle cx="${W/2}" cy="${H/2}" r="${R(p[2])}" fill="none" stroke="rgba(255,255,255,.16)"/>`;});b+=`<text x="${W/2}" y="${H/2+9}" font-size="26" text-anchor="middle">☀️</text><circle cx="${W/2}" cy="${H/2}" r="${R(1)}" fill="none" stroke="${BL}" stroke-width="2"/><circle cx="${W/2}" cy="${H/2}" r="${R(a)}" fill="none" stroke="${OR}" stroke-width="2.5"/>`;
+   const an=(r,d,f,z)=>`<g>${`<circle cx="${W/2+r}" cy="${H/2}" r="7" fill="${f}"/>`}<animateTransform attributeName="transform" type="rotate" from="0 ${W/2} ${H/2}" to="-360 ${W/2} ${H/2}" dur="${d}s" repeatCount="indefinite"/></g>`;const d=4;b+=an(R(1),d,BL)+an(R(a),Math.min(d*T0,900),OR);b+=T(70,28,'Erde',15,BL,'middle',1)+T(W-90,28,'dein Planet',15,OR,'middle',1);erg('e5b',bild(W,H,b)+'<div class="hin">Hier dauert ein Erdenjahr 4 Sekunden.</div>');erg('k5e',`T<sup>2</sup> = a<sup>3</sup><br>T = ${W0('','a<sup>3</sup>')} = ${W0('',`${fmt(a)}<sup>3</sup>`)} ≈ ${fmt(T0,T0<10?2:0)} Jahre${T0<1?`<br><span class="weak">das sind rund ${fmt(T0*365,0)} Tage</span>`:''}`);};
+  regler('k5a',v=>{s.a=v;mal();});tippe('[data-pl]',d=>{s.a=+d.pl;$('k5a').value=s.a;$('k5av').textContent=fmt(s.a);mal();});mal();}};
+/* ═════ Üben ═════ */
+const hs=(id,w=70)=>`<sup class="hf">${inp(id,w)}</sup>`,val=id=>zahl(($(id)||{value:''}).value.replace(/[−–]/g,'-')),near=(a,b,t)=>Math.abs(a-b)<=(t||1e-9);
+const ub=(n,b)=>erg(`u${n}b`,`<div class="aufg"><div>${b}</div></div>`);
+U[1]={1:{neu(){const d=pick(DI);return{d,key:d[0]};},zeig(s){const d=s.d,v=d[2]*10**d[3];erg('u1r',`<div class="utask">Schreibe die Größe mit abgetrennter Zehnerpotenz.</div><div style="font-size:22px">${inp('u1a',80)} · 10${hs('u1c')} m</div><div class="hin">Vor dem Komma steht genau eine Ziffer, nicht die 0.</div>`);const t=d[3]>=0?tsd(v):'0,'+'0'.repeat(-d[3]-1)+String(d[2]).replace('.','');ub(1,`<div style="font-size:90px;line-height:1.2">${d[1]}</div><b>${d[0]}</b><br>${d[4]}<br><span style="font-size:clamp(15px,2vw,24px);overflow-wrap:anywhere">${t} m</span>`);},pruef(s){const a=near(val('u1a'),s.d[2],1e-6),c=val('u1c')===s.d[3];return a&&c?[true,`Richtig! ${groe(s.d)}`]:[false,a?(val('u1c')===-s.d[3]?'Prüfe das Vorzeichen: Große Zahl positiv, kleine Zahl negativ.':'Zähle noch einmal, um wie viele Stellen das Komma wandert.'):'Prüfe die Zahl vor der Zehnerpotenz.'];}},
+ 2:{neu(){const b=pick([2,3,4,5,10,-2,-3]),e=rnd(-3,4);return{b,e,key:[b,e]};},zeig(s){erg('u1r',`<div class="utask">Berechne ohne Taschenrechner.</div><div style="font-size:22px">Ergebnis: ${inp('u1a',110)}</div><div class="hin">Brüche schreibst du so: 1/8</div>`);ub(1,`<span style="font-size:70px">${pw(kl(s.b),s.e)}</span>`);},pruef(s){const w=s.b**s.e,v=val('u1a');return near(v,w,1e-9)?[true,`Richtig! ${s.e<0?`${pw(kl(s.b),s.e)} = ${fr(1,pw(kl(s.b),-s.e))}`:s.e===0?'Jede Zahl außer 0 hoch 0 ist 1.':''}`]:[false,s.e===0?'Prüfe noch einmal: Was ergibt eine Zahl hoch 0?':near(v,-w)?'Prüfe das Vorzeichen: Wie viele negative Faktoren sind es?':near(v,s.b*s.e)?'Du hast multipliziert. Gemeint ist: Basis mehrmals als Faktor.':s.e<0?'Denke an 1 geteilt durch die Potenz.':'Schreibe das Produkt aus und rechne noch einmal.'];}},
+ 3:{neu(){const b=pick(['x','a','10','2']),o=pick('mg'),m=rnd(-4,7),n=rnd(-5,6)||3;return{b,o,m,n,key:[b,o,m,n]};},zeig(s){erg('u1r',`<div class="utask">Fasse zu einer Potenz zusammen.</div><div style="font-size:24px"><b style="color:${OR}">${s.b}</b>${hs('u1c')}</div>`);ub(1,`<span style="font-size:46px">${s.o==='m'?`${pw(s.b,s.m)} · ${pw(s.b,s.n)}`:fr(pw(s.b,s.m),pw(s.b,s.n))}</span>`);},pruef(s){const w=s.o==='m'?s.m+s.n:s.m-s.n;return val('u1c')===w?[true,`Richtig! ${s.m} ${s.o==='m'?'+':'−'} ${kl(s.n)} = ${mz(w)}`]:[false,val('u1c')===s.m*s.n?'Nicht multiplizieren! Bei mal werden die Exponenten addiert.':s.o==='m'?'Bei mal werden die Exponenten addiert. Achte auf die Vorzeichen.':'Bei geteilt werden die Exponenten subtrahiert. Achte auf die Vorzeichen.'];}}};
+U[2]={1:{neu(){let i,j,v;do{i=rnd(0,19);j=rnd(0,19);v=DI[i][2]/DI[j][2];}while(DI[i][3]-DI[j][3]<2||!near(v,+v.toFixed(1))||v<1);return{A:DI[i],B:DI[j],key:[i,j]};},zeig(s){erg('u2r',`<div class="utask">Wie oft passt das Kleine nebeneinander in das Große?</div><div style="font-size:22px">${inp('u2a',80)} · 10${hs('u2c')} -mal</div><div class="hin">Vor dem Komma steht genau eine Ziffer.</div>`);ub(2,`<div style="font-size:64px">${s.A[1]} : ${s.B[1]}</div>${s.A[0]}: ${groe(s.A)}<br>${s.B[0]}: ${groe(s.B)}`);},pruef(s){const v=s.A[2]/s.B[2],e=s.A[3]-s.B[3],a=near(val('u2a'),v,.006),c=val('u2c')===e;return a&&c?[true,`Richtig! ${fmt(v)} · ${pw(10,e)}-mal`]:[false,a?'Subtrahiere die Exponenten. Minus und minus ergibt plus!':'Teile zuerst nur die Zahlen vor den Zehnerpotenzen.'];}},
+ 2:{neu(){const r=pick([3,5,6,7,8,10,11,12,13,14,15,17,18,19,20,2,16,25,36,49,2.25,6.25,.49]);return{r,w:null,key:r};},zeig(s){erg('u2r',`<div class="utask">1. Ist die Zahl rational oder irrational?</div><div id="u2w"></div><div class="utask" style="margin-top:12px">2. Gib sie auf eine Nachkommastelle genau an: ${inp('u2a',80)}</div>`);const m=()=>{erg('u2w',wahl('ri',[['r','rational'],['i','irrational']],s.w));tippe('[data-ri]',d=>{s.w=d.ri;m();stil(2);});};m();ub(2,`<span style="font-size:70px">${W0('',fmt(s.r))}</span>`);},pruef(s){const w=Math.sqrt(s.r),g=near(w,+w.toFixed(2)),so=g?'r':'i';if(!s.w)return[false,'Wähle zuerst rational oder irrational.'];return s.w===so&&near(val('u2a'),+w.toFixed(1),1e-6)?[true,g?`Richtig! Die Wurzel geht auf: ${fmt(w)}`:`Richtig! √${fmt(s.r)} = ${fmt(Math.floor(w*1e6)/1e6,6)}… hört nie auf.`]:[false,s.w!==so?(g?'Prüfe noch einmal: Geht diese Wurzel vielleicht auf?':'Prüfe noch einmal: Findest du eine Zahl, die mit sich selbst multipliziert genau passt?'):'Die Einordnung stimmt. Prüfe den gerundeten Wert.'];}}};
+U[3]={1:{neu(){const[a,b]=pick([[2,5],[4,25],[5,20],[.5,2],[2,50],[.2,5],[4,2.5],[.1,20],[20,.5]]),n=pick([2,3,3,4]);return{a,b,n,key:[a,b,n]};},zeig(s){erg('u3r',`<div class="utask">Fasse die Basen zusammen und rechne im Kopf.</div><div style="font-size:22px;line-height:2.4">= ${inp('u3a',80)}<sup class="ex">${s.n}</sup><br>= ${inp('u3c',120)}</div>`);ub(3,`<span style="font-size:46px">${pw(fmt(s.a),s.n)} · ${pw(fmt(s.b),s.n)}</span>`);},pruef(s){const g=s.a*s.b,x=near(val('u3a'),g,1e-9),y=near(val('u3c'),g**s.n,1e-6);return x&&y?[true,`Richtig! (${fmt(s.a)} · ${fmt(s.b)})<sup>${s.n}</sup> = ${fmt(g)}<sup>${s.n}</sup> = ${fmt(g**s.n)}`]:[false,x?'Die Basis stimmt. Prüfe den Potenzwert.':'Multipliziere die beiden Basen. Der Exponent bleibt gleich.'];}},
+ 2:{neu(){const t=rnd(0,5),m=rnd(2,6),n=rnd(2,4),k=rnd(2,3);return{t,m,n:m===2&&n===2?3:n,k,key:[t,m,n,k]};},
+  auf(s){const{t,m,n,k}=s;return[[`(${pw('x',m)})<sup class="ex">${n}</sup>`,1,m*n,'Klammer hoch: Exponenten multiplizieren.'],[`(${k}${pw('x',m)})<sup class="ex">${n}</sup>`,k**n,m*n,'Auch die Zahl in der Klammer wird potenziert.'],[`(${pw('x',m)})<sup class="ex">${n}</sup> · ${pw('x',-3)}`,1,m*n-3,'Erst die Klammer, dann die Exponenten addieren.'],[fr(`${pw('x',m)} · ${pw('x',n)}`,pw('x',2)),1,m+n-2,'Im Zähler addieren, dann den Exponenten im Nenner abziehen.'],[`${k}${pw('x',m)} · ${n}${pw('x',2)}`,k*n,m+2,'Zahlen multiplizieren, Exponenten addieren.'],[`${k}${pw('x',m)} + ${n}${pw('x',m)}`,k+n,m,'Bei plus bleibt der Exponent gleich. Nur die Zahlen davor werden addiert.']][t];},
+  zeig(s){const a=this.auf(s);erg('u3r',`<div class="utask">Vereinfache.</div><div style="font-size:24px">${inp('u3a',70)} · <b style="color:${OR}">x</b>${hs('u3c')}</div><div class="hin">Steht keine Zahl davor, trage 1 ein.</div>`);ub(3,`<span style="font-size:42px">${a[0]}</span>`);},pruef(s){const a=this.auf(s),x=val('u3a')===a[1],y=val('u3c')===a[2];return x&&y?[true,`Richtig! ${a[1]===1?'':a[1]}${pw('x',a[2])}`]:[false,`Prüfe ${x?'den Exponenten':y?'die Zahl vor dem x':'beides'}. ${a[3]}`];}}};
+const WL=[[2,2],[2,3],[2,4],[2,5],[2,6],[3,2],[3,3],[3,4],[4,2],[4,3],[5,2],[5,3],[10,2],[10,3],[10,4],[6,2],[7,2],[9,2]];
+U[4]={1:{neu(){const[w,n]=pick(WL),d=pick([1,1,1,.1]);return{w:+(w*d).toFixed(2),n,key:[w,n,d]};},zeig(s){erg('u4r',`<div class="utask">Welche Zahl ist das?</div><div style="font-size:22px">${inp('u4a',90)}</div>`);ub(4,`<span style="font-size:64px">${W0(s.n===2?'':s.n,fmt(s.w**s.n,8))}</span>`);},pruef(s){return near(val('u4a'),s.w,1e-6)?[true,`Richtig! Probe: ${fmt(s.w)}<sup>${s.n}</sup> = ${fmt(s.w**s.n,8)}`]:[false,near(val('u4a'),s.w**s.n/s.n,1e-6)?'Du hast geteilt. Gesucht ist eine Zahl, die mehrmals mit sich selbst multipliziert wird.':`Gesucht ist die Zahl, die hoch ${s.n} genau ${fmt(s.w**s.n,8)} ergibt.`];}},
+ 2:{neu(){let n=rnd(3,8),m=rnd(1,n-1);while(m>1&&n%m===0||(n%2===0&&m%2===0)||(n%3===0&&m%3===0)){m=rnd(1,n-1);}return{n,m,key:[n,m]};},zeig(s){const v=pick(['x','a','b']);s.v=v;erg('u4r',`<div class="utask">Schreibe als Potenz. Alle Variablen sind positiv.</div><div style="font-size:26px;display:flex;align-items:center;margin-top:34px"><b style="color:${OR}">${v}</b><span style="transform:translateY(-22px);margin-left:6px">${fr(inp('u4a',56),inp('u4c',56))}</span></div>`);ub(4,`<span style="font-size:64px">${W0(s.n,s.m===1?v:`${v}<sup>${s.m}</sup>`)}</span>`);},pruef(s){const a=val('u4a'),c=val('u4c');return a/c===s.m/s.n&&c>0?[true,'Richtig! Exponent in den Zähler, Wurzelexponent in den Nenner.']:[false,a===s.n&&c===s.m?'Zähler und Nenner sind vertauscht.':'Der Exponent kommt in den Zähler, der Wurzelexponent in den Nenner.'];}},
+ 3:{neu(){let x,m;do{x=pick(WL);m=rnd(1,4);}while(x[0]**m>1000||m===x[1]||m%x[1]===0);const neg=Math.random()<.4;return{w:x[0],n:x[1],m,neg,key:[x,m,neg]};},zeig(s){erg('u4r',`<div class="utask">Berechne ohne Taschenrechner.</div><div style="font-size:22px">${inp('u4a',110)}</div><div class="hin">Erst die Wurzel, dann die Potenz. Brüche schreibst du so: 1/8</div>`);ub(4,`<span style="font-size:60px"><b style="color:${OR}">${s.w**s.n}</b><span class="exb">${s.neg?'−':''}${fr(s.m,s.n)}</span></span>`);},pruef(s){const w=(s.w**s.m)**(s.neg?-1:1),v=val('u4a');return near(v,w,1e-9)?[true,`Richtig! ${W0(s.n===2?'':s.n,s.w**s.n)} = ${s.w}, dann hoch ${s.m}${s.neg?', dann 1 geteilt durch das Ergebnis':''}`]:[false,near(v,1/w,1e-9)?'Fast! Achte auf das Minus im Exponenten.':near(v,-(s.w**s.m))?'Das Minus steht im Exponenten. Das Ergebnis ist nicht negativ.':`Beginne mit ${W0(s.n===2?'':s.n,s.w**s.n)}.`];}}};
+U[5]={1:{neu(){const k=rnd(2,10),r=pick([2,3,5,6,7,10]);return{k,r,key:[k,r]};},zeig(s){const v=s.k**2*s.r;erg('u5r',`<div class="utask">Ziehe die Wurzel so weit wie möglich.</div><div style="font-size:24px">${inp('u5a',64)} · ${W0('',inp('u5c',70))}</div>`);ub(5,`<span style="font-size:64px">${W0('',v)}</span>`);},pruef(s){const a=val('u5a'),c=val('u5c'),v=s.k**2*s.r;return a===s.k&&c===s.r?[true,`Richtig! ${W0('',v)} = ${W0('',`${s.k**2} · ${s.r}`)}`]:[false,a*a*c===v?'Das stimmt, aber unter der Wurzel steckt noch eine Quadratzahl.':'Prüfe: Die Zahl vorn zum Quadrat mal der Zahl unter der Wurzel muss wieder den Radikanden ergeben.'];}},
+ 2:{neu(){const n=pick([2,3,3,4,5]),w=n<4?rnd(2,n===2?12:5):rnd(2,3),t=pick([1,1,1,-1,0]);const v=t===0?0:t*w**n;return{n,v,w,z:null,key:[n,v]};},los(s){return s.v===0?[0]:s.n%2?[Math.sign(s.v)*s.w]:s.v>0?[-s.w,s.w]:[];},zeig(s){const m=()=>{erg('u5r',`<div class="utask">1. Wie viele Lösungen gibt es?</div><div>${wahl('lz',[[0,'keine'],[1,'eine'],[2,'zwei']],s.z)}</div>${s.z>0?`<div class="utask" style="margin-top:12px">2. Gib ${s.z>1?'die Lösungen':'die Lösung'} an:<br>L = { ${inp('u5a',64)}${s.z>1?` ; ${inp('u5c',64)}`:''} }</div>`:''}`);tippe('[data-lz]',d=>{s.z=+d.lz;m();stil(5);});};m();ub(5,`<span style="font-size:60px">x<sup class="ex">${s.n}</sup> = ${mz(s.v)}</span>`);},pruef(s){const l=this.los(s);if(s.z===null)return[false,'Wähle zuerst die Anzahl der Lösungen.'];if(s.z!==l.length)return[false,`Prüfe noch einmal: Ist ${s.n} gerade oder ungerade? Und ist ${mz(s.v)} positiv oder negativ?`];const e=[val('u5a'),val('u5c')].slice(0,l.length).sort((a,b)=>a-b);return l.every((x,i)=>x===e[i])?[true,l.length?'Richtig! Mach zur Sicherheit die Probe.':`Richtig! Eine Zahl hoch ${s.n} ist nie negativ.`]:[false,'Die Anzahl stimmt. Prüfe die Zahlen und ihre Vorzeichen mit einer Probe.'];}},
+ 3:{neu(){const l=[['Ein Würfel hat ein Volumen von 0,2 m³. Wie lang ist eine Kante?','cm',Math.cbrt(.2)*100,.06,1,'a = ³√V, danach in Zentimeter umrechnen'],['Ein kugelförmiger Wassertropfen hat ein Volumen von 50 mm³. Wie groß ist sein Radius?','mm',Math.cbrt(150/4/Math.PI),.006,2,'r = ³√(3 · V : (4 · π))'],['Der Zwergplanet Pluto ist 39,5-mal so weit von der Sonne entfernt wie die Erde. Wie viele Jahre dauert ein Umlauf? (T² = a³)','Jahre',39.5**1.5,.6,0,'T = √(a³)'],['Ein Komet braucht 76 Jahre für einen Umlauf. Wie viel mal so weit wie die Erde ist er im Durchschnitt von der Sonne entfernt? (T² = a³)','-mal',Math.cbrt(76**2),.06,1,'a = ³√(T²)'],['Ein Kapital wächst in 5 Jahren auf das Doppelte, jedes Jahr um denselben Prozentsatz. Um wie viel Prozent wächst es pro Jahr?','%',(2**.2-1)*100,.06,1,'q⁵ = 2, also q = ⁵√2'],['Zwei Würfel aus Knete mit 5 cm Kante werden zu einem Würfel. Wie lang ist die neue Kante?','cm',Math.cbrt(250),.06,1,'V = 2 · 5³, dann a = ³√V'],['Ein Ball fällt aus 30 m Höhe. Wie lange fällt er ungefähr? (h = 5 · t², h in m, t in s)','s',Math.sqrt(6),.06,1,'t² = h : 5']];const x=pick(l);return{x,key:x[0]};},zeig(s){const x=s.x;erg('u5r',`<div class="utask">Runde auf ${x[4]===0?'ganze Zahlen':x[4]===1?'eine Nachkommastelle':'zwei Nachkommastellen'}.</div><div style="font-size:22px">${inp('u5a',100)} ${x[1]}</div>`+merke('Tipp',x[5]));ub(5,`<div style="font-size:20px;line-height:1.6;text-align:left">${x[0]}</div>`);},pruef(s){const x=s.x;return near(val('u5a'),x[2],x[3])?[true,`Richtig! ${fmt(x[2],x[4])} ${x[1]}`]:[false,'Noch nicht. Schreibe die Formel auf, stelle nach der Potenz um und ziehe dann die Wurzel.'];}}};
+const AU={},GZ={};
+function stil(n){const e=$(`u${n}fb`);e.className='fb';e.innerHTML='';}
+function uneu(n){const m=MO['u'+n],k=n+'-'+m,u=U[n][m];let s,i=0;do{s=u.neu();}while(++i<20&&AU[k]&&JSON.stringify(AU[k].key)===JSON.stringify(s.key));AU[k]=s;stil(n);u.zeig(s);}
+function pruef(n){const m=MO['u'+n],s=AU[n+'-'+m],[ok,t]=U[n][m].pruef(s);if(ok&&!s.gut){s.gut=1;GZ[n+'-'+m]=(GZ[n+'-'+m]||0)+1;}fb(`u${n}fb`,ok?'ok':'warn',t+(ok?`<br><span class="weak">Schon ${GZ[n+'-'+m]} geschafft</span>`:''));}
+/* ───── Start ───── */
+for(let n=1;n<=5;n++){$(`u${n}chk`).onclick=()=>pruef(n);$(`u${n}nxt`).onclick=()=>uneu(n);modus(`e${n}-1`);modus(`u${n}-1`);}
+document.querySelectorAll('[data-mo]').forEach(b=>b.onclick=()=>modus(b.dataset.mo));document.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>station(b.dataset.st));
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.pin')){const s=e.target.closest('.station');if(s.id[0]==='u')$('u'+s.id[2]+'chk').click();}});
+function hash(){const m=location.hash.match(/woche([1-4])(aeiii|aeii)?/);let n=m?({1:1,2:m[2]==='aeii'?2:3,3:4,4:5}[m[1]]):1;station(n);}
+addEventListener('hashchange',hash);hash();
+
+</script>
+</body>
+</html>
