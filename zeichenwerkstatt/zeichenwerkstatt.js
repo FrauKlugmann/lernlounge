@@ -271,10 +271,11 @@ const LP_P=[bl(LP_G[0][0],12,38),bl(bl(LP_G[1][0],-10,40),80,-34),bl(bl(LP_G[2][
 const LK_A=[[34,124],[34,234]], LX_O=[24,268];
 function vordruck(k){
   const L=[],T=[],l=(p,q,c='#111',w=.35,d)=>L.push({p,q,c,w,d}),t=(p,s,o={})=>T.push({p,txt:s,...o}),kr=p=>{l([p[0]-1.2,p[1]-1.2],[p[0]+1.2,p[1]+1.2],'#111',.4);l([p[0]-1.2,p[1]+1.2],[p[0]+1.2,p[1]-1.2],'#111',.4)};
+  const qs=(p,a)=>l(bl(p,a+90,1.4),bl(p,a-90,1.4),'#111',.4); // Punkt auf einer Linie: kleiner Strich senkrecht dazu
   if(k==='S'){l([105,52],[105,276],'#999',.2);[1,2].forEach(i=>l([12,52+i*224/3],[198,52+i*224/3],'#999',.2));
-    LS_S.forEach(([p,a],i)=>{l(p,bl(p,a,80));kr(p);t(bl(p,a+90,-5.5),LS_N[i][0],{b:1});t([16+93*(i%2),58+Math.floor(i/2)*224/3],'Strecke '+LS_N[i],{b:1,al:'left'})})}
+    LS_S.forEach(([p,a],i)=>{l(p,bl(p,a,80));qs(p,a);t(bl(p,a+90,-5.5),LS_N[i][0],{b:1});t([16+93*(i%2),58+Math.floor(i/2)*224/3],'Strecke '+LS_N[i],{b:1,al:'left'})})}
   if(k==='P'){l([105,52],[105,276],'#999',.2);l([12,164],[198,164],'#999',.2);
-    LP_G.forEach(([p,a],i)=>{l(p,bl(p,a,83));t(bl(bl(p,a,79),a+90,-4),'g',{i:1,b:1});if(LP_P[i]){kr(LP_P[i]);t([LP_P[i][0]+(i===0?3.5:4),LP_P[i][1]+(i===0?4:0)],'P',{b:1})}t([16+93*(i%2),58+Math.floor(i/2)*112],'Aufgabe '+(i+1),{b:1,al:'left'})})}
+    LP_G.forEach(([p,a],i)=>{l(p,bl(p,a,83));t(bl(bl(p,a,79),a+90,-4),'g',{i:1,b:1});if(LP_P[i]){if(i===0)qs(LP_P[i],a);else kr(LP_P[i]);t([LP_P[i][0]+(i===0?3.5:4),LP_P[i][1]+(i===0?4:0)],'P',{b:1})}t([16+93*(i%2),58+Math.floor(i/2)*112],'Aufgabe '+(i+1),{b:1,al:'left'})})}
   if(k==='K'){for(let i=0;i<=36;i++)l([14+5*i,54],[14+5*i,274],'#b4c6d8',.2);for(let i=0;i<=44;i++)l([14,54+5*i],[194,54+5*i],'#b4c6d8',.2);
     l([14,164],[194,164],'#999',.35);LK_A.forEach((p,i)=>{kr(p);t([p[0]-3.6,p[1]+3.6],'A',{b:1});t([16.5,(i?164:54)+4],'Viereck '+(i+1),{b:1,al:'left',bg:1})})}
   if(k==='X'){const[x,y]=LX_O;for(let i=0;i<=33;i++)l([x+5*i,y],[x+5*i,y-205],'#b4c6d8',.2);for(let i=0;i<=41;i++)l([x,y-5*i],[x+165,y-5*i],'#b4c6d8',.2);
@@ -293,12 +294,12 @@ function genLinien(r,k){
     const ls=LS_S.map(()=>ri(r,28,76));
     LS_S.forEach(([p,a],i)=>{const q=bl(p,a,ls[i]);lin(f,p,q);lin(f,bl(q,a+90,1.8),bl(q,a+90,-1.8));f.pt(zuFig(q));f.text(zuFig(bl(q,a+90,-6)),LS_N[i][1]);
       checks.push({t:`${ov(LS_N[i])} = ${fcm(ls[i])}: Dein Punkt ${LS_N[i][1]} liegt im hellblauen Kreis.`,tip:'Lege die 0 genau auf den Anfangspunkt und nicht den Rand vom Lineal.'})});
-    html=`<p>Auf dem Blatt sind sechs Strahlen vorgedruckt. Trage auf jedem Strahl vom Anfangspunkt aus die Strecke ab und markiere den Endpunkt:</p><p>${ls.map((l,i)=>G(ov(LS_N[i])+' = '+fcm(l))).join(', ')}</p><p>${S('Welche Strecke ist die längste')}? Schreibe sie unter den Titel „Strecke ${LS_N[0]}“.</p>`;
+    html=`<p>Auf dem Blatt sind sechs Strahlen vorgedruckt. Trage auf jedem Strahl vom Anfangspunkt aus die Strecke ab und markiere den Endpunkt mit einem kleinen senkrechten Strich:</p><p>${ls.map((l,i)=>G(ov(LS_N[i])+' = '+fcm(l))).join(', ')}</p><p>${S('Welche Strecke ist die längste')}? Schreibe sie unter den Titel „Strecke ${LS_N[0]}“.</p>`;
     const mx=Math.max(...ls);answer='Die längste Strecke: '+LS_N.filter((_,i)=>ls[i]===mx).map(ov).join(' und ')+' mit '+mx+' mm.';
   }
   if(k==='P'){
     const c=ri(r,25,45),d=ri(r,18,45);LP_G.forEach(([p,a])=>lin(f,p,bl(p,a,83),'help'));
-    let[p,a]=LP_G[0];const C=bl(LP_P[0],a+90,c);lin(f,LP_P[0],C);f.pt(zuFig(C));f.text(zuFig([C[0]+4,C[1]]),'C');rechts(f,LP_P[0],a);
+    let[p,a]=LP_G[0];const C=bl(LP_P[0],a+90,c);lin(f,LP_P[0],C);lin(f,bl(C,a,1.8),bl(C,a,-1.8));f.pt(zuFig(C));f.text(zuFig([C[0]+4,C[1]]),'C');rechts(f,LP_P[0],a);
     [p,a]=LP_G[1];const F=bl(p,a,40);lin(f,LP_P[1],F);f.pt(zuFig(F));f.text(zuFig([F[0]+4,F[1]-4]),'F');rechts(f,F,a-90);
     [p,a]=LP_G[2];lin(f,bl(p,a+90,24),bl(bl(p,a+90,24),a,80));f.text(zuFig(bl(bl(p,a+90,29),a,72)),'h','side');
     [p,a]=LP_G[3];lin(f,bl(p,a+90,d),bl(bl(p,a+90,d),a,83));lin(f,bl(p,a,15),bl(bl(p,a,15),a+90,d),'help');f.text(zuFig(bl(bl(p,a+90,d+5),a,72)),'k','side');
