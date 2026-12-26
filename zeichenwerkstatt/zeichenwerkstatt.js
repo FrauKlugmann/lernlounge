@@ -13,7 +13,8 @@ const polar=(r,d)=>[r*Math.cos(rad(d)),r*Math.sin(rad(d))];
 const angOf=p=>dg(Math.atan2(p[1],p[0]));
 const angAt=(V,P,Q)=>{let a=Math.abs(angOf(sub(P,V))-angOf(sub(Q,V)));if(a>180)a=360-a;return a};
 const rot=(p,d)=>{const c=Math.cos(rad(d)),s=Math.sin(rad(d));return[p[0]*c-p[1]*s,p[0]*s+p[1]*c]};
-function fcm(mm){const v=Math.round(mm)/10;return(Number.isInteger(v)?String(v):v.toFixed(1).replace('.',','))+' cm'}
+let OHNE_KOMMA=false; // Klasse 5: 6 cm 4 mm statt 6,4 cm
+function fcm(mm){if(OHNE_KOMMA){mm=Math.round(mm);const c=Math.floor(mm/10),m=mm%10;return c?(m?c+' cm '+m+' mm':c+' cm'):m+' mm'}const v=Math.round(mm)/10;return(Number.isInteger(v)?String(v):v.toFixed(1).replace('.',','))+' cm'}
 const G=s=>`<mark class="geg">${s}</mark>`, S=s=>`<mark class="ges">${s}</mark>`;
 function und(a){return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' und '+a[a.length-1]}
 
@@ -258,21 +259,106 @@ function genKoerper(r,mode,body,m2){
   }
 }
 
+/* ---------- Rubrik 4: Linien und Vierecke (Klasse 5, ohne Winkelgrößen, ohne Komma) ---------- */
+/* Vordrucke in Blatt-mm von links oben. Aus diesen Daten entstehen auch die PDF-Blätter. */
+const ov=n=>`<span style="text-decoration:overline">${n}</span>`;
+const LT={S:'Strecken',P:'senkrecht und parallel',R:'Rechteck',Q:'Quadrat',K:'Karopapier',X:'Koordinatensystem'};
+const LBLATT={S:'Strecken',P:'Senkrecht und parallel',K:'Karopapier',X:'Koordinatensystem'};
+const LS_S=[[[21,98],8],[[114,112],20],[[21,150],-10],[[114,165],0],[[21,266],33],[[114,222],-18]], LS_N=['AB','CD','EF','GH','IJ','KL'];
+const LP_G=[[[17,130],12],[[110,82],-10],[[17,245],14],[[110,250],0]]; // Startpunkt und Richtung von g in den vier Feldern
+const bl=(p,a,l)=>[p[0]+l*Math.cos(rad(a)),p[1]-l*Math.sin(rad(a))];
+const LP_P=[bl(LP_G[0][0],12,38),bl(bl(LP_G[1][0],-10,40),80,-34),bl(bl(LP_G[2][0],14,34),104,24)];
+const LK_A=[[34,124],[34,234]], LX_O=[24,268];
+function vordruck(k){
+  const L=[],T=[],l=(p,q,c='#111',w=.35,d)=>L.push({p,q,c,w,d}),t=(p,s,o={})=>T.push({p,txt:s,...o}),kr=p=>{l([p[0]-1.2,p[1]-1.2],[p[0]+1.2,p[1]+1.2],'#111',.4);l([p[0]-1.2,p[1]+1.2],[p[0]+1.2,p[1]-1.2],'#111',.4)};
+  if(k==='S'){l([105,52],[105,276],'#999',.2);[1,2].forEach(i=>l([12,52+i*224/3],[198,52+i*224/3],'#999',.2));
+    LS_S.forEach(([p,a],i)=>{l(p,bl(p,a,80));kr(p);t(bl(p,a+90,-5.5),LS_N[i][0],{b:1});t([16+93*(i%2),58+Math.floor(i/2)*224/3],'Strecke '+LS_N[i],{b:1,al:'left'})})}
+  if(k==='P'){l([105,52],[105,276],'#999',.2);l([12,164],[198,164],'#999',.2);
+    LP_G.forEach(([p,a],i)=>{l(p,bl(p,a,83));t(bl(bl(p,a,79),a+90,-4),'g',{i:1,b:1});if(LP_P[i]){kr(LP_P[i]);t([LP_P[i][0]+(i===0?3.5:4),LP_P[i][1]+(i===0?4:0)],'P',{b:1})}t([16+93*(i%2),58+Math.floor(i/2)*112],'Aufgabe '+(i+1),{b:1,al:'left'})})}
+  if(k==='K'){for(let i=0;i<=36;i++)l([14+5*i,54],[14+5*i,274],'#b4c6d8',.2);for(let i=0;i<=44;i++)l([14,54+5*i],[194,54+5*i],'#b4c6d8',.2);
+    l([14,164],[194,164],'#999',.35);LK_A.forEach((p,i)=>{kr(p);t([p[0]-3.6,p[1]+3.6],'A',{b:1});t([16.5,(i?164:54)+4],'Viereck '+(i+1),{b:1,al:'left',bg:1})})}
+  if(k==='X'){const[x,y]=LX_O;for(let i=0;i<=33;i++)l([x+5*i,y],[x+5*i,y-205],'#b4c6d8',.2);for(let i=0;i<=41;i++)l([x,y-5*i],[x+165,y-5*i],'#b4c6d8',.2);
+    l([x,y],[x+169,y],'#111',.5);l([x,y],[x,y-209],'#111',.5);[[x+169,y,-2.5,1.1],[x+169,y,-2.5,-1.1]].forEach(a=>l([a[0],a[1]],[a[0]+a[2],a[1]+a[3]],'#111',.5));[-1.1,1.1].forEach(d=>l([x,y-209],[x+d,y-206.5],'#111',.5));
+    for(let i=1;i<=16;i++){l([x+10*i,y-1],[x+10*i,y+1]);t([x+10*i,y+4],String(i),{s:3.2})}for(let i=1;i<=20;i++){l([x-1,y-10*i],[x+1,y-10*i]);t([x-4,y-10*i],String(i),{s:3.2})}
+    t([x-3,y+4],'0',{s:3.2});t([x+168,y+4.5],'x',{i:1,b:1});t([x+4,y-207],'y',{i:1,b:1})}
+  return{L,T};
+}
+const zuFig=p=>[p[0]-22,43-p[1]];                 // Blatt-mm in Folienkoordinaten (Marke bei 0)
+const lin=(f,p,q,st)=>f.line(zuFig(p),zuFig(q),st);
+function rechts(f,p,a){const z=zuFig(p);f.arc(z,5,a,a+90);f.dot(add(z,polar(2.5,a+45)))}
+function genLinien(r,k){
+  if(k==='R'||k==='Q'){const t=genViereck(r,k);t.sheet='ein leeres Blatt „Zeichenwerkstatt“';return t}
+  const f=Fig();let html='',checks=[],answer='';
+  if(k==='S'){
+    const ls=LS_S.map(()=>ri(r,28,76));
+    LS_S.forEach(([p,a],i)=>{const q=bl(p,a,ls[i]);lin(f,p,q);lin(f,bl(q,a+90,1.8),bl(q,a+90,-1.8));f.pt(zuFig(q));f.text(zuFig(bl(q,a+90,-6)),LS_N[i][1]);
+      checks.push({t:`${ov(LS_N[i])} = ${fcm(ls[i])}: Dein Punkt ${LS_N[i][1]} liegt im hellblauen Kreis.`,tip:'Lege die 0 genau auf den Anfangspunkt und nicht den Rand vom Lineal.'})});
+    html=`<p>Auf dem Blatt sind sechs Strahlen vorgedruckt. Trage auf jedem Strahl vom Anfangspunkt aus die Strecke ab und markiere den Endpunkt:</p><p>${ls.map((l,i)=>G(ov(LS_N[i])+' = '+fcm(l))).join(', ')}</p><p>${S('Welche Strecke ist die längste')}? Schreibe sie unter den Titel „Strecke ${LS_N[0]}“.</p>`;
+    const mx=Math.max(...ls);answer='Die längste Strecke: '+LS_N.filter((_,i)=>ls[i]===mx).map(ov).join(' und ')+' mit '+mx+' mm.';
+  }
+  if(k==='P'){
+    const c=ri(r,25,45),d=ri(r,18,45);LP_G.forEach(([p,a])=>lin(f,p,bl(p,a,83),'help'));
+    let[p,a]=LP_G[0];const C=bl(LP_P[0],a+90,c);lin(f,LP_P[0],C);f.pt(zuFig(C));f.text(zuFig([C[0]+4,C[1]]),'C');rechts(f,LP_P[0],a);
+    [p,a]=LP_G[1];const F=bl(p,a,40);lin(f,LP_P[1],F);f.pt(zuFig(F));f.text(zuFig([F[0]+4,F[1]-4]),'F');rechts(f,F,a-90);
+    [p,a]=LP_G[2];lin(f,bl(p,a+90,24),bl(bl(p,a+90,24),a,80));f.text(zuFig(bl(bl(p,a+90,29),a,72)),'h','side');
+    [p,a]=LP_G[3];lin(f,bl(p,a+90,d),bl(bl(p,a+90,d),a,83));lin(f,bl(p,a,15),bl(bl(p,a,15),a+90,d),'help');f.text(zuFig(bl(bl(p,a+90,d+5),a,72)),'k','side');
+    html=`<p><b>1.</b> Zeichne in P die Senkrechte zu g nach oben. Trage darauf ${G(ov('PC')+' = '+fcm(c))} ab.</p><p><b>2.</b> Zeichne von P aus die senkrechte Strecke zu g. Ihr Endpunkt auf g heißt F. ${S('Miss den Abstand von P zu g')}.</p><p><b>3.</b> Zeichne durch P die Gerade h ∥ g.</p><p><b>4.</b> Zeichne oberhalb von g die Gerade k ∥ g im ${G('Abstand '+fcm(d))}.</p>`;
+    const T1='Lege die Mittellinie des Geodreiecks genau auf g. Dann zeichnest du an der langen Kante.',T2='Lege eine Hilfslinie des Geodreiecks auf g und verschiebe es, ohne es zu drehen.';
+    checks=[{t:'Aufgabe 1: Die Senkrechte liegt im hellblauen Streifen und C im Kreis.',tip:T1},{t:'Aufgabe 2: Die senkrechte Strecke von P nach F stimmt.',tip:T1},{t:'Aufgabe 3: h liegt überall im hellblauen Streifen.',tip:T2},{t:'Aufgabe 4: k liegt überall im hellblauen Streifen.',tip:'Zeichne zuerst eine Senkrechte zu g und miss darauf den Abstand ab.'}];
+    answer='Der Abstand von P zu g in Aufgabe 2 beträgt 3 cm 4 mm.';
+  }
+  if(k==='K'){
+    const ks=[...'PADT'];for(let i=3;i>0;i--){const j=Math.floor(r()*(i+1));[ks[i],ks[j]]=[ks[j],ks[i]]}
+    const h=(a,b)=>rstep(r,a,b,5);html='<p>Auf dem Karopapier ist der Eckpunkt A zweimal vorgedruckt. 2 Kästchen sind 1 cm.</p>';
+    [0,1].forEach(i=>{const A=LK_A[i];let P,tx;
+      if(ks[i]==='P'){const a=h(50,90),dx=h(10,35),y=h(25,50);P=[[0,0],[a,0],[a+dx,y],[dx,y]];tx=`ein Parallelogramm: ${G('a = '+fcm(a))} nach rechts. D liegt ${G(fcm(dx)+' weiter rechts')} und ${G(fcm(y)+' höher')} als A.`}
+      if(ks[i]==='T'){const a=h(70,120),c=h(30,a-30),dx=h(10,a-c-10),y=h(25,50);P=[[0,0],[a,0],[dx+c,y],[dx,y]];tx=`ein Trapez mit a ∥ c: ${G('a = '+fcm(a))}, ${G('c = '+fcm(c))}. D liegt ${G(fcm(dx)+' weiter rechts')} und ${G(fcm(y)+' höher')} als A.`}
+      if(ks[i]==='A'){const e=rstep(r,60,120,10);let q=rstep(r,30,60,10);if(q===e)q-=20;P=[[0,0],[e/2,-q/2],[e,0],[e/2,q/2]];tx=`eine Raute: Die Diagonale e geht von A waagerecht nach rechts, ${G('e = '+fcm(e))}, ${G('f = '+fcm(q))}.`}
+      if(ks[i]==='D'){const e=h(70,120),q=rstep(r,30,60,10),x=h(15,Math.floor(e/2/5)*5-10);P=[[0,0],[x,-q/2],[e,0],[x,q/2]];tx=`ein Drachenviereck: Die Diagonale e geht von A waagerecht nach rechts, ${G('e = '+fcm(e))}, ${G('f = '+fcm(q))}. f schneidet e ${G(fcm(x)+' von A entfernt')}.`}
+      const Z=P.map(p=>zuFig([A[0]+p[0],A[1]-p[1]]));f.poly(Z);Z.forEach(p=>f.pt(p));labelPts(f,Z,['A','B','C','D']);
+      if(ks[i]==='A'||ks[i]==='D'){f.line(Z[0],Z[2],'help');f.line(Z[1],Z[3],'help')}
+      html+=`<p><b>Viereck ${i+1}:</b> Zeichne ${tx}</p>`;
+      checks.push({t:`Viereck ${i+1}: Alle Eckpunkte liegen in den hellblauen Kreisen.`,tip:'Zähle die Kästchen noch einmal: 2 Kästchen sind 1 cm.'},{t:`Viereck ${i+1}: B, C und D stehen an den richtigen Ecken.`,tip:'Beschrifte gegen den Uhrzeigersinn: A, B, C, D.'})});
+    html+=`<p>Miss bei Viereck 1 ${S('die Seite b = '+ov('BC'))}.</p>`;const pts=f.items.filter(i=>i.t==='pt');answer='Bei Viereck 1 ist b ≈ '+fcm(dist(pts[1].p,pts[2].p))+'. 1 mm Abweichung ist in Ordnung.';
+  }
+  if(k==='X'){
+    const V=(k2,y0)=>{for(let i=0;i<4000;i++){let P;const a=[ri(r,1,9),y0+ri(r,0,5)],u=ri(r,2,6),v=ri(r,0,3),p=add(a,[u,v]);
+        if(k2==='Q')P=[a,p,add(p,[-v,u]),add(a,[-v,u])];
+        if(k2==='R'){const m=pick(r,[1,2,3]),n=pick(r,[1,2,3]),e=ri(r,1,3),g=ri(r,0,2);if(m===n)continue;P=[a,add(a,[m*e,m*g]),add(a,[m*e-n*g,m*g+n*e]),add(a,[-n*g,n*e])]}
+        if(k2==='P'){const w=ri(r,1,4),z=ri(r,2,6);if(u*w+v*z===0||u*u+v*v===w*w+z*z||u*z-v*w<6)continue;P=[a,p,add(p,[w,z]),add(a,[w,z])]}
+        if(k2==='A'){const e=ri(r,2,5),q=ri(r,1,4);if(e===q)continue;P=[a,add(a,[e,-q]),add(a,[2*e,0]),add(a,[e,q])]}
+        if(k2==='D'){const x=ri(r,1,3),e=ri(r,2*x+1,2*x+6),q=ri(r,1,4);if(q*q===x*(e-x))continue;P=[a,add(a,[x,-q]),add(a,[e,0]),add(a,[x,q])]}
+        if(k2==='T'){const h=ri(r,2,6),w=ri(r,0,2),c=ri(r,2,6);if(c===u+2)continue;P=[a,add(a,[u+2,0]),add(a,[w+c,h]),add(a,[w,h])];if(w+c>u+3)continue}
+        if(P.some(q=>q[0]<0||q[0]>16||q[1]<y0||q[1]>y0+8))continue;if(Math.min(...P.map((q,j)=>dist(q,P[(j+1)%4])))<2)continue;return P}};
+    const N={Q:'Quadrat',R:'Rechteck',P:'Parallelogramm',A:'Raute',D:'Drachenviereck',T:'Trapez'},k1=pick(r,[...'QRPA']),k2=pick(r,[...'QRPADT'].filter(x=>x!==k1)),V1=V(k1,1),V2=V(k2,11),xy=p=>`(${p[0]} | ${p[1]})`;
+    [V1,V2].forEach(W=>{const Z=W.map(p=>zuFig([LX_O[0]+10*p[0],LX_O[1]-10*p[1]]));f.poly(Z);Z.forEach(p=>f.pt(p));labelPts(f,Z,W===V1?['A','B','C','D']:['E','F','G','H'])});
+    const rauteA=k1==='A'?'eine Raute':'ein '+N[k1];
+    html=`<p>Auf dem Blatt ist ein Koordinatensystem vorgedruckt. 2 Kästchen sind 1 Einheit.</p><p><b>1.</b> Trage ein: ${G('A'+xy(V1[0]))}, ${G('B'+xy(V1[1]))}, ${G('C'+xy(V1[2]))}. ${S('Finde D')}, sodass ${rauteA} ABCD entsteht, und zeichne es.</p><p><b>2.</b> Trage ein und verbinde: ${G('E'+xy(V2[0]))}, ${G('F'+xy(V2[1]))}, ${G('G'+xy(V2[2]))}, ${G('H'+xy(V2[3]))}. ${S('Wie heißt das Viereck')}? Gib den genauesten Namen an.</p>`;
+    checks=[{t:'A, B und C liegen in den hellblauen Kreisen.',tip:'Erst nach rechts, dann nach oben gehen.'},{t:'D liegt im hellblauen Kreis.',tip:'Von A nach D geht es genauso weit nach rechts oder links und nach oben wie von B nach C.'},{t:'E, F, G und H liegen in den hellblauen Kreisen.',tip:'Erst nach rechts, dann nach oben gehen.'},{t:'Beide Vierecke sind der Reihe nach verbunden.',tip:'Verbinde A mit B, B mit C, C mit D und D mit A.'}];
+    answer=`1. D${xy(V1[3])}<br>2. EFGH ist ein${k2==='A'?'e':''} <b>${N[k2]}</b>.`;
+  }
+  const n=LBLATT[k];
+  return{head:LT[k][0].toUpperCase()+LT[k].slice(1),fix:k,sheetHtml:`das Blatt <a href="Zeichenblatt ${n}.pdf" target="_blank" rel="noopener">„${n}“</a>`,html,fig:f.items,checks,answer};
+}
+function drawVordruck(c,k){const{L,T}=vordruck(k);c.save();c.lineCap='round';for(const l of L){c.strokeStyle=l.c;c.lineWidth=l.w;c.beginPath();c.moveTo(...l.p);c.lineTo(...l.q);c.stroke()}
+  c.fillStyle='#111';c.textBaseline='middle';for(const t of T){c.font=`${t.i?'italic ':''}${t.b?'bold ':''}${t.s||4}px Arial`;c.textAlign=t.al||'center';c.fillText(t.txt,t.p[0],t.p[1])}c.restore()}
+
 /* ---------- Codes ---------- */
 function makeTask(code){
   const m=/^([A-Z]{1,2}\d?)-(\d{4})$/.exec(code.trim().toUpperCase());if(!m)return null;
   const pre=m[1],seed=+m[2];let h=0;for(const ch of pre)h=h*31+ch.charCodeAt(0);
-  const r=mulberry32(seed*7919+h*104729);let t=null,sel={};
+  const r=mulberry32(seed*7919+h*104729);let t=null,sel={};OHNE_KOMMA=/^L[SPRQKX]$/.test(pre);
   if(pre==='W'){t=genWinkel(r);sel={rub:'winkel'}}
   else if(/^D[1-4]$/.test(pre)){t=genDreieck(r,+pre[1]);sel={rub:'figur',fig:'D'}}
   else if(/^V[QRPATD]$/.test(pre)){t=genViereck(r,pre[1]);sel={rub:'figur',fig:'V'}}
   else if(pre==='K'){t=genKreis(r);sel={rub:'figur',fig:'K'}}
   else if(/^[SZN][WQPDHRC]2?$/.test(pre)){t=genKoerper(r,pre[0],pre[1],pre[2]==='2');sel={rub:'koerper',kmode:pre[0],kbody:pre[1],kmass:pre[2]==='2'?'2':'1'}}
+  else if(/^L[SPRQKX]$/.test(pre)){t=genLinien(r,pre[1]);sel={rub:'linien',ltype:pre[1]}}
   if(!t)return null;t.code=pre+'-'+m[2];t.sel=sel;return t;
 }
 
 /* ---------- Auswahl ---------- */
-const st={rub:'winkel',fig:'D',dtype:'mix',vtype:'mix',kmode:'S',kbody:'Q',kmass:'1'};
+const st={rub:'winkel',fig:'D',dtype:'mix',vtype:'mix',kmode:'S',kbody:'Q',kmass:'1',ltype:'S'};
 try{Object.assign(st,JSON.parse(localStorage.getItem('zw-sel')||'{}'))}catch(e){}
 function saveSel(){try{localStorage.setItem('zw-sel',JSON.stringify(st))}catch(e){}}
 function seg(label,key,opts){return `<div class="seg"><span class="lbl">${label}</span>${opts.map(([v,t])=>`<button type="button" data-k="${key}" data-v="${v}" aria-pressed="${st[key]===v}">${t}</button>`).join('')}</div>`}
@@ -283,6 +369,7 @@ function renderOpts(){
   else if(st.rub==='figur'){h=seg('Figur','fig',[['D','Dreiecke'],['V','Vierecke'],['K','Kreis']]);
     if(st.fig==='D')h+=seg('Gegeben','dtype',[['mix','gemischt'],...Object.entries(TRI_TYPES)]);
     if(st.fig==='V')h+=seg('Viereck','vtype',[['mix','gemischt'],...Object.entries(VK)]);}
+  else if(st.rub==='linien')h=seg('Thema','ltype',Object.entries(LT));
   else{if(st.kbody==='C')st.kmode='N';if(st.kmode!=='N'&&st.kbody==='H')st.kbody='P';
     const bl=st.kmode==='N'?[['W','Würfel'],['Q','Quader'],['D','Prisma'],['H','Pyramide'],['R','Pyramide mit Rechteck'],['P','Pyramide mit Zirkel ★★★'],['C','Zylinder']]:[['W','Würfel'],['Q','Quader'],['D','Prisma'],['P','Pyramide'],['R','Pyramide mit Rechteck']];
     h=seg('Darstellung','kmode',st.kbody==='C'?[['N','Netz']]:Object.entries(MODE))+seg('Körper','kbody',bl)+seg('Maßstab','kmass',[['1','1 : 1'],['2','1 : 2 ★★']]);}
@@ -294,6 +381,7 @@ function randomCode(){
   const r=Math.random;let pre;
   if(st.rub==='winkel')pre='W';
   else if(st.rub==='figur'){if(st.fig==='D')pre='D'+(st.dtype==='mix'?1+Math.floor(r()*4):st.dtype);else if(st.fig==='V')pre='V'+(st.vtype==='mix'?pick(r,Object.keys(VK)):st.vtype);else pre='K'}
+  else if(st.rub==='linien')pre='L'+st.ltype;
   else pre=st.kmode+st.kbody+(st.kmass==='2'?'2':'');
   return pre+'-'+(1000+Math.floor(r()*9000));
 }
@@ -301,7 +389,8 @@ let task=null;
 function newTask(){loadTask(makeTask(randomCode()))}
 function loadTask(t){
   task=t;$('#taskHead').textContent='Aufgabe · '+t.head;$('#taskCode').textContent='Code '+t.code;$('#codeEcho').textContent=t.code;
-  $('#taskText').innerHTML=t.html;$('#sheetName').textContent=t.sheet||'ein leeres Blatt „Zeichenwerkstatt“';$('#sketch').innerHTML=t.sketch?sketchSVG(t.fig):'';
+  $('#taskText').innerHTML=t.html;if(t.sheetHtml)$('#sheetName').innerHTML=t.sheetHtml;else $('#sheetName').textContent=t.sheet||'ein leeres Blatt „Zeichenwerkstatt“';$('#sketch').innerHTML=t.sketch?sketchSVG(t.fig):'';
+  document.querySelectorAll('.nurGrad').forEach(e=>e.hidden=t.code[0]==='L');
   try{localStorage.setItem('zw-code',t.code)}catch(e){}
   resetCheck();
 }
@@ -450,6 +539,7 @@ function autoFit(A,r0,r10){
     for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const x=px+dx,y=py+dy;if(x<0||y<0||x>=A.w||y>=A.h)continue;const k=y*A.w+x,v=(A.mean[k]-A.lum[k])/Math.max(1,A.mean[k]);if(v>m)m=v}
     G[j*NX+i]=m>0.06?Math.min(1,m*4):0}
   const B=new Float32Array(NX*NY);for(let j=2;j<NY-2;j++)for(let i=2;i<NX-2;i++){let s=0;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)s+=G[(j+dy)*NX+i+dx];B[j*NX+i]=0.5*G[j*NX+i]+0.5*s/25}
+  if(task.fix){const c=figCenter(),ctr=add(r0,rot([c[0]*kI,-c[1]*kI],th));return{x:ctr[0],y:ctr[1],k:kI,rot:th,ok:true}} // Vordruck: Lage steht fest
   if(task.paperFixed){ // Winkelblatt: Scheitelpunkte sind vorgedruckt, nur die Richtung des ersten Schenkels wird angepasst
     const drs=task.angles.map((w,i)=>{const ci=(ANG_S[i][0]-22-X0)/C,cj=(ANG_S[i][1]-43-Y0)/C;let best={s:-1,r:0};
       for(let r=-8;r<=8;r+=0.25){const cs=Math.cos(rad(r)),sn=Math.sin(rad(r));let s=0,n=0;for(let d=4;d<=30;d+=0.5){const i2=Math.round(ci+d*cs/C),j2=Math.round(cj-d*sn/C);n++;if(i2>=0&&j2>=0&&i2<NX&&j2<NY)s+=B[j2*NX+i2]}s/=n;if(s>best.s)best={s,r}}
@@ -496,7 +586,7 @@ cv.addEventListener('wheel',e=>{if(!img)return;e.preventDefault();if(e.shiftKey&
 /* Selbstcheck */
 function renderSelfcheck(){
   if(!task)return;const el=$('#selfcheck');
-  el.innerHTML=`<h3>Selbstcheck</h3>`+task.checks.map((c,i)=>{const a=ck.answers[i];return `<div class="ck"><p>${c.t}</p><div class="yn"><button type="button" class="y" data-i="${i}" data-a="1" aria-pressed="${a===1}">✓ passt</button><button type="button" class="n" data-i="${i}" data-a="0" aria-pressed="${a===0}">✗ passt nicht</button></div>${a===0?`<p class="tip">Tipp: ${c.tip}</p>`:''}</div>`}).join('')+verdict()+
+  el.innerHTML=`<h3>Selbstcheck</h3>`+task.checks.map((c,i)=>{const a=ck.answers[i];return `<div class="ck"><p>${c.t}</p><div class="yn"><button type="button" class="y" data-i="${i}" data-a="1" aria-pressed="${a===1}">✓ passt</button><button type="button" class="n" data-i="${i}" data-a="0" aria-pressed="${a===0}">✗ passt nicht</button></div>${a===0?`<p class="tip">Tipp: ${c.tip}</p>`:''}</div>`}).join('')+(task.code[0]==='L'?verdict().replace(/ bzw\. 1°/g,''):verdict())+
   (task.answer?`<details><summary>Lösung zum Nachmessen</summary><p>${task.answer}</p></details>`:'');
 }
 function verdict(){const n=task.checks.length,ans=Object.values(ck.answers);if(ans.length<n)return '';const bad=ans.filter(a=>a===0).length;
@@ -531,8 +621,8 @@ function makeSample(t){
   c.font='4px Arial';c.fillText('Code:',140,19.5);c.font='5px "Comic Sans MS", "Chalkboard SE", cursive';c.fillText(t.code,152,19.5);c.textBaseline='alphabetic';
   drawRuler(c);c.strokeStyle='#999';c.lineWidth=0.3;c.strokeRect(...SHEET.area);
   // Zeichnung mit Bleistift, leicht ungenau
-  if(t.paperFixed)drawAngleSheet(c);
-  const bb=bbox(t.fig);let ox=SHEET.area[0]+SHEET.area[2]/2-(bb.x0+bb.x1)/2,oy=SHEET.area[1]+SHEET.area[3]/2+(bb.y0+bb.y1)/2;if(t.paperFixed){ox=22;oy=43}
+  if(t.paperFixed)drawAngleSheet(c);if(t.fix)drawVordruck(c,t.fix);
+  const bb=bbox(t.fig);let ox=SHEET.area[0]+SHEET.area[2]/2-(bb.x0+bb.x1)/2,oy=SHEET.area[1]+SHEET.area[3]/2+(bb.y0+bb.y1)/2;if(t.paperFixed||t.fix){ox=22;oy=43}
   const rr=mulberry32(4242),J=new Map(),errKey=(()=>{const L=t.fig.filter(i=>i.t==='line'&&i.st==='main');const p=L[L.length-1]?L[L.length-1].q:null;return p?Math.round(p[0])+','+Math.round(p[1]):''})();
   const jit=p=>{const k=Math.round(p[0])+','+Math.round(p[1]);if(!J.has(k)){let j=[(rr()-.5)*1.1,(rr()-.5)*1.1];if(k===errKey)j=[2.6,1.8];J.set(k,j)}return J.get(k)};
   const P=p=>{const j=jit(p);return[ox+p[0]+j[0],oy-p[1]-j[1]]};
@@ -550,6 +640,6 @@ function makeSample(t){
 /* ---------- Start ---------- */
 renderOpts();
 let startCode=null;try{startCode=localStorage.getItem('zw-code')}catch(e){}
-const st0=startCode&&makeTask(startCode);
+const st0=(location.hash==='#linien'?null:startCode&&makeTask(startCode));if(location.hash==='#linien'){st.rub='linien';renderOpts()}
 if(st0){Object.assign(st,st0.sel);renderOpts();loadTask(st0)}else newTask();
-window.__zw={makeTask,ck,get task(){return task},setImage,makeSample,SHEET,V,s2i,i2s,fit,updateUI};
+window.__zw={vordruck,makeTask,ck,get task(){return task},setImage,makeSample,SHEET,V,s2i,i2s,fit,updateUI};
