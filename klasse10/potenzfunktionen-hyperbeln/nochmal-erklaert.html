@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nochmal erklärt – Hyperbeln und Wurzelfunktion</title><meta name="claude:search" content="Nochmal erklärt, Klasse 10 Potenzfunktionen: Hyperbeln und Wurzelfunktion">
+<style>
+  :root {
+    --tinte: #1d1d22; --grau: #5b5f6b; --papier: #f6f1e8;
+    --schiefer: #2c303a; --schiefer2: #4a4f5c;
+    --t1: #0E8A8A; --t2: #5A3E9E; --prop: #1565C0; --rot: #B3261E;
+    --ring: #FFC400; --karo: #d6e4f0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { font-family: Arial, Helvetica, sans-serif; color: var(--tinte); background: #1b2a2e; overflow: hidden; -webkit-font-smoothing: antialiased; }
+  .hinten { position: fixed; inset: 0; background: radial-gradient(circle at 30% 20%, #2f5458, #142024 70%); }
+
+  /* Bühne 1600 × 900, wird passend skaliert */
+  #buehne { position: absolute; left: 50%; top: 50%; width: 1600px; height: 900px; transform-origin: 0 0; overflow: hidden;
+    background: var(--papier); box-shadow: 0 0 60px rgba(0,0,0,.5); user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+  .folie { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity .55s ease, visibility 0s linear .55s; }
+  .folie.an { opacity: 1; visibility: visible; transition: opacity .55s ease, visibility 0s; z-index: 2; }
+
+  /* Karopapier */
+  .karo { background-color: #fff;
+    background-image: linear-gradient(var(--karo) 1.5px, transparent 1.5px), linear-gradient(90deg, var(--karo) 1.5px, transparent 1.5px);
+    background-size: 32px 32px; background-position: -1px -1px; }
+
+  /* ---------- Titelfolie ---------- */
+  .raum { position: absolute; inset: 0; overflow: hidden; transform: scale(1.06); transition: transform 9s ease-out; }
+  .folie.an .raum { transform: scale(1); }
+  .raum::after { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, rgba(14,138,138,.55), rgba(20,30,40,.55)); }
+  .raum svg.deko { position: absolute; width: 1400px; left: 120px; top: 90px; opacity: .55; transform: rotate(-6deg); }
+  .titelkarte { position: absolute; left: 50%; top: 50%; width: 1080px; transform: translate(-50%, -46%); opacity: 0; z-index: 2;
+    background: rgba(255,255,255,.95); border-radius: 34px; padding: 50px 64px 44px; box-shadow: 0 30px 80px rgba(0,0,0,.35);
+    border-top: 12px solid var(--t1); text-align: center; }
+  .folie.an .titelkarte { animation: hoch .9s .15s cubic-bezier(.2,.8,.2,1) forwards; }
+  @keyframes hoch { from { opacity: 0; transform: translate(-50%, -40%); } to { opacity: 1; transform: translate(-50%, -50%); } }
+  .dach { font-size: 18px; letter-spacing: .16em; text-transform: uppercase; color: #6b6f7a; font-weight: bold; }
+  .titelkarte h1 { font-size: 86px; line-height: 1.02; margin: 16px 0 14px; letter-spacing: -.02em; }
+  .titelkarte h1 span { color: var(--t1); display: block; font-size: 64px; margin-top: 6px; }
+  .titelkarte .unter { font-size: 28px; color: #444; line-height: 1.35; }
+  .fluss { display: flex; align-items: center; justify-content: center; margin: 38px 0 30px; }
+  .station { width: 220px; display: flex; flex-direction: column; align-items: center; gap: 12px; opacity: 0; }
+  .folie.an .station { animation: auf .6s cubic-bezier(.2,.9,.3,1.3) forwards; }
+  .folie.an .station:nth-child(1) { animation-delay: .7s; }
+  .folie.an .station:nth-child(3) { animation-delay: 1.3s; }
+  .folie.an .station:nth-child(5) { animation-delay: 1.9s; }
+  @keyframes auf { from { opacity: 0; transform: translateY(18px) scale(.85); } to { opacity: 1; transform: none; } }
+  .kachel { width: 116px; height: 116px; border-radius: 28px; display: grid; place-items: center; box-shadow: 0 10px 24px rgba(0,0,0,.18); }
+  .kachel svg { width: 70px; height: 70px; }
+  .station b { font-size: 23px; }
+  .station span { font-size: 17px; color: #666; margin-top: -6px; }
+  .strecke { width: 110px; height: 6px; border-radius: 3px; background: repeating-linear-gradient(90deg, #c9c3b8 0 12px, transparent 12px 22px); position: relative; margin-bottom: 70px; opacity: 0; }
+  .folie.an .strecke { animation: auf .4s forwards; }
+  .folie.an .strecke:nth-child(2) { animation-delay: 1.1s; }
+  .folie.an .strecke:nth-child(4) { animation-delay: 1.7s; }
+  .strecke::after { content: ""; position: absolute; top: -7px; left: 0; width: 20px; height: 20px; border-radius: 50%; background: var(--ring);
+    box-shadow: 0 0 0 5px rgba(255,196,0,.3); animation: fahrt 2.2s 2.4s infinite ease-in-out; opacity: 0; }
+  @keyframes fahrt { 0% { left: -6px; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { left: 96px; opacity: 0; } }
+  .tipp { font-size: 19px; color: #777; }
+
+  /* ---------- Kapitelfolien ---------- */
+  .kapitel { position: absolute; inset: 0; color: #fff; display: flex; flex-direction: column; justify-content: center; padding: 0 150px; overflow: hidden; }
+  .kapitel .zahl { position: absolute; right: 70px; top: 50%; transform: translateY(-50%); font-size: 640px; font-weight: bold; line-height: 1; opacity: .1; }
+  .folie.an .kapitel .zahl { animation: zahl 1.4s cubic-bezier(.2,.8,.2,1); }
+  @keyframes zahl { from { transform: translate(120px, -50%); opacity: 0; } }
+  .kapitel .teil { font-size: 26px; letter-spacing: .2em; text-transform: uppercase; font-weight: bold; opacity: .8; }
+  .kapitel h2 { font-size: 84px; line-height: 1.04; margin: 18px 0 30px; max-width: 780px; letter-spacing: -.015em; }
+  .kapitel .aufg { display: flex; align-items: center; gap: 18px; max-width: 780px; font-size: 34px; line-height: 1.35; background: rgba(255,255,255,.14);
+    border-left: 8px solid #fff; border-radius: 0 18px 18px 0; padding: 18px 24px; }
+  .kapitel > *:not(.zahl):not(.mini) { opacity: 0; }
+  .folie.an .kapitel > .teil { animation: rein .7s .1s forwards; }
+  .folie.an .kapitel > h2 { animation: rein .7s .25s forwards; }
+  .folie.an .kapitel > .aufg { animation: rein .7s .45s forwards; }
+  .folie.an .kapitel > .marke { animation: rein .7s .65s forwards; }
+  @keyframes rein { from { opacity: 0; transform: translateX(-40px); } to { opacity: 1; transform: none; } }
+  .kapitel .marke { position: absolute; left: 150px; bottom: 110px; display: flex; gap: 14px; }
+  .kapitel .marke i { width: 54px; height: 10px; border-radius: 5px; background: rgba(255,255,255,.35); }
+  .kapitel .marke i.voll { background: #fff; }
+  .mini { position: absolute; right: 80px; top: 50%; width: 460px; transform: translateY(-50%); background: #fff; color: var(--tinte); border-radius: 28px;
+    padding: 26px 28px 24px; box-shadow: 0 24px 60px rgba(0,0,0,.3); opacity: 0; }
+  .folie.an .mini { animation: miniauf .8s .8s cubic-bezier(.2,.9,.3,1.2) forwards; }
+  @keyframes miniauf { from { opacity: 0; transform: translateY(-40%) scale(.9) rotate(3deg); } to { opacity: 1; transform: translateY(-50%); } }
+  .mini svg { width: 100%; display: block; }
+  .mini p { font-size: 23px; line-height: 1.3; margin-top: 12px; text-align: center; font-weight: bold; }
+
+  /* ---------- Schrittfolien ---------- */
+  .kopf { position: absolute; left: 44px; right: 44px; top: 30px; height: 52px; display: flex; align-items: center; gap: 18px; }
+  .chip { display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 20px 0 14px; border-radius: 999px; color: #fff; font-weight: bold; font-size: 19px; }
+  .chip .pkt { width: 24px; height: 24px; border-radius: 50%; background: rgba(255,255,255,.3); display: grid; place-items: center; font-size: 14px; }
+  .kopf .zaehler { margin-left: auto; font-size: 19px; color: var(--grau); font-weight: bold; letter-spacing: .03em; }
+  .kopf .zaehler b { color: var(--tinte); font-size: 24px; }
+
+  .blatt { position: absolute; left: 44px; top: 104px; width: 1080px; height: 724px; border-radius: 18px; overflow: hidden;
+    box-shadow: 0 18px 50px rgba(40,30,10,.18), 0 2px 6px rgba(40,30,10,.08); }
+  .folie .blatt { opacity: 0; transform: translateY(16px) scale(.985); transition: opacity .6s .1s, transform .7s .1s cubic-bezier(.2,.8,.2,1); }
+  .folie.an .blatt { opacity: 1; transform: none; }
+  .blatt::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 10px; background: var(--c); }
+  .aufgabe { position: absolute; left: 44px; right: 40px; top: 30px; font-size: 34px; line-height: 1.3; background: #fff; padding: 12px 18px;
+    border: 3px solid var(--c); border-radius: 14px; display: flex; gap: 14px; align-items: baseline; }
+  .aufgabe .lab { font-weight: bold; color: var(--c); flex: none; }
+  .aufgabe .m { border-radius: 6px; transition: background .4s, box-shadow .4s, color .4s; }
+  .aufgabe .m.mg { background: #b8f0c4; box-shadow: 0 0 0 4px #b8f0c4; }
+  .aufgabe .m.ms { color: var(--rot); font-weight: bold; background: #ffc9d9; box-shadow: 0 0 0 4px #ffc9d9; }
+
+  svg.tab { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .tel { opacity: 0; transition: opacity .3s; }
+  .tel.sicht { opacity: 1; }
+  path.tel.zeichne { stroke-dasharray: 160; stroke-dashoffset: 160; animation: zieh .8s ease-out forwards; filter: drop-shadow(0 0 6px rgba(255,196,0,.95)); }
+  path.tel.glimm { filter: drop-shadow(0 0 6px rgba(255,196,0,.95)); }
+  @keyframes zieh { to { stroke-dashoffset: 0; } }
+  .zelle, .op { position: absolute; display: grid; place-items: center; opacity: 0; }
+  .zelle.sicht, .op.sicht { opacity: 1; }
+  .zelle { font-size: 48px; font-weight: bold; }
+  .zelle.kz { font-size: 25px; }
+  .zelle.x { background: #ffc9d9; }
+  .op { width: 110px; height: 52px; font-size: 34px; font-weight: bold; color: var(--pf); white-space: nowrap; }
+  .schreib { animation: schreib .55s steps(12, end) both; }
+  @keyframes schreib { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+  .gefunden { animation: gefunden .9s cubic-bezier(.2,.9,.3,1.4) both; }
+  @keyframes gefunden { 0% { transform: scale(.3); opacity: 0; } 60% { transform: scale(1.25); opacity: 1; } 100% { transform: none; } }
+
+  .notiz { position: absolute; left: 44px; right: 40px; top: 486px; bottom: 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
+  .notiz.mitte { top: 150px; }
+  .notiz > * { animation: notizrein .55s .15s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes notizrein { from { opacity: 0; transform: translateY(14px); } }
+  .rechnung { font-size: 44px; font-weight: bold; background: #fff; border: 3px solid var(--tinte); border-radius: 14px; padding: 8px 30px; white-space: nowrap;
+    box-shadow: 0 8px 0 rgba(0,0,0,.08); }
+  .rechnung b { color: var(--pf); }
+  .kasten { font-size: 36px; background: #fff; border: 3px solid var(--pf); border-radius: 16px; padding: 14px 28px; text-align: center; line-height: 1.3; }
+  .kasten b { color: var(--pf); }
+  .kasten .luecke { display: inline-block; min-width: 150px; border-bottom: 4px solid var(--pf); }
+  .notiz.mitte .kasten { font-size: 44px; }
+  .pille { display: inline-block; background: var(--pf); color: #fff; font-weight: bold; font-size: 32px; padding: 10px 30px; border-radius: 999px;
+    box-shadow: 0 6px 16px rgba(0,0,0,.2); }
+  .antwort { font-size: 40px; background: #fff; border: 3px solid var(--c); border-radius: 16px; padding: 16px 32px; box-shadow: 0 10px 24px rgba(0,0,0,.1); }
+  .antwort b { color: var(--c); }
+  .chips { display: flex; gap: 40px; font-size: 32px; }
+  .chips span { display: flex; align-items: center; gap: 14px; }
+  .chips i { font-style: normal; font-weight: bold; font-size: 24px; padding: 6px 16px; border-radius: 10px; }
+  .chips .g { background: #b8f0c4; }
+  .chips .s { color: var(--rot); background: #ffc9d9; }
+  .groessen { display: flex; align-items: center; gap: 28px; }
+  .gr { background: #fff; border: 3px solid var(--tinte); border-radius: 18px; padding: 14px 30px 16px; text-align: center; box-shadow: 0 8px 0 rgba(0,0,0,.08); }
+  .gr small { display: block; font-size: 22px; color: var(--grau); font-weight: bold; margin-bottom: 4px; }
+  .gr b { font-size: 42px; }
+  .gpf { font-size: 64px; font-weight: bold; color: var(--pf); }
+  .tipp2 { font-size: 28px; color: var(--grau); }
+
+  .ring { position: absolute; border-radius: 14px; border: 5px solid var(--ring); opacity: 0; transform: scale(1.5); pointer-events: none;
+    box-shadow: 0 0 0 4px rgba(255,255,255,.85), 0 0 26px 6px rgba(255,196,0,.75); }
+  .ring.an { animation: ringan .45s cubic-bezier(.2,.9,.3,1.4) forwards, puls 1.6s .45s infinite ease-in-out; }
+  @keyframes ringan { to { opacity: 1; transform: scale(1); } }
+  @keyframes puls { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 1; transform: scale(1.06); box-shadow: 0 0 0 4px rgba(255,255,255,.85), 0 0 40px 14px rgba(255,196,0,.95); } }
+  .blick { position: absolute; border-radius: 14px; border: 4px dashed var(--ring); opacity: 0; transform: scale(1.04); transition: opacity .5s, transform .5s;
+    box-shadow: 0 0 22px rgba(255,196,0,.45); pointer-events: none; }
+  .blick.an { opacity: 1; transform: none; }
+  .stift { position: absolute; left: 0; top: 0; width: 70px; height: 70px; opacity: 0; pointer-events: none; z-index: 5; filter: drop-shadow(0 6px 6px rgba(0,0,0,.35)); }
+
+  .text { position: absolute; left: 1164px; top: 104px; width: 392px; height: 660px; display: flex; flex-direction: column; }
+  .titelzeile { display: flex; align-items: center; gap: 18px; }
+  .nr { flex: none; width: 92px; height: 92px; border-radius: 26px; color: #fff; display: grid; place-items: center; font-size: 46px; font-weight: bold;
+    box-shadow: 0 10px 24px rgba(0,0,0,.18); transform: scale(.6) rotate(-8deg); opacity: 0; transition: transform .6s .15s cubic-bezier(.2,.9,.3,1.4), opacity .4s .15s; }
+  .folie.an .nr { transform: none; opacity: 1; }
+  .titelzeile h3 { font-size: 27px; line-height: 1.15; }
+  .schritte { margin-top: 30px; display: flex; flex-direction: column; gap: 20px; }
+  .satz { font-size: 21px; line-height: 1.32; color: #8a8a8a; display: flex; gap: 14px; transition: all .45s; }
+  .satz .hk { flex: none; width: 28px; height: 28px; border-radius: 50%; border: 3px solid #cfc8bb; margin-top: 3px; display: grid; place-items: center; transition: all .35s; }
+  .satz .hk svg { width: 16px; height: 16px; opacity: 0; }
+  .satz.fertig .hk { background: #2E9E4F; border-color: #2E9E4F; }
+  .satz.fertig .hk svg { opacity: 1; }
+  .satz.jetzt { font-size: var(--g); line-height: 1.24; color: var(--tinte); font-weight: bold; animation: satzrein .55s cubic-bezier(.2,.8,.2,1); }
+  .satz.jetzt .hk { width: 34px; height: 34px; margin-top: 5px; border-color: var(--ring); background: #fff8dc; animation: hkpuls 1.4s infinite; }
+  @keyframes hkpuls { 50% { box-shadow: 0 0 0 7px rgba(255,196,0,.28); } }
+  @keyframes satzrein { from { opacity: 0; transform: translateX(26px); } }
+  .satz.spaeter, .satz.alt { display: none; }
+  .satz.fertig { font-size: 18px; line-height: 1.25; }
+  .satz .laut { display: none; }
+  .satz.jetzt .laut { display: grid; }
+  .legende { margin-top: auto; display: flex; flex-direction: column; gap: 10px; font-size: 17px; color: var(--grau); }
+  .legende div { display: flex; align-items: center; gap: 12px; }
+  .legende .lr { width: 30px; height: 22px; border-radius: 6px; border: 4px solid var(--ring); box-shadow: 0 0 10px rgba(255,196,0,.7); }
+  .legende .lb { width: 30px; height: 22px; border-radius: 6px; border: 3px dashed var(--ring); }
+  .legende .weiter { font-size: 16px; color: #9a958c; }
+
+  /* Vorlese-Knopf */
+  .laut { flex: none; width: 54px; height: 54px; border-radius: 50%; border: 3px solid var(--t1); background: #fff; color: var(--t1); cursor: pointer;
+    display: grid; place-items: center; box-shadow: 0 4px 0 #0a6666; align-self: flex-start; }
+  .laut svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+  .laut.an { background: var(--t1); color: #fff; }
+  .laut.an .w { animation: wel 1s infinite; }
+  @keyframes wel { 50% { opacity: .15; } }
+  .kapitel .laut { border-color: #fff; color: var(--c); box-shadow: 0 4px 0 rgba(0,0,0,.25); align-self: center; }
+
+  /* ---------- Schlussfolie ---------- */
+  .schlussgrund { position: absolute; inset: 0; background: radial-gradient(circle at 80% 20%, rgba(255,255,255,.16), transparent 55%), linear-gradient(150deg, var(--s), #1b2a33); }
+  .schluss { position: absolute; left: 50%; top: 50%; width: 1360px; transform: translate(-50%, -46%); opacity: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .folie.an .schluss { animation: hoch .9s .15s cubic-bezier(.2,.8,.2,1) forwards; }
+  .karte { background: rgba(255,255,255,.97); border-radius: 28px; padding: 34px 36px 40px; box-shadow: 0 24px 60px rgba(0,0,0,.35); }
+  .karte.gross { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 22px; border-top: 12px solid; padding: 26px 40px; }
+  .karte.gross h2 { font-size: 40px; color: var(--prop); letter-spacing: -.01em; }
+  .karte h3 { font-size: 30px; margin-bottom: 14px; display: flex; align-items: center; gap: 12px; }
+  .karte h3 i { width: 14px; height: 32px; border-radius: 4px; background: var(--c); }
+  .karte h3 .laut { margin-left: auto; width: 48px; height: 48px; }
+  .kinnen { display: grid; grid-template-columns: 250px 1fr; gap: 24px; align-items: center; }
+  .liste { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+  .liste li { font-size: 23px; line-height: 1.3; display: flex; gap: 12px; align-items: center; }
+  .liste li b.n { flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--ring); color: var(--tinte); display: grid; place-items: center; font-size: 19px; }
+  .startwahl { display: flex; justify-content: center; gap: 22px; }
+  .startwahl.viele { gap: 12px; flex-wrap: nowrap; }
+  .startwahl.viele .start { font-size: 20px; padding: 12px 18px 12px 22px; gap: 6px; white-space: nowrap; }
+  .startwahl.viele .start svg { width: 20px; height: 20px; }
+  .start { display: flex; align-items: center; gap: 12px; font: bold 28px Arial; color: #fff; background: var(--c); border: none; border-radius: 999px;
+    padding: 16px 34px 16px 40px; cursor: pointer; box-shadow: 0 6px 0 rgba(0,0,0,.25); }
+  .start svg, .sprung svg { width: 28px; height: 28px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .start:active, .sprung:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,.25); }
+  .sprungzeile { grid-column: 1 / -1; display: flex; justify-content: center; }
+  .sprung { display: flex; align-items: center; gap: 16px; font: bold 34px Arial; color: #fff; border: 4px solid #fff; border-radius: 999px; cursor: pointer;
+    padding: 14px 34px 14px 44px; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 80%, #fff), var(--c)); box-shadow: 0 8px 0 rgba(0,0,0,.3), 0 0 0 0 rgba(255,255,255,.6);
+    animation: lockt 2.2s 1.2s infinite; }
+  .sprung small { font-size: 20px; font-weight: bold; opacity: .9; display: block; text-align: left; margin-right: 6px; }
+  .sprung.klein { font-size: 26px; padding: 10px 28px 10px 34px; animation: none; }
+  @keyframes lockt { 0%, 60%, 100% { box-shadow: 0 8px 0 rgba(0,0,0,.3), 0 0 0 0 rgba(255,255,255,.55); } 30% { box-shadow: 0 8px 0 rgba(0,0,0,.3), 0 0 0 16px rgba(255,255,255,0); } }
+  .nochmal-bsp { margin-top: 22px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; font: bold 23px Arial; color: #fff;
+    background: var(--c); border: none; border-radius: 999px; padding: 14px 24px; cursor: pointer; box-shadow: 0 5px 0 rgba(0,0,0,.25); }
+  .nochmal-bsp svg { width: 24px; height: 24px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .nochmal-bsp:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,.25); }
+  .nochmal { grid-column: 1 / -1; justify-self: center; font: bold 22px Arial; color: #fff; border: 3px solid #fff; border-radius: 999px; padding: 12px 34px; cursor: pointer;
+    background: rgba(255,255,255,.12); }
+
+  /* ---------- Leisten ---------- */
+  .fuss { position: absolute; right: 44px; bottom: 14px; font-size: 15px; color: #6b6f7a; text-align: right; z-index: 20; font-style: italic; }
+  .fuss.hell { color: #fff; text-shadow: 0 0 4px #000, 0 1px 3px #000; }
+  #fortschritt { position: absolute; left: 0; right: 0; top: 0; height: 8px; display: flex; gap: 3px; z-index: 30; padding: 0 3px; }
+  #fortschritt i { flex: 1; background: rgba(0,0,0,.12); border-radius: 0 0 4px 4px; transition: background .4s; cursor: pointer; }
+  #steuer { position: absolute; left: 1164px; bottom: 44px; display: flex; gap: 14px; z-index: 30; align-items: center; }
+  #steuer button { width: 64px; height: 64px; border-radius: 50%; border: none; cursor: pointer; color: #fff;
+    background: linear-gradient(180deg, var(--schiefer2), var(--schiefer)); box-shadow: 0 4px 0 #15171c; display: grid; place-items: center; }
+  #steuer button.vor { width: auto; padding: 0 30px 0 34px; border-radius: 999px; font: bold 24px Arial; gap: 10px; display: flex;
+    background: linear-gradient(180deg, #ffd54a, #f5b800); color: var(--tinte); box-shadow: 0 4px 0 #b58800; }
+  #steuer button svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  #steuer button:active { transform: translateY(3px); box-shadow: 0 1px 0 #15171c; }
+  #steuer.hell button:not(.vor) { background: rgba(255,255,255,.2); box-shadow: 0 4px 0 rgba(0,0,0,.25); }
+  #steuer.unten { left: 50%; transform: translateX(-50%); bottom: 50px; }
+  #buehne.schlussan #steuer { display: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  }
+  
+  /* ---------- Zusätze Bogenmaß ---------- */
+  .gd { color: #1565C0; } .bm { color: #C2410C; } .rd { color: #1d1d22; }
+  .br { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.08; margin: 0 5px; }
+  .br > span:first-child { padding: 0 8px 3px; }
+  .br > span:last-child { border-top: .09em solid currentColor; padding: 3px 8px 0; align-self: stretch; text-align: center; }
+  .br .br { font-size: .72em; margin: 0 2px; }
+  .ek { display: inline-block; border: 3px dashed #1d1d22; border-radius: 50%; padding: 2px 14px; line-height: 1.15; }
+  .aufgabe { align-items: center; }
+  .aufgabe .br { font-size: .74em; }
+  .kapitel .aufg .br { font-size: .78em; }
+  .titelkarte h1 { font-size: 92px; }
+  .kachel svg { width: 84px; height: 84px; }
+  .mini svg { max-height: 300px; }
+
+  svg.tab .tel { transition: opacity .35s; }
+  .zelle { transition: opacity .3s; }
+  .zelle.kz { font-size: 24px; }
+  .zelle .br { font-size: .68em; }
+  .zelle.gx span { background: #ffc9d9; color: var(--rot); padding: 0 26px; border-radius: 10px; }
+  .op.gleich { height: 80px; font-size: 66px; color: var(--tinte); text-shadow: 0 0 5px #fff, 0 0 5px #fff, 0 0 9px #fff, 0 0 12px #fff; }
+  .bruch { position: absolute; width: 180px; display: flex; flex-direction: column; align-items: stretch; opacity: 0; transition: opacity .3s; }
+  .bruch.sicht { opacity: 1; }
+  .bruch .bz { height: 84px; display: grid; place-items: center; font-size: 48px; font-weight: bold; }
+  .bruch .bz .br { font-size: .68em; }
+  .bruch i { height: 6px; background: #000; border-radius: 3px; margin: 2px 6px; }
+  .xf { background: #ffc9d9; color: var(--rot); padding: 0 26px; border-radius: 10px; }
+  .kreis { position: absolute; border: 4px dashed #1d1d22; border-radius: 50%; opacity: 0; transition: opacity .3s; pointer-events: none; }
+  .kreis.sicht { opacity: 1; }
+  path.tel.zeichne { stroke-dasharray: var(--l, 160); stroke-dashoffset: var(--l, 160); }
+
+  .rechnung .br { font-size: .9em; }
+  .rechnung b { color: inherit; }
+  .antwort { font-size: 40px; white-space: nowrap; }
+  .antwort .br { font-size: .8em; }
+  .tipp2 { font-weight: bold; }
+  .merke { font-size: 32px; font-weight: bold; color: var(--pf); background: #fff; border: 3px dashed var(--pf); border-radius: 14px; padding: 14px 26px; text-align: center; line-height: 1.3; }
+  .reihe { display: flex; gap: 30px; align-items: center; }
+  .lcd { background: #c9d7bb; border: 6px solid #2c303a; border-radius: 14px; padding: 6px 18px 8px; min-width: 300px; text-align: right;
+    font-family: Arial, sans-serif; box-shadow: inset 0 3px 8px rgba(0,0,0,.18); }
+  .lcd small { display: block; text-align: left; font-size: 23px; font-weight: bold; white-space: nowrap; }
+  .lcd b { font-size: 46px; }
+  .reihe .rechnung { font-size: 38px; padding: 8px 20px; }
+
+  /* Blatt A: Kreis links, Notiz rechts daneben */
+  .bA .notiz { left: 440px; right: 36px; top: 150px; bottom: 250px; }
+  /* Blatt B: Kreis links, Tabelle rechts, Notiz unter dem Kreis */
+  .bB .notiz { left: 40px; right: auto; width: 420px; top: 560px; bottom: 30px; }
+  .bB .pille { font-size: 28px; }
+  .thead, .trow { position: absolute; display: flex; align-items: center; font-weight: bold; }
+  .thead > span, .trow > span { text-align: center; display: block; }
+  .thead { font-size: 25px; }
+  .trow { font-size: 40px; opacity: 0; transition: opacity .3s; }
+  .trow.sicht { opacity: 1; }
+  .trow .br { font-size: .66em; }
+  .trow .rd { font-size: 32px; color: #444; }
+  /* Blatt C: Rechenzeilen */
+  .bC1 .notiz { top: 500px; }
+  .bC2 .notiz { top: 566px; }
+  .zeile, .zeilebox { position: absolute; height: 110px; display: flex; align-items: center; justify-content: center; font-size: 46px; font-weight: bold; white-space: nowrap; gap: .26em; }
+  .zt { gap: .26em; }
+  .zeile { opacity: 0; transition: opacity .3s; }
+  .zeile.sicht { opacity: 1; }
+  .zeile.klein { font-size: 32px; color: #5b5f6b; }
+  .zeile .br, .zeilebox .br { font-size: .82em; }
+  .zt { opacity: 0; transition: opacity .3s; display: inline-flex; align-items: center; height: 100%; }
+  .zt.sicht { opacity: 1; }
+  .kernbox { background: #fff; border: 3px dashed var(--pf); border-radius: 14px; padding: 6px 28px; font-size: 40px; }
+  .minih span { display: inline-flex; align-items: center; gap: .26em; }
+  .minih .br span { display: block; }
+  .minih { font-size: 34px; font-weight: bold; display: flex; flex-direction: column; gap: 18px; align-items: center; padding: 14px 0 6px; white-space: nowrap; }
+  .minih .br { font-size: .85em; }
+  .formeln { display: flex; flex-direction: column; gap: 14px; align-items: flex-start; margin-bottom: 18px; }
+  .karte .rechnung b, .karte .rechnung { font-weight: bold; }
+
+  /* Schlussfolien */
+  .karte.gross h2 { text-align: center; }
+  .karte .rechnung { font-size: 31px; padding: 8px 20px; display: inline-block; }
+  .karte .klein { font-size: 24px; line-height: 1.35; }
+  .liste.eng { gap: 8px; }
+  .liste.eng li { font-size: 22px; }
+  table.quer { width: 100%; border-collapse: collapse; margin: 6px 0 4px; }
+  table.quer th, table.quer td { border: 3px solid #000; text-align: center; font-weight: bold; padding: 8px 6px; height: 76px; }
+  table.quer th { background: #F2F2F2; font-size: 24px; width: 170px; }
+  table.quer td { font-size: 36px; }
+  table.quer td .br { font-size: .7em; }
+  table.quer td.rd { font-size: 28px; color: #444; }
+
+  .zeile[data-id="kern"], .zeile[data-id="kopf"] { height: 70px; }
+.mk1,.mk2{border-radius:8px;padding:0 4px;transition:background .4s}.blatt[data-neu~="a01"] .bA .mk1,.blatt[data-neu~="a01"] .mk1,.blatt[data-neu~="b01"] .mk1{background:#BBDEFB}.blatt[data-neu~="a01"] .mk2,.blatt[data-neu~="b01"] .mk2{background:#FFE0B2}
+.lgs{display:inline-flex;flex-direction:column;vertical-align:middle;border-bottom:3px solid currentColor;padding:2px 10px 4px 2px;line-height:1.3;white-space:nowrap}.lgs b{display:inline-block;width:1.8em}
+</style>
+<style>
+/* Lern-Lounge: Zurück-Knopf */
+.ll-oben{max-width:1080px;margin:0 auto;padding:10px 16px 0;box-sizing:border-box}
+.ll-leiste{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 4px}
+.ll-zurueck{font:700 16px/1.2 Arial,Helvetica,sans-serif;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:8px 16px;border-radius:999px;cursor:pointer;text-decoration:none;box-sizing:border-box;background:#fff;color:#1b1f20;border:2px solid #5a4a8a}
+.ll-zurueck:hover{background:#f1edfb}.ll-zurueck:focus-visible{outline:3px solid #1b1f20;outline-offset:2px}
+.ll-oben.ll-fix{position:fixed;left:12px;bottom:12px;z-index:2147483000;padding:0;margin:0;max-width:none;width:auto}.ll-fix .ll-leiste{margin:0}.ll-fix .ll-zurueck{box-shadow:0 3px 12px rgba(0,0,0,.3)}
+@media print{.ll-oben{display:none!important}}
+</style>
+<style>
+.ostr{display:inline-flex;gap:8px}.ostr .oz{display:inline-flex;align-items:center;justify-content:center;width:var(--oz);height:var(--oz);border:3px solid #1565C0;border-radius:10px;color:#1565C0;background:#fff;font-weight:bold;font-size:calc(var(--oz)*.55)}
+.ostr .oz.e{background:#C2410C;border-color:#C2410C;color:#fff}.ostr .oz.g{background:#9e9e9e;border-color:#555;color:#fff}
+.bed{display:inline-block;background:#fff;border:3px solid var(--pf);border-radius:16px;padding:10px 20px;font-size:32px;line-height:1.25;text-align:center;white-space:normal}
+.minih .ostr{gap:5px}
+.bA .notiz,.bB .notiz,.bC .notiz{top:480px!important;left:44px!important;right:40px!important;bottom:26px!important;width:auto!important}
+.kinnen .minih{font-size:22px;white-space:normal;gap:10px}
+.bA .zeile,.bB .zeile,.bC .zeile{justify-content:flex-start}.klein2{font-size:.6em;color:#5b5f6b;margin-left:.6em}.minih svg{max-width:100%}
+.ptm{opacity:0;transition:opacity .4s}.ptm.hm-an{opacity:1}.hm{border-radius:6px;padding:0 4px;transition:background .5s,box-shadow .5s}.hm.hm-an{background:var(--hmc);box-shadow:0 0 0 2px rgba(0,0,0,.12)}.tz{opacity:0;transition:opacity .3s}.tz.sicht{opacity:1}svg.bogen{opacity:0;transition:opacity .5s}svg.bogen.sicht{opacity:1}
+</style><style id="wurzel-style">.wz{display:inline-block;white-space:nowrap;line-height:1.2}.wz .rz{font-size:1.12em;margin-right:-.03em}.wz .ra{display:inline-block;border-top:.07em solid currentColor;padding:.06em .15em 0 .08em;line-height:1.15}.wz .ix{font-size:.6em;margin-right:-.32em;vertical-align:1.05em;line-height:0;font-weight:bold}.wz .br{font-size:.8em}.zeile.l{justify-content:flex-start;padding-left:20px}.satz span{overflow-wrap:anywhere;hyphens:auto}.ov{text-decoration:overline}</style><style>.zeile .vt{white-space:nowrap}.titelkarte h1{font-size:78px!important}.startwahl.viele .start{font-size:18px}.zeile{justify-content:flex-start}.zeile .br{font-size:.8em;margin:0 4px}
+svg .kg,svg .bk{transition:opacity .4s}svg:has(.kg.hm-an) .kg:not(.hm-an){opacity:.22}svg .kg.hm-an circle{stroke:#000;stroke-width:3}svg:has(.bk.hm-an) .bk:not(.hm-an){opacity:.35}
+svg .pf line,svg .pf .kn{transition:stroke .4s,stroke-width .4s}svg .pf.hm-an line{stroke:#C62828;stroke-width:5}svg .pf.hm-an .kn{stroke:#C62828;stroke-width:3.5}svg .ast.hm-an .hr{fill:#FFE082}
+.hm{display:inline-block}td.hm{display:table-cell}</style><style>.bk{display:inline-flex;align-items:center;vertical-align:middle}.bk::before,.bk::after{content:"(";font-size:2.15em;line-height:1;font-weight:300}.bk::after{content:")"}.bk>span{display:inline-flex;flex-direction:column;align-items:center;line-height:1.12}.bk i{font-style:normal;display:block}
+.nw{white-space:nowrap}sup{font-size:.68em;line-height:0}.sig{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin:0 .15em}.sig b{font-size:1.45em;line-height:.95;font-weight:400}.sig small{font-size:.6em;white-space:nowrap}
+.nk{width:100%;height:100%;background:#fff;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-sizing:border-box;padding:6px;box-shadow:0 0 0 1.5px #d5dde6;white-space:normal;font-weight:bold;text-align:center}
+.ntab{border-collapse:collapse}.ntab th,.ntab td{border:1.6px solid #000;padding:5px 9px;text-align:center;background:#fff}.ntab th{background:#F2F2F2}.ntab .br{font-size:.8em}
+svg .ze rect,svg .ze circle{transition:fill .4s}svg .ze.hm-an rect,svg .ze.hm-an circle{fill:#FFE082}svg .sa rect{transition:fill .4s}svg .sa.hm-an rect{fill:#FFB74D;stroke:#C2410C}
+.zeile .bk .nw{display:inline}.titelkarte{padding:36px 64px 32px!important}.titelkarte h1{font-size:56px!important;margin:10px 0 8px!important}.titelkarte h1 span{font-size:44px!important}.titelkarte .fluss{margin:22px 0 14px!important}.ntab td,.ntab th{white-space:nowrap}.liste li .bk{margin:0 .1em}.karte.gross h2 .bk{vertical-align:middle}</style><style id="pot-style">sup{font-size:.72em;line-height:0;vertical-align:.5em}sup.hx{line-height:1.05;vertical-align:.45em}sup:has(.frac),sup:has(.bru){display:inline-block!important;overflow:hidden!important;font-size:.64em!important;line-height:1.1!important;vertical-align:.62em!important;padding:.05em .04em 0!important;white-space:nowrap}sup .frac{font-size:1em!important;margin:0 .06em!important}.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 .12em;font-size:.88em}.fz{border-bottom:1.6px solid currentColor;padding:0 .15em}.fn{padding:.05em .15em 0}.wz{white-space:nowrap;display:inline-block;vertical-align:middle}.wi{font-size:.68em;vertical-align:.75em;margin-right:-.4em;position:relative;z-index:1}.wq{display:inline-block;position:relative;padding-left:.68em}.wq>svg{position:absolute;left:0;top:0;width:.72em;height:100%;overflow:visible}.wq>svg path{fill:none;stroke:currentColor;stroke-width:1.6px}.wr{display:inline-block;border-top:1.6px solid currentColor;padding:.08em .14em 0 .12em;line-height:1.25}.gkl{display:inline-flex;align-items:center;vertical-align:middle}.gkl>i{font-style:normal;font-size:1.8em;line-height:1}sup .frac{font-size:1em!important;margin:0 .06em!important}.rk{font-size:22px;line-height:1.75}.rk b{font-weight:bold}.minih{gap:10px!important}.minih span{display:inline-block!important}.minih .frac,.minih .wq,.minih .wz,.minih .wr,.minih .wi{display:inline-block!important}.minih .frac{display:inline-flex!important}.minih .fz,.minih .fn{display:block!important}.liste li>span{display:block}</style><style>.lim{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin:0 .2em}.lim i{font-style:normal}.lim small{font-size:.6em;white-space:nowrap}.fq{display:inline-block;line-height:1;border-top:.07em solid currentColor}.wt td,.wt th{font-size:22px;padding:7px 8px!important;min-width:58px}.nk{padding:4px!important}.minih .lim{display:inline-flex!important}.minih{white-space:nowrap!important}.vk{border-collapse:collapse;font-size:17px;line-height:1.2}.vk td,.vk th{border:1.5px solid #000;padding:5px;text-align:center;font-weight:normal}.vk th{background:#F2F2F2;font-weight:bold}.kapitel .mini p:empty{display:none}.titelkarte .dach{white-space:nowrap}.station{width:230px!important}</style></head>
+<body><div class="ll-oben ll-fix"><div class="ll-leiste"><a class="ll-zurueck" id="ll-zurueck" href="../">← Lern-Lounge</a></div></div>
+
+<div class="hinten"></div>
+<div id="buehne">
+  <div id="fortschritt"></div>
+  <div id="folien"></div>
+  <div class="fuss" id="fuss">Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</div>
+  <div id="steuer">
+    <button id="zurueckBtn" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button id="weiterBtn" class="vor" aria-label="Weiter">Weiter <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+</div>
+<script>
+{
+/* ---------- Farben: Ergebnisse blau, Wahrscheinlichkeiten grün ---------- */
+const LILA = '#6A1B9A', GRUEN = '#2E7D32', BLAU = '#1565C0', ROT = '#B3261E';
+const gr = t => `<span style="color:${GRUEN}">${t}</span>`;
+const br = (a, b) => `<span class="br"><span>${a}</span><span>${b}</span></span>`;
+const TEIL = {"A": {"nr": 1, "name": "Hyperbeln", "pf": "#1565C0", "merke": "Merke: x<sup>−2</sup> heißt: 1 geteilt durch x<sup>2</sup>. Darum ist x = 0 verboten."}, "B": {"nr": 2, "name": "Wurzelfunktion", "pf": "#6A1B9A", "merke": "Merke: D = [0; ∞) und W = [0; ∞), denn negative Wurzelinhalte gibt es nicht."}, "C": {"nr": 3, "name": "Vier Klassen", "pf": "#C2410C", "merke": "Merke: Vorzeichen des Exponenten: ein Graph oder zwei Äste. Gerade oder ungerade: Symmetrie."}, "D": {"nr": 4, "name": "Grenzwert", "pf": "#2E7D32", "merke": "Merke: Der Graph nähert sich der Asymptote beliebig, erreicht sie aber nie."}};
+const BSP = {};
+const S = (g, titel, schritte) => ({ art: 'schritt', g, titel, schritte });
+const FOLIEN = [{"art": "titel"}, {"art": "kapitel", "teil": "A", "ziel": "A"}, {"art": "schritt", "g": "A", "titel": "Umschreiben", "schritte": [{"t": "Hoch minus 2 bedeutet: 1 geteilt durch x hoch 2", "add": ["A1"]}, {"t": "Durch 0 kann man nicht dividieren.", "add": ["A2"]}, {"t": "Darum gehört die 0 nicht zum Definitionsbereich.", "add": ["A3"]}]}, {"art": "schritt", "g": "A", "titel": "Tabelle", "schritte": [{"t": "In der Tabelle lassen wir die 0 weg.", "add": ["A4"]}, {"t": "Wir setzen −2 ein. Das Quadrat ist positiv.", "add": ["A5", "Aw0"]}, {"t": "Wir setzen 0,5 ein. Durch eine kleine Zahl geteilt ergibt eine große Zahl.", "add": ["A6", "Aw3"]}, {"t": "So berechnen wir auch die übrigen Werte.", "add": ["Aw1", "Aw2", "Aw4", "Aw5"]}]}, {"art": "schritt", "g": "A", "titel": "Zeichnen", "schritte": [{"t": "Zuerst die Punkte links von der y-Achse, dann der linke Ast.", "add": ["Ag", "Ap1", "Ak1"]}, {"t": "Dann rechts. Die Äste berühren keine Achse.", "add": ["Ap2", "Ak2"]}, {"t": "Alle Funktionswerte sind positiv. Links und rechts sind Spiegelbilder.", "add": ["A7"]}]}, {"art": "schluss", "teil": "A"}, {"art": "kapitel", "teil": "B", "ziel": "B"}, {"art": "schritt", "g": "B", "titel": "Definitionsbereich", "schritte": [{"t": "Die Wurzelfunktion ist auch eine Potenzfunktion. Ihr Exponent ist ein halb.", "add": ["B1"]}, {"t": "Aus negativen Zahlen können wir keine Wurzel ziehen.", "add": ["B2"]}, {"t": "Erlaubt sind 0 und alle positiven Zahlen.", "add": ["B3"]}]}, {"art": "schritt", "g": "B", "titel": "Tabelle", "schritte": [{"t": "Wir wählen x-Werte, deren Wurzel wir im Kopf kennen.", "add": ["B4"]}, {"t": "Zum Beispiel 4", "add": ["B5", "Bw3"]}, {"t": "Oder 0,25. Hier ist die Wurzel größer als die Zahl.", "add": ["B6", "Bw1"]}, {"t": "Die übrigen Werte gehen genauso.", "add": ["Bw0", "Bw2", "Bw4"]}]}, {"art": "schritt", "g": "B", "titel": "Graph und Eigenschaften", "schritte": [{"t": "Punkte eintragen.", "add": ["Bg", "Bp"]}, {"t": "Glatt verbinden. Der Graph beginnt im Punkt (0 I 0) und endet rechts nicht.", "add": ["Bk"]}, {"t": "Eine Wurzel ist nie negativ.", "add": ["B7"]}, {"t": "Der Graph steigt überall, aber immer langsamer.", "add": ["B8"]}]}, {"art": "schluss", "teil": "B"}, {"art": "kapitel", "teil": "C", "ziel": "C"}, {"art": "schritt", "g": "C", "titel": "Frage 1", "schritte": [{"t": "Alle Funktionen haben dieselbe Bauart. Wir schauen nur auf den Exponenten.", "add": ["C1", "Ct"]}, {"t": "Die erste Frage betrifft das Vorzeichen.", "add": ["C2"]}, {"t": "Positiver Exponent: Man kann den Graphen in einem Zug zeichnen.", "add": ["C3"]}, {"t": "Negativer Exponent: Der Graph hat zwei Äste.", "add": ["C4"]}]}, {"art": "schritt", "g": "C", "titel": "Frage 2", "schritte": [{"t": "Die zweite Frage betrifft gerade und ungerade.", "add": ["C5"]}, {"t": "Gerade: linke Spalte.", "add": ["C6", "Cz1", "Cz3"]}, {"t": "Ungerade: rechte Spalte.", "add": ["C7", "Cz2", "Cz4"]}, {"t": "Die Wurzelfunktion passt in keine der vier Klassen.", "add": ["Cw"]}]}, {"art": "schritt", "g": "C", "titel": "Funktion erkennen", "schritte": [{"t": "Jetzt umgekehrt: Wir kennen nur zwei Eigenschaften.", "add": ["C8"]}, {"t": "Zwei Äste heißt negativ, punktsymmetrisch heißt ungerade.", "add": ["C9"]}, {"t": "Von unseren sechs Funktionen passt nur diese.", "add": ["C10"]}]}, {"art": "schluss", "teil": "C"}, {"art": "kapitel", "teil": "D", "ziel": "D"}, {"art": "schritt", "g": "D", "titel": "Von rechts an die 0", "schritte": [{"t": "Wir schreiben die Potenz als Bruch.", "add": ["D1", "Dg"]}, {"t": "Wir setzen immer kleinere positive Zahlen ein. Die Werte werden riesig.", "add": ["D2"]}, {"t": "Man schreibt: Für x gegen 0 von rechts ist der Grenzwert unendlich.", "add": ["D3"]}]}, {"art": "schritt", "g": "D", "titel": "Von links an die 0", "schritte": [{"t": "Nun negative Zahlen nahe bei 0", "add": ["D4"]}, {"t": "Die Werte werden beliebig klein. Links ist der Grenzwert minus unendlich.", "add": ["D5"]}]}, {"art": "schritt", "g": "D", "titel": "Weit nach außen", "schritte": [{"t": "Jetzt sehr große x-Werte. Die Funktionswerte nähern sich 0", "add": ["D6"]}, {"t": "Das ist der Grenzwert 0. Der Wert 0 selbst kommt nie heraus.", "add": ["D7"]}, {"t": "Der Graph schmiegt sich an zwei Geraden an, die Asymptoten.", "add": ["D8", "Da1", "Da2"]}, {"t": "Bei geradem Exponenten sind die Werte links auch positiv.", "add": ["D9"]}]}, {"art": "schluss", "teil": "D"}];
+const TK = ["A", "B", "C", "D"];
+const ICON = ["➗", "🌱", "🗂️", "♾️"];
+const AEL = ["für AE II und AE III", "für AE II und AE III", "für AE II und AE III", "für AE III"];
+const LISTE = {"A": ["Negativen Exponenten als Bruch schreiben", "0 ausschließen: D = ℝ \\ {0}", "Tabelle links und rechts von 0 anlegen", "Jeden Ast einzeln zeichnen, nicht über die y-Achse verbinden"], "B": ["Als Potenz: Wurzel x ist x hoch ein halb", "Nur 0 und positive x-Werte einsetzen", "Für die Tabelle Quadratzahlen wählen", "Der Graph steigt immer langsamer"], "C": ["Exponent positiv: ein durchgehender Graph", "Exponent negativ: zwei Äste, D = ℝ \\ {0}", "Exponent gerade: symmetrisch zur y-Achse", "Exponent ungerade: punktsymmetrisch zum Koordinatenursprung"], "D": ["Zahlen einsetzen, die immer näher an 0 liegen", "Links und rechts von 0 getrennt betrachten", "Sehr große x-Werte einsetzen", "Asymptoten als Geraden angeben: x = 0 und y = 0"]};
+const NAECHST = {"A": "B", "B": "C", "C": "D", "D": null};
+const MINI = {}, BLATT = {};
+MINI.A = () => "<div class=minih><span>x<sup>−2</sup> = <span class=frac><span class=fz>1</span><span class=fn>x<sup>2</sup></span></span></span><span>D = ℝ \\ {0}</span><span style=font-size:.6em;color:#555>für AE II und AE III</span></div>";
+BLATT.A = () => "<div class=\"zeile l\" data-id=\"A1\" style=\"left:30px;top:14px;width:650px;height:74px;font-size:29px;line-height:1.3;\"><span style=\"display:inline-block;white-space:nowrap\">f(x) = x<sup>−2</sup> = <span class=frac><span class=fz>1</span><span class=fn>x<sup>2</sup></span></span></span></div><div class=\"zeile l\" data-id=\"A2\" style=\"left:30px;top:95px;width:650px;height:74px;font-size:29px;line-height:1.3;\"><span style=\"display:inline-block;white-space:nowrap\">x = 0: &ensp;<span class=frac><span class=fz>1</span><span class=fn>0</span></span> ist nicht erklärt</span></div><div class=\"zeile l\" data-id=\"A3\" style=\"left:30px;top:176px;width:650px;height:50px;font-size:29px;line-height:1.3;\"><span style=\"display:inline-block;white-space:nowrap\"><span style=\"color:#C62828\">D = ℝ \\ {0}</span></span></div><div class=\"zeile l\" data-id=\"A4\" style=\"left:30px;top:233px;width:650px;height:104px;font-size:29px;line-height:1.3;\"><span style=\"display:inline-block;white-space:nowrap\"><table class=\"ntab wt\"><tr><th>x</th><td>−2</td><td>−1</td><td>−0,5</td><td>0,5</td><td>1</td><td>2</td></tr><tr><th>f(x)</th><td><span class=\"tel\" data-id=\"Aw0\">0,25</span></td><td><span class=\"tel\" data-id=\"Aw1\">1</span></td><td><span class=\"tel\" data-id=\"Aw2\">4</span></td><td><span class=\"tel\" data-id=\"Aw3\">4</span></td><td><span class=\"tel\" data-id=\"Aw4\">1</span></td><td><span class=\"tel\" data-id=\"Aw5\">0,25</span></td></tr></table></span></div><div class=\"zeile l\" data-id=\"A5\" style=\"left:30px;top:344px;width:650px;height:74px;font-size:29px;line-height:1.3;\"><span style=\"display:inline-block;white-space:nowrap\">f(−2) = <span class=frac><span class=fz>1</span><span class=fn>(−2)<sup>2</sup></span></span> = <span class=frac><span class=fz>1</span><span class=fn>4</span></span> = 0,25</span></div><div class=\"zeile l\" data-id=\"A6\" style=\"left:30px;top:425px;width:650px;height:74px;font-size:29px;line-height:1.3;\"><span style=\"display:inline-block;white-space:nowrap\">f(0,5) = <span class=frac><span class=fz>1</span><span class=fn>0,5<sup>2</sup></span></span> = <span class=frac><span class=fz>1</span><span class=fn>0,25</span></span> = 4</span></div><div class=\"zeile l\" data-id=\"A7\" style=\"left:30px;top:506px;width:650px;height:50px;font-size:29px;line-height:1.3;\"><span style=\"display:inline-block;white-space:nowrap\">W = (0; ∞), symmetrisch zur y-Achse</span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"Ag\" style=\"position:absolute;left:692px;top:14px;width:374px;height:400px;padding:0;font-size:20px;display:block\"><div class=\"nk\"><div class=\"rk\"><svg viewBox=\"-2 -2 316 368\" width=\"325\" style=\"max-width:100%;height:auto;display:block;margin:auto\"><rect width=\"312\" height=\"364\" fill=\"#fff\"/><path d=\"M0.0 0V364\" stroke=\"#dbe5ec\"/><path d=\"M26.0 0V364\" stroke=\"#dbe5ec\"/><path d=\"M52.0 0V364\" stroke=\"#dbe5ec\"/><path d=\"M78.0 0V364\" stroke=\"#dbe5ec\"/><path d=\"M104.0 0V364\" stroke=\"#dbe5ec\"/><path d=\"M130.0 0V364\" stroke=\"#dbe5ec\"/><path d=\"M156.0 0V364\" stroke=\"#dbe5ec\"/><path d=\"M182.0 0V364\" stroke=\"#dbe5ec\"/><path d=\"M208.0 0V364\" stroke=\"#dbe5ec\"/><path d=\"M234.0 0V364\" stroke=\"#dbe5ec\"/><path d=\"M260.0 0V364\" stroke=\"#dbe5ec\"/><path d=\"M286.0 0V364\" stroke=\"#dbe5ec\"/><path d=\"M312.0 0V364\" stroke=\"#dbe5ec\"/><path d=\"M0 0.0H312\" stroke=\"#dbe5ec\"/><path d=\"M0 26.0H312\" stroke=\"#dbe5ec\"/><path d=\"M0 52.0H312\" stroke=\"#dbe5ec\"/><path d=\"M0 78.0H312\" stroke=\"#dbe5ec\"/><path d=\"M0 104.0H312\" stroke=\"#dbe5ec\"/><path d=\"M0 130.0H312\" stroke=\"#dbe5ec\"/><path d=\"M0 156.0H312\" stroke=\"#dbe5ec\"/><path d=\"M0 182.0H312\" stroke=\"#dbe5ec\"/><path d=\"M0 208.0H312\" stroke=\"#dbe5ec\"/><path d=\"M0 234.0H312\" stroke=\"#dbe5ec\"/><path d=\"M0 260.0H312\" stroke=\"#dbe5ec\"/><path d=\"M0 286.0H312\" stroke=\"#dbe5ec\"/><path d=\"M0 312.0H312\" stroke=\"#dbe5ec\"/><path d=\"M0 338.0H312\" stroke=\"#dbe5ec\"/><path d=\"M0 364.0H312\" stroke=\"#dbe5ec\"/><path d=\"M0 312H312M156 0V364\" stroke=\"#000\" stroke-width=\"1.8\"/><path d=\"M312 312l-9 -5v10zM156 0l-5 9h10z\"/><g class=\"tel\" data-id=\"Ap1\"><circle cx=\"52.0\" cy=\"299.0\" r=\"5.5\" fill=\"#1565C0\"/><circle cx=\"104.0\" cy=\"260.0\" r=\"5.5\" fill=\"#1565C0\"/><circle cx=\"130.0\" cy=\"104.0\" r=\"5.5\" fill=\"#1565C0\"/></g><g class=\"tel\" data-id=\"Ap2\"><circle cx=\"182.0\" cy=\"104.0\" r=\"5.5\" fill=\"#1565C0\"/><circle cx=\"208.0\" cy=\"260.0\" r=\"5.5\" fill=\"#1565C0\"/><circle cx=\"260.0\" cy=\"299.0\" r=\"5.5\" fill=\"#1565C0\"/></g><g class=\"tel\" data-id=\"Ak1\"><svg x=\"0\" y=\"0\" width=\"312\" height=\"364\" viewBox=\"0 0 312 364\"><path d=\"M0.0 306.2L0.5 306.2L1.0 306.1L1.5 306.1L2.0 306.1L2.5 306.0L3.0 306.0L3.5 306.0L4.0 305.9L4.5 305.9L5.0 305.8L5.5 305.8L6.0 305.8L6.5 305.7L7.0 305.7L7.5 305.6L8.0 305.6L8.5 305.5L9.0 305.5L9.5 305.4L10.0 305.4L10.5 305.4L11.0 305.3L11.5 305.3L12.0 305.2L12.5 305.2L13.0 305.1L13.5 305.1L14.0 305.0L14.5 305.0L15.0 304.9L15.5 304.9L16.0 304.8L16.5 304.8L17.0 304.7L17.5 304.7L18.0 304.6L18.5 304.6L19.0 304.5L19.5 304.5L20.0 304.4L20.5 304.3L21.0 304.3L21.5 304.2L22.0 304.2L22.5 304.1L23.0 304.1L23.5 304.0L24.0 303.9L24.5 303.9L25.0 303.8L25.5 303.7L26.0 303.7L26.5 303.6L27.0 303.6L27.5 303.5L28.0 303.4L28.5 303.4L29.0 303.3L29.5 303.2L30.0 303.1L30.5 303.1L31.0 303.0L31.5 302.9L32.0 302.9L32.5 302.8L33.0 302.7L33.5 302.6L34.0 302.6L34.5 302.5L35.0 302.4L35.5 302.3L36.0 302.2L36.5 302.2L37.0 302.1L37.5 302.0L38.0 301.9L38.5 301.8L39.0 301.7L39.5 301.6L40.0 301.6L40.5 301.5L41.0 301.4L41.5 301.3L42.0 301.2L42.5 301.1L43.0 301.0L43.5 300.9L44.0 300.8L44.5 300.7L45.0 300.6L45.5 300.5L46.0 300.4L46.5 300.3L47.0 300.2L47.5 300.1L48.0 299.9L48.5 299.8L49.0 299.7L49.5 299.6L50.0 299.5L50.5 299.4L51.0 299.2L51.5 299.1L52.0 299.0L52.5 298.9L53.0 298.7L53.5 298.6L54.0 298.5L54.5 298.4L55.0 298.2L55.5 298.1L56.0 297.9L56.5 297.8L57.0 297.7L57.5 297.5L58.0 297.4L58.5 297.2L59.0 297.1L59.5 296.9L60.0 296.7L60.5 296.6L61.0 296.4L61.5 296.3L62.0 296.1L62.5 295.9L63.0 295.7L63.5 295.6L64.0 295.4L64.5 295.2L65.0 295.0L65.5 294.8L66.0 294.6L66.5 294.4L67.0 294.2L67.5 294.0L68.0 293.8L68.5 293.6L69.0 293.4L69.5 293.2L70.0 293.0L70.5 292.8L71.0 292.5L71.5 292.3L72.0 292.1L72.5 291.8L73.0 291.6L73.5 291.3L74.0 291.1L74.5 290.8L75.0 290.6L75.5 290.3L76.0 290.0L76.5 289.8L77.0 289.5L77.5 289.2L78.0 288.9L78.5 288.6L79.0 288.3L79.5 288.0L80.0 287.7L80.5 287.3L81.0 287.0L81.5 286.7L82.0 286.3L82.5 286.0L83.0 285.6L83.5 285.2L84.0 284.9L84.5 284.5L85.0 284.1L85.5 283.7L86.0 283.3L86.5 282.9L87.0 282.5L87.5 282.0L88.0 281.6L88.5 281.1L89.0 280.7L89.5 280.2L90.0 279.7L90.5 279.2L91.0 278.7L91.5 278.2L92.0 277.7L92.5 277.1L93.0 276.6L93.5 276.0L94.0 275.4L94.5 274.8L95.0 274.2L95.5 273.6L96.0 272.9L96.5 272.3L97.0 271.6L97.5 270.9L98.0 270.2L98.5 269.5L99.0 268.7L99.5 268.0L100.0 267.2L100.5 266.4L101.0 265.5L101.5 264.7L102.0 263.8L102.5 262.9L103.0 261.9L103.5 261.0L104.0 260.0L104.5 259.0L105.0 257.9L105.5 256.9L106.0 255.8L106.5 254.6L107.0 253.4L107.5 252.2L108.0 251.0L108.5 249.7L109.0 248.3L109.5 247.0L110.0 245.6L110.5 244.1L111.0 242.6L111.5 241.0L112.0 239.4L112.5 237.7L113.0 236.0L113.5 234.2L114.0 232.3L114.5 230.4L115.0 228.4L115.5 226.3L116.0 224.1L116.5 221.9L117.0 219.6L117.5 217.1L118.0 214.6L118.5 212.0L119.0 209.3L119.5 206.5L120.0 203.5L120.5 200.4L121.0 197.2L121.5 193.9L122.0 190.4L122.5 186.7L123.0 182.9L123.5 178.9L124.0 174.7L124.5 170.3L125.0 165.7L125.5 160.8L126.0 155.8L126.5 150.4L127.0 144.8L127.5 138.9L128.0 132.7L128.5 126.1L129.0 119.1L129.5 111.8L130.0 104.0L130.5 95.8L131.0 87.0L131.5 77.8L132.0 67.9L132.5 57.4L133.0 46.2L133.5 34.3L134.0 21.5L134.5 7.8L135.0 -6.8L135.5 -22.6L136.0 -39.5L136.5 -57.8L137.0 -77.5L137.5 -98.8L138.0 -122.0L138.5 -147.1L139.0 -174.5L139.5 -204.5L140.0 -237.3L140.5 -273.3L141.0 -312.9L141.5 -356.8L142.0 -405.4L142.5 -459.5L143.0 -520.0L143.5 -587.9L144.0 -664.4\" fill=\"none\" stroke=\"#1565C0\" stroke-width=\"3.4\"/></svg></g><g class=\"tel\" data-id=\"Ak2\"><svg x=\"0\" y=\"0\" width=\"312\" height=\"364\" viewBox=\"0 0 312 364\"><path d=\"M168.0 -664.4L168.5 -587.9L169.0 -520.0L169.5 -459.5L170.0 -405.4L170.5 -356.8L171.0 -312.9L171.5 -273.3L172.0 -237.2L172.5 -204.5L173.0 -174.5L173.5 -147.1L174.0 -122.0L174.5 -98.8L175.0 -77.5L175.5 -57.8L176.0 -39.5L176.5 -22.6L177.0 -6.8L177.5 7.8L178.0 21.5L178.5 34.3L179.0 46.2L179.5 57.4L180.0 67.9L180.5 77.8L181.0 87.0L181.5 95.8L182.0 104.0L182.5 111.8L183.0 119.1L183.5 126.1L184.0 132.7L184.5 138.9L185.0 144.8L185.5 150.4L186.0 155.8L186.5 160.8L187.0 165.7L187.5 170.3L188.0 174.7L188.5 178.9L189.0 182.9L189.5 186.7L190.0 190.4L190.5 193.9L191.0 197.2L191.5 200.4L192.0 203.5L192.5 206.5L193.0 209.3L193.5 212.0L194.0 214.6L194.5 217.1L195.0 219.6L195.5 221.9L196.0 224.1L196.5 226.3L197.0 228.4L197.5 230.4L198.0 232.3L198.5 234.2L199.0 236.0L199.5 237.7L200.0 239.4L200.5 241.0L201.0 242.6L201.5 244.1L202.0 245.6L202.5 247.0L203.0 248.3L203.5 249.7L204.0 251.0L204.5 252.2L205.0 253.4L205.5 254.6L206.0 255.8L206.5 256.9L207.0 257.9L207.5 259.0L208.0 260.0L208.5 261.0L209.0 261.9L209.5 262.9L210.0 263.8L210.5 264.7L211.0 265.5L211.5 266.4L212.0 267.2L212.5 268.0L213.0 268.7L213.5 269.5L214.0 270.2L214.5 270.9L215.0 271.6L215.5 272.3L216.0 272.9L216.5 273.6L217.0 274.2L217.5 274.8L218.0 275.4L218.5 276.0L219.0 276.6L219.5 277.1L220.0 277.7L220.5 278.2L221.0 278.7L221.5 279.2L222.0 279.7L222.5 280.2L223.0 280.7L223.5 281.1L224.0 281.6L224.5 282.0L225.0 282.5L225.5 282.9L226.0 283.3L226.5 283.7L227.0 284.1L227.5 284.5L228.0 284.9L228.5 285.2L229.0 285.6L229.5 286.0L230.0 286.3L230.5 286.7L231.0 287.0L231.5 287.3L232.0 287.7L232.5 288.0L233.0 288.3L233.5 288.6L234.0 288.9L234.5 289.2L235.0 289.5L235.5 289.8L236.0 290.0L236.5 290.3L237.0 290.6L237.5 290.8L238.0 291.1L238.5 291.3L239.0 291.6L239.5 291.8L240.0 292.1L240.5 292.3L241.0 292.5L241.5 292.8L242.0 293.0L242.5 293.2L243.0 293.4L243.5 293.6L244.0 293.8L244.5 294.0L245.0 294.2L245.5 294.4L246.0 294.6L246.5 294.8L247.0 295.0L247.5 295.2L248.0 295.4L248.5 295.6L249.0 295.7L249.5 295.9L250.0 296.1L250.5 296.3L251.0 296.4L251.5 296.6L252.0 296.7L252.5 296.9L253.0 297.1L253.5 297.2L254.0 297.4L254.5 297.5L255.0 297.7L255.5 297.8L256.0 297.9L256.5 298.1L257.0 298.2L257.5 298.4L258.0 298.5L258.5 298.6L259.0 298.7L259.5 298.9L260.0 299.0L260.5 299.1L261.0 299.2L261.5 299.4L262.0 299.5L262.5 299.6L263.0 299.7L263.5 299.8L264.0 299.9L264.5 300.1L265.0 300.2L265.5 300.3L266.0 300.4L266.5 300.5L267.0 300.6L267.5 300.7L268.0 300.8L268.5 300.9L269.0 301.0L269.5 301.1L270.0 301.2L270.5 301.3L271.0 301.4L271.5 301.5L272.0 301.6L272.5 301.6L273.0 301.7L273.5 301.8L274.0 301.9L274.5 302.0L275.0 302.1L275.5 302.2L276.0 302.2L276.5 302.3L277.0 302.4L277.5 302.5L278.0 302.6L278.5 302.6L279.0 302.7L279.5 302.8L280.0 302.9L280.5 302.9L281.0 303.0L281.5 303.1L282.0 303.1L282.5 303.2L283.0 303.3L283.5 303.4L284.0 303.4L284.5 303.5L285.0 303.6L285.5 303.6L286.0 303.7L286.5 303.7L287.0 303.8L287.5 303.9L288.0 303.9L288.5 304.0L289.0 304.1L289.5 304.1L290.0 304.2L290.5 304.2L291.0 304.3L291.5 304.3L292.0 304.4L292.5 304.5L293.0 304.5L293.5 304.6L294.0 304.6L294.5 304.7L295.0 304.7L295.5 304.8L296.0 304.8L296.5 304.9L297.0 304.9L297.5 305.0L298.0 305.0L298.5 305.1L299.0 305.1L299.5 305.2L300.0 305.2L300.5 305.3L301.0 305.3L301.5 305.4L302.0 305.4L302.5 305.4L303.0 305.5L303.5 305.5L304.0 305.6L304.5 305.6L305.0 305.7L305.5 305.7L306.0 305.8L306.5 305.8L307.0 305.8L307.5 305.9L308.0 305.9L308.5 306.0L309.0 306.0L309.5 306.0L310.0 306.1L310.5 306.1L311.0 306.1L311.5 306.2L312.0 306.2\" fill=\"none\" stroke=\"#1565C0\" stroke-width=\"3.4\"/></svg></g><text x=\"52.0\" y=\"328.0\" font-size=\"13\" text-anchor=\"middle\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">−2</text><text x=\"104.0\" y=\"328.0\" font-size=\"13\" text-anchor=\"middle\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">−1</text><text x=\"208.0\" y=\"328.0\" font-size=\"13\" text-anchor=\"middle\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">1</text><text x=\"260.0\" y=\"328.0\" font-size=\"13\" text-anchor=\"middle\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">2</text><text x=\"150.0\" y=\"265.0\" font-size=\"13\" text-anchor=\"end\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">1</text><text x=\"150.0\" y=\"213.0\" font-size=\"13\" text-anchor=\"end\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">2</text><text x=\"150.0\" y=\"161.0\" font-size=\"13\" text-anchor=\"end\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">3</text><text x=\"150.0\" y=\"109.0\" font-size=\"13\" text-anchor=\"end\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">4</text><text x=\"150.0\" y=\"57.0\" font-size=\"13\" text-anchor=\"end\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">5</text><text x=\"304.0\" y=\"303.0\" font-size=\"13\" text-anchor=\"middle\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">x</text><text x=\"168.0\" y=\"13.0\" font-size=\"13\" text-anchor=\"middle\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">y</text></svg></div></div></div>";
+MINI.B = () => "<div class=minih><span>f(x) = <span class=wz><span class=wq><svg viewBox='0 0 10 20' preserveAspectRatio='none'><path vector-effect='non-scaling-stroke' d='M.6 12.5 L2.8 11 L5.8 19 L10 .6'/></svg><span class=wr>x</span></span></span></span><span>D = [0; ∞)</span><span style=font-size:.6em;color:#555>für AE II und AE III</span></div>";
+BLATT.B = () => "<div class=\"zeile l\" data-id=\"B1\" style=\"left:30px;top:14px;width:650px;height:74px;font-size:29px;line-height:1.3;\"><span style=\"display:inline-block;white-space:nowrap\">f(x) = <span class=wz><span class=wq><svg viewBox='0 0 10 20' preserveAspectRatio='none'><path vector-effect='non-scaling-stroke' d='M.6 12.5 L2.8 11 L5.8 19 L10 .6'/></svg><span class=wr>x</span></span></span> = x<sup class=hx><span class=frac><span class=fz>1</span><span class=fn>2</span></span></sup></span></div><div class=\"zeile l\" data-id=\"B2\" style=\"left:30px;top:95px;width:650px;height:50px;font-size:26px;line-height:1.3;\"><span style=\"display:inline-block;white-space:nowrap\"><span class=wz><span class=wq><svg viewBox='0 0 10 20' preserveAspectRatio='none'><path vector-effect='non-scaling-stroke' d='M.6 12.5 L2.8 11 L5.8 19 L10 .6'/></svg><span class=wr>−4</span></span></span> gibt es nicht, denn kein Quadrat ist negativ</span></div><div class=\"zeile l\" data-id=\"B3\" style=\"left:30px;top:152px;width:650px;height:50px;font-size:29px;line-height:1.3;\"><span style=\"display:inline-block;white-space:nowrap\"><span style=\"color:#C62828\">D = [0; ∞)</span></span></div><div class=\"zeile l\" data-id=\"B4\" style=\"left:30px;top:209px;width:650px;height:104px;font-size:29px;line-height:1.3;\"><span style=\"display:inline-block;white-space:nowrap\"><table class=\"ntab wt\"><tr><th>x</th><td>0</td><td>0,25</td><td>1</td><td>4</td><td>6,25</td></tr><tr><th>f(x)</th><td><span class=\"tel\" data-id=\"Bw0\">0</span></td><td><span class=\"tel\" data-id=\"Bw1\">0,5</span></td><td><span class=\"tel\" data-id=\"Bw2\">1</span></td><td><span class=\"tel\" data-id=\"Bw3\">2</span></td><td><span class=\"tel\" data-id=\"Bw4\">2,5</span></td></tr></table></span></div><div class=\"zeile l\" data-id=\"B5\" style=\"left:30px;top:320px;width:650px;height:60px;font-size:29px;line-height:1.3;\"><span style=\"display:inline-block;white-space:nowrap\">f(4) = <span class=wz><span class=wq><svg viewBox='0 0 10 20' preserveAspectRatio='none'><path vector-effect='non-scaling-stroke' d='M.6 12.5 L2.8 11 L5.8 19 L10 .6'/></svg><span class=wr>4</span></span></span> = 2, denn 2<sup>2</sup> = 4</span></div><div class=\"zeile l\" data-id=\"B6\" style=\"left:30px;top:387px;width:650px;height:60px;font-size:29px;line-height:1.3;\"><span style=\"display:inline-block;white-space:nowrap\">f(0,25) = <span class=wz><span class=wq><svg viewBox='0 0 10 20' preserveAspectRatio='none'><path vector-effect='non-scaling-stroke' d='M.6 12.5 L2.8 11 L5.8 19 L10 .6'/></svg><span class=wr>0,25</span></span></span> = 0,5, denn 0,5<sup>2</sup> = 0,25</span></div><div class=\"zeile l\" data-id=\"B7\" style=\"left:30px;top:454px;width:650px;height:50px;font-size:29px;line-height:1.3;\"><span style=\"display:inline-block;white-space:nowrap\">W = [0; ∞), Nullstelle x<sub>0</sub> = 0</span></div><div class=\"zeile l\" data-id=\"B8\" style=\"left:30px;top:511px;width:650px;height:50px;font-size:29px;line-height:1.3;\"><span style=\"display:inline-block;white-space:nowrap\">[0; ∞): sms, keine Symmetrie</span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"Bg\" style=\"position:absolute;left:692px;top:14px;width:374px;height:250px;padding:0;font-size:20px;display:block\"><div class=\"nk\"><div class=\"rk\"><svg viewBox=\"-2 -2 348 219\" width=\"350\" style=\"max-width:100%;height:auto;display:block;margin:auto\"><rect width=\"344\" height=\"215\" fill=\"#fff\"/><path d=\"M0.0 0V215\" stroke=\"#dbe5ec\"/><path d=\"M21.5 0V215\" stroke=\"#dbe5ec\"/><path d=\"M43.0 0V215\" stroke=\"#dbe5ec\"/><path d=\"M64.5 0V215\" stroke=\"#dbe5ec\"/><path d=\"M86.0 0V215\" stroke=\"#dbe5ec\"/><path d=\"M107.5 0V215\" stroke=\"#dbe5ec\"/><path d=\"M129.0 0V215\" stroke=\"#dbe5ec\"/><path d=\"M150.5 0V215\" stroke=\"#dbe5ec\"/><path d=\"M172.0 0V215\" stroke=\"#dbe5ec\"/><path d=\"M193.5 0V215\" stroke=\"#dbe5ec\"/><path d=\"M215.0 0V215\" stroke=\"#dbe5ec\"/><path d=\"M236.5 0V215\" stroke=\"#dbe5ec\"/><path d=\"M258.0 0V215\" stroke=\"#dbe5ec\"/><path d=\"M279.5 0V215\" stroke=\"#dbe5ec\"/><path d=\"M301.0 0V215\" stroke=\"#dbe5ec\"/><path d=\"M322.5 0V215\" stroke=\"#dbe5ec\"/><path d=\"M344.0 0V215\" stroke=\"#dbe5ec\"/><path d=\"M0 0.0H344\" stroke=\"#dbe5ec\"/><path d=\"M0 21.5H344\" stroke=\"#dbe5ec\"/><path d=\"M0 43.0H344\" stroke=\"#dbe5ec\"/><path d=\"M0 64.5H344\" stroke=\"#dbe5ec\"/><path d=\"M0 86.0H344\" stroke=\"#dbe5ec\"/><path d=\"M0 107.5H344\" stroke=\"#dbe5ec\"/><path d=\"M0 129.0H344\" stroke=\"#dbe5ec\"/><path d=\"M0 150.5H344\" stroke=\"#dbe5ec\"/><path d=\"M0 172.0H344\" stroke=\"#dbe5ec\"/><path d=\"M0 193.5H344\" stroke=\"#dbe5ec\"/><path d=\"M0 215.0H344\" stroke=\"#dbe5ec\"/><path d=\"M0 172H344M43 0V215\" stroke=\"#000\" stroke-width=\"1.8\"/><path d=\"M344 172l-9 -5v10zM43 0l-5 9h10z\"/><g class=\"tel\" data-id=\"Bp\"><circle cx=\"43.0\" cy=\"172.0\" r=\"5.5\" fill=\"#6A1B9A\"/><circle cx=\"53.8\" cy=\"150.5\" r=\"5.5\" fill=\"#6A1B9A\"/><circle cx=\"86.0\" cy=\"129.0\" r=\"5.5\" fill=\"#6A1B9A\"/><circle cx=\"215.0\" cy=\"86.0\" r=\"5.5\" fill=\"#6A1B9A\"/><circle cx=\"311.8\" cy=\"64.5\" r=\"5.5\" fill=\"#6A1B9A\"/></g><g class=\"tel\" data-id=\"Bk\"><svg x=\"0\" y=\"0\" width=\"344\" height=\"215\" viewBox=\"0 0 344 215\"><path d=\"M43.0 172.0L43.5 167.4L44.0 165.4L44.5 164.0L45.0 162.7L45.5 161.6L46.0 160.6L46.5 159.7L47.0 158.9L47.5 158.1L48.0 157.3L48.5 156.6L49.0 155.9L49.5 155.3L50.0 154.7L50.5 154.0L51.0 153.5L51.5 152.9L52.0 152.3L52.5 151.8L53.0 151.3L53.5 150.8L54.0 150.3L54.5 149.8L55.0 149.3L55.5 148.8L56.0 148.4L56.5 147.9L57.0 147.5L57.5 147.0L58.0 146.6L58.5 146.2L59.0 145.8L59.5 145.4L60.0 145.0L60.5 144.6L61.0 144.2L61.5 143.8L62.0 143.4L62.5 143.0L63.0 142.7L63.5 142.3L64.0 142.0L64.5 141.6L65.0 141.2L65.5 140.9L66.0 140.6L66.5 140.2L67.0 139.9L67.5 139.5L68.0 139.2L68.5 138.9L69.0 138.6L69.5 138.2L70.0 137.9L70.5 137.6L71.0 137.3L71.5 137.0L72.0 136.7L72.5 136.4L73.0 136.1L73.5 135.8L74.0 135.5L74.5 135.2L75.0 134.9L75.5 134.6L76.0 134.3L76.5 134.0L77.0 133.8L77.5 133.5L78.0 133.2L78.5 132.9L79.0 132.7L79.5 132.4L80.0 132.1L80.5 131.8L81.0 131.6L81.5 131.3L82.0 131.0L82.5 130.8L83.0 130.5L83.5 130.3L84.0 130.0L84.5 129.8L85.0 129.5L85.5 129.3L86.0 129.0L86.5 128.8L87.0 128.5L87.5 128.3L88.0 128.0L88.5 127.8L89.0 127.5L89.5 127.3L90.0 127.0L90.5 126.8L91.0 126.6L91.5 126.3L92.0 126.1L92.5 125.9L93.0 125.6L93.5 125.4L94.0 125.2L94.5 124.9L95.0 124.7L95.5 124.5L96.0 124.3L96.5 124.0L97.0 123.8L97.5 123.6L98.0 123.4L98.5 123.1L99.0 122.9L99.5 122.7L100.0 122.5L100.5 122.3L101.0 122.1L101.5 121.8L102.0 121.6L102.5 121.4L103.0 121.2L103.5 121.0L104.0 120.8L104.5 120.6L105.0 120.4L105.5 120.2L106.0 120.0L106.5 119.7L107.0 119.5L107.5 119.3L108.0 119.1L108.5 118.9L109.0 118.7L109.5 118.5L110.0 118.3L110.5 118.1L111.0 117.9L111.5 117.7L112.0 117.5L112.5 117.3L113.0 117.1L113.5 116.9L114.0 116.7L114.5 116.6L115.0 116.4L115.5 116.2L116.0 116.0L116.5 115.8L117.0 115.6L117.5 115.4L118.0 115.2L118.5 115.0L119.0 114.8L119.5 114.6L120.0 114.5L120.5 114.3L121.0 114.1L121.5 113.9L122.0 113.7L122.5 113.5L123.0 113.3L123.5 113.2L124.0 113.0L124.5 112.8L125.0 112.6L125.5 112.4L126.0 112.3L126.5 112.1L127.0 111.9L127.5 111.7L128.0 111.5L128.5 111.4L129.0 111.2L129.5 111.0L130.0 110.8L130.5 110.7L131.0 110.5L131.5 110.3L132.0 110.1L132.5 110.0L133.0 109.8L133.5 109.6L134.0 109.4L134.5 109.3L135.0 109.1L135.5 108.9L136.0 108.8L136.5 108.6L137.0 108.4L137.5 108.3L138.0 108.1L138.5 107.9L139.0 107.8L139.5 107.6L140.0 107.4L140.5 107.3L141.0 107.1L141.5 106.9L142.0 106.8L142.5 106.6L143.0 106.4L143.5 106.3L144.0 106.1L144.5 105.9L145.0 105.8L145.5 105.6L146.0 105.4L146.5 105.3L147.0 105.1L147.5 105.0L148.0 104.8L148.5 104.6L149.0 104.5L149.5 104.3L150.0 104.2L150.5 104.0L151.0 103.9L151.5 103.7L152.0 103.5L152.5 103.4L153.0 103.2L153.5 103.1L154.0 102.9L154.5 102.8L155.0 102.6L155.5 102.4L156.0 102.3L156.5 102.1L157.0 102.0L157.5 101.8L158.0 101.7L158.5 101.5L159.0 101.4L159.5 101.2L160.0 101.1L160.5 100.9L161.0 100.8L161.5 100.6L162.0 100.5L162.5 100.3L163.0 100.2L163.5 100.0L164.0 99.9L164.5 99.7L165.0 99.6L165.5 99.4L166.0 99.3L166.5 99.1L167.0 99.0L167.5 98.8L168.0 98.7L168.5 98.5L169.0 98.4L169.5 98.2L170.0 98.1L170.5 98.0L171.0 97.8L171.5 97.7L172.0 97.5L172.5 97.4L173.0 97.2L173.5 97.1L174.0 96.9L174.5 96.8L175.0 96.7L175.5 96.5L176.0 96.4L176.5 96.2L177.0 96.1L177.5 96.0L178.0 95.8L178.5 95.7L179.0 95.5L179.5 95.4L180.0 95.2L180.5 95.1L181.0 95.0L181.5 94.8L182.0 94.7L182.5 94.6L183.0 94.4L183.5 94.3L184.0 94.1L184.5 94.0L185.0 93.9L185.5 93.7L186.0 93.6L186.5 93.4L187.0 93.3L187.5 93.2L188.0 93.0L188.5 92.9L189.0 92.8L189.5 92.6L190.0 92.5L190.5 92.4L191.0 92.2L191.5 92.1L192.0 92.0L192.5 91.8L193.0 91.7L193.5 91.6L194.0 91.4L194.5 91.3L195.0 91.2L195.5 91.0L196.0 90.9L196.5 90.8L197.0 90.6L197.5 90.5L198.0 90.4L198.5 90.2L199.0 90.1L199.5 90.0L200.0 89.8L200.5 89.7L201.0 89.6L201.5 89.4L202.0 89.3L202.5 89.2L203.0 89.1L203.5 88.9L204.0 88.8L204.5 88.7L205.0 88.5L205.5 88.4L206.0 88.3L206.5 88.2L207.0 88.0L207.5 87.9L208.0 87.8L208.5 87.6L209.0 87.5L209.5 87.4L210.0 87.3L210.5 87.1L211.0 87.0L211.5 86.9L212.0 86.8L212.5 86.6L213.0 86.5L213.5 86.4L214.0 86.3L214.5 86.1L215.0 86.0L215.5 85.9L216.0 85.8L216.5 85.6L217.0 85.5L217.5 85.4L218.0 85.3L218.5 85.1L219.0 85.0L219.5 84.9L220.0 84.8L220.5 84.6L221.0 84.5L221.5 84.4L222.0 84.3L222.5 84.1L223.0 84.0L223.5 83.9L224.0 83.8L224.5 83.7L225.0 83.5L225.5 83.4L226.0 83.3L226.5 83.2L227.0 83.1L227.5 82.9L228.0 82.8L228.5 82.7L229.0 82.6L229.5 82.4L230.0 82.3L230.5 82.2L231.0 82.1L231.5 82.0L232.0 81.9L232.5 81.7L233.0 81.6L233.5 81.5L234.0 81.4L234.5 81.3L235.0 81.1L235.5 81.0L236.0 80.9L236.5 80.8L237.0 80.7L237.5 80.5L238.0 80.4L238.5 80.3L239.0 80.2L239.5 80.1L240.0 80.0L240.5 79.8L241.0 79.7L241.5 79.6L242.0 79.5L242.5 79.4L243.0 79.3L243.5 79.1L244.0 79.0L244.5 78.9L245.0 78.8L245.5 78.7L246.0 78.6L246.5 78.5L247.0 78.3L247.5 78.2L248.0 78.1L248.5 78.0L249.0 77.9L249.5 77.8L250.0 77.7L250.5 77.5L251.0 77.4L251.5 77.3L252.0 77.2L252.5 77.1L253.0 77.0L253.5 76.9L254.0 76.7L254.5 76.6L255.0 76.5L255.5 76.4L256.0 76.3L256.5 76.2L257.0 76.1L257.5 76.0L258.0 75.8L258.5 75.7L259.0 75.6L259.5 75.5L260.0 75.4L260.5 75.3L261.0 75.2L261.5 75.1L262.0 75.0L262.5 74.8L263.0 74.7L263.5 74.6L264.0 74.5L264.5 74.4L265.0 74.3L265.5 74.2L266.0 74.1L266.5 74.0L267.0 73.9L267.5 73.7L268.0 73.6L268.5 73.5L269.0 73.4L269.5 73.3L270.0 73.2L270.5 73.1L271.0 73.0L271.5 72.9L272.0 72.8L272.5 72.7L273.0 72.6L273.5 72.4L274.0 72.3L274.5 72.2L275.0 72.1L275.5 72.0L276.0 71.9L276.5 71.8L277.0 71.7L277.5 71.6L278.0 71.5L278.5 71.4L279.0 71.3L279.5 71.2L280.0 71.0L280.5 70.9L281.0 70.8L281.5 70.7L282.0 70.6L282.5 70.5L283.0 70.4L283.5 70.3L284.0 70.2L284.5 70.1L285.0 70.0L285.5 69.9L286.0 69.8L286.5 69.7L287.0 69.6L287.5 69.5L288.0 69.4L288.5 69.3L289.0 69.2L289.5 69.0L290.0 68.9L290.5 68.8L291.0 68.7L291.5 68.6L292.0 68.5L292.5 68.4L293.0 68.3L293.5 68.2L294.0 68.1L294.5 68.0L295.0 67.9L295.5 67.8L296.0 67.7L296.5 67.6L297.0 67.5L297.5 67.4L298.0 67.3L298.5 67.2L299.0 67.1L299.5 67.0L300.0 66.9L300.5 66.8L301.0 66.7L301.5 66.6L302.0 66.5L302.5 66.4L303.0 66.3L303.5 66.2L304.0 66.1L304.5 66.0L305.0 65.9L305.5 65.8L306.0 65.7L306.5 65.6L307.0 65.5L307.5 65.4L308.0 65.3L308.5 65.2L309.0 65.1L309.5 65.0L310.0 64.9L310.5 64.8L311.0 64.7L311.5 64.6L312.0 64.5L312.5 64.4L313.0 64.3L313.5 64.2L314.0 64.1L314.5 64.0L315.0 63.9L315.5 63.8L316.0 63.7L316.5 63.6L317.0 63.5L317.5 63.4L318.0 63.3L318.5 63.2L319.0 63.1L319.5 63.0L320.0 62.9L320.5 62.8L321.0 62.7L321.5 62.6L322.0 62.5L322.5 62.4L323.0 62.3L323.5 62.2L324.0 62.1L324.5 62.0L325.0 61.9L325.5 61.8L326.0 61.7L326.5 61.6L327.0 61.5L327.5 61.4L328.0 61.3L328.5 61.2L329.0 61.1L329.5 61.0L330.0 60.9L330.5 60.8L331.0 60.7L331.5 60.6L332.0 60.5L332.5 60.4L333.0 60.3L333.5 60.2L334.0 60.1L334.5 60.0L335.0 59.9L335.5 59.9L336.0 59.8L336.5 59.7L337.0 59.6L337.5 59.5L338.0 59.4L338.5 59.3L339.0 59.2L339.5 59.1L340.0 59.0L340.5 58.9L341.0 58.8L341.5 58.7L342.0 58.6L342.5 58.5L343.0 58.4L343.5 58.3L344.0 58.2\" fill=\"none\" stroke=\"#6A1B9A\" stroke-width=\"3.4\"/></svg></g><text x=\"86.0\" y=\"188.0\" font-size=\"13\" text-anchor=\"middle\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">1</text><text x=\"129.0\" y=\"188.0\" font-size=\"13\" text-anchor=\"middle\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">2</text><text x=\"172.0\" y=\"188.0\" font-size=\"13\" text-anchor=\"middle\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">3</text><text x=\"215.0\" y=\"188.0\" font-size=\"13\" text-anchor=\"middle\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">4</text><text x=\"258.0\" y=\"188.0\" font-size=\"13\" text-anchor=\"middle\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">5</text><text x=\"301.0\" y=\"188.0\" font-size=\"13\" text-anchor=\"middle\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">6</text><text x=\"37.0\" y=\"134.0\" font-size=\"13\" text-anchor=\"end\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">1</text><text x=\"37.0\" y=\"91.0\" font-size=\"13\" text-anchor=\"end\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">2</text><text x=\"37.0\" y=\"48.0\" font-size=\"13\" text-anchor=\"end\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">3</text><text x=\"336.0\" y=\"163.0\" font-size=\"13\" text-anchor=\"middle\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">x</text><text x=\"55.0\" y=\"13.0\" font-size=\"13\" text-anchor=\"middle\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">y</text></svg></div></div></div>";
+MINI.C = () => "<div class=minih><span>+ oder − ?</span><span>gerade oder ungerade?</span><span style=font-size:.6em;color:#555>für AE II und AE III</span></div>";
+BLATT.C = () => "<div class=\"zeile l\" data-id=\"C1\" style=\"left:30px;top:14px;width:650px;height:50px;font-size:29px;line-height:1.3;\"><span style=\"display:inline-block;white-space:nowrap\">f(x) = x<sup>n</sup></span></div><div class=\"zeile l\" data-id=\"C2\" style=\"left:30px;top:71px;width:650px;height:50px;font-size:29px;line-height:1.3;\"><span style=\"display:inline-block;white-space:nowrap\">Frage 1: Ist n positiv oder negativ?</span></div><div class=\"zeile l\" data-id=\"C3\" style=\"left:70px;top:128px;width:610px;height:50px;font-size:26px;line-height:1.3;\"><span style=\"display:inline-block;white-space:nowrap\">positiv: ein durchgehender Graph</span></div><div class=\"zeile l\" data-id=\"C4\" style=\"left:70px;top:185px;width:610px;height:50px;font-size:26px;line-height:1.3;\"><span style=\"display:inline-block;white-space:nowrap\">negativ: zwei Äste, x = 0 verboten</span></div><div class=\"zeile l\" data-id=\"C5\" style=\"left:30px;top:242px;width:650px;height:50px;font-size:29px;line-height:1.3;\"><span style=\"display:inline-block;white-space:nowrap\">Frage 2: Ist n gerade oder ungerade?</span></div><div class=\"zeile l\" data-id=\"C6\" style=\"left:70px;top:299px;width:610px;height:50px;font-size:26px;line-height:1.3;\"><span style=\"display:inline-block;white-space:nowrap\">gerade: symmetrisch zur y-Achse</span></div><div class=\"zeile l\" data-id=\"C7\" style=\"left:70px;top:356px;width:610px;height:50px;font-size:26px;line-height:1.3;\"><span style=\"display:inline-block;white-space:nowrap\">ungerade: punktsymmetrisch</span></div><div class=\"zeile l\" data-id=\"C8\" style=\"left:30px;top:413px;width:650px;height:50px;font-size:29px;line-height:1.3;\"><span style=\"display:inline-block;white-space:nowrap\">Beispiel: zwei Äste, punktsymmetrisch</span></div><div class=\"zeile l\" data-id=\"C9\" style=\"left:30px;top:470px;width:650px;height:50px;font-size:29px;line-height:1.3;\"><span style=\"display:inline-block;white-space:nowrap\">→ n negativ und ungerade</span></div><div class=\"zeile l\" data-id=\"C10\" style=\"left:30px;top:527px;width:650px;height:50px;font-size:29px;line-height:1.3;\"><span style=\"display:inline-block;white-space:nowrap\"><span style=\"color:#C62828\">→ f(x) = x<sup>−1</sup></span></span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"Ct\" style=\"position:absolute;left:692px;top:14px;width:374px;height:470px;padding:0;font-size:20px;display:block\"><div class=\"nk\"><div class=\"rk\"><table class=\"vk\"><tr><th></th><th>gerade</th><th>ungerade</th></tr><tr><th>po&shy;si&shy;tiv</th><td><span class=\"tel\" data-id=\"Cz1\">x<sup>2</sup>, x<sup>4</sup><svg viewBox=\"-2 -2 140 140\" width=\"140\" style=\"max-width:100%;height:auto;display:block;margin:auto\"><rect width=\"136\" height=\"136\" fill=\"#fff\"/><path d=\"M0.0 0V136\" stroke=\"#dbe5ec\"/><path d=\"M17.0 0V136\" stroke=\"#dbe5ec\"/><path d=\"M34.0 0V136\" stroke=\"#dbe5ec\"/><path d=\"M51.0 0V136\" stroke=\"#dbe5ec\"/><path d=\"M68.0 0V136\" stroke=\"#dbe5ec\"/><path d=\"M85.0 0V136\" stroke=\"#dbe5ec\"/><path d=\"M102.0 0V136\" stroke=\"#dbe5ec\"/><path d=\"M119.0 0V136\" stroke=\"#dbe5ec\"/><path d=\"M136.0 0V136\" stroke=\"#dbe5ec\"/><path d=\"M0 0.0H136\" stroke=\"#dbe5ec\"/><path d=\"M0 17.0H136\" stroke=\"#dbe5ec\"/><path d=\"M0 34.0H136\" stroke=\"#dbe5ec\"/><path d=\"M0 51.0H136\" stroke=\"#dbe5ec\"/><path d=\"M0 68.0H136\" stroke=\"#dbe5ec\"/><path d=\"M0 85.0H136\" stroke=\"#dbe5ec\"/><path d=\"M0 102.0H136\" stroke=\"#dbe5ec\"/><path d=\"M0 119.0H136\" stroke=\"#dbe5ec\"/><path d=\"M0 136.0H136\" stroke=\"#dbe5ec\"/><path d=\"M0 68H136M68 0V136\" stroke=\"#000\" stroke-width=\"1.8\"/><path d=\"M136 68l-9 -5v10zM68 0l-5 9h10z\"/><svg x=\"0\" y=\"0\" width=\"136\" height=\"136\" viewBox=\"0 0 136 136\"><path d=\"M0.0 -68.0L0.5 -66.0L1.0 -64.0L1.5 -62.1L2.0 -60.1L2.5 -58.2L3.0 -56.3L3.5 -54.4L4.0 -52.5L4.5 -50.6L5.0 -48.7L5.5 -46.9L6.0 -45.1L6.5 -43.2L7.0 -41.4L7.5 -39.7L8.0 -37.9L8.5 -36.1L9.0 -34.4L9.5 -32.7L10.0 -30.9L10.5 -29.2L11.0 -27.6L11.5 -25.9L12.0 -24.2L12.5 -22.6L13.0 -21.0L13.5 -19.4L14.0 -17.8L14.5 -16.2L15.0 -14.6L15.5 -13.1L16.0 -11.5L16.5 -10.0L17.0 -8.5L17.5 -7.0L18.0 -5.5L18.5 -4.1L19.0 -2.6L19.5 -1.2L20.0 0.2L20.5 1.6L21.0 3.0L21.5 4.4L22.0 5.8L22.5 7.1L23.0 8.4L23.5 9.8L24.0 11.1L24.5 12.3L25.0 13.6L25.5 14.9L26.0 16.1L26.5 17.3L27.0 18.6L27.5 19.8L28.0 20.9L28.5 22.1L29.0 23.3L29.5 24.4L30.0 25.5L30.5 26.6L31.0 27.7L31.5 28.8L32.0 29.9L32.5 30.9L33.0 32.0L33.5 33.0L34.0 34.0L34.5 35.0L35.0 36.0L35.5 36.9L36.0 37.9L36.5 38.8L37.0 39.7L37.5 40.6L38.0 41.5L38.5 42.4L39.0 43.3L39.5 44.1L40.0 44.9L40.5 45.8L41.0 46.6L41.5 47.3L42.0 48.1L42.5 48.9L43.0 49.6L43.5 50.3L44.0 51.1L44.5 51.8L45.0 52.4L45.5 53.1L46.0 53.8L46.5 54.4L47.0 55.0L47.5 55.6L48.0 56.2L48.5 56.8L49.0 57.4L49.5 57.9L50.0 58.5L50.5 59.0L51.0 59.5L51.5 60.0L52.0 60.5L52.5 60.9L53.0 61.4L53.5 61.8L54.0 62.2L54.5 62.6L55.0 63.0L55.5 63.4L56.0 63.8L56.5 64.1L57.0 64.4L57.5 64.8L58.0 65.1L58.5 65.3L59.0 65.6L59.5 65.9L60.0 66.1L60.5 66.3L61.0 66.6L61.5 66.8L62.0 66.9L62.5 67.1L63.0 67.3L63.5 67.4L64.0 67.5L64.5 67.6L65.0 67.7L65.5 67.8L66.0 67.9L66.5 67.9L67.0 68.0L67.5 68.0L68.0 68.0L68.5 68.0L69.0 68.0L69.5 67.9L70.0 67.9L70.5 67.8L71.0 67.7L71.5 67.6L72.0 67.5L72.5 67.4L73.0 67.3L73.5 67.1L74.0 66.9L74.5 66.8L75.0 66.6L75.5 66.3L76.0 66.1L76.5 65.9L77.0 65.6L77.5 65.3L78.0 65.1L78.5 64.8L79.0 64.4L79.5 64.1L80.0 63.8L80.5 63.4L81.0 63.0L81.5 62.6L82.0 62.2L82.5 61.8L83.0 61.4L83.5 60.9L84.0 60.5L84.5 60.0L85.0 59.5L85.5 59.0L86.0 58.5L86.5 57.9L87.0 57.4L87.5 56.8L88.0 56.2L88.5 55.6L89.0 55.0L89.5 54.4L90.0 53.8L90.5 53.1L91.0 52.4L91.5 51.8L92.0 51.1L92.5 50.3L93.0 49.6L93.5 48.9L94.0 48.1L94.5 47.3L95.0 46.6L95.5 45.8L96.0 44.9L96.5 44.1L97.0 43.3L97.5 42.4L98.0 41.5L98.5 40.6L99.0 39.7L99.5 38.8L100.0 37.9L100.5 36.9L101.0 36.0L101.5 35.0L102.0 34.0L102.5 33.0L103.0 32.0L103.5 30.9L104.0 29.9L104.5 28.8L105.0 27.7L105.5 26.6L106.0 25.5L106.5 24.4L107.0 23.3L107.5 22.1L108.0 20.9L108.5 19.8L109.0 18.6L109.5 17.3L110.0 16.1L110.5 14.9L111.0 13.6L111.5 12.3L112.0 11.1L112.5 9.8L113.0 8.4L113.5 7.1L114.0 5.8L114.5 4.4L115.0 3.0L115.5 1.6L116.0 0.2L116.5 -1.2L117.0 -2.6L117.5 -4.1L118.0 -5.5L118.5 -7.0L119.0 -8.5L119.5 -10.0L120.0 -11.5L120.5 -13.1L121.0 -14.6L121.5 -16.2L122.0 -17.8L122.5 -19.4L123.0 -21.0L123.5 -22.6L124.0 -24.2L124.5 -25.9L125.0 -27.6L125.5 -29.2L126.0 -30.9L126.5 -32.7L127.0 -34.4L127.5 -36.1L128.0 -37.9L128.5 -39.7L129.0 -41.4L129.5 -43.2L130.0 -45.1L130.5 -46.9L131.0 -48.7L131.5 -50.6L132.0 -52.5L132.5 -54.4L133.0 -56.3L133.5 -58.2L134.0 -60.1L134.5 -62.1L135.0 -64.0L135.5 -66.0L136.0 -68.0\" fill=\"none\" stroke=\"#1565C0\" stroke-width=\"3.4\"/></svg><text x=\"34.0\" y=\"84.0\" font-size=\"13\" text-anchor=\"middle\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">−1</text><text x=\"102.0\" y=\"84.0\" font-size=\"13\" text-anchor=\"middle\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">1</text><text x=\"62.0\" y=\"107.0\" font-size=\"13\" text-anchor=\"end\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">−1</text><text x=\"62.0\" y=\"39.0\" font-size=\"13\" text-anchor=\"end\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">1</text><text x=\"128.0\" y=\"59.0\" font-size=\"13\" text-anchor=\"middle\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">x</text><text x=\"80.0\" y=\"13.0\" font-size=\"13\" text-anchor=\"middle\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">y</text></svg></span></td><td><span class=\"tel\" data-id=\"Cz2\">x<sup>3</sup><svg viewBox=\"-2 -2 140 140\" width=\"140\" style=\"max-width:100%;height:auto;display:block;margin:auto\"><rect width=\"136\" height=\"136\" fill=\"#fff\"/><path d=\"M0.0 0V136\" stroke=\"#dbe5ec\"/><path d=\"M17.0 0V136\" stroke=\"#dbe5ec\"/><path d=\"M34.0 0V136\" stroke=\"#dbe5ec\"/><path d=\"M51.0 0V136\" stroke=\"#dbe5ec\"/><path d=\"M68.0 0V136\" stroke=\"#dbe5ec\"/><path d=\"M85.0 0V136\" stroke=\"#dbe5ec\"/><path d=\"M102.0 0V136\" stroke=\"#dbe5ec\"/><path d=\"M119.0 0V136\" stroke=\"#dbe5ec\"/><path d=\"M136.0 0V136\" stroke=\"#dbe5ec\"/><path d=\"M0 0.0H136\" stroke=\"#dbe5ec\"/><path d=\"M0 17.0H136\" stroke=\"#dbe5ec\"/><path d=\"M0 34.0H136\" stroke=\"#dbe5ec\"/><path d=\"M0 51.0H136\" stroke=\"#dbe5ec\"/><path d=\"M0 68.0H136\" stroke=\"#dbe5ec\"/><path d=\"M0 85.0H136\" stroke=\"#dbe5ec\"/><path d=\"M0 102.0H136\" stroke=\"#dbe5ec\"/><path d=\"M0 119.0H136\" stroke=\"#dbe5ec\"/><path d=\"M0 136.0H136\" stroke=\"#dbe5ec\"/><path d=\"M0 68H136M68 0V136\" stroke=\"#000\" stroke-width=\"1.8\"/><path d=\"M136 68l-9 -5v10zM68 0l-5 9h10z\"/><svg x=\"0\" y=\"0\" width=\"136\" height=\"136\" viewBox=\"0 0 136 136\"><path d=\"M0.0 340.0L0.5 334.0L1.0 328.2L1.5 322.4L2.0 316.7L2.5 311.1L3.0 305.6L3.5 300.1L4.0 294.8L4.5 289.5L5.0 284.3L5.5 279.2L6.0 274.2L6.5 269.2L7.0 264.4L7.5 259.6L8.0 254.9L8.5 250.2L9.0 245.7L9.5 241.2L10.0 236.8L10.5 232.5L11.0 228.2L11.5 224.0L12.0 219.9L12.5 215.9L13.0 211.9L13.5 208.0L14.0 204.2L14.5 200.5L15.0 196.8L15.5 193.2L16.0 189.6L16.5 186.2L17.0 182.8L17.5 179.4L18.0 176.1L18.5 172.9L19.0 169.8L19.5 166.7L20.0 163.7L20.5 160.7L21.0 157.8L21.5 155.0L22.0 152.2L22.5 149.5L23.0 146.8L23.5 144.2L24.0 141.7L24.5 139.2L25.0 136.8L25.5 134.4L26.0 132.1L26.5 129.8L27.0 127.6L27.5 125.5L28.0 123.4L28.5 121.3L29.0 119.3L29.5 117.4L30.0 115.5L30.5 113.6L31.0 111.8L31.5 110.1L32.0 108.4L32.5 106.7L33.0 105.1L33.5 103.5L34.0 102.0L34.5 100.5L35.0 99.1L35.5 97.7L36.0 96.3L36.5 95.0L37.0 93.8L37.5 92.5L38.0 91.4L38.5 90.2L39.0 89.1L39.5 88.0L40.0 87.0L40.5 86.0L41.0 85.0L41.5 84.1L42.0 83.2L42.5 82.3L43.0 81.5L43.5 80.7L44.0 80.0L44.5 79.2L45.0 78.5L45.5 77.9L46.0 77.2L46.5 76.6L47.0 76.0L47.5 75.5L48.0 74.9L48.5 74.4L49.0 73.9L49.5 73.5L50.0 73.0L50.5 72.6L51.0 72.2L51.5 71.9L52.0 71.5L52.5 71.2L53.0 70.9L53.5 70.6L54.0 70.4L54.5 70.1L55.0 69.9L55.5 69.7L56.0 69.5L56.5 69.3L57.0 69.2L57.5 69.0L58.0 68.9L58.5 68.7L59.0 68.6L59.5 68.5L60.0 68.4L60.5 68.4L61.0 68.3L61.5 68.2L62.0 68.2L62.5 68.1L63.0 68.1L63.5 68.1L64.0 68.1L64.5 68.0L65.0 68.0L65.5 68.0L66.0 68.0L66.5 68.0L67.0 68.0L67.5 68.0L68.0 68.0L68.5 68.0L69.0 68.0L69.5 68.0L70.0 68.0L70.5 68.0L71.0 68.0L71.5 68.0L72.0 67.9L72.5 67.9L73.0 67.9L73.5 67.9L74.0 67.8L74.5 67.8L75.0 67.7L75.5 67.6L76.0 67.6L76.5 67.5L77.0 67.4L77.5 67.3L78.0 67.1L78.5 67.0L79.0 66.8L79.5 66.7L80.0 66.5L80.5 66.3L81.0 66.1L81.5 65.9L82.0 65.6L82.5 65.4L83.0 65.1L83.5 64.8L84.0 64.5L84.5 64.1L85.0 63.8L85.5 63.4L86.0 63.0L86.5 62.5L87.0 62.1L87.5 61.6L88.0 61.1L88.5 60.5L89.0 60.0L89.5 59.4L90.0 58.8L90.5 58.1L91.0 57.5L91.5 56.8L92.0 56.0L92.5 55.3L93.0 54.5L93.5 53.7L94.0 52.8L94.5 51.9L95.0 51.0L95.5 50.0L96.0 49.0L96.5 48.0L97.0 46.9L97.5 45.8L98.0 44.6L98.5 43.5L99.0 42.2L99.5 41.0L100.0 39.7L100.5 38.3L101.0 36.9L101.5 35.5L102.0 34.0L102.5 32.5L103.0 30.9L103.5 29.3L104.0 27.6L104.5 25.9L105.0 24.2L105.5 22.4L106.0 20.5L106.5 18.6L107.0 16.7L107.5 14.7L108.0 12.6L108.5 10.5L109.0 8.4L109.5 6.2L110.0 3.9L110.5 1.6L111.0 -0.8L111.5 -3.2L112.0 -5.7L112.5 -8.2L113.0 -10.8L113.5 -13.5L114.0 -16.2L114.5 -19.0L115.0 -21.8L115.5 -24.7L116.0 -27.7L116.5 -30.7L117.0 -33.8L117.5 -36.9L118.0 -40.1L118.5 -43.4L119.0 -46.8L119.5 -50.2L120.0 -53.6L120.5 -57.2L121.0 -60.8L121.5 -64.5L122.0 -68.2L122.5 -72.0L123.0 -75.9L123.5 -79.9L124.0 -83.9L124.5 -88.0L125.0 -92.2L125.5 -96.5L126.0 -100.8L126.5 -105.2L127.0 -109.7L127.5 -114.2L128.0 -118.9L128.5 -123.6L129.0 -128.4L129.5 -133.2L130.0 -138.2L130.5 -143.2L131.0 -148.3L131.5 -153.5L132.0 -158.8L132.5 -164.1L133.0 -169.6L133.5 -175.1L134.0 -180.7L134.5 -186.4L135.0 -192.2L135.5 -198.0L136.0 -204.0\" fill=\"none\" stroke=\"#C2410C\" stroke-width=\"3.4\"/></svg><text x=\"34.0\" y=\"84.0\" font-size=\"13\" text-anchor=\"middle\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">−1</text><text x=\"102.0\" y=\"84.0\" font-size=\"13\" text-anchor=\"middle\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">1</text><text x=\"62.0\" y=\"107.0\" font-size=\"13\" text-anchor=\"end\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">−1</text><text x=\"62.0\" y=\"39.0\" font-size=\"13\" text-anchor=\"end\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">1</text><text x=\"128.0\" y=\"59.0\" font-size=\"13\" text-anchor=\"middle\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">x</text><text x=\"80.0\" y=\"13.0\" font-size=\"13\" text-anchor=\"middle\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">y</text></svg></span></td></tr><tr><th>ne&shy;ga&shy;tiv</th><td><span class=\"tel\" data-id=\"Cz3\">x<sup>−2</sup><svg viewBox=\"-2 -2 140 140\" width=\"140\" style=\"max-width:100%;height:auto;display:block;margin:auto\"><rect width=\"136\" height=\"136\" fill=\"#fff\"/><path d=\"M0.0 0V136\" stroke=\"#dbe5ec\"/><path d=\"M17.0 0V136\" stroke=\"#dbe5ec\"/><path d=\"M34.0 0V136\" stroke=\"#dbe5ec\"/><path d=\"M51.0 0V136\" stroke=\"#dbe5ec\"/><path d=\"M68.0 0V136\" stroke=\"#dbe5ec\"/><path d=\"M85.0 0V136\" stroke=\"#dbe5ec\"/><path d=\"M102.0 0V136\" stroke=\"#dbe5ec\"/><path d=\"M119.0 0V136\" stroke=\"#dbe5ec\"/><path d=\"M136.0 0V136\" stroke=\"#dbe5ec\"/><path d=\"M0 0.0H136\" stroke=\"#dbe5ec\"/><path d=\"M0 17.0H136\" stroke=\"#dbe5ec\"/><path d=\"M0 34.0H136\" stroke=\"#dbe5ec\"/><path d=\"M0 51.0H136\" stroke=\"#dbe5ec\"/><path d=\"M0 68.0H136\" stroke=\"#dbe5ec\"/><path d=\"M0 85.0H136\" stroke=\"#dbe5ec\"/><path d=\"M0 102.0H136\" stroke=\"#dbe5ec\"/><path d=\"M0 119.0H136\" stroke=\"#dbe5ec\"/><path d=\"M0 136.0H136\" stroke=\"#dbe5ec\"/><path d=\"M0 68H136M68 0V136\" stroke=\"#000\" stroke-width=\"1.8\"/><path d=\"M136 68l-9 -5v10zM68 0l-5 9h10z\"/><svg x=\"0\" y=\"0\" width=\"136\" height=\"136\" viewBox=\"0 0 136 136\"><path d=\"M0.0 59.5L0.5 59.4L1.0 59.2L1.5 59.1L2.0 59.0L2.5 58.8L3.0 58.7L3.5 58.6L4.0 58.4L4.5 58.3L5.0 58.1L5.5 57.9L6.0 57.8L6.5 57.6L7.0 57.4L7.5 57.3L8.0 57.1L8.5 56.9L9.0 56.7L9.5 56.5L10.0 56.3L10.5 56.1L11.0 55.9L11.5 55.7L12.0 55.5L12.5 55.2L13.0 55.0L13.5 54.8L14.0 54.5L14.5 54.3L15.0 54.0L15.5 53.7L16.0 53.5L16.5 53.2L17.0 52.9L17.5 52.6L18.0 52.3L18.5 52.0L19.0 51.6L19.5 51.3L20.0 50.9L20.5 50.6L21.0 50.2L21.5 49.8L22.0 49.4L22.5 49.0L23.0 48.6L23.5 48.2L24.0 47.7L24.5 47.2L25.0 46.7L25.5 46.2L26.0 45.7L26.5 45.2L27.0 44.6L27.5 44.0L28.0 43.4L28.5 42.8L29.0 42.2L29.5 41.5L30.0 40.8L30.5 40.1L31.0 39.3L31.5 38.5L32.0 37.7L32.5 36.8L33.0 35.9L33.5 35.0L34.0 34.0L34.5 33.0L35.0 31.9L35.5 30.8L36.0 29.6L36.5 28.4L37.0 27.1L37.5 25.7L38.0 24.3L38.5 22.8L39.0 21.3L39.5 19.6L40.0 17.9L40.5 16.0L41.0 14.1L41.5 12.0L42.0 9.9L42.5 7.6L43.0 5.1L43.5 2.5L44.0 -0.2L44.5 -3.2L45.0 -6.3L45.5 -9.6L46.0 -13.2L46.5 -17.0L47.0 -21.1L47.5 -25.5L48.0 -30.3L48.5 -35.4L49.0 -40.9L49.5 -46.8L50.0 -53.3L50.5 -60.3L51.0 -68.0L51.5 -76.4L52.0 -85.5L52.5 -95.6L53.0 -106.7L53.5 -118.9L54.0 -132.5L54.5 -147.7L55.0 -164.6L55.5 -183.5L56.0 -204.9L56.5 -229.2L57.0 -256.8M79.0 -256.8L79.5 -229.2L80.0 -204.9L80.5 -183.5L81.0 -164.6L81.5 -147.7L82.0 -132.5L82.5 -118.9L83.0 -106.7L83.5 -95.6L84.0 -85.5L84.5 -76.4L85.0 -68.0L85.5 -60.3L86.0 -53.3L86.5 -46.8L87.0 -40.9L87.5 -35.4L88.0 -30.3L88.5 -25.5L89.0 -21.1L89.5 -17.0L90.0 -13.2L90.5 -9.6L91.0 -6.3L91.5 -3.2L92.0 -0.2L92.5 2.5L93.0 5.1L93.5 7.6L94.0 9.9L94.5 12.0L95.0 14.1L95.5 16.0L96.0 17.9L96.5 19.6L97.0 21.3L97.5 22.8L98.0 24.3L98.5 25.7L99.0 27.1L99.5 28.4L100.0 29.6L100.5 30.8L101.0 31.9L101.5 33.0L102.0 34.0L102.5 35.0L103.0 35.9L103.5 36.8L104.0 37.7L104.5 38.5L105.0 39.3L105.5 40.1L106.0 40.8L106.5 41.5L107.0 42.2L107.5 42.8L108.0 43.4L108.5 44.0L109.0 44.6L109.5 45.2L110.0 45.7L110.5 46.2L111.0 46.7L111.5 47.2L112.0 47.7L112.5 48.2L113.0 48.6L113.5 49.0L114.0 49.4L114.5 49.8L115.0 50.2L115.5 50.6L116.0 50.9L116.5 51.3L117.0 51.6L117.5 52.0L118.0 52.3L118.5 52.6L119.0 52.9L119.5 53.2L120.0 53.5L120.5 53.7L121.0 54.0L121.5 54.3L122.0 54.5L122.5 54.8L123.0 55.0L123.5 55.2L124.0 55.5L124.5 55.7L125.0 55.9L125.5 56.1L126.0 56.3L126.5 56.5L127.0 56.7L127.5 56.9L128.0 57.1L128.5 57.3L129.0 57.4L129.5 57.6L130.0 57.8L130.5 57.9L131.0 58.1L131.5 58.3L132.0 58.4L132.5 58.6L133.0 58.7L133.5 58.8L134.0 59.0L134.5 59.1L135.0 59.2L135.5 59.4L136.0 59.5\" fill=\"none\" stroke=\"#1565C0\" stroke-width=\"3.4\"/></svg><text x=\"34.0\" y=\"84.0\" font-size=\"13\" text-anchor=\"middle\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">−1</text><text x=\"102.0\" y=\"84.0\" font-size=\"13\" text-anchor=\"middle\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">1</text><text x=\"62.0\" y=\"107.0\" font-size=\"13\" text-anchor=\"end\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">−1</text><text x=\"62.0\" y=\"39.0\" font-size=\"13\" text-anchor=\"end\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">1</text><text x=\"128.0\" y=\"59.0\" font-size=\"13\" text-anchor=\"middle\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">x</text><text x=\"80.0\" y=\"13.0\" font-size=\"13\" text-anchor=\"middle\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">y</text></svg></span></td><td><span class=\"tel\" data-id=\"Cz4\">x<sup>−1</sup><svg viewBox=\"-2 -2 140 140\" width=\"140\" style=\"max-width:100%;height:auto;display:block;margin:auto\"><rect width=\"136\" height=\"136\" fill=\"#fff\"/><path d=\"M0.0 0V136\" stroke=\"#dbe5ec\"/><path d=\"M17.0 0V136\" stroke=\"#dbe5ec\"/><path d=\"M34.0 0V136\" stroke=\"#dbe5ec\"/><path d=\"M51.0 0V136\" stroke=\"#dbe5ec\"/><path d=\"M68.0 0V136\" stroke=\"#dbe5ec\"/><path d=\"M85.0 0V136\" stroke=\"#dbe5ec\"/><path d=\"M102.0 0V136\" stroke=\"#dbe5ec\"/><path d=\"M119.0 0V136\" stroke=\"#dbe5ec\"/><path d=\"M136.0 0V136\" stroke=\"#dbe5ec\"/><path d=\"M0 0.0H136\" stroke=\"#dbe5ec\"/><path d=\"M0 17.0H136\" stroke=\"#dbe5ec\"/><path d=\"M0 34.0H136\" stroke=\"#dbe5ec\"/><path d=\"M0 51.0H136\" stroke=\"#dbe5ec\"/><path d=\"M0 68.0H136\" stroke=\"#dbe5ec\"/><path d=\"M0 85.0H136\" stroke=\"#dbe5ec\"/><path d=\"M0 102.0H136\" stroke=\"#dbe5ec\"/><path d=\"M0 119.0H136\" stroke=\"#dbe5ec\"/><path d=\"M0 136.0H136\" stroke=\"#dbe5ec\"/><path d=\"M0 68H136M68 0V136\" stroke=\"#000\" stroke-width=\"1.8\"/><path d=\"M136 68l-9 -5v10zM68 0l-5 9h10z\"/><svg x=\"0\" y=\"0\" width=\"136\" height=\"136\" viewBox=\"0 0 136 136\"><path d=\"M0.0 85.0L0.5 85.1L1.0 85.3L1.5 85.4L2.0 85.5L2.5 85.6L3.0 85.8L3.5 85.9L4.0 86.1L4.5 86.2L5.0 86.3L5.5 86.5L6.0 86.6L6.5 86.8L7.0 87.0L7.5 87.1L8.0 87.3L8.5 87.4L9.0 87.6L9.5 87.8L10.0 87.9L10.5 88.1L11.0 88.3L11.5 88.5L12.0 88.6L12.5 88.8L13.0 89.0L13.5 89.2L14.0 89.4L14.5 89.6L15.0 89.8L15.5 90.0L16.0 90.2L16.5 90.4L17.0 90.7L17.5 90.9L18.0 91.1L18.5 91.4L19.0 91.6L19.5 91.8L20.0 92.1L20.5 92.3L21.0 92.6L21.5 92.9L22.0 93.1L22.5 93.4L23.0 93.7L23.5 94.0L24.0 94.3L24.5 94.6L25.0 94.9L25.5 95.2L26.0 95.5L26.5 95.9L27.0 96.2L27.5 96.5L28.0 96.9L28.5 97.3L29.0 97.6L29.5 98.0L30.0 98.4L30.5 98.8L31.0 99.2L31.5 99.7L32.0 100.1L32.5 100.6L33.0 101.0L33.5 101.5L34.0 102.0L34.5 102.5L35.0 103.0L35.5 103.6L36.0 104.1L36.5 104.7L37.0 105.3L37.5 105.9L38.0 106.5L38.5 107.2L39.0 107.9L39.5 108.6L40.0 109.3L40.5 110.0L41.0 110.8L41.5 111.6L42.0 112.5L42.5 113.3L43.0 114.2L43.5 115.2L44.0 116.2L44.5 117.2L45.0 118.3L45.5 119.4L46.0 120.5L46.5 121.8L47.0 123.0L47.5 124.4L48.0 125.8L48.5 127.3L49.0 128.8L49.5 130.5L50.0 132.2L50.5 134.1L51.0 136.0L51.5 138.1L52.0 140.2L52.5 142.6L53.0 145.1L53.5 147.7L54.0 150.6L54.5 153.6L55.0 156.9L55.5 160.5L56.0 164.3L56.5 168.5L57.0 173.1L57.5 178.1L58.0 183.6L58.5 189.7L59.0 196.4L59.5 204.0L60.0 212.5L60.5 222.1L61.0 233.1L61.5 245.8L62.0 260.7L62.5 278.2L63.0 299.2L63.5 324.9L64.0 357.0L64.5 398.3M71.5 -262.3L72.0 -221.0L72.5 -188.9L73.0 -163.2L73.5 -142.2L74.0 -124.7L74.5 -109.8L75.0 -97.1L75.5 -86.1L76.0 -76.5L76.5 -68.0L77.0 -60.4L77.5 -53.7L78.0 -47.6L78.5 -42.1L79.0 -37.1L79.5 -32.5L80.0 -28.3L80.5 -24.5L81.0 -20.9L81.5 -17.6L82.0 -14.6L82.5 -11.7L83.0 -9.1L83.5 -6.6L84.0 -4.2L84.5 -2.1L85.0 0.0L85.5 1.9L86.0 3.8L86.5 5.5L87.0 7.2L87.5 8.7L88.0 10.2L88.5 11.6L89.0 13.0L89.5 14.2L90.0 15.5L90.5 16.6L91.0 17.7L91.5 18.8L92.0 19.8L92.5 20.8L93.0 21.8L93.5 22.7L94.0 23.5L94.5 24.4L95.0 25.2L95.5 26.0L96.0 26.7L96.5 27.4L97.0 28.1L97.5 28.8L98.0 29.5L98.5 30.1L99.0 30.7L99.5 31.3L100.0 31.9L100.5 32.4L101.0 33.0L101.5 33.5L102.0 34.0L102.5 34.5L103.0 35.0L103.5 35.4L104.0 35.9L104.5 36.3L105.0 36.8L105.5 37.2L106.0 37.6L106.5 38.0L107.0 38.4L107.5 38.7L108.0 39.1L108.5 39.5L109.0 39.8L109.5 40.1L110.0 40.5L110.5 40.8L111.0 41.1L111.5 41.4L112.0 41.7L112.5 42.0L113.0 42.3L113.5 42.6L114.0 42.9L114.5 43.1L115.0 43.4L115.5 43.7L116.0 43.9L116.5 44.2L117.0 44.4L117.5 44.6L118.0 44.9L118.5 45.1L119.0 45.3L119.5 45.6L120.0 45.8L120.5 46.0L121.0 46.2L121.5 46.4L122.0 46.6L122.5 46.8L123.0 47.0L123.5 47.2L124.0 47.4L124.5 47.5L125.0 47.7L125.5 47.9L126.0 48.1L126.5 48.2L127.0 48.4L127.5 48.6L128.0 48.7L128.5 48.9L129.0 49.0L129.5 49.2L130.0 49.4L130.5 49.5L131.0 49.7L131.5 49.8L132.0 49.9L132.5 50.1L133.0 50.2L133.5 50.4L134.0 50.5L134.5 50.6L135.0 50.7L135.5 50.9L136.0 51.0\" fill=\"none\" stroke=\"#C2410C\" stroke-width=\"3.4\"/></svg><text x=\"34.0\" y=\"84.0\" font-size=\"13\" text-anchor=\"middle\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">−1</text><text x=\"102.0\" y=\"84.0\" font-size=\"13\" text-anchor=\"middle\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">1</text><text x=\"62.0\" y=\"107.0\" font-size=\"13\" text-anchor=\"end\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">−1</text><text x=\"62.0\" y=\"39.0\" font-size=\"13\" text-anchor=\"end\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">1</text><text x=\"128.0\" y=\"59.0\" font-size=\"13\" text-anchor=\"middle\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">x</text><text x=\"80.0\" y=\"13.0\" font-size=\"13\" text-anchor=\"middle\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">y</text></svg></span></td></tr></table></div></div></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"Cw\" style=\"position:absolute;left:692px;top:496px;width:374px;height:120px;padding:0;font-size:20px;display:block\"><div class=\"nk\"><div class=\"rk\">Dazu kommt <span class=wz><span class=wq><svg viewBox='0 0 10 20' preserveAspectRatio='none'><path vector-effect='non-scaling-stroke' d='M.6 12.5 L2.8 11 L5.8 19 L10 .6'/></svg><span class=wr>x</span></span></span>:<br>nur rechts, keine Symmetrie</div></div></div>";
+MINI.D = () => "<div class=minih><span><span class=lim><i>lim</i><small>x → ∞</small></span>x<sup>−1</sup> = 0</span><span style=font-size:.6em;color:#555>für AE III</span></div>";
+BLATT.D = () => "<div class=\"zeile l\" data-id=\"D1\" style=\"left:30px;top:14px;width:650px;height:60px;font-size:29px;line-height:1.3;\"><span style=\"display:inline-block;white-space:nowrap\">f(x) = x<sup>−1</sup> = <span class=frac><span class=fz>1</span><span class=fn>x</span></span></span></div><div class=\"zeile l\" data-id=\"D2\" style=\"left:30px;top:81px;width:650px;height:50px;font-size:25px;line-height:1.3;\"><span style=\"display:inline-block;white-space:nowrap\">f(0,1) = 10 &emsp; f(0,01) = 100 &emsp; f(0,001) = 1 000</span></div><div class=\"zeile l\" data-id=\"D3\" style=\"left:30px;top:138px;width:650px;height:78px;font-size:29px;line-height:1.3;\"><span style=\"display:inline-block;white-space:nowrap\"><span class=lim><i>lim</i><small>x → 0</small><small>x &gt; 0</small></span>x<sup>−1</sup> = ∞</span></div><div class=\"zeile l\" data-id=\"D4\" style=\"left:30px;top:223px;width:650px;height:50px;font-size:25px;line-height:1.3;\"><span style=\"display:inline-block;white-space:nowrap\">f(−0,1) = −10 &emsp; f(−0,01) = −100</span></div><div class=\"zeile l\" data-id=\"D5\" style=\"left:30px;top:280px;width:650px;height:78px;font-size:29px;line-height:1.3;\"><span style=\"display:inline-block;white-space:nowrap\"><span class=lim><i>lim</i><small>x → 0</small><small>x &lt; 0</small></span>x<sup>−1</sup> = −∞</span></div><div class=\"zeile l\" data-id=\"D6\" style=\"left:30px;top:365px;width:650px;height:50px;font-size:25px;line-height:1.3;\"><span style=\"display:inline-block;white-space:nowrap\">f(10) = 0,1 &emsp; f(100) = 0,01 &emsp; f(1 000) = 0,001</span></div><div class=\"zeile l\" data-id=\"D7\" style=\"left:30px;top:422px;width:650px;height:66px;font-size:29px;line-height:1.3;\"><span style=\"display:inline-block;white-space:nowrap\"><span class=lim><i>lim</i><small>x → ∞</small></span>x<sup>−1</sup> = 0 &emsp; <span class=lim><i>lim</i><small>x → −∞</small></span>x<sup>−1</sup> = 0</span></div><div class=\"zeile l\" data-id=\"D8\" style=\"left:30px;top:495px;width:650px;height:50px;font-size:29px;line-height:1.3;\"><span style=\"display:inline-block;white-space:nowrap\"><span style=\"color:#00838F\">Asymptoten: x = 0 und y = 0</span></span></div><div class=\"zeile l\" data-id=\"D9\" style=\"left:30px;top:552px;width:650px;height:84px;font-size:25px;line-height:1.3;\"><span style=\"display:inline-block;white-space:normal\">Bei x<sup>−2</sup> ist der Grenzwert für x → 0 auf beiden Seiten ∞.</span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"Dg\" style=\"position:absolute;left:692px;top:14px;width:374px;height:360px;padding:0;font-size:20px;display:block\"><div class=\"nk\"><div class=\"rk\"><svg viewBox=\"-2 -2 340 340\" width=\"338\" style=\"max-width:100%;height:auto;display:block;margin:auto\"><rect width=\"336\" height=\"336\" fill=\"#fff\"/><path d=\"M0.0 0V336\" stroke=\"#dbe5ec\"/><path d=\"M21.0 0V336\" stroke=\"#dbe5ec\"/><path d=\"M42.0 0V336\" stroke=\"#dbe5ec\"/><path d=\"M63.0 0V336\" stroke=\"#dbe5ec\"/><path d=\"M84.0 0V336\" stroke=\"#dbe5ec\"/><path d=\"M105.0 0V336\" stroke=\"#dbe5ec\"/><path d=\"M126.0 0V336\" stroke=\"#dbe5ec\"/><path d=\"M147.0 0V336\" stroke=\"#dbe5ec\"/><path d=\"M168.0 0V336\" stroke=\"#dbe5ec\"/><path d=\"M189.0 0V336\" stroke=\"#dbe5ec\"/><path d=\"M210.0 0V336\" stroke=\"#dbe5ec\"/><path d=\"M231.0 0V336\" stroke=\"#dbe5ec\"/><path d=\"M252.0 0V336\" stroke=\"#dbe5ec\"/><path d=\"M273.0 0V336\" stroke=\"#dbe5ec\"/><path d=\"M294.0 0V336\" stroke=\"#dbe5ec\"/><path d=\"M315.0 0V336\" stroke=\"#dbe5ec\"/><path d=\"M336.0 0V336\" stroke=\"#dbe5ec\"/><path d=\"M0 0.0H336\" stroke=\"#dbe5ec\"/><path d=\"M0 21.0H336\" stroke=\"#dbe5ec\"/><path d=\"M0 42.0H336\" stroke=\"#dbe5ec\"/><path d=\"M0 63.0H336\" stroke=\"#dbe5ec\"/><path d=\"M0 84.0H336\" stroke=\"#dbe5ec\"/><path d=\"M0 105.0H336\" stroke=\"#dbe5ec\"/><path d=\"M0 126.0H336\" stroke=\"#dbe5ec\"/><path d=\"M0 147.0H336\" stroke=\"#dbe5ec\"/><path d=\"M0 168.0H336\" stroke=\"#dbe5ec\"/><path d=\"M0 189.0H336\" stroke=\"#dbe5ec\"/><path d=\"M0 210.0H336\" stroke=\"#dbe5ec\"/><path d=\"M0 231.0H336\" stroke=\"#dbe5ec\"/><path d=\"M0 252.0H336\" stroke=\"#dbe5ec\"/><path d=\"M0 273.0H336\" stroke=\"#dbe5ec\"/><path d=\"M0 294.0H336\" stroke=\"#dbe5ec\"/><path d=\"M0 315.0H336\" stroke=\"#dbe5ec\"/><path d=\"M0 336.0H336\" stroke=\"#dbe5ec\"/><path d=\"M0 168H336M168 0V336\" stroke=\"#000\" stroke-width=\"1.8\"/><path d=\"M336 168l-9 -5v10zM168 0l-5 9h10z\"/><svg x=\"0\" y=\"0\" width=\"336\" height=\"336\" viewBox=\"0 0 336 336\"><path d=\"M0.0 178.5L0.5 178.5L1.0 178.6L1.5 178.6L2.0 178.6L2.5 178.7L3.0 178.7L3.5 178.7L4.0 178.8L4.5 178.8L5.0 178.8L5.5 178.9L6.0 178.9L6.5 178.9L7.0 179.0L7.5 179.0L8.0 179.0L8.5 179.1L9.0 179.1L9.5 179.1L10.0 179.2L10.5 179.2L11.0 179.2L11.5 179.3L12.0 179.3L12.5 179.3L13.0 179.4L13.5 179.4L14.0 179.5L14.5 179.5L15.0 179.5L15.5 179.6L16.0 179.6L16.5 179.6L17.0 179.7L17.5 179.7L18.0 179.8L18.5 179.8L19.0 179.8L19.5 179.9L20.0 179.9L20.5 180.0L21.0 180.0L21.5 180.0L22.0 180.1L22.5 180.1L23.0 180.2L23.5 180.2L24.0 180.2L24.5 180.3L25.0 180.3L25.5 180.4L26.0 180.4L26.5 180.5L27.0 180.5L27.5 180.6L28.0 180.6L28.5 180.6L29.0 180.7L29.5 180.7L30.0 180.8L30.5 180.8L31.0 180.9L31.5 180.9L32.0 181.0L32.5 181.0L33.0 181.1L33.5 181.1L34.0 181.2L34.5 181.2L35.0 181.3L35.5 181.3L36.0 181.4L36.5 181.4L37.0 181.5L37.5 181.5L38.0 181.6L38.5 181.6L39.0 181.7L39.5 181.7L40.0 181.8L40.5 181.8L41.0 181.9L41.5 181.9L42.0 182.0L42.5 182.1L43.0 182.1L43.5 182.2L44.0 182.2L44.5 182.3L45.0 182.3L45.5 182.4L46.0 182.5L46.5 182.5L47.0 182.6L47.5 182.6L48.0 182.7L48.5 182.8L49.0 182.8L49.5 182.9L50.0 182.9L50.5 183.0L51.0 183.1L51.5 183.1L52.0 183.2L52.5 183.3L53.0 183.3L53.5 183.4L54.0 183.5L54.5 183.5L55.0 183.6L55.5 183.7L56.0 183.8L56.5 183.8L57.0 183.9L57.5 184.0L58.0 184.0L58.5 184.1L59.0 184.2L59.5 184.3L60.0 184.3L60.5 184.4L61.0 184.5L61.5 184.6L62.0 184.6L62.5 184.7L63.0 184.8L63.5 184.9L64.0 185.0L64.5 185.0L65.0 185.1L65.5 185.2L66.0 185.3L66.5 185.4L67.0 185.5L67.5 185.6L68.0 185.6L68.5 185.7L69.0 185.8L69.5 185.9L70.0 186.0L70.5 186.1L71.0 186.2L71.5 186.3L72.0 186.4L72.5 186.5L73.0 186.6L73.5 186.7L74.0 186.8L74.5 186.9L75.0 187.0L75.5 187.1L76.0 187.2L76.5 187.3L77.0 187.4L77.5 187.5L78.0 187.6L78.5 187.7L79.0 187.8L79.5 187.9L80.0 188.0L80.5 188.2L81.0 188.3L81.5 188.4L82.0 188.5L82.5 188.6L83.0 188.8L83.5 188.9L84.0 189.0L84.5 189.1L85.0 189.3L85.5 189.4L86.0 189.5L86.5 189.6L87.0 189.8L87.5 189.9L88.0 190.1L88.5 190.2L89.0 190.3L89.5 190.5L90.0 190.6L90.5 190.8L91.0 190.9L91.5 191.1L92.0 191.2L92.5 191.4L93.0 191.5L93.5 191.7L94.0 191.8L94.5 192.0L95.0 192.2L95.5 192.3L96.0 192.5L96.5 192.7L97.0 192.8L97.5 193.0L98.0 193.2L98.5 193.4L99.0 193.6L99.5 193.8L100.0 193.9L100.5 194.1L101.0 194.3L101.5 194.5L102.0 194.7L102.5 194.9L103.0 195.1L103.5 195.3L104.0 195.6L104.5 195.8L105.0 196.0L105.5 196.2L106.0 196.5L106.5 196.7L107.0 196.9L107.5 197.2L108.0 197.4L108.5 197.6L109.0 197.9L109.5 198.2L110.0 198.4L110.5 198.7L111.0 198.9L111.5 199.2L112.0 199.5L112.5 199.8L113.0 200.1L113.5 200.4L114.0 200.7L114.5 201.0L115.0 201.3L115.5 201.6L116.0 201.9L116.5 202.3L117.0 202.6L117.5 202.9L118.0 203.3L118.5 203.6L119.0 204.0L119.5 204.4L120.0 204.8L120.5 205.1L121.0 205.5L121.5 205.9L122.0 206.3L122.5 206.8L123.0 207.2L123.5 207.6L124.0 208.1L124.5 208.6L125.0 209.0L125.5 209.5L126.0 210.0L126.5 210.5L127.0 211.0L127.5 211.6L128.0 212.1L128.5 212.7L129.0 213.2L129.5 213.8L130.0 214.4L130.5 215.0L131.0 215.7L131.5 216.3L132.0 217.0L132.5 217.7L133.0 218.4L133.5 219.1L134.0 219.9L134.5 220.7L135.0 221.5L135.5 222.3L136.0 223.1L136.5 224.0L137.0 224.9L137.5 225.8L138.0 226.8L138.5 227.8L139.0 228.8L139.5 229.9L140.0 231.0L140.5 232.1L141.0 233.3L141.5 234.6L142.0 235.8L142.5 237.2L143.0 238.6L143.5 240.0L144.0 241.5L144.5 243.1L145.0 244.7L145.5 246.4L146.0 248.2L146.5 250.0L147.0 252.0L147.5 254.0L148.0 256.2L148.5 258.5L149.0 260.8L149.5 263.4L150.0 266.0L150.5 268.8L151.0 271.8L151.5 274.9L152.0 278.2L152.5 281.8L153.0 285.6L153.5 289.7L154.0 294.0L154.5 298.7L155.0 303.7L155.5 309.1L156.0 315.0L156.5 321.4L157.0 328.4L157.5 336.0L158.0 344.4L158.5 353.7L159.0 364.0L159.5 375.5L160.0 388.5L160.5 403.2L161.0 420.0L161.5 439.4L162.0 462.0L162.5 488.7L163.0 520.8L163.5 560.0L164.0 609.0L164.5 672.0L165.0 756.0L165.5 873.6M170.5 -537.6L171.0 -420.0L171.5 -336.0L172.0 -273.0L172.5 -224.0L173.0 -184.8L173.5 -152.7L174.0 -126.0L174.5 -103.4L175.0 -84.0L175.5 -67.2L176.0 -52.5L176.5 -39.5L177.0 -28.0L177.5 -17.7L178.0 -8.4L178.5 0.0L179.0 7.6L179.5 14.6L180.0 21.0L180.5 26.9L181.0 32.3L181.5 37.3L182.0 42.0L182.5 46.3L183.0 50.4L183.5 54.2L184.0 57.8L184.5 61.1L185.0 64.2L185.5 67.2L186.0 70.0L186.5 72.6L187.0 75.2L187.5 77.5L188.0 79.8L188.5 82.0L189.0 84.0L189.5 86.0L190.0 87.8L190.5 89.6L191.0 91.3L191.5 92.9L192.0 94.5L192.5 96.0L193.0 97.4L193.5 98.8L194.0 100.2L194.5 101.4L195.0 102.7L195.5 103.9L196.0 105.0L196.5 106.1L197.0 107.2L197.5 108.2L198.0 109.2L198.5 110.2L199.0 111.1L199.5 112.0L200.0 112.9L200.5 113.7L201.0 114.5L201.5 115.3L202.0 116.1L202.5 116.9L203.0 117.6L203.5 118.3L204.0 119.0L204.5 119.7L205.0 120.3L205.5 121.0L206.0 121.6L206.5 122.2L207.0 122.8L207.5 123.3L208.0 123.9L208.5 124.4L209.0 125.0L209.5 125.5L210.0 126.0L210.5 126.5L211.0 127.0L211.5 127.4L212.0 127.9L212.5 128.4L213.0 128.8L213.5 129.2L214.0 129.7L214.5 130.1L215.0 130.5L215.5 130.9L216.0 131.3L216.5 131.6L217.0 132.0L217.5 132.4L218.0 132.7L218.5 133.1L219.0 133.4L219.5 133.7L220.0 134.1L220.5 134.4L221.0 134.7L221.5 135.0L222.0 135.3L222.5 135.6L223.0 135.9L223.5 136.2L224.0 136.5L224.5 136.8L225.0 137.1L225.5 137.3L226.0 137.6L226.5 137.8L227.0 138.1L227.5 138.4L228.0 138.6L228.5 138.8L229.0 139.1L229.5 139.3L230.0 139.5L230.5 139.8L231.0 140.0L231.5 140.2L232.0 140.4L232.5 140.7L233.0 140.9L233.5 141.1L234.0 141.3L234.5 141.5L235.0 141.7L235.5 141.9L236.0 142.1L236.5 142.2L237.0 142.4L237.5 142.6L238.0 142.8L238.5 143.0L239.0 143.2L239.5 143.3L240.0 143.5L240.5 143.7L241.0 143.8L241.5 144.0L242.0 144.2L242.5 144.3L243.0 144.5L243.5 144.6L244.0 144.8L244.5 144.9L245.0 145.1L245.5 145.2L246.0 145.4L246.5 145.5L247.0 145.7L247.5 145.8L248.0 146.0L248.5 146.1L249.0 146.2L249.5 146.4L250.0 146.5L250.5 146.6L251.0 146.7L251.5 146.9L252.0 147.0L252.5 147.1L253.0 147.2L253.5 147.4L254.0 147.5L254.5 147.6L255.0 147.7L255.5 147.8L256.0 148.0L256.5 148.1L257.0 148.2L257.5 148.3L258.0 148.4L258.5 148.5L259.0 148.6L259.5 148.7L260.0 148.8L260.5 148.9L261.0 149.0L261.5 149.1L262.0 149.2L262.5 149.3L263.0 149.4L263.5 149.5L264.0 149.6L264.5 149.7L265.0 149.8L265.5 149.9L266.0 150.0L266.5 150.1L267.0 150.2L267.5 150.3L268.0 150.4L268.5 150.4L269.0 150.5L269.5 150.6L270.0 150.7L270.5 150.8L271.0 150.9L271.5 151.0L272.0 151.0L272.5 151.1L273.0 151.2L273.5 151.3L274.0 151.4L274.5 151.4L275.0 151.5L275.5 151.6L276.0 151.7L276.5 151.7L277.0 151.8L277.5 151.9L278.0 152.0L278.5 152.0L279.0 152.1L279.5 152.2L280.0 152.2L280.5 152.3L281.0 152.4L281.5 152.5L282.0 152.5L282.5 152.6L283.0 152.7L283.5 152.7L284.0 152.8L284.5 152.9L285.0 152.9L285.5 153.0L286.0 153.1L286.5 153.1L287.0 153.2L287.5 153.2L288.0 153.3L288.5 153.4L289.0 153.4L289.5 153.5L290.0 153.5L290.5 153.6L291.0 153.7L291.5 153.7L292.0 153.8L292.5 153.8L293.0 153.9L293.5 153.9L294.0 154.0L294.5 154.1L295.0 154.1L295.5 154.2L296.0 154.2L296.5 154.3L297.0 154.3L297.5 154.4L298.0 154.4L298.5 154.5L299.0 154.5L299.5 154.6L300.0 154.6L300.5 154.7L301.0 154.7L301.5 154.8L302.0 154.8L302.5 154.9L303.0 154.9L303.5 155.0L304.0 155.0L304.5 155.1L305.0 155.1L305.5 155.2L306.0 155.2L306.5 155.3L307.0 155.3L307.5 155.4L308.0 155.4L308.5 155.4L309.0 155.5L309.5 155.5L310.0 155.6L310.5 155.6L311.0 155.7L311.5 155.7L312.0 155.8L312.5 155.8L313.0 155.8L313.5 155.9L314.0 155.9L314.5 156.0L315.0 156.0L315.5 156.0L316.0 156.1L316.5 156.1L317.0 156.2L317.5 156.2L318.0 156.2L318.5 156.3L319.0 156.3L319.5 156.4L320.0 156.4L320.5 156.4L321.0 156.5L321.5 156.5L322.0 156.5L322.5 156.6L323.0 156.6L323.5 156.7L324.0 156.7L324.5 156.7L325.0 156.8L325.5 156.8L326.0 156.8L326.5 156.9L327.0 156.9L327.5 156.9L328.0 157.0L328.5 157.0L329.0 157.0L329.5 157.1L330.0 157.1L330.5 157.1L331.0 157.2L331.5 157.2L332.0 157.2L332.5 157.3L333.0 157.3L333.5 157.3L334.0 157.4L334.5 157.4L335.0 157.4L335.5 157.5L336.0 157.5\" fill=\"none\" stroke=\"#C2410C\" stroke-width=\"3.4\"/></svg><g class=\"tel\" data-id=\"Da1\"><path d=\"M168 0V336\" stroke=\"#00838F\" stroke-width=\"2.6\" stroke-dasharray=\"8 6\"/></g><g class=\"tel\" data-id=\"Da2\"><path d=\"M0 168H336\" stroke=\"#00838F\" stroke-width=\"2.6\" stroke-dasharray=\"8 6\"/></g><text x=\"42.0\" y=\"184.0\" font-size=\"13\" text-anchor=\"middle\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">−3</text><text x=\"84.0\" y=\"184.0\" font-size=\"13\" text-anchor=\"middle\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">−2</text><text x=\"126.0\" y=\"184.0\" font-size=\"13\" text-anchor=\"middle\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">−1</text><text x=\"210.0\" y=\"184.0\" font-size=\"13\" text-anchor=\"middle\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">1</text><text x=\"252.0\" y=\"184.0\" font-size=\"13\" text-anchor=\"middle\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">2</text><text x=\"294.0\" y=\"184.0\" font-size=\"13\" text-anchor=\"middle\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">3</text><text x=\"162.0\" y=\"299.0\" font-size=\"13\" text-anchor=\"end\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">−3</text><text x=\"162.0\" y=\"257.0\" font-size=\"13\" text-anchor=\"end\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">−2</text><text x=\"162.0\" y=\"215.0\" font-size=\"13\" text-anchor=\"end\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">−1</text><text x=\"162.0\" y=\"131.0\" font-size=\"13\" text-anchor=\"end\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">1</text><text x=\"162.0\" y=\"89.0\" font-size=\"13\" text-anchor=\"end\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">2</text><text x=\"162.0\" y=\"47.0\" font-size=\"13\" text-anchor=\"end\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">3</text><text x=\"328.0\" y=\"159.0\" font-size=\"13\" text-anchor=\"middle\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">x</text><text x=\"180.0\" y=\"13.0\" font-size=\"13\" text-anchor=\"middle\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">y</text></svg></div></div></div>";
+
+
+function setzeBogen() {} function setzeRolle() {}
+
+
+
+const PFEIL = '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';
+const STIFT = '<svg viewBox="0 0 64 64"><g transform="rotate(40 32 32)"><rect x="24" y="2" width="16" height="44" rx="3" fill="#FFC400" stroke="#1d1d22" stroke-width="2.5"/><rect x="24" y="2" width="16" height="9" rx="3" fill="#e46f9e" stroke="#1d1d22" stroke-width="2.5"/><path d="M24 46 L32 62 L40 46 Z" fill="#f3d9b1" stroke="#1d1d22" stroke-width="2.5" stroke-linejoin="round"/><path d="M29.5 57 L32 62 L34.5 57 Z" fill="#1d1d22"/></g></svg>';
+
+
+const buehne = document.getElementById('buehne');
+const ablage = document.getElementById('folien');
+const fuss = document.getElementById('fuss');
+const steuer = document.getElementById('steuer');
+
+
+/* ---------- Folien bauen ---------- */
+const teilVon = f => f.teil || f.g;
+const farbeVon = f => TEIL[teilVon(f)] ? TEIL[teilVon(f)].pf : '#334';
+const HAKEN = '<svg viewBox="0 0 24 24" width="30" height="30"><circle cx="12" cy="12" r="11" fill="#2E7D32"/><path d="M6.5 12.5 l3.5 3.5 7-8" stroke="#fff" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const KAP = {"A": ["Warum hat der Graph zwei Äste?", "Bei x = 0 gibt es keinen Funktionswert.", ""], "B": ["Wie verläuft die Wurzelfunktion?", "Sie beginnt bei 0 und steigt immer langsamer.", ""], "C": ["Wie erkenne ich die Funktion?", "Zwei Fragen genügen: positiv oder negativ? Gerade oder ungerade?", ""], "D": ["Was passiert ganz nah an der 0?", "Die Funktionswerte wachsen unbegrenzt. Das beschreibt der Grenzwert.", ""]};
+FOLIEN.forEach(f => {
+  const el = document.createElement('section');
+  el.className = 'folie';
+  if (f.art === 'titel') {
+    el.classList.add('hell');
+    el.innerHTML = `<div class="raum karo"></div>
+      <div class="titelkarte">
+        <div class="dach">Lern-Lounge – Mathematik Klasse 10</div>
+        <h1>Hyperbeln und Wurzelfunktion <span>Schritt für Schritt</span></h1>
+        <div class="unter">x⁻¹ und x⁻², Wurzelfunktion, vier Klassen, Grenzwert</div>
+        <div class="fluss">
+          ${TK.map((k, i) => `${i ? '<div class="strecke"></div>' : ''}<div class="station"><div class="kachel" style="background:#fff;border:3px solid ${TEIL[k].pf};font-size:30px;display:flex;align-items:center;justify-content:center">${ICON[i]}</div><b>${TEIL[k].name}</b><span>${AEL[i]}</span></div>`).join('')}
+        </div>
+        <div class="startwahl${TK.length > 3 ? ' viele' : ''}">
+          ${TK.map(k => `<button class="start" data-ziel="${k}" style="--c:${TEIL[k].pf}">${TEIL[k].name} ${PFEIL}</button>`).join('')}
+        </div>
+      </div>`;
+  } else if (f.art === 'kapitel') {
+    const t = TEIL[f.teil], farbe = farbeVon(f), K = KAP[f.teil];
+    el.classList.add('hell');
+    el.innerHTML = `<div class="kapitel" style="--c:${farbe};background:radial-gradient(circle at 80% 30%, rgba(255,255,255,.14), transparent 55%), ${farbe}">
+      <div class="zahl">${t.nr}</div>
+      <div class="teil">Teil ${t.nr} von ${TK.length}</div>
+      <h2>${K[0]}</h2>
+      <div class="aufg"><span>${K[1]}</span></div>
+      <div class="marke">${TK.map((_, q) => q + 1).map(n => `<i class="${n <= t.nr ? 'voll' : ''}"></i>`).join('')}</div>
+      <div class="mini">${MINI[f.teil]()}<p>${K[2]}</p></div>
+    </div>`;
+  } else if (f.art === 'schritt') {
+    const t = TEIL[teilVon(f)], farbe = farbeVon(f);
+    const eigene = FOLIEN.filter(s => s.art === 'schritt' && s.g === f.g);
+    f.nrImBsp = eigene.indexOf(f) + 1;
+    el.innerHTML = `
+      <div class="kopf">
+        <span class="chip" style="background:${farbe}"><span class="pkt">${t.nr}</span><span>${t.name}: ${KAP[f.g][0]}</span></span>
+        <span class="zaehler">Schritt <b>${f.nrImBsp}</b> von ${eigene.length}</span>
+      </div>
+      <div class="blatt karo b${f.g}" style="--c:${farbe};--pf:${farbe}">
+        ${BLATT[f.g]()}
+        <div class="notiz"></div>
+        <div class="ebene" style="position:absolute;inset:0;pointer-events:none"></div>
+      </div>
+      <div class="text">
+        <div class="titelzeile"><div class="nr" style="background:${farbe}">${f.nrImBsp}</div><h3>${f.titel}</h3></div>
+        <div class="schritte">${f.schritte.map(s => `<div class="satz" style="--g:${s.t.length > 100 ? 26 : s.t.length > 55 ? 29 : 34}px"><span class="hk">${HAKEN}</span><span style="flex:1">${s.t}</span></div>`).join('')}</div>
+        <div class="legende">
+          <div><span class="lr"></span>Gelber Rahmen: das ist neu</div>
+          <div><span class="lb" style="border:0;background:linear-gradient(90deg,#FFCC99 33%,#A9D3FB 33% 66%,#B9E3B4 66%)"></span>Farbig: gleiche Zahl, gleiche Farbe</div>
+          <div class="weiter">${f.schritte.length > 1 ? 'Dieser Schritt hat ' + f.schritte.length + ' Teile.' : '&nbsp;'}</div>
+        </div>
+      </div>`;
+  } else if (f.art === 'schluss') {
+    const t = TEIL[f.teil];
+    el.classList.add('hell');
+    const sprung = (ziel, klein, vor) => `<button class="sprung ${klein ? 'klein' : ''}" data-ziel="${ziel}" style="--c:${TEIL[ziel].pf}"><small>${vor}</small>${TEIL[ziel].name} ${PFEIL}</button>`;
+    const liste = LISTE[f.teil];
+    const naechst = NAECHST[f.teil];
+    el.innerHTML = `<div class="schlussgrund" style="--s:${t.pf}"></div>
+      <div class="schluss">
+        <div class="karte gross" style="border-top-color:${t.pf}"><h2 style="color:${t.pf}">${t.merke}</h2></div>
+        <div class="karte" style="--c:${t.pf};grid-column:1 / -1">
+          <h3><i></i>Das musst du wissen</h3>
+          <div class="kinnen">${MINI[f.teil]()}<ol class="liste">${liste.map((z, j) => `<li><b class="n">${j + 1}</b><span>${z}</span></li>`).join('')}</ol></div>
+          <button class="nochmal-bsp" data-kap="${f.teil}" style="--c:${t.pf};width:auto;padding:14px 40px">Nochmal ansehen ${PFEIL}</button>
+        </div>
+        <div class="sprungzeile">${naechst ? sprung(naechst, false, 'Weiter geht’s mit') : sprung('A', true, 'Nochmal von vorn')}</div>
+      </div>`;
+  }
+  ablage.appendChild(el);
+  f.el = el;
+});
+
+/* Fortschrittsleiste */
+const leiste = document.getElementById('fortschritt');
+FOLIEN.forEach((f, i) => {
+  const s = document.createElement('i');
+  s.addEventListener('click', e => { e.stopPropagation(); gehe(i, 0); });
+  leiste.appendChild(s);
+  f.balken = s;
+});
+
+/* ---------- Skalierung ---------- */
+let skala = 1;
+function skaliere() {
+  skala = Math.min(innerWidth / 1600, innerHeight / 900);
+  buehne.style.transform = `scale(${skala}) translate(-50%, -50%)`;
+}
+addEventListener('resize', skaliere); skaliere();
+
+/* ---------- Zustand einer Schrittfolie berechnen ---------- */
+function zustand(i, sub) {
+  const f = FOLIEN[i];
+  const sicht = new Set(), mark = new Set(); let bogen = null, roll = 0;
+  FOLIEN.forEach((g, j) => {
+    if (g.art !== 'schritt' || g.g !== f.g || j > i) return;
+    g.schritte.forEach((s, k) => {
+      if (j === i && k > sub) return;
+      (s.add || []).forEach(a => sicht.add(a));
+      (s.weg || []).forEach(a => sicht.delete(a));
+      (s.mark || []).forEach(a => mark.add(a));
+      if (s.bogen) bogen = s.bogen.bis;
+      if (s.roll !== undefined) roll = s.roll;
+    });
+  });
+  return { sicht, mark, bogen, roll, s: f.schritte[sub] };
+}
+
+/* ---------- Schritt abspielen ---------- */
+let lauf = 0;
+const warte = ms => new Promise(r => setTimeout(r, ms));
+const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function animiere(ms, id, fn) {
+  return new Promise(ok => {
+    if (ruhig) { fn(1); ok(); return; }
+    const t0 = performance.now();
+    const tick = jetzt => { if (id !== lauf) { ok(); return; } const t = Math.min(1, (jetzt - t0) / ms); fn(t); t < 1 ? requestAnimationFrame(tick) : ok(); };
+    requestAnimationFrame(tick);
+  });
+}
+
+function spiele(f, i, sub) {
+  const id = ++lauf;
+  const { sicht, mark, bogen, roll, s } = zustand(i, sub);
+  const blatt = f.el.querySelector('.blatt'), svg = blatt.querySelector('svg.tab');
+  const ebene = f.el.querySelector('.ebene'), notiz = f.el.querySelector('.notiz');
+  const teil = k => blatt.querySelector(`[data-id="${k}"]`) || blatt.querySelector(`[data-hm="${k}"]`);
+  ebene.innerHTML = '';
+  const neu = [...(s.add || [])];
+  blatt.dataset.neu = neu.join(" ");
+  blatt.querySelectorAll("[data-hm]").forEach(e => {const z=e.closest(".zeile");e.classList.toggle("hm-an", (s.mk || []).includes(e.dataset.hm) && (!z || !!z.dataset.karte || neu.includes(z.dataset.id)));});
+  blatt.querySelectorAll("[data-pfade]").forEach(e => e.classList.toggle("hm-an", (s.mk || []).some(m => e.dataset.pfade.split(" ").includes(m))));
+
+  f.el.querySelectorAll('.satz').forEach((el, j) => { el.className = 'satz ' + (j < sub - 3 ? 'fertig alt' : j < sub ? 'fertig' : j === sub ? 'jetzt' : 'spaeter'); });
+  blatt.querySelectorAll('.aufgabe .m').forEach(m => {
+    const k = m.dataset.m;
+    m.classList.toggle('mg', mark.has(k) && k[0] === 'g');
+    m.classList.toggle('ms', mark.has(k) && k[0] === 's');
+  });
+  blatt.querySelectorAll('[data-id]').forEach(el => {
+    const k = el.dataset.id; if (k === 'aufgabe' || k === 'tabelle') return;
+    el.classList.remove('zeichne', 'glimm', 'schreib', 'gefunden');
+    el.classList.toggle('sicht', sicht.has(k) && !neu.includes(k));
+  });
+
+  /* Ausgangslage am Kreis */
+  setzeBogen(svg, s.bogen ? s.bogen.von : bogen);
+  setzeRolle(svg, s.roll ? 0 : roll, 1);
+
+  notiz.innerHTML = ''; notiz.style.opacity = 0;
+
+  const rahmen = (el, kl) => {
+    const r = el.getBoundingClientRect(), o = blatt.getBoundingClientRect();
+    const d = document.createElement('div'); d.className = kl;
+    const pad = 8;
+    Object.assign(d.style, { left: ((r.left - o.left) / skala - pad) + 'px', top: ((r.top - o.top) / skala - pad) + 'px',
+      width: (r.width / skala + 2 * pad) + 'px', height: (r.height / skala + 2 * pad) + 'px' });
+    ebene.appendChild(d);
+    requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add('an')));
+  };
+
+  const schreibe = async () => {
+    if (!neu.length) return;
+    const stift = document.createElement('div');
+    stift.className = 'stift'; stift.innerHTML = STIFT;
+    ebene.appendChild(stift);
+    const setze = (x, y) => { stift.style.transform = `translate(${x - 6}px, ${y - 64}px)`; };
+    setze(1000, 700);
+    stift.style.transition = 'opacity .3s'; stift.style.opacity = 1;
+    await warte(250);
+    for (const k of neu) {
+      if (id !== lauf) return;
+      const el = teil(k);
+      const r = el.getBoundingClientRect(), o = blatt.getBoundingClientRect();
+      const cx = (r.left - o.left + r.width / 2) / skala, cy = (r.top - o.top + r.height / 2) / skala;
+      stift.style.transition = `transform ${neu.length > 3 ? .3 : .6}s cubic-bezier(.45,.05,.2,1), opacity .3s`;
+      setze(cx - 10, cy + 6);
+      await warte(neu.length > 3 ? 330 : 620);
+      if (id !== lauf) return;
+      const svgTeil = el instanceof SVGElement;
+      el.classList.add('sicht');
+      if (el.tagName === 'path') el.classList.add('zeichne'); else if (!svgTeil) el.classList.add('schreib');
+      if (!svgTeil) rahmen(el, 'ring');
+      await warte(neu.length > 3 ? 200 : svgTeil ? 600 : 520);
+    }
+    if (id !== lauf) return;
+    stift.style.transition = 'opacity .8s'; stift.style.opacity = 0;
+  };
+
+  (async () => {
+    await warte(550);
+    if (id !== lauf) return;
+    if (s.bogen) { const { von, bis } = s.bogen; await animiere(900 + Math.abs(bis - von) * 6, id, t => { const e = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; setzeBogen(svg, von + (bis - von) * e); }); }
+    if (id !== lauf) return;
+    (s.blick || []).forEach(k => { const e = teil(k); if (e) rahmen(e, 'blick'); });
+    if (s.roll) {
+      const vorab = neu.filter(k => k === 'strahl'), rest = neu.filter(k => k !== 'strahl');
+      vorab.forEach(k => teil(k).classList.add('sicht'));
+      await warte(vorab.length ? 600 : 100);
+      if (id !== lauf) return;
+      await animiere(s.roll > 3 ? 3200 : 2200, id, t => setzeRolle(svg, s.roll, t));
+      if (id !== lauf) return;
+      neu.length = 0; rest.forEach(k => neu.push(k));
+    }
+    await schreibe();
+    if (id !== lauf) return;
+    notiz.innerHTML = s.notiz || ''; notiz.style.opacity = 1;
+  })();
+}
+
+/* ---------- Navigation ---------- */
+let akt = -1, teilNr = 0;
+function gehe(i, sub) {
+  i = Math.max(0, Math.min(FOLIEN.length - 1, i));
+  const f = FOLIEN[i];
+  if (i !== akt) {
+    if (akt >= 0) FOLIEN[akt].el.classList.remove('an');
+    void f.el.offsetWidth;
+    f.el.classList.add('an');
+    akt = i;
+  }
+  teilNr = f.art === 'schritt' ? Math.max(0, Math.min(sub, f.schritte.length - 1)) : 0;
+  if (f.art === 'schritt') spiele(f, i, teilNr); else lauf++;
+  const hell = f.el.classList.contains('hell');
+  fuss.classList.toggle('hell', hell);
+  steuer.classList.toggle('hell', hell);
+  steuer.classList.toggle('unten', f.art !== 'schritt');
+  buehne.classList.toggle('schlussan', f.art === 'schluss');
+  FOLIEN.forEach((n, j) => { n.balken.style.background = j <= i ? (n.art === 'titel' ? 'var(--schiefer)' : farbeVon(n)) : ''; });
+}
+function weiter() {
+  const f = FOLIEN[akt];
+  if (f.art === 'schluss') return;
+  if (f.art === 'schritt' && teilNr < f.schritte.length - 1) gehe(akt, teilNr + 1);
+  else gehe(akt + 1, 0);
+}
+function zurueck() {
+  const f = FOLIEN[akt];
+  if (f.art === 'schritt' && teilNr > 0) gehe(akt, teilNr - 1);
+  else { const v = FOLIEN[akt - 1]; gehe(akt - 1, v && v.art === 'schritt' ? v.schritte.length - 1 : 0); }
+}
+window.__praes = { gehe, FOLIEN, weiter };
+
+addEventListener('keydown', e => {
+  if (['ArrowRight', 'PageDown', ' ', 'Enter', 'ArrowDown'].includes(e.key)) { e.preventDefault(); weiter(); }
+  else if (['ArrowLeft', 'PageUp', 'ArrowUp', 'Backspace'].includes(e.key)) { e.preventDefault(); zurueck(); }
+  else if (e.key === 'Home') gehe(0, 0);
+});
+document.getElementById('weiterBtn').addEventListener('click', e => { e.stopPropagation(); weiter(); });
+document.getElementById('zurueckBtn').addEventListener('click', e => { e.stopPropagation(); zurueck(); });
+const kapitel = (teil, bsp) => FOLIEN.findIndex(f => f.art === 'kapitel' && (bsp ? f.bsp === bsp : f.teil === teil));
+document.querySelectorAll('.nochmal-bsp').forEach(k => k.addEventListener('click', e => { e.stopPropagation(); gehe(kapitel(k.dataset.kap, k.dataset.bsp), 0); }));
+document.querySelectorAll('[data-ziel]').forEach(k => k.addEventListener('click', e => { e.stopPropagation(); gehe(kapitel(k.dataset.ziel, 0), 0); }));
+buehne.addEventListener('click', e => {
+  if (e.target.closest('button')) return;
+  const rect = buehne.getBoundingClientRect();
+  (e.clientX - rect.left < rect.width * .25) ? zurueck() : weiter();
+});
+let tx = null;
+addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
+addEventListener('touchend', e => {
+  if (tx === null) return;
+  const dx = e.changedTouches[0].clientX - tx; tx = null;
+  if (Math.abs(dx) > 50) { dx < 0 ? weiter() : zurueck(); }
+});
+
+gehe(0, 0);
+}
+
+</script>
+<script>
+(function(){
+  function still(){try{if('speechSynthesis' in window)speechSynthesis.cancel();}catch(e){}}
+  var z=document.getElementById('ll-zurueck');if(z)z.addEventListener('click',still);
+  window.addEventListener('pagehide',still);
+})();
+</script>
+<script src="../../fortschritt.js"></script>
+</body>
+</html>

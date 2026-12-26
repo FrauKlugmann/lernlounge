@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nochmal erklärt – Potenzfunktionen mit natürlichen Exponenten</title><meta name="claude:search" content="Nochmal erklärt, Klasse 10 Potenzfunktionen: Potenzfunktionen mit natürlichen Exponenten">
+<style>
+  :root {
+    --tinte: #1d1d22; --grau: #5b5f6b; --papier: #f6f1e8;
+    --schiefer: #2c303a; --schiefer2: #4a4f5c;
+    --t1: #0E8A8A; --t2: #5A3E9E; --prop: #1565C0; --rot: #B3261E;
+    --ring: #FFC400; --karo: #d6e4f0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { font-family: Arial, Helvetica, sans-serif; color: var(--tinte); background: #1b2a2e; overflow: hidden; -webkit-font-smoothing: antialiased; }
+  .hinten { position: fixed; inset: 0; background: radial-gradient(circle at 30% 20%, #2f5458, #142024 70%); }
+
+  /* Bühne 1600 × 900, wird passend skaliert */
+  #buehne { position: absolute; left: 50%; top: 50%; width: 1600px; height: 900px; transform-origin: 0 0; overflow: hidden;
+    background: var(--papier); box-shadow: 0 0 60px rgba(0,0,0,.5); user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+  .folie { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity .55s ease, visibility 0s linear .55s; }
+  .folie.an { opacity: 1; visibility: visible; transition: opacity .55s ease, visibility 0s; z-index: 2; }
+
+  /* Karopapier */
+  .karo { background-color: #fff;
+    background-image: linear-gradient(var(--karo) 1.5px, transparent 1.5px), linear-gradient(90deg, var(--karo) 1.5px, transparent 1.5px);
+    background-size: 32px 32px; background-position: -1px -1px; }
+
+  /* ---------- Titelfolie ---------- */
+  .raum { position: absolute; inset: 0; overflow: hidden; transform: scale(1.06); transition: transform 9s ease-out; }
+  .folie.an .raum { transform: scale(1); }
+  .raum::after { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, rgba(14,138,138,.55), rgba(20,30,40,.55)); }
+  .raum svg.deko { position: absolute; width: 1400px; left: 120px; top: 90px; opacity: .55; transform: rotate(-6deg); }
+  .titelkarte { position: absolute; left: 50%; top: 50%; width: 1080px; transform: translate(-50%, -46%); opacity: 0; z-index: 2;
+    background: rgba(255,255,255,.95); border-radius: 34px; padding: 50px 64px 44px; box-shadow: 0 30px 80px rgba(0,0,0,.35);
+    border-top: 12px solid var(--t1); text-align: center; }
+  .folie.an .titelkarte { animation: hoch .9s .15s cubic-bezier(.2,.8,.2,1) forwards; }
+  @keyframes hoch { from { opacity: 0; transform: translate(-50%, -40%); } to { opacity: 1; transform: translate(-50%, -50%); } }
+  .dach { font-size: 18px; letter-spacing: .16em; text-transform: uppercase; color: #6b6f7a; font-weight: bold; }
+  .titelkarte h1 { font-size: 86px; line-height: 1.02; margin: 16px 0 14px; letter-spacing: -.02em; }
+  .titelkarte h1 span { color: var(--t1); display: block; font-size: 64px; margin-top: 6px; }
+  .titelkarte .unter { font-size: 28px; color: #444; line-height: 1.35; }
+  .fluss { display: flex; align-items: center; justify-content: center; margin: 38px 0 30px; }
+  .station { width: 220px; display: flex; flex-direction: column; align-items: center; gap: 12px; opacity: 0; }
+  .folie.an .station { animation: auf .6s cubic-bezier(.2,.9,.3,1.3) forwards; }
+  .folie.an .station:nth-child(1) { animation-delay: .7s; }
+  .folie.an .station:nth-child(3) { animation-delay: 1.3s; }
+  .folie.an .station:nth-child(5) { animation-delay: 1.9s; }
+  @keyframes auf { from { opacity: 0; transform: translateY(18px) scale(.85); } to { opacity: 1; transform: none; } }
+  .kachel { width: 116px; height: 116px; border-radius: 28px; display: grid; place-items: center; box-shadow: 0 10px 24px rgba(0,0,0,.18); }
+  .kachel svg { width: 70px; height: 70px; }
+  .station b { font-size: 23px; }
+  .station span { font-size: 17px; color: #666; margin-top: -6px; }
+  .strecke { width: 110px; height: 6px; border-radius: 3px; background: repeating-linear-gradient(90deg, #c9c3b8 0 12px, transparent 12px 22px); position: relative; margin-bottom: 70px; opacity: 0; }
+  .folie.an .strecke { animation: auf .4s forwards; }
+  .folie.an .strecke:nth-child(2) { animation-delay: 1.1s; }
+  .folie.an .strecke:nth-child(4) { animation-delay: 1.7s; }
+  .strecke::after { content: ""; position: absolute; top: -7px; left: 0; width: 20px; height: 20px; border-radius: 50%; background: var(--ring);
+    box-shadow: 0 0 0 5px rgba(255,196,0,.3); animation: fahrt 2.2s 2.4s infinite ease-in-out; opacity: 0; }
+  @keyframes fahrt { 0% { left: -6px; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { left: 96px; opacity: 0; } }
+  .tipp { font-size: 19px; color: #777; }
+
+  /* ---------- Kapitelfolien ---------- */
+  .kapitel { position: absolute; inset: 0; color: #fff; display: flex; flex-direction: column; justify-content: center; padding: 0 150px; overflow: hidden; }
+  .kapitel .zahl { position: absolute; right: 70px; top: 50%; transform: translateY(-50%); font-size: 640px; font-weight: bold; line-height: 1; opacity: .1; }
+  .folie.an .kapitel .zahl { animation: zahl 1.4s cubic-bezier(.2,.8,.2,1); }
+  @keyframes zahl { from { transform: translate(120px, -50%); opacity: 0; } }
+  .kapitel .teil { font-size: 26px; letter-spacing: .2em; text-transform: uppercase; font-weight: bold; opacity: .8; }
+  .kapitel h2 { font-size: 84px; line-height: 1.04; margin: 18px 0 30px; max-width: 780px; letter-spacing: -.015em; }
+  .kapitel .aufg { display: flex; align-items: center; gap: 18px; max-width: 780px; font-size: 34px; line-height: 1.35; background: rgba(255,255,255,.14);
+    border-left: 8px solid #fff; border-radius: 0 18px 18px 0; padding: 18px 24px; }
+  .kapitel > *:not(.zahl):not(.mini) { opacity: 0; }
+  .folie.an .kapitel > .teil { animation: rein .7s .1s forwards; }
+  .folie.an .kapitel > h2 { animation: rein .7s .25s forwards; }
+  .folie.an .kapitel > .aufg { animation: rein .7s .45s forwards; }
+  .folie.an .kapitel > .marke { animation: rein .7s .65s forwards; }
+  @keyframes rein { from { opacity: 0; transform: translateX(-40px); } to { opacity: 1; transform: none; } }
+  .kapitel .marke { position: absolute; left: 150px; bottom: 110px; display: flex; gap: 14px; }
+  .kapitel .marke i { width: 54px; height: 10px; border-radius: 5px; background: rgba(255,255,255,.35); }
+  .kapitel .marke i.voll { background: #fff; }
+  .mini { position: absolute; right: 80px; top: 50%; width: 460px; transform: translateY(-50%); background: #fff; color: var(--tinte); border-radius: 28px;
+    padding: 26px 28px 24px; box-shadow: 0 24px 60px rgba(0,0,0,.3); opacity: 0; }
+  .folie.an .mini { animation: miniauf .8s .8s cubic-bezier(.2,.9,.3,1.2) forwards; }
+  @keyframes miniauf { from { opacity: 0; transform: translateY(-40%) scale(.9) rotate(3deg); } to { opacity: 1; transform: translateY(-50%); } }
+  .mini svg { width: 100%; display: block; }
+  .mini p { font-size: 23px; line-height: 1.3; margin-top: 12px; text-align: center; font-weight: bold; }
+
+  /* ---------- Schrittfolien ---------- */
+  .kopf { position: absolute; left: 44px; right: 44px; top: 30px; height: 52px; display: flex; align-items: center; gap: 18px; }
+  .chip { display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 20px 0 14px; border-radius: 999px; color: #fff; font-weight: bold; font-size: 19px; }
+  .chip .pkt { width: 24px; height: 24px; border-radius: 50%; background: rgba(255,255,255,.3); display: grid; place-items: center; font-size: 14px; }
+  .kopf .zaehler { margin-left: auto; font-size: 19px; color: var(--grau); font-weight: bold; letter-spacing: .03em; }
+  .kopf .zaehler b { color: var(--tinte); font-size: 24px; }
+
+  .blatt { position: absolute; left: 44px; top: 104px; width: 1080px; height: 724px; border-radius: 18px; overflow: hidden;
+    box-shadow: 0 18px 50px rgba(40,30,10,.18), 0 2px 6px rgba(40,30,10,.08); }
+  .folie .blatt { opacity: 0; transform: translateY(16px) scale(.985); transition: opacity .6s .1s, transform .7s .1s cubic-bezier(.2,.8,.2,1); }
+  .folie.an .blatt { opacity: 1; transform: none; }
+  .blatt::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 10px; background: var(--c); }
+  .aufgabe { position: absolute; left: 44px; right: 40px; top: 30px; font-size: 34px; line-height: 1.3; background: #fff; padding: 12px 18px;
+    border: 3px solid var(--c); border-radius: 14px; display: flex; gap: 14px; align-items: baseline; }
+  .aufgabe .lab { font-weight: bold; color: var(--c); flex: none; }
+  .aufgabe .m { border-radius: 6px; transition: background .4s, box-shadow .4s, color .4s; }
+  .aufgabe .m.mg { background: #b8f0c4; box-shadow: 0 0 0 4px #b8f0c4; }
+  .aufgabe .m.ms { color: var(--rot); font-weight: bold; background: #ffc9d9; box-shadow: 0 0 0 4px #ffc9d9; }
+
+  svg.tab { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .tel { opacity: 0; transition: opacity .3s; }
+  .tel.sicht { opacity: 1; }
+  path.tel.zeichne { stroke-dasharray: 160; stroke-dashoffset: 160; animation: zieh .8s ease-out forwards; filter: drop-shadow(0 0 6px rgba(255,196,0,.95)); }
+  path.tel.glimm { filter: drop-shadow(0 0 6px rgba(255,196,0,.95)); }
+  @keyframes zieh { to { stroke-dashoffset: 0; } }
+  .zelle, .op { position: absolute; display: grid; place-items: center; opacity: 0; }
+  .zelle.sicht, .op.sicht { opacity: 1; }
+  .zelle { font-size: 48px; font-weight: bold; }
+  .zelle.kz { font-size: 25px; }
+  .zelle.x { background: #ffc9d9; }
+  .op { width: 110px; height: 52px; font-size: 34px; font-weight: bold; color: var(--pf); white-space: nowrap; }
+  .schreib { animation: schreib .55s steps(12, end) both; }
+  @keyframes schreib { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+  .gefunden { animation: gefunden .9s cubic-bezier(.2,.9,.3,1.4) both; }
+  @keyframes gefunden { 0% { transform: scale(.3); opacity: 0; } 60% { transform: scale(1.25); opacity: 1; } 100% { transform: none; } }
+
+  .notiz { position: absolute; left: 44px; right: 40px; top: 486px; bottom: 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
+  .notiz.mitte { top: 150px; }
+  .notiz > * { animation: notizrein .55s .15s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes notizrein { from { opacity: 0; transform: translateY(14px); } }
+  .rechnung { font-size: 44px; font-weight: bold; background: #fff; border: 3px solid var(--tinte); border-radius: 14px; padding: 8px 30px; white-space: nowrap;
+    box-shadow: 0 8px 0 rgba(0,0,0,.08); }
+  .rechnung b { color: var(--pf); }
+  .kasten { font-size: 36px; background: #fff; border: 3px solid var(--pf); border-radius: 16px; padding: 14px 28px; text-align: center; line-height: 1.3; }
+  .kasten b { color: var(--pf); }
+  .kasten .luecke { display: inline-block; min-width: 150px; border-bottom: 4px solid var(--pf); }
+  .notiz.mitte .kasten { font-size: 44px; }
+  .pille { display: inline-block; background: var(--pf); color: #fff; font-weight: bold; font-size: 32px; padding: 10px 30px; border-radius: 999px;
+    box-shadow: 0 6px 16px rgba(0,0,0,.2); }
+  .antwort { font-size: 40px; background: #fff; border: 3px solid var(--c); border-radius: 16px; padding: 16px 32px; box-shadow: 0 10px 24px rgba(0,0,0,.1); }
+  .antwort b { color: var(--c); }
+  .chips { display: flex; gap: 40px; font-size: 32px; }
+  .chips span { display: flex; align-items: center; gap: 14px; }
+  .chips i { font-style: normal; font-weight: bold; font-size: 24px; padding: 6px 16px; border-radius: 10px; }
+  .chips .g { background: #b8f0c4; }
+  .chips .s { color: var(--rot); background: #ffc9d9; }
+  .groessen { display: flex; align-items: center; gap: 28px; }
+  .gr { background: #fff; border: 3px solid var(--tinte); border-radius: 18px; padding: 14px 30px 16px; text-align: center; box-shadow: 0 8px 0 rgba(0,0,0,.08); }
+  .gr small { display: block; font-size: 22px; color: var(--grau); font-weight: bold; margin-bottom: 4px; }
+  .gr b { font-size: 42px; }
+  .gpf { font-size: 64px; font-weight: bold; color: var(--pf); }
+  .tipp2 { font-size: 28px; color: var(--grau); }
+
+  .ring { position: absolute; border-radius: 14px; border: 5px solid var(--ring); opacity: 0; transform: scale(1.5); pointer-events: none;
+    box-shadow: 0 0 0 4px rgba(255,255,255,.85), 0 0 26px 6px rgba(255,196,0,.75); }
+  .ring.an { animation: ringan .45s cubic-bezier(.2,.9,.3,1.4) forwards, puls 1.6s .45s infinite ease-in-out; }
+  @keyframes ringan { to { opacity: 1; transform: scale(1); } }
+  @keyframes puls { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 1; transform: scale(1.06); box-shadow: 0 0 0 4px rgba(255,255,255,.85), 0 0 40px 14px rgba(255,196,0,.95); } }
+  .blick { position: absolute; border-radius: 14px; border: 4px dashed var(--ring); opacity: 0; transform: scale(1.04); transition: opacity .5s, transform .5s;
+    box-shadow: 0 0 22px rgba(255,196,0,.45); pointer-events: none; }
+  .blick.an { opacity: 1; transform: none; }
+  .stift { position: absolute; left: 0; top: 0; width: 70px; height: 70px; opacity: 0; pointer-events: none; z-index: 5; filter: drop-shadow(0 6px 6px rgba(0,0,0,.35)); }
+
+  .text { position: absolute; left: 1164px; top: 104px; width: 392px; height: 660px; display: flex; flex-direction: column; }
+  .titelzeile { display: flex; align-items: center; gap: 18px; }
+  .nr { flex: none; width: 92px; height: 92px; border-radius: 26px; color: #fff; display: grid; place-items: center; font-size: 46px; font-weight: bold;
+    box-shadow: 0 10px 24px rgba(0,0,0,.18); transform: scale(.6) rotate(-8deg); opacity: 0; transition: transform .6s .15s cubic-bezier(.2,.9,.3,1.4), opacity .4s .15s; }
+  .folie.an .nr { transform: none; opacity: 1; }
+  .titelzeile h3 { font-size: 27px; line-height: 1.15; }
+  .schritte { margin-top: 30px; display: flex; flex-direction: column; gap: 20px; }
+  .satz { font-size: 21px; line-height: 1.32; color: #8a8a8a; display: flex; gap: 14px; transition: all .45s; }
+  .satz .hk { flex: none; width: 28px; height: 28px; border-radius: 50%; border: 3px solid #cfc8bb; margin-top: 3px; display: grid; place-items: center; transition: all .35s; }
+  .satz .hk svg { width: 16px; height: 16px; opacity: 0; }
+  .satz.fertig .hk { background: #2E9E4F; border-color: #2E9E4F; }
+  .satz.fertig .hk svg { opacity: 1; }
+  .satz.jetzt { font-size: var(--g); line-height: 1.24; color: var(--tinte); font-weight: bold; animation: satzrein .55s cubic-bezier(.2,.8,.2,1); }
+  .satz.jetzt .hk { width: 34px; height: 34px; margin-top: 5px; border-color: var(--ring); background: #fff8dc; animation: hkpuls 1.4s infinite; }
+  @keyframes hkpuls { 50% { box-shadow: 0 0 0 7px rgba(255,196,0,.28); } }
+  @keyframes satzrein { from { opacity: 0; transform: translateX(26px); } }
+  .satz.spaeter, .satz.alt { display: none; }
+  .satz.fertig { font-size: 18px; line-height: 1.25; }
+  .satz .laut { display: none; }
+  .satz.jetzt .laut { display: grid; }
+  .legende { margin-top: auto; display: flex; flex-direction: column; gap: 10px; font-size: 17px; color: var(--grau); }
+  .legende div { display: flex; align-items: center; gap: 12px; }
+  .legende .lr { width: 30px; height: 22px; border-radius: 6px; border: 4px solid var(--ring); box-shadow: 0 0 10px rgba(255,196,0,.7); }
+  .legende .lb { width: 30px; height: 22px; border-radius: 6px; border: 3px dashed var(--ring); }
+  .legende .weiter { font-size: 16px; color: #9a958c; }
+
+  /* Vorlese-Knopf */
+  .laut { flex: none; width: 54px; height: 54px; border-radius: 50%; border: 3px solid var(--t1); background: #fff; color: var(--t1); cursor: pointer;
+    display: grid; place-items: center; box-shadow: 0 4px 0 #0a6666; align-self: flex-start; }
+  .laut svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+  .laut.an { background: var(--t1); color: #fff; }
+  .laut.an .w { animation: wel 1s infinite; }
+  @keyframes wel { 50% { opacity: .15; } }
+  .kapitel .laut { border-color: #fff; color: var(--c); box-shadow: 0 4px 0 rgba(0,0,0,.25); align-self: center; }
+
+  /* ---------- Schlussfolie ---------- */
+  .schlussgrund { position: absolute; inset: 0; background: radial-gradient(circle at 80% 20%, rgba(255,255,255,.16), transparent 55%), linear-gradient(150deg, var(--s), #1b2a33); }
+  .schluss { position: absolute; left: 50%; top: 50%; width: 1360px; transform: translate(-50%, -46%); opacity: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .folie.an .schluss { animation: hoch .9s .15s cubic-bezier(.2,.8,.2,1) forwards; }
+  .karte { background: rgba(255,255,255,.97); border-radius: 28px; padding: 34px 36px 40px; box-shadow: 0 24px 60px rgba(0,0,0,.35); }
+  .karte.gross { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 22px; border-top: 12px solid; padding: 26px 40px; }
+  .karte.gross h2 { font-size: 40px; color: var(--prop); letter-spacing: -.01em; }
+  .karte h3 { font-size: 30px; margin-bottom: 14px; display: flex; align-items: center; gap: 12px; }
+  .karte h3 i { width: 14px; height: 32px; border-radius: 4px; background: var(--c); }
+  .karte h3 .laut { margin-left: auto; width: 48px; height: 48px; }
+  .kinnen { display: grid; grid-template-columns: 250px 1fr; gap: 24px; align-items: center; }
+  .liste { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+  .liste li { font-size: 23px; line-height: 1.3; display: flex; gap: 12px; align-items: center; }
+  .liste li b.n { flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--ring); color: var(--tinte); display: grid; place-items: center; font-size: 19px; }
+  .startwahl { display: flex; justify-content: center; gap: 22px; }
+  .startwahl.viele { gap: 12px; flex-wrap: nowrap; }
+  .startwahl.viele .start { font-size: 20px; padding: 12px 18px 12px 22px; gap: 6px; white-space: nowrap; }
+  .startwahl.viele .start svg { width: 20px; height: 20px; }
+  .start { display: flex; align-items: center; gap: 12px; font: bold 28px Arial; color: #fff; background: var(--c); border: none; border-radius: 999px;
+    padding: 16px 34px 16px 40px; cursor: pointer; box-shadow: 0 6px 0 rgba(0,0,0,.25); }
+  .start svg, .sprung svg { width: 28px; height: 28px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .start:active, .sprung:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,.25); }
+  .sprungzeile { grid-column: 1 / -1; display: flex; justify-content: center; }
+  .sprung { display: flex; align-items: center; gap: 16px; font: bold 34px Arial; color: #fff; border: 4px solid #fff; border-radius: 999px; cursor: pointer;
+    padding: 14px 34px 14px 44px; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 80%, #fff), var(--c)); box-shadow: 0 8px 0 rgba(0,0,0,.3), 0 0 0 0 rgba(255,255,255,.6);
+    animation: lockt 2.2s 1.2s infinite; }
+  .sprung small { font-size: 20px; font-weight: bold; opacity: .9; display: block; text-align: left; margin-right: 6px; }
+  .sprung.klein { font-size: 26px; padding: 10px 28px 10px 34px; animation: none; }
+  @keyframes lockt { 0%, 60%, 100% { box-shadow: 0 8px 0 rgba(0,0,0,.3), 0 0 0 0 rgba(255,255,255,.55); } 30% { box-shadow: 0 8px 0 rgba(0,0,0,.3), 0 0 0 16px rgba(255,255,255,0); } }
+  .nochmal-bsp { margin-top: 22px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; font: bold 23px Arial; color: #fff;
+    background: var(--c); border: none; border-radius: 999px; padding: 14px 24px; cursor: pointer; box-shadow: 0 5px 0 rgba(0,0,0,.25); }
+  .nochmal-bsp svg { width: 24px; height: 24px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .nochmal-bsp:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,.25); }
+  .nochmal { grid-column: 1 / -1; justify-self: center; font: bold 22px Arial; color: #fff; border: 3px solid #fff; border-radius: 999px; padding: 12px 34px; cursor: pointer;
+    background: rgba(255,255,255,.12); }
+
+  /* ---------- Leisten ---------- */
+  .fuss { position: absolute; right: 44px; bottom: 14px; font-size: 15px; color: #6b6f7a; text-align: right; z-index: 20; font-style: italic; }
+  .fuss.hell { color: #fff; text-shadow: 0 0 4px #000, 0 1px 3px #000; }
+  #fortschritt { position: absolute; left: 0; right: 0; top: 0; height: 8px; display: flex; gap: 3px; z-index: 30; padding: 0 3px; }
+  #fortschritt i { flex: 1; background: rgba(0,0,0,.12); border-radius: 0 0 4px 4px; transition: background .4s; cursor: pointer; }
+  #steuer { position: absolute; left: 1164px; bottom: 44px; display: flex; gap: 14px; z-index: 30; align-items: center; }
+  #steuer button { width: 64px; height: 64px; border-radius: 50%; border: none; cursor: pointer; color: #fff;
+    background: linear-gradient(180deg, var(--schiefer2), var(--schiefer)); box-shadow: 0 4px 0 #15171c; display: grid; place-items: center; }
+  #steuer button.vor { width: auto; padding: 0 30px 0 34px; border-radius: 999px; font: bold 24px Arial; gap: 10px; display: flex;
+    background: linear-gradient(180deg, #ffd54a, #f5b800); color: var(--tinte); box-shadow: 0 4px 0 #b58800; }
+  #steuer button svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  #steuer button:active { transform: translateY(3px); box-shadow: 0 1px 0 #15171c; }
+  #steuer.hell button:not(.vor) { background: rgba(255,255,255,.2); box-shadow: 0 4px 0 rgba(0,0,0,.25); }
+  #steuer.unten { left: 50%; transform: translateX(-50%); bottom: 50px; }
+  #buehne.schlussan #steuer { display: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  }
+  
+  /* ---------- Zusätze Bogenmaß ---------- */
+  .gd { color: #1565C0; } .bm { color: #C2410C; } .rd { color: #1d1d22; }
+  .br { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.08; margin: 0 5px; }
+  .br > span:first-child { padding: 0 8px 3px; }
+  .br > span:last-child { border-top: .09em solid currentColor; padding: 3px 8px 0; align-self: stretch; text-align: center; }
+  .br .br { font-size: .72em; margin: 0 2px; }
+  .ek { display: inline-block; border: 3px dashed #1d1d22; border-radius: 50%; padding: 2px 14px; line-height: 1.15; }
+  .aufgabe { align-items: center; }
+  .aufgabe .br { font-size: .74em; }
+  .kapitel .aufg .br { font-size: .78em; }
+  .titelkarte h1 { font-size: 92px; }
+  .kachel svg { width: 84px; height: 84px; }
+  .mini svg { max-height: 300px; }
+
+  svg.tab .tel { transition: opacity .35s; }
+  .zelle { transition: opacity .3s; }
+  .zelle.kz { font-size: 24px; }
+  .zelle .br { font-size: .68em; }
+  .zelle.gx span { background: #ffc9d9; color: var(--rot); padding: 0 26px; border-radius: 10px; }
+  .op.gleich { height: 80px; font-size: 66px; color: var(--tinte); text-shadow: 0 0 5px #fff, 0 0 5px #fff, 0 0 9px #fff, 0 0 12px #fff; }
+  .bruch { position: absolute; width: 180px; display: flex; flex-direction: column; align-items: stretch; opacity: 0; transition: opacity .3s; }
+  .bruch.sicht { opacity: 1; }
+  .bruch .bz { height: 84px; display: grid; place-items: center; font-size: 48px; font-weight: bold; }
+  .bruch .bz .br { font-size: .68em; }
+  .bruch i { height: 6px; background: #000; border-radius: 3px; margin: 2px 6px; }
+  .xf { background: #ffc9d9; color: var(--rot); padding: 0 26px; border-radius: 10px; }
+  .kreis { position: absolute; border: 4px dashed #1d1d22; border-radius: 50%; opacity: 0; transition: opacity .3s; pointer-events: none; }
+  .kreis.sicht { opacity: 1; }
+  path.tel.zeichne { stroke-dasharray: var(--l, 160); stroke-dashoffset: var(--l, 160); }
+
+  .rechnung .br { font-size: .9em; }
+  .rechnung b { color: inherit; }
+  .antwort { font-size: 40px; white-space: nowrap; }
+  .antwort .br { font-size: .8em; }
+  .tipp2 { font-weight: bold; }
+  .merke { font-size: 32px; font-weight: bold; color: var(--pf); background: #fff; border: 3px dashed var(--pf); border-radius: 14px; padding: 14px 26px; text-align: center; line-height: 1.3; }
+  .reihe { display: flex; gap: 30px; align-items: center; }
+  .lcd { background: #c9d7bb; border: 6px solid #2c303a; border-radius: 14px; padding: 6px 18px 8px; min-width: 300px; text-align: right;
+    font-family: Arial, sans-serif; box-shadow: inset 0 3px 8px rgba(0,0,0,.18); }
+  .lcd small { display: block; text-align: left; font-size: 23px; font-weight: bold; white-space: nowrap; }
+  .lcd b { font-size: 46px; }
+  .reihe .rechnung { font-size: 38px; padding: 8px 20px; }
+
+  /* Blatt A: Kreis links, Notiz rechts daneben */
+  .bA .notiz { left: 440px; right: 36px; top: 150px; bottom: 250px; }
+  /* Blatt B: Kreis links, Tabelle rechts, Notiz unter dem Kreis */
+  .bB .notiz { left: 40px; right: auto; width: 420px; top: 560px; bottom: 30px; }
+  .bB .pille { font-size: 28px; }
+  .thead, .trow { position: absolute; display: flex; align-items: center; font-weight: bold; }
+  .thead > span, .trow > span { text-align: center; display: block; }
+  .thead { font-size: 25px; }
+  .trow { font-size: 40px; opacity: 0; transition: opacity .3s; }
+  .trow.sicht { opacity: 1; }
+  .trow .br { font-size: .66em; }
+  .trow .rd { font-size: 32px; color: #444; }
+  /* Blatt C: Rechenzeilen */
+  .bC1 .notiz { top: 500px; }
+  .bC2 .notiz { top: 566px; }
+  .zeile, .zeilebox { position: absolute; height: 110px; display: flex; align-items: center; justify-content: center; font-size: 46px; font-weight: bold; white-space: nowrap; gap: .26em; }
+  .zt { gap: .26em; }
+  .zeile { opacity: 0; transition: opacity .3s; }
+  .zeile.sicht { opacity: 1; }
+  .zeile.klein { font-size: 32px; color: #5b5f6b; }
+  .zeile .br, .zeilebox .br { font-size: .82em; }
+  .zt { opacity: 0; transition: opacity .3s; display: inline-flex; align-items: center; height: 100%; }
+  .zt.sicht { opacity: 1; }
+  .kernbox { background: #fff; border: 3px dashed var(--pf); border-radius: 14px; padding: 6px 28px; font-size: 40px; }
+  .minih span { display: inline-flex; align-items: center; gap: .26em; }
+  .minih .br span { display: block; }
+  .minih { font-size: 34px; font-weight: bold; display: flex; flex-direction: column; gap: 18px; align-items: center; padding: 14px 0 6px; white-space: nowrap; }
+  .minih .br { font-size: .85em; }
+  .formeln { display: flex; flex-direction: column; gap: 14px; align-items: flex-start; margin-bottom: 18px; }
+  .karte .rechnung b, .karte .rechnung { font-weight: bold; }
+
+  /* Schlussfolien */
+  .karte.gross h2 { text-align: center; }
+  .karte .rechnung { font-size: 31px; padding: 8px 20px; display: inline-block; }
+  .karte .klein { font-size: 24px; line-height: 1.35; }
+  .liste.eng { gap: 8px; }
+  .liste.eng li { font-size: 22px; }
+  table.quer { width: 100%; border-collapse: collapse; margin: 6px 0 4px; }
+  table.quer th, table.quer td { border: 3px solid #000; text-align: center; font-weight: bold; padding: 8px 6px; height: 76px; }
+  table.quer th { background: #F2F2F2; font-size: 24px; width: 170px; }
+  table.quer td { font-size: 36px; }
+  table.quer td .br { font-size: .7em; }
+  table.quer td.rd { font-size: 28px; color: #444; }
+
+  .zeile[data-id="kern"], .zeile[data-id="kopf"] { height: 70px; }
+.mk1,.mk2{border-radius:8px;padding:0 4px;transition:background .4s}.blatt[data-neu~="a01"] .bA .mk1,.blatt[data-neu~="a01"] .mk1,.blatt[data-neu~="b01"] .mk1{background:#BBDEFB}.blatt[data-neu~="a01"] .mk2,.blatt[data-neu~="b01"] .mk2{background:#FFE0B2}
+.lgs{display:inline-flex;flex-direction:column;vertical-align:middle;border-bottom:3px solid currentColor;padding:2px 10px 4px 2px;line-height:1.3;white-space:nowrap}.lgs b{display:inline-block;width:1.8em}
+</style>
+<style>
+/* Lern-Lounge: Zurück-Knopf */
+.ll-oben{max-width:1080px;margin:0 auto;padding:10px 16px 0;box-sizing:border-box}
+.ll-leiste{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 4px}
+.ll-zurueck{font:700 16px/1.2 Arial,Helvetica,sans-serif;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:8px 16px;border-radius:999px;cursor:pointer;text-decoration:none;box-sizing:border-box;background:#fff;color:#1b1f20;border:2px solid #5a4a8a}
+.ll-zurueck:hover{background:#f1edfb}.ll-zurueck:focus-visible{outline:3px solid #1b1f20;outline-offset:2px}
+.ll-oben.ll-fix{position:fixed;left:12px;bottom:12px;z-index:2147483000;padding:0;margin:0;max-width:none;width:auto}.ll-fix .ll-leiste{margin:0}.ll-fix .ll-zurueck{box-shadow:0 3px 12px rgba(0,0,0,.3)}
+@media print{.ll-oben{display:none!important}}
+</style>
+<style>
+.ostr{display:inline-flex;gap:8px}.ostr .oz{display:inline-flex;align-items:center;justify-content:center;width:var(--oz);height:var(--oz);border:3px solid #1565C0;border-radius:10px;color:#1565C0;background:#fff;font-weight:bold;font-size:calc(var(--oz)*.55)}
+.ostr .oz.e{background:#C2410C;border-color:#C2410C;color:#fff}.ostr .oz.g{background:#9e9e9e;border-color:#555;color:#fff}
+.bed{display:inline-block;background:#fff;border:3px solid var(--pf);border-radius:16px;padding:10px 20px;font-size:32px;line-height:1.25;text-align:center;white-space:normal}
+.minih .ostr{gap:5px}
+.bA .notiz,.bB .notiz,.bC .notiz{top:480px!important;left:44px!important;right:40px!important;bottom:26px!important;width:auto!important}
+.kinnen .minih{font-size:22px;white-space:normal;gap:10px}
+.bA .zeile,.bB .zeile,.bC .zeile{justify-content:flex-start}.klein2{font-size:.6em;color:#5b5f6b;margin-left:.6em}.minih svg{max-width:100%}
+.ptm{opacity:0;transition:opacity .4s}.ptm.hm-an{opacity:1}.hm{border-radius:6px;padding:0 4px;transition:background .5s,box-shadow .5s}.hm.hm-an{background:var(--hmc);box-shadow:0 0 0 2px rgba(0,0,0,.12)}.tz{opacity:0;transition:opacity .3s}.tz.sicht{opacity:1}svg.bogen{opacity:0;transition:opacity .5s}svg.bogen.sicht{opacity:1}
+</style><style id="wurzel-style">.wz{display:inline-block;white-space:nowrap;line-height:1.2}.wz .rz{font-size:1.12em;margin-right:-.03em}.wz .ra{display:inline-block;border-top:.07em solid currentColor;padding:.06em .15em 0 .08em;line-height:1.15}.wz .ix{font-size:.6em;margin-right:-.32em;vertical-align:1.05em;line-height:0;font-weight:bold}.wz .br{font-size:.8em}.zeile.l{justify-content:flex-start;padding-left:20px}.satz span{overflow-wrap:anywhere;hyphens:auto}.ov{text-decoration:overline}</style><style>.zeile .vt{white-space:nowrap}.titelkarte h1{font-size:78px!important}.startwahl.viele .start{font-size:18px}.zeile{justify-content:flex-start}.zeile .br{font-size:.8em;margin:0 4px}
+svg .kg,svg .bk{transition:opacity .4s}svg:has(.kg.hm-an) .kg:not(.hm-an){opacity:.22}svg .kg.hm-an circle{stroke:#000;stroke-width:3}svg:has(.bk.hm-an) .bk:not(.hm-an){opacity:.35}
+svg .pf line,svg .pf .kn{transition:stroke .4s,stroke-width .4s}svg .pf.hm-an line{stroke:#C62828;stroke-width:5}svg .pf.hm-an .kn{stroke:#C62828;stroke-width:3.5}svg .ast.hm-an .hr{fill:#FFE082}
+.hm{display:inline-block}td.hm{display:table-cell}</style><style>.bk{display:inline-flex;align-items:center;vertical-align:middle}.bk::before,.bk::after{content:"(";font-size:2.15em;line-height:1;font-weight:300}.bk::after{content:")"}.bk>span{display:inline-flex;flex-direction:column;align-items:center;line-height:1.12}.bk i{font-style:normal;display:block}
+.nw{white-space:nowrap}sup{font-size:.68em;line-height:0}.sig{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin:0 .15em}.sig b{font-size:1.45em;line-height:.95;font-weight:400}.sig small{font-size:.6em;white-space:nowrap}
+.nk{width:100%;height:100%;background:#fff;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-sizing:border-box;padding:6px;box-shadow:0 0 0 1.5px #d5dde6;white-space:normal;font-weight:bold;text-align:center}
+.ntab{border-collapse:collapse}.ntab th,.ntab td{border:1.6px solid #000;padding:5px 9px;text-align:center;background:#fff}.ntab th{background:#F2F2F2}.ntab .br{font-size:.8em}
+svg .ze rect,svg .ze circle{transition:fill .4s}svg .ze.hm-an rect,svg .ze.hm-an circle{fill:#FFE082}svg .sa rect{transition:fill .4s}svg .sa.hm-an rect{fill:#FFB74D;stroke:#C2410C}
+.zeile .bk .nw{display:inline}.titelkarte{padding:36px 64px 32px!important}.titelkarte h1{font-size:56px!important;margin:10px 0 8px!important}.titelkarte h1 span{font-size:44px!important}.titelkarte .fluss{margin:22px 0 14px!important}.ntab td,.ntab th{white-space:nowrap}.liste li .bk{margin:0 .1em}.karte.gross h2 .bk{vertical-align:middle}</style><style id="pot-style">sup{font-size:.72em;line-height:0;vertical-align:.5em}sup.hx{line-height:1.05;vertical-align:.45em}sup:has(.frac),sup:has(.bru){display:inline-block!important;overflow:hidden!important;font-size:.64em!important;line-height:1.1!important;vertical-align:.62em!important;padding:.05em .04em 0!important;white-space:nowrap}sup .frac{font-size:1em!important;margin:0 .06em!important}.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 .12em;font-size:.88em}.fz{border-bottom:1.6px solid currentColor;padding:0 .15em}.fn{padding:.05em .15em 0}.wz{white-space:nowrap;display:inline-block;vertical-align:middle}.wi{font-size:.68em;vertical-align:.75em;margin-right:-.4em;position:relative;z-index:1}.wq{display:inline-block;position:relative;padding-left:.68em}.wq>svg{position:absolute;left:0;top:0;width:.72em;height:100%;overflow:visible}.wq>svg path{fill:none;stroke:currentColor;stroke-width:1.6px}.wr{display:inline-block;border-top:1.6px solid currentColor;padding:.08em .14em 0 .12em;line-height:1.25}.gkl{display:inline-flex;align-items:center;vertical-align:middle}.gkl>i{font-style:normal;font-size:1.8em;line-height:1}sup .frac{font-size:1em!important;margin:0 .06em!important}.rk{font-size:22px;line-height:1.75}.rk b{font-weight:bold}.minih{gap:10px!important}.minih span{display:inline-block!important}.minih .frac,.minih .wq,.minih .wz,.minih .wr,.minih .wi{display:inline-block!important}.minih .frac{display:inline-flex!important}.minih .fz,.minih .fn{display:block!important}.liste li>span{display:block}</style><style>.lim{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin:0 .2em}.lim i{font-style:normal}.lim small{font-size:.6em;white-space:nowrap}.fq{display:inline-block;line-height:1;border-top:.07em solid currentColor}.wt td,.wt th{font-size:22px;padding:7px 8px!important;min-width:58px}.nk{padding:4px!important}.minih .lim{display:inline-flex!important}.minih{white-space:nowrap!important}.vk{border-collapse:collapse;font-size:17px;line-height:1.2}.vk td,.vk th{border:1.5px solid #000;padding:5px;text-align:center;font-weight:normal}.vk th{background:#F2F2F2;font-weight:bold}.kapitel .mini p:empty{display:none}.titelkarte .dach{white-space:nowrap}.station{width:230px!important}</style></head>
+<body><div class="ll-oben ll-fix"><div class="ll-leiste"><a class="ll-zurueck" id="ll-zurueck" href="../">← Lern-Lounge</a></div></div>
+
+<div class="hinten"></div>
+<div id="buehne">
+  <div id="fortschritt"></div>
+  <div id="folien"></div>
+  <div class="fuss" id="fuss">Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</div>
+  <div id="steuer">
+    <button id="zurueckBtn" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button id="weiterBtn" class="vor" aria-label="Weiter">Weiter <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+</div>
+<script>
+{
+/* ---------- Farben: Ergebnisse blau, Wahrscheinlichkeiten grün ---------- */
+const LILA = '#6A1B9A', GRUEN = '#2E7D32', BLAU = '#1565C0', ROT = '#B3261E';
+const gr = t => `<span style="color:${GRUEN}">${t}</span>`;
+const br = (a, b) => `<span class="br"><span>${a}</span><span>${b}</span></span>`;
+const TEIL = {"A": {"nr": 1, "name": "Graph zeichnen", "pf": "#1565C0", "merke": "Merke: Tabelle anlegen, Punkte eintragen, ohne Lineal verbinden."}, "B": {"nr": 2, "name": "Eigenschaften", "pf": "#C2410C", "merke": "Merke: D liest du auf der x-Achse ab, W auf der y-Achse."}, "C": {"nr": 3, "name": "Monotonie", "pf": "#2E7D32", "merke": "Merke: Von links nach rechts lesen: nach oben sms, nach unten smf."}, "D": {"nr": 4, "name": "Gerade, ungerade", "pf": "#6A1B9A", "merke": "Merke: Gerades n: beide Äste oben. Ungerades n: von links unten nach rechts oben."}};
+const BSP = {};
+const S = (g, titel, schritte) => ({ art: 'schritt', g, titel, schritte });
+const FOLIEN = [{"art": "titel"}, {"art": "kapitel", "teil": "A", "ziel": "A"}, {"art": "schritt", "g": "A", "titel": "Gleichung und Tabelle", "schritte": [{"t": "Zuerst schreiben wir die Funktionsgleichung auf.", "add": ["A1"]}, {"t": "Dann legen wir eine Wertetabelle an. Wichtig sind negative Zahlen, die 0 und positive Zahlen.", "add": ["A2"]}]}, {"art": "schritt", "g": "A", "titel": "Werte berechnen", "schritte": [{"t": "Wir setzen x = −1,5 ein. Die negative Zahl kommt in Klammern.", "add": ["A3"], "mk": ["Ah1"]}, {"t": "Hoch 4 heißt: vier gleiche Faktoren.", "add": ["A4"]}, {"t": "Viermal Minus ergibt Plus. Wir runden auf Hundertstel.", "add": ["A5", "Aw0"]}, {"t": "Genauso berechnen wir alle anderen Werte.", "add": ["Aw1", "Aw2", "Aw3", "Aw4", "Aw5", "Aw6"]}, {"t": "Weil der Exponent gerade ist, kommt nie etwas Negatives heraus.", "add": ["A6"]}]}, {"art": "schritt", "g": "A", "titel": "Zeichnen", "schritte": [{"t": "Jede Spalte der Tabelle ist ein Punkt. Der erste ist (−1,5 I 5,06).", "add": ["Ag", "Ap1"]}, {"t": "Nun kommen die anderen Punkte dazu.", "add": ["Ap2"]}, {"t": "Wir verbinden die Punkte zu einer glatten Kurve, ohne Lineal.", "add": ["Ak"]}]}, {"art": "schluss", "teil": "A"}, {"art": "kapitel", "teil": "B", "ziel": "B"}, {"art": "schritt", "g": "B", "titel": "D und W", "schritte": [{"t": "Wir untersuchen die Funktion mit ihrem Graphen.", "add": ["B1", "Bg"]}, {"t": "Jede Zahl darf man hoch 3 nehmen. Darum sind alle reellen Zahlen erlaubt.", "add": ["B2"]}, {"t": "Links geht der Graph beliebig tief, rechts beliebig hoch. Jeder Funktionswert kommt vor.", "add": ["B3"]}]}, {"art": "schritt", "g": "B", "titel": "Nullstelle", "schritte": [{"t": "An der Nullstelle ist der Funktionswert 0. Der Graph trifft dort die x-Achse.", "add": ["B4", "Bn"]}]}, {"art": "schritt", "g": "B", "titel": "Symmetrie", "schritte": [{"t": "Wir nehmen einen Punkt auf dem Graphen.", "add": ["B5", "Bp1"], "mk": ["Bh1", "Bh2"]}, {"t": "Nun das Gegenteil von x: Auch der Funktionswert wechselt das Vorzeichen.", "add": ["B6", "Bp2"], "mk": ["Bh3", "Bh4"]}, {"t": "Beide Punkte liegen sich am Koordinatenursprung gegenüber.", "add": ["Bl", "B7"]}]}, {"art": "schluss", "teil": "B"}, {"art": "kapitel", "teil": "C", "ziel": "C"}, {"art": "schritt", "g": "C", "titel": "Von links nach rechts", "schritte": [{"t": "Wir fahren mit dem Finger von links nach rechts über den Graphen.", "add": ["C1", "Cg"]}, {"t": "Zuerst geht es bergab, bis zum tiefsten Punkt bei x = 0", "add": ["C2", "Cb1", "Cs"]}, {"t": "Fallen heißt streng monoton fallend, kurz smf.", "add": ["C3"]}, {"t": "Danach geht es bergauf.", "add": ["C4", "Cb2"]}, {"t": "Steigen heißt streng monoton steigend, kurz sms.", "add": ["C5"]}]}, {"art": "schritt", "g": "C", "titel": "Zahlen vergleichen", "schritte": [{"t": "Mit der Monotonie vergleichst du Potenzen ohne Rechner.", "add": ["C6"]}, {"t": "Beide Zahlen liegen links von 0, also im roten Bereich.", "add": ["C7"]}, {"t": "Kleineres x, größerer Funktionswert.", "add": ["C8"]}]}, {"art": "schluss", "teil": "C"}, {"art": "kapitel", "teil": "D", "ziel": "D"}, {"art": "schritt", "g": "D", "titel": "Exponent ansehen", "schritte": [{"t": "Zwei Funktionen: Wir müssen nichts zeichnen, der Exponent verrät schon alles.", "add": ["D1"]}, {"t": "Gerader Exponent: Der Graph sieht ähnlich aus wie bei x hoch 2", "add": ["D2", "Dg", "Dk1"]}, {"t": "Ungerader Exponent: Der Graph sieht ähnlich aus wie bei x hoch 3", "add": ["D3", "Dk2"]}]}, {"art": "schritt", "g": "D", "titel": "Nach rechts", "schritte": [{"t": "x → ∞ heißt: x wird immer größer. Beide Funktionswerte wachsen unbegrenzt.", "add": ["D4"]}]}, {"art": "schritt", "g": "D", "titel": "Nach links", "schritte": [{"t": "Wir testen eine negative Zahl. Bei geradem Exponenten wird das Ergebnis positiv.", "add": ["D5"]}, {"t": "Darum geht der blaue Graph auch links nach oben.", "add": ["D6"]}, {"t": "Bei ungeradem Exponenten bleibt das Minus.", "add": ["D7"]}, {"t": "Darum geht der orange Graph links nach unten.", "add": ["D8"]}]}, {"art": "schluss", "teil": "D"}];
+const TK = ["A", "B", "C", "D"];
+const ICON = ["✏️", "🔎", "📈", "♾️"];
+const AEL = ["für AE II und AE III", "für AE II und AE III", "für AE II und AE III", "für AE III"];
+const LISTE = {"A": ["Funktionsgleichung aufschreiben", "Wertetabelle mit negativen x-Werten, 0 und positiven x-Werten anlegen", "Jedes x einsetzen und den Funktionswert ausrechnen", "Punkte eintragen und glatt verbinden"], "B": ["D: Welche x-Werte darf ich einsetzen?", "W: Welche Funktionswerte kommen heraus?", "Nullstelle: Wo trifft der Graph die x-Achse?", "Symmetrie: zur y-Achse oder zum Koordinatenursprung?"], "C": ["Finger links auf den Graphen legen und nach rechts fahren", "Geht es nach unten: streng monoton fallend, kurz smf", "Geht es nach oben: streng monoton steigend, kurz sms", "Bereich mit x-Werten als Intervall angeben"], "D": ["Ist n gerade oder ungerade?", "Gerade: symmetrisch zur y-Achse, W = [0; ∞)", "Ungerade: punktsymmetrisch, W = ℝ", "Verhalten für x → ∞ und x → −∞ mit lim angeben"]};
+const NAECHST = {"A": "B", "B": "C", "C": "D", "D": null};
+const MINI = {}, BLATT = {};
+MINI.A = () => "<div class=minih><span>f(x) = x<sup>4</sup></span><span>Tabelle → Punkte → Kurve</span><span style=font-size:.6em;color:#555>für AE II und AE III</span></div>";
+BLATT.A = () => "<div class=\"zeile l\" data-id=\"A1\" style=\"left:30px;top:14px;width:650px;height:50px;font-size:29px;line-height:1.3;\"><span style=\"display:inline-block;white-space:nowrap\">f(x) = x<sup>4</sup></span></div><div class=\"zeile l\" data-id=\"A2\" style=\"left:30px;top:71px;width:650px;height:104px;font-size:29px;line-height:1.3;\"><span style=\"display:inline-block;white-space:nowrap\"><table class=\"ntab wt\"><tr><th>x</th><td>−1,5</td><td>−1</td><td>−0,5</td><td>0</td><td>0,5</td><td>1</td><td>1,5</td></tr><tr><th>f(x)</th><td><span class=\"tel\" data-id=\"Aw0\">5,06</span></td><td><span class=\"tel\" data-id=\"Aw1\">1</span></td><td><span class=\"tel\" data-id=\"Aw2\">0,06</span></td><td><span class=\"tel\" data-id=\"Aw3\">0</span></td><td><span class=\"tel\" data-id=\"Aw4\">0,06</span></td><td><span class=\"tel\" data-id=\"Aw5\">1</span></td><td><span class=\"tel\" data-id=\"Aw6\">5,06</span></td></tr></table></span></div><div class=\"zeile l\" data-id=\"A3\" style=\"left:30px;top:182px;width:650px;height:50px;font-size:29px;line-height:1.3;\"><span style=\"display:inline-block;white-space:nowrap\">f(<span class=\"hm\" data-hm=\"Ah1\" style=\"--hmc:#FFCC99\">−1,5</span>) = (<span class=\"hm\" data-hm=\"Ah1\" style=\"--hmc:#FFCC99\">−1,5</span>)<sup>4</sup></span></div><div class=\"zeile l\" data-id=\"A4\" style=\"left:125px;top:239px;width:555px;height:50px;font-size:29px;line-height:1.3;\"><span style=\"display:inline-block;white-space:nowrap\">= (−1,5) · (−1,5) · (−1,5) · (−1,5)</span></div><div class=\"zeile l\" data-id=\"A5\" style=\"left:125px;top:296px;width:555px;height:50px;font-size:29px;line-height:1.3;\"><span style=\"display:inline-block;white-space:nowrap\">= 5,0625 ≈ 5,06</span></div><div class=\"zeile l\" data-id=\"A6\" style=\"left:30px;top:353px;width:650px;height:84px;font-size:26px;line-height:1.3;\"><span style=\"display:inline-block;white-space:normal\">Gerader Exponent: Das Ergebnis ist nie negativ.</span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"Ag\" style=\"position:absolute;left:692px;top:14px;width:374px;height:400px;padding:0;font-size:20px;display:block\"><div class=\"nk\"><div class=\"rk\"><svg viewBox=\"-2 -2 316 368\" width=\"325\" style=\"max-width:100%;height:auto;display:block;margin:auto\"><rect width=\"312\" height=\"364\" fill=\"#fff\"/><path d=\"M0.0 0V364\" stroke=\"#dbe5ec\"/><path d=\"M26.0 0V364\" stroke=\"#dbe5ec\"/><path d=\"M52.0 0V364\" stroke=\"#dbe5ec\"/><path d=\"M78.0 0V364\" stroke=\"#dbe5ec\"/><path d=\"M104.0 0V364\" stroke=\"#dbe5ec\"/><path d=\"M130.0 0V364\" stroke=\"#dbe5ec\"/><path d=\"M156.0 0V364\" stroke=\"#dbe5ec\"/><path d=\"M182.0 0V364\" stroke=\"#dbe5ec\"/><path d=\"M208.0 0V364\" stroke=\"#dbe5ec\"/><path d=\"M234.0 0V364\" stroke=\"#dbe5ec\"/><path d=\"M260.0 0V364\" stroke=\"#dbe5ec\"/><path d=\"M286.0 0V364\" stroke=\"#dbe5ec\"/><path d=\"M312.0 0V364\" stroke=\"#dbe5ec\"/><path d=\"M0 0.0H312\" stroke=\"#dbe5ec\"/><path d=\"M0 26.0H312\" stroke=\"#dbe5ec\"/><path d=\"M0 52.0H312\" stroke=\"#dbe5ec\"/><path d=\"M0 78.0H312\" stroke=\"#dbe5ec\"/><path d=\"M0 104.0H312\" stroke=\"#dbe5ec\"/><path d=\"M0 130.0H312\" stroke=\"#dbe5ec\"/><path d=\"M0 156.0H312\" stroke=\"#dbe5ec\"/><path d=\"M0 182.0H312\" stroke=\"#dbe5ec\"/><path d=\"M0 208.0H312\" stroke=\"#dbe5ec\"/><path d=\"M0 234.0H312\" stroke=\"#dbe5ec\"/><path d=\"M0 260.0H312\" stroke=\"#dbe5ec\"/><path d=\"M0 286.0H312\" stroke=\"#dbe5ec\"/><path d=\"M0 312.0H312\" stroke=\"#dbe5ec\"/><path d=\"M0 338.0H312\" stroke=\"#dbe5ec\"/><path d=\"M0 364.0H312\" stroke=\"#dbe5ec\"/><path d=\"M0 312H312M156 0V364\" stroke=\"#000\" stroke-width=\"1.8\"/><path d=\"M312 312l-9 -5v10zM156 0l-5 9h10z\"/><g class=\"tel\" data-id=\"Ak\"><svg x=\"0\" y=\"0\" width=\"312\" height=\"364\" viewBox=\"0 0 312 364\"><path d=\"M46.5 -710.5L47.0 -691.9L47.5 -673.6L48.0 -655.6L48.5 -637.8L49.0 -620.2L49.5 -602.9L50.0 -585.9L50.5 -569.0L51.0 -552.5L51.5 -536.1L52.0 -520.0L52.5 -504.1L53.0 -488.5L53.5 -473.0L54.0 -457.8L54.5 -442.8L55.0 -428.1L55.5 -413.5L56.0 -399.2L56.5 -385.1L57.0 -371.2L57.5 -357.5L58.0 -344.0L58.5 -330.7L59.0 -317.6L59.5 -304.7L60.0 -292.1L60.5 -279.6L61.0 -267.3L61.5 -255.2L62.0 -243.3L62.5 -231.5L63.0 -220.0L63.5 -208.7L64.0 -197.5L64.5 -186.5L65.0 -175.7L65.5 -165.1L66.0 -154.6L66.5 -144.3L67.0 -134.2L67.5 -124.3L68.0 -114.5L68.5 -104.9L69.0 -95.4L69.5 -86.2L70.0 -77.0L70.5 -68.1L71.0 -59.2L71.5 -50.6L72.0 -42.1L72.5 -33.7L73.0 -25.5L73.5 -17.5L74.0 -9.5L74.5 -1.8L75.0 5.9L75.5 13.3L76.0 20.7L76.5 27.9L77.0 35.0L77.5 41.9L78.0 48.8L78.5 55.4L79.0 62.0L79.5 68.4L80.0 74.7L80.5 80.9L81.0 87.0L81.5 92.9L82.0 98.7L82.5 104.4L83.0 110.0L83.5 115.5L84.0 120.9L84.5 126.1L85.0 131.3L85.5 136.3L86.0 141.2L86.5 146.1L87.0 150.8L87.5 155.4L88.0 159.9L88.5 164.4L89.0 168.7L89.5 172.9L90.0 177.1L90.5 181.1L91.0 185.0L91.5 188.9L92.0 192.7L92.5 196.4L93.0 200.0L93.5 203.5L94.0 206.9L94.5 210.3L95.0 213.5L95.5 216.7L96.0 219.8L96.5 222.9L97.0 225.8L97.5 228.7L98.0 231.5L98.5 234.3L99.0 236.9L99.5 239.5L100.0 242.1L100.5 244.5L101.0 246.9L101.5 249.3L102.0 251.5L102.5 253.7L103.0 255.9L103.5 258.0L104.0 260.0L104.5 262.0L105.0 263.9L105.5 265.7L106.0 267.6L106.5 269.3L107.0 271.0L107.5 272.6L108.0 274.2L108.5 275.8L109.0 277.3L109.5 278.7L110.0 280.2L110.5 281.5L111.0 282.8L111.5 284.1L112.0 285.3L112.5 286.5L113.0 287.7L113.5 288.8L114.0 289.9L114.5 290.9L115.0 291.9L115.5 292.9L116.0 293.8L116.5 294.7L117.0 295.5L117.5 296.4L118.0 297.2L118.5 297.9L119.0 298.7L119.5 299.4L120.0 300.1L120.5 300.7L121.0 301.3L121.5 301.9L122.0 302.5L122.5 303.0L123.0 303.6L123.5 304.1L124.0 304.5L124.5 305.0L125.0 305.4L125.5 305.8L126.0 306.2L126.5 306.6L127.0 307.0L127.5 307.3L128.0 307.6L128.5 307.9L129.0 308.2L129.5 308.5L130.0 308.8L130.5 309.0L131.0 309.2L131.5 309.4L132.0 309.6L132.5 309.8L133.0 310.0L133.5 310.2L134.0 310.3L134.5 310.5L135.0 310.6L135.5 310.7L136.0 310.9L136.5 311.0L137.0 311.1L137.5 311.2L138.0 311.3L138.5 311.3L139.0 311.4L139.5 311.5L140.0 311.5L140.5 311.6L141.0 311.6L141.5 311.7L142.0 311.7L142.5 311.8L143.0 311.8L143.5 311.8L144.0 311.9L144.5 311.9L145.0 311.9L145.5 311.9L146.0 311.9L146.5 311.9L147.0 312.0L147.5 312.0L148.0 312.0L148.5 312.0L149.0 312.0L149.5 312.0L150.0 312.0L150.5 312.0L151.0 312.0L151.5 312.0L152.0 312.0L152.5 312.0L153.0 312.0L153.5 312.0L154.0 312.0L154.5 312.0L155.0 312.0L155.5 312.0L156.0 312.0L156.5 312.0L157.0 312.0L157.5 312.0L158.0 312.0L158.5 312.0L159.0 312.0L159.5 312.0L160.0 312.0L160.5 312.0L161.0 312.0L161.5 312.0L162.0 312.0L162.5 312.0L163.0 312.0L163.5 312.0L164.0 312.0L164.5 312.0L165.0 312.0L165.5 311.9L166.0 311.9L166.5 311.9L167.0 311.9L167.5 311.9L168.0 311.9L168.5 311.8L169.0 311.8L169.5 311.8L170.0 311.7L170.5 311.7L171.0 311.6L171.5 311.6L172.0 311.5L172.5 311.5L173.0 311.4L173.5 311.3L174.0 311.3L174.5 311.2L175.0 311.1L175.5 311.0L176.0 310.9L176.5 310.7L177.0 310.6L177.5 310.5L178.0 310.3L178.5 310.2L179.0 310.0L179.5 309.8L180.0 309.6L180.5 309.4L181.0 309.2L181.5 309.0L182.0 308.8L182.5 308.5L183.0 308.2L183.5 307.9L184.0 307.6L184.5 307.3L185.0 307.0L185.5 306.6L186.0 306.2L186.5 305.8L187.0 305.4L187.5 305.0L188.0 304.5L188.5 304.1L189.0 303.6L189.5 303.0L190.0 302.5L190.5 301.9L191.0 301.3L191.5 300.7L192.0 300.1L192.5 299.4L193.0 298.7L193.5 297.9L194.0 297.2L194.5 296.4L195.0 295.5L195.5 294.7L196.0 293.8L196.5 292.9L197.0 291.9L197.5 290.9L198.0 289.9L198.5 288.8L199.0 287.7L199.5 286.5L200.0 285.3L200.5 284.1L201.0 282.8L201.5 281.5L202.0 280.2L202.5 278.7L203.0 277.3L203.5 275.8L204.0 274.2L204.5 272.6L205.0 271.0L205.5 269.3L206.0 267.6L206.5 265.7L207.0 263.9L207.5 262.0L208.0 260.0L208.5 258.0L209.0 255.9L209.5 253.7L210.0 251.5L210.5 249.3L211.0 246.9L211.5 244.5L212.0 242.1L212.5 239.5L213.0 236.9L213.5 234.3L214.0 231.5L214.5 228.7L215.0 225.8L215.5 222.9L216.0 219.8L216.5 216.7L217.0 213.5L217.5 210.3L218.0 206.9L218.5 203.5L219.0 200.0L219.5 196.4L220.0 192.7L220.5 188.9L221.0 185.0L221.5 181.1L222.0 177.1L222.5 172.9L223.0 168.7L223.5 164.4L224.0 159.9L224.5 155.4L225.0 150.8L225.5 146.1L226.0 141.2L226.5 136.3L227.0 131.3L227.5 126.1L228.0 120.9L228.5 115.5L229.0 110.0L229.5 104.4L230.0 98.7L230.5 92.9L231.0 87.0L231.5 80.9L232.0 74.7L232.5 68.4L233.0 62.0L233.5 55.4L234.0 48.8L234.5 41.9L235.0 35.0L235.5 27.9L236.0 20.7L236.5 13.3L237.0 5.9L237.5 -1.8L238.0 -9.5L238.5 -17.5L239.0 -25.5L239.5 -33.7L240.0 -42.1L240.5 -50.6L241.0 -59.2L241.5 -68.1L242.0 -77.0L242.5 -86.2L243.0 -95.4L243.5 -104.9L244.0 -114.5L244.5 -124.3L245.0 -134.2L245.5 -144.3L246.0 -154.6L246.5 -165.1L247.0 -175.7L247.5 -186.5L248.0 -197.5L248.5 -208.7L249.0 -220.0L249.5 -231.5L250.0 -243.3L250.5 -255.2L251.0 -267.3L251.5 -279.6L252.0 -292.1L252.5 -304.7L253.0 -317.6L253.5 -330.7L254.0 -344.0L254.5 -357.5L255.0 -371.2L255.5 -385.1L256.0 -399.2L256.5 -413.5L257.0 -428.1L257.5 -442.8L258.0 -457.8L258.5 -473.0L259.0 -488.5L259.5 -504.1L260.0 -520.0L260.5 -536.1L261.0 -552.5L261.5 -569.0L262.0 -585.9L262.5 -602.9L263.0 -620.2L263.5 -637.8L264.0 -655.6L264.5 -673.6L265.0 -691.9L265.5 -710.5\" fill=\"none\" stroke=\"#1565C0\" stroke-width=\"3.4\"/></svg></g><g class=\"tel\" data-id=\"Ap1\"><circle cx=\"78.0\" cy=\"48.8\" r=\"5.5\" fill=\"#1565C0\"/></g><g class=\"tel\" data-id=\"Ap2\"><circle cx=\"104.0\" cy=\"260.0\" r=\"5.5\" fill=\"#1565C0\"/><circle cx=\"130.0\" cy=\"308.8\" r=\"5.5\" fill=\"#1565C0\"/><circle cx=\"156.0\" cy=\"312.0\" r=\"5.5\" fill=\"#1565C0\"/><circle cx=\"182.0\" cy=\"308.8\" r=\"5.5\" fill=\"#1565C0\"/><circle cx=\"208.0\" cy=\"260.0\" r=\"5.5\" fill=\"#1565C0\"/><circle cx=\"234.0\" cy=\"48.8\" r=\"5.5\" fill=\"#1565C0\"/></g><text x=\"52.0\" y=\"328.0\" font-size=\"13\" text-anchor=\"middle\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">−2</text><text x=\"104.0\" y=\"328.0\" font-size=\"13\" text-anchor=\"middle\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">−1</text><text x=\"208.0\" y=\"328.0\" font-size=\"13\" text-anchor=\"middle\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">1</text><text x=\"260.0\" y=\"328.0\" font-size=\"13\" text-anchor=\"middle\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">2</text><text x=\"150.0\" y=\"265.0\" font-size=\"13\" text-anchor=\"end\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">1</text><text x=\"150.0\" y=\"213.0\" font-size=\"13\" text-anchor=\"end\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">2</text><text x=\"150.0\" y=\"161.0\" font-size=\"13\" text-anchor=\"end\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">3</text><text x=\"150.0\" y=\"109.0\" font-size=\"13\" text-anchor=\"end\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">4</text><text x=\"150.0\" y=\"57.0\" font-size=\"13\" text-anchor=\"end\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">5</text><text x=\"304.0\" y=\"303.0\" font-size=\"13\" text-anchor=\"middle\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">x</text><text x=\"168.0\" y=\"13.0\" font-size=\"13\" text-anchor=\"middle\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">y</text></svg></div></div></div>";
+MINI.B = () => "<div class=minih><span>f(x) = x<sup>3</sup></span><span>D = ℝ, W = ℝ</span><span style=font-size:.6em;color:#555>für AE II und AE III</span></div>";
+BLATT.B = () => "<div class=\"zeile l\" data-id=\"B1\" style=\"left:30px;top:14px;width:650px;height:50px;font-size:29px;line-height:1.3;\"><span style=\"display:inline-block;white-space:nowrap\">f(x) = x<sup>3</sup></span></div><div class=\"zeile l\" data-id=\"B2\" style=\"left:30px;top:71px;width:650px;height:50px;font-size:29px;line-height:1.3;\"><span style=\"display:inline-block;white-space:nowrap\">Definitionsbereich: D = ℝ</span></div><div class=\"zeile l\" data-id=\"B3\" style=\"left:30px;top:128px;width:650px;height:50px;font-size:29px;line-height:1.3;\"><span style=\"display:inline-block;white-space:nowrap\">Wertebereich: W = ℝ</span></div><div class=\"zeile l\" data-id=\"B4\" style=\"left:30px;top:185px;width:650px;height:50px;font-size:29px;line-height:1.3;\"><span style=\"display:inline-block;white-space:nowrap\">Nullstelle: x<sub>0</sub> = 0, denn 0<sup>3</sup> = 0</span></div><div class=\"zeile l\" data-id=\"B5\" style=\"left:30px;top:242px;width:650px;height:50px;font-size:29px;line-height:1.3;\"><span style=\"display:inline-block;white-space:nowrap\">f(<span class=\"hm\" data-hm=\"Bh1\" style=\"--hmc:#A9D3FB\">1,5</span>) = 1,5<sup>3</sup> = <span class=\"hm\" data-hm=\"Bh2\" style=\"--hmc:#B9E3B4\">3,375</span></span></div><div class=\"zeile l\" data-id=\"B6\" style=\"left:30px;top:299px;width:650px;height:50px;font-size:29px;line-height:1.3;\"><span style=\"display:inline-block;white-space:nowrap\">f(<span class=\"hm\" data-hm=\"Bh3\" style=\"--hmc:#A9D3FB\">−1,5</span>) = (−1,5)<sup>3</sup> = <span class=\"hm\" data-hm=\"Bh4\" style=\"--hmc:#B9E3B4\">−3,375</span></span></div><div class=\"zeile l\" data-id=\"B7\" style=\"left:30px;top:356px;width:650px;height:84px;font-size:26px;line-height:1.3;\"><span style=\"display:inline-block;white-space:normal\">Der Graph ist punktsymmetrisch zum Koordinatenursprung.</span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"Bg\" style=\"position:absolute;left:692px;top:14px;width:374px;height:470px;padding:0;font-size:20px;display:block\"><div class=\"nk\"><div class=\"rk\"><svg viewBox=\"-2 -2 328 436\" width=\"325\" style=\"max-width:100%;height:auto;display:block;margin:auto\"><rect width=\"324\" height=\"432\" fill=\"#fff\"/><path d=\"M0.0 0V432\" stroke=\"#dbe5ec\"/><path d=\"M27.0 0V432\" stroke=\"#dbe5ec\"/><path d=\"M54.0 0V432\" stroke=\"#dbe5ec\"/><path d=\"M81.0 0V432\" stroke=\"#dbe5ec\"/><path d=\"M108.0 0V432\" stroke=\"#dbe5ec\"/><path d=\"M135.0 0V432\" stroke=\"#dbe5ec\"/><path d=\"M162.0 0V432\" stroke=\"#dbe5ec\"/><path d=\"M189.0 0V432\" stroke=\"#dbe5ec\"/><path d=\"M216.0 0V432\" stroke=\"#dbe5ec\"/><path d=\"M243.0 0V432\" stroke=\"#dbe5ec\"/><path d=\"M270.0 0V432\" stroke=\"#dbe5ec\"/><path d=\"M297.0 0V432\" stroke=\"#dbe5ec\"/><path d=\"M324.0 0V432\" stroke=\"#dbe5ec\"/><path d=\"M0 0.0H324\" stroke=\"#dbe5ec\"/><path d=\"M0 27.0H324\" stroke=\"#dbe5ec\"/><path d=\"M0 54.0H324\" stroke=\"#dbe5ec\"/><path d=\"M0 81.0H324\" stroke=\"#dbe5ec\"/><path d=\"M0 108.0H324\" stroke=\"#dbe5ec\"/><path d=\"M0 135.0H324\" stroke=\"#dbe5ec\"/><path d=\"M0 162.0H324\" stroke=\"#dbe5ec\"/><path d=\"M0 189.0H324\" stroke=\"#dbe5ec\"/><path d=\"M0 216.0H324\" stroke=\"#dbe5ec\"/><path d=\"M0 243.0H324\" stroke=\"#dbe5ec\"/><path d=\"M0 270.0H324\" stroke=\"#dbe5ec\"/><path d=\"M0 297.0H324\" stroke=\"#dbe5ec\"/><path d=\"M0 324.0H324\" stroke=\"#dbe5ec\"/><path d=\"M0 351.0H324\" stroke=\"#dbe5ec\"/><path d=\"M0 378.0H324\" stroke=\"#dbe5ec\"/><path d=\"M0 405.0H324\" stroke=\"#dbe5ec\"/><path d=\"M0 432.0H324\" stroke=\"#dbe5ec\"/><path d=\"M0 216H324M162 0V432\" stroke=\"#000\" stroke-width=\"1.8\"/><path d=\"M324 216l-9 -5v10zM162 0l-5 9h10z\"/><svg x=\"0\" y=\"0\" width=\"324\" height=\"432\" viewBox=\"0 0 324 432\"><path d=\"M15.5 1294.3L16.0 1283.3L16.5 1272.3L17.0 1261.5L17.5 1250.7L18.0 1240.0L18.5 1229.4L19.0 1218.8L19.5 1208.3L20.0 1197.9L20.5 1187.6L21.0 1177.3L21.5 1167.1L22.0 1157.0L22.5 1147.0L23.0 1137.0L23.5 1127.1L24.0 1117.3L24.5 1107.5L25.0 1097.8L25.5 1088.2L26.0 1078.6L26.5 1069.2L27.0 1059.8L27.5 1050.4L28.0 1041.1L28.5 1031.9L29.0 1022.8L29.5 1013.7L30.0 1004.7L30.5 995.8L31.0 987.0L31.5 978.2L32.0 969.4L32.5 960.8L33.0 952.2L33.5 943.6L34.0 935.2L34.5 926.8L35.0 918.5L35.5 910.2L36.0 902.0L36.5 893.9L37.0 885.8L37.5 877.8L38.0 869.8L38.5 862.0L39.0 854.2L39.5 846.4L40.0 838.7L40.5 831.1L41.0 823.5L41.5 816.0L42.0 808.6L42.5 801.2L43.0 793.9L43.5 786.6L44.0 779.5L44.5 772.3L45.0 765.2L45.5 758.2L46.0 751.3L46.5 744.4L47.0 737.6L47.5 730.8L48.0 724.1L48.5 717.4L49.0 710.8L49.5 704.3L50.0 697.8L50.5 691.4L51.0 685.0L51.5 678.7L52.0 672.4L52.5 666.3L53.0 660.1L53.5 654.0L54.0 648.0L54.5 642.0L55.0 636.1L55.5 630.2L56.0 624.4L56.5 618.7L57.0 613.0L57.5 607.3L58.0 601.8L58.5 596.2L59.0 590.7L59.5 585.3L60.0 579.9L60.5 574.6L61.0 569.3L61.5 564.1L62.0 558.9L62.5 553.8L63.0 548.8L63.5 543.7L64.0 538.8L64.5 533.9L65.0 529.0L65.5 524.2L66.0 519.4L66.5 514.7L67.0 510.0L67.5 505.4L68.0 500.8L68.5 496.3L69.0 491.8L69.5 487.4L70.0 483.0L70.5 478.7L71.0 474.4L71.5 470.2L72.0 466.0L72.5 461.9L73.0 457.8L73.5 453.7L74.0 449.7L74.5 445.7L75.0 441.8L75.5 438.0L76.0 434.1L76.5 430.3L77.0 426.6L77.5 422.9L78.0 419.3L78.5 415.7L79.0 412.1L79.5 408.6L80.0 405.1L80.5 401.6L81.0 398.2L81.5 394.9L82.0 391.6L82.5 388.3L83.0 385.1L83.5 381.9L84.0 378.7L84.5 375.6L85.0 372.6L85.5 369.5L86.0 366.5L86.5 363.6L87.0 360.7L87.5 357.8L88.0 355.0L88.5 352.2L89.0 349.4L89.5 346.7L90.0 344.0L90.5 341.4L91.0 338.7L91.5 336.2L92.0 333.6L92.5 331.1L93.0 328.7L93.5 326.2L94.0 323.8L94.5 321.5L95.0 319.1L95.5 316.9L96.0 314.6L96.5 312.4L97.0 310.2L97.5 308.0L98.0 305.9L98.5 303.8L99.0 301.7L99.5 299.7L100.0 297.7L100.5 295.8L101.0 293.8L101.5 291.9L102.0 290.1L102.5 288.2L103.0 286.4L103.5 284.7L104.0 282.9L104.5 281.2L105.0 279.5L105.5 277.9L106.0 276.2L106.5 274.6L107.0 273.1L107.5 271.5L108.0 270.0L108.5 268.5L109.0 267.1L109.5 265.6L110.0 264.2L110.5 262.8L111.0 261.5L111.5 260.2L112.0 258.9L112.5 257.6L113.0 256.3L113.5 255.1L114.0 253.9L114.5 252.8L115.0 251.6L115.5 250.5L116.0 249.4L116.5 248.3L117.0 247.3L117.5 246.2L118.0 245.2L118.5 244.2L119.0 243.3L119.5 242.3L120.0 241.4L120.5 240.5L121.0 239.6L121.5 238.8L122.0 237.9L122.5 237.1L123.0 236.3L123.5 235.6L124.0 234.8L124.5 234.1L125.0 233.4L125.5 232.7L126.0 232.0L126.5 231.3L127.0 230.7L127.5 230.1L128.0 229.5L128.5 228.9L129.0 228.3L129.5 227.8L130.0 227.2L130.5 226.7L131.0 226.2L131.5 225.7L132.0 225.3L132.5 224.8L133.0 224.4L133.5 223.9L134.0 223.5L134.5 223.1L135.0 222.8L135.5 222.4L136.0 222.0L136.5 221.7L137.0 221.4L137.5 221.0L138.0 220.7L138.5 220.5L139.0 220.2L139.5 219.9L140.0 219.7L140.5 219.4L141.0 219.2L141.5 219.0L142.0 218.7L142.5 218.5L143.0 218.4L143.5 218.2L144.0 218.0L144.5 217.8L145.0 217.7L145.5 217.5L146.0 217.4L146.5 217.3L147.0 217.2L147.5 217.0L148.0 216.9L148.5 216.8L149.0 216.8L149.5 216.7L150.0 216.6L150.5 216.5L151.0 216.5L151.5 216.4L152.0 216.3L152.5 216.3L153.0 216.2L153.5 216.2L154.0 216.2L154.5 216.1L155.0 216.1L155.5 216.1L156.0 216.1L156.5 216.1L157.0 216.0L157.5 216.0L158.0 216.0L158.5 216.0L159.0 216.0L159.5 216.0L160.0 216.0L160.5 216.0L161.0 216.0L161.5 216.0L162.0 216.0L162.5 216.0L163.0 216.0L163.5 216.0L164.0 216.0L164.5 216.0L165.0 216.0L165.5 216.0L166.0 216.0L166.5 216.0L167.0 216.0L167.5 215.9L168.0 215.9L168.5 215.9L169.0 215.9L169.5 215.9L170.0 215.8L170.5 215.8L171.0 215.8L171.5 215.7L172.0 215.7L172.5 215.6L173.0 215.5L173.5 215.5L174.0 215.4L174.5 215.3L175.0 215.2L175.5 215.2L176.0 215.1L176.5 215.0L177.0 214.8L177.5 214.7L178.0 214.6L178.5 214.5L179.0 214.3L179.5 214.2L180.0 214.0L180.5 213.8L181.0 213.6L181.5 213.5L182.0 213.3L182.5 213.0L183.0 212.8L183.5 212.6L184.0 212.3L184.5 212.1L185.0 211.8L185.5 211.5L186.0 211.3L186.5 211.0L187.0 210.6L187.5 210.3L188.0 210.0L188.5 209.6L189.0 209.2L189.5 208.9L190.0 208.5L190.5 208.1L191.0 207.6L191.5 207.2L192.0 206.7L192.5 206.3L193.0 205.8L193.5 205.3L194.0 204.8L194.5 204.2L195.0 203.7L195.5 203.1L196.0 202.5L196.5 201.9L197.0 201.3L197.5 200.7L198.0 200.0L198.5 199.3L199.0 198.6L199.5 197.9L200.0 197.2L200.5 196.4L201.0 195.7L201.5 194.9L202.0 194.1L202.5 193.2L203.0 192.4L203.5 191.5L204.0 190.6L204.5 189.7L205.0 188.7L205.5 187.8L206.0 186.8L206.5 185.8L207.0 184.8L207.5 183.7L208.0 182.6L208.5 181.5L209.0 180.4L209.5 179.2L210.0 178.1L210.5 176.9L211.0 175.7L211.5 174.4L212.0 173.1L212.5 171.8L213.0 170.5L213.5 169.2L214.0 167.8L214.5 166.4L215.0 164.9L215.5 163.5L216.0 162.0L216.5 160.5L217.0 158.9L217.5 157.4L218.0 155.8L218.5 154.1L219.0 152.5L219.5 150.8L220.0 149.1L220.5 147.3L221.0 145.6L221.5 143.8L222.0 141.9L222.5 140.1L223.0 138.2L223.5 136.2L224.0 134.3L224.5 132.3L225.0 130.3L225.5 128.2L226.0 126.1L226.5 124.0L227.0 121.8L227.5 119.6L228.0 117.4L228.5 115.1L229.0 112.9L229.5 110.5L230.0 108.2L230.5 105.8L231.0 103.3L231.5 100.9L232.0 98.4L232.5 95.8L233.0 93.3L233.5 90.6L234.0 88.0L234.5 85.3L235.0 82.6L235.5 79.8L236.0 77.0L236.5 74.2L237.0 71.3L237.5 68.4L238.0 65.5L238.5 62.5L239.0 59.4L239.5 56.4L240.0 53.3L240.5 50.1L241.0 46.9L241.5 43.7L242.0 40.4L242.5 37.1L243.0 33.8L243.5 30.4L244.0 26.9L244.5 23.4L245.0 19.9L245.5 16.3L246.0 12.7L246.5 9.1L247.0 5.4L247.5 1.7L248.0 -2.1L248.5 -6.0L249.0 -9.8L249.5 -13.7L250.0 -17.7L250.5 -21.7L251.0 -25.8L251.5 -29.9L252.0 -34.0L252.5 -38.2L253.0 -42.4L253.5 -46.7L254.0 -51.0L254.5 -55.4L255.0 -59.8L255.5 -64.3L256.0 -68.8L256.5 -73.4L257.0 -78.0L257.5 -82.7L258.0 -87.4L258.5 -92.2L259.0 -97.0L259.5 -101.9L260.0 -106.8L260.5 -111.7L261.0 -116.8L261.5 -121.8L262.0 -126.9L262.5 -132.1L263.0 -137.3L263.5 -142.6L264.0 -147.9L264.5 -153.3L265.0 -158.7L265.5 -164.2L266.0 -169.8L266.5 -175.3L267.0 -181.0L267.5 -186.7L268.0 -192.4L268.5 -198.2L269.0 -204.1L269.5 -210.0L270.0 -216.0L270.5 -222.0L271.0 -228.1L271.5 -234.3L272.0 -240.4L272.5 -246.7L273.0 -253.0L273.5 -259.4L274.0 -265.8L274.5 -272.3L275.0 -278.8L275.5 -285.4L276.0 -292.1L276.5 -298.8L277.0 -305.6L277.5 -312.4L278.0 -319.3L278.5 -326.2L279.0 -333.3L279.5 -340.3L280.0 -347.5L280.5 -354.6L281.0 -361.9L281.5 -369.2L282.0 -376.6L282.5 -384.0L283.0 -391.5L283.5 -399.1L284.0 -406.7L284.5 -414.4L285.0 -422.2L285.5 -430.0L286.0 -437.8L286.5 -445.8L287.0 -453.8L287.5 -461.9L288.0 -470.0L288.5 -478.2L289.0 -486.5L289.5 -494.8L290.0 -503.2L290.5 -511.6L291.0 -520.2L291.5 -528.8L292.0 -537.4L292.5 -546.2L293.0 -555.0L293.5 -563.8L294.0 -572.7L294.5 -581.7L295.0 -590.8L295.5 -599.9L296.0 -609.1L296.5 -618.4L297.0 -627.8L297.5 -637.2L298.0 -646.6L298.5 -656.2L299.0 -665.8L299.5 -675.5L300.0 -685.3L300.5 -695.1L301.0 -705.0L301.5 -715.0L302.0 -725.0L302.5 -735.1L303.0 -745.3L303.5 -755.6L304.0 -765.9L304.5 -776.3L305.0 -786.8L305.5 -797.4L306.0 -808.0L306.5 -818.7L307.0 -829.5L307.5 -840.3L308.0 -851.3L308.5 -862.3\" fill=\"none\" stroke=\"#C2410C\" stroke-width=\"3.4\"/></svg><g class=\"tel\" data-id=\"Bn\"><circle cx=\"162.0\" cy=\"216.0\" r=\"5.5\" fill=\"#000\"/></g><g class=\"tel\" data-id=\"Bp1\"><circle cx=\"243.0\" cy=\"33.8\" r=\"5.5\" fill=\"#1565C0\"/></g><g class=\"tel\" data-id=\"Bl\"><path d=\"M243.0 33.8L81.0 398.2\" stroke=\"#6A1B9A\" stroke-width=\"2.6\" stroke-dasharray=\"6 5\" fill=\"none\"/></g><g class=\"tel\" data-id=\"Bp2\"><circle cx=\"81.0\" cy=\"398.2\" r=\"5.5\" fill=\"#1565C0\"/></g><text x=\"54.0\" y=\"232.0\" font-size=\"13\" text-anchor=\"middle\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">−2</text><text x=\"108.0\" y=\"232.0\" font-size=\"13\" text-anchor=\"middle\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">−1</text><text x=\"216.0\" y=\"232.0\" font-size=\"13\" text-anchor=\"middle\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">1</text><text x=\"270.0\" y=\"232.0\" font-size=\"13\" text-anchor=\"middle\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">2</text><text x=\"156.0\" y=\"383.0\" font-size=\"13\" text-anchor=\"end\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">−3</text><text x=\"156.0\" y=\"329.0\" font-size=\"13\" text-anchor=\"end\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">−2</text><text x=\"156.0\" y=\"275.0\" font-size=\"13\" text-anchor=\"end\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">−1</text><text x=\"156.0\" y=\"167.0\" font-size=\"13\" text-anchor=\"end\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">1</text><text x=\"156.0\" y=\"113.0\" font-size=\"13\" text-anchor=\"end\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">2</text><text x=\"156.0\" y=\"59.0\" font-size=\"13\" text-anchor=\"end\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">3</text><text x=\"316.0\" y=\"207.0\" font-size=\"13\" text-anchor=\"middle\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">x</text><text x=\"174.0\" y=\"13.0\" font-size=\"13\" text-anchor=\"middle\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">y</text></svg></div></div></div>";
+MINI.C = () => "<div class=minih><span>(−∞; 0]: smf</span><span>[0; ∞): sms</span><span style=font-size:.6em;color:#555>für AE II und AE III</span></div>";
+BLATT.C = () => "<div class=\"zeile l\" data-id=\"C1\" style=\"left:30px;top:14px;width:650px;height:50px;font-size:29px;line-height:1.3;\"><span style=\"display:inline-block;white-space:nowrap\">f(x) = x<sup>2</sup></span></div><div class=\"zeile l\" data-id=\"C2\" style=\"left:30px;top:71px;width:650px;height:50px;font-size:29px;line-height:1.3;\"><span style=\"display:inline-block;white-space:nowrap\">Links von 0: Der Graph fällt.</span></div><div class=\"zeile l\" data-id=\"C3\" style=\"left:30px;top:128px;width:650px;height:50px;font-size:29px;line-height:1.3;\"><span style=\"display:inline-block;white-space:nowrap\"><span style=\"color:#C62828\">(−∞; 0]: smf</span></span></div><div class=\"zeile l\" data-id=\"C4\" style=\"left:30px;top:185px;width:650px;height:50px;font-size:29px;line-height:1.3;\"><span style=\"display:inline-block;white-space:nowrap\">Rechts von 0: Der Graph steigt.</span></div><div class=\"zeile l\" data-id=\"C5\" style=\"left:30px;top:242px;width:650px;height:50px;font-size:29px;line-height:1.3;\"><span style=\"display:inline-block;white-space:nowrap\"><span style=\"color:#2E7D32\">[0; ∞): sms</span></span></div><div class=\"zeile l\" data-id=\"C6\" style=\"left:30px;top:299px;width:650px;height:50px;font-size:29px;line-height:1.3;\"><span style=\"display:inline-block;white-space:nowrap\">Vergleichen: (−2,4)<sup>2</sup> und (−2,1)<sup>2</sup></span></div><div class=\"zeile l\" data-id=\"C7\" style=\"left:30px;top:356px;width:650px;height:50px;font-size:29px;line-height:1.3;\"><span style=\"display:inline-block;white-space:nowrap\">−2,4 &lt; −2,1 und dort fällt der Graph.</span></div><div class=\"zeile l\" data-id=\"C8\" style=\"left:30px;top:413px;width:650px;height:50px;font-size:29px;line-height:1.3;\"><span style=\"display:inline-block;white-space:nowrap\">→ (−2,4)<sup>2</sup> &gt; (−2,1)<sup>2</sup></span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"Cg\" style=\"position:absolute;left:692px;top:14px;width:374px;height:400px;padding:0;font-size:20px;display:block\"><div class=\"nk\"><div class=\"rk\"><svg viewBox=\"-2 -2 316 368\" width=\"325\" style=\"max-width:100%;height:auto;display:block;margin:auto\"><rect width=\"312\" height=\"364\" fill=\"#fff\"/><path d=\"M0.0 0V364\" stroke=\"#dbe5ec\"/><path d=\"M26.0 0V364\" stroke=\"#dbe5ec\"/><path d=\"M52.0 0V364\" stroke=\"#dbe5ec\"/><path d=\"M78.0 0V364\" stroke=\"#dbe5ec\"/><path d=\"M104.0 0V364\" stroke=\"#dbe5ec\"/><path d=\"M130.0 0V364\" stroke=\"#dbe5ec\"/><path d=\"M156.0 0V364\" stroke=\"#dbe5ec\"/><path d=\"M182.0 0V364\" stroke=\"#dbe5ec\"/><path d=\"M208.0 0V364\" stroke=\"#dbe5ec\"/><path d=\"M234.0 0V364\" stroke=\"#dbe5ec\"/><path d=\"M260.0 0V364\" stroke=\"#dbe5ec\"/><path d=\"M286.0 0V364\" stroke=\"#dbe5ec\"/><path d=\"M312.0 0V364\" stroke=\"#dbe5ec\"/><path d=\"M0 0.0H312\" stroke=\"#dbe5ec\"/><path d=\"M0 26.0H312\" stroke=\"#dbe5ec\"/><path d=\"M0 52.0H312\" stroke=\"#dbe5ec\"/><path d=\"M0 78.0H312\" stroke=\"#dbe5ec\"/><path d=\"M0 104.0H312\" stroke=\"#dbe5ec\"/><path d=\"M0 130.0H312\" stroke=\"#dbe5ec\"/><path d=\"M0 156.0H312\" stroke=\"#dbe5ec\"/><path d=\"M0 182.0H312\" stroke=\"#dbe5ec\"/><path d=\"M0 208.0H312\" stroke=\"#dbe5ec\"/><path d=\"M0 234.0H312\" stroke=\"#dbe5ec\"/><path d=\"M0 260.0H312\" stroke=\"#dbe5ec\"/><path d=\"M0 286.0H312\" stroke=\"#dbe5ec\"/><path d=\"M0 312.0H312\" stroke=\"#dbe5ec\"/><path d=\"M0 338.0H312\" stroke=\"#dbe5ec\"/><path d=\"M0 364.0H312\" stroke=\"#dbe5ec\"/><path d=\"M0 312H312M156 0V364\" stroke=\"#000\" stroke-width=\"1.8\"/><path d=\"M312 312l-9 -5v10zM156 0l-5 9h10z\"/><g class=\"tel\" data-id=\"Cb1\"><rect x=\"0.0\" y=\"0\" width=\"156.0\" height=\"364\" fill=\"#C62828\" opacity=\".2\"/></g><g class=\"tel\" data-id=\"Cb2\"><rect x=\"156.0\" y=\"0\" width=\"156.0\" height=\"364\" fill=\"#2E7D32\" opacity=\".2\"/></g><svg x=\"0\" y=\"0\" width=\"312\" height=\"364\" viewBox=\"0 0 312 364\"><path d=\"M0.0 -156.0L0.5 -153.0L1.0 -150.0L1.5 -147.0L2.0 -144.1L2.5 -141.1L3.0 -138.2L3.5 -135.2L4.0 -132.3L4.5 -129.4L5.0 -126.5L5.5 -123.6L6.0 -120.7L6.5 -117.8L7.0 -114.9L7.5 -112.1L8.0 -109.2L8.5 -106.4L9.0 -103.6L9.5 -100.7L10.0 -97.9L10.5 -95.1L11.0 -92.3L11.5 -89.5L12.0 -86.8L12.5 -84.0L13.0 -81.2L13.5 -78.5L14.0 -75.8L14.5 -73.0L15.0 -70.3L15.5 -67.6L16.0 -64.9L16.5 -62.2L17.0 -59.6L17.5 -56.9L18.0 -54.2L18.5 -51.6L19.0 -48.9L19.5 -46.3L20.0 -43.7L20.5 -41.1L21.0 -38.5L21.5 -35.9L22.0 -33.3L22.5 -30.7L23.0 -28.2L23.5 -25.6L24.0 -23.1L24.5 -20.5L25.0 -18.0L25.5 -15.5L26.0 -13.0L26.5 -10.5L27.0 -8.0L27.5 -5.5L28.0 -3.1L28.5 -0.6L29.0 1.8L29.5 4.3L30.0 6.7L30.5 9.1L31.0 11.5L31.5 13.9L32.0 16.3L32.5 18.7L33.0 21.1L33.5 23.4L34.0 25.8L34.5 28.1L35.0 30.4L35.5 32.8L36.0 35.1L36.5 37.4L37.0 39.7L37.5 42.0L38.0 44.2L38.5 46.5L39.0 48.8L39.5 51.0L40.0 53.2L40.5 55.5L41.0 57.7L41.5 59.9L42.0 62.1L42.5 64.3L43.0 66.4L43.5 68.6L44.0 70.8L44.5 72.9L45.0 75.1L45.5 77.2L46.0 79.3L46.5 81.4L47.0 83.5L47.5 85.6L48.0 87.7L48.5 89.8L49.0 91.8L49.5 93.9L50.0 95.9L50.5 98.0L51.0 100.0L51.5 102.0L52.0 104.0L52.5 106.0L53.0 108.0L53.5 110.0L54.0 111.9L54.5 113.9L55.0 115.8L55.5 117.8L56.0 119.7L56.5 121.6L57.0 123.5L57.5 125.4L58.0 127.3L58.5 129.2L59.0 131.1L59.5 132.9L60.0 134.8L60.5 136.6L61.0 138.4L61.5 140.3L62.0 142.1L62.5 143.9L63.0 145.7L63.5 147.5L64.0 149.2L64.5 151.0L65.0 152.8L65.5 154.5L66.0 156.2L66.5 158.0L67.0 159.7L67.5 161.4L68.0 163.1L68.5 164.8L69.0 166.4L69.5 168.1L70.0 169.8L70.5 171.4L71.0 173.1L71.5 174.7L72.0 176.3L72.5 177.9L73.0 179.5L73.5 181.1L74.0 182.7L74.5 184.3L75.0 185.8L75.5 187.4L76.0 188.9L76.5 190.5L77.0 192.0L77.5 193.5L78.0 195.0L78.5 196.5L79.0 198.0L79.5 199.5L80.0 200.9L80.5 202.4L81.0 203.8L81.5 205.3L82.0 206.7L82.5 208.1L83.0 209.5L83.5 210.9L84.0 212.3L84.5 213.7L85.0 215.1L85.5 216.4L86.0 217.8L86.5 219.1L87.0 220.4L87.5 221.8L88.0 223.1L88.5 224.4L89.0 225.7L89.5 227.0L90.0 228.2L90.5 229.5L91.0 230.8L91.5 232.0L92.0 233.2L92.5 234.5L93.0 235.7L93.5 236.9L94.0 238.1L94.5 239.3L95.0 240.4L95.5 241.6L96.0 242.8L96.5 243.9L97.0 245.1L97.5 246.2L98.0 247.3L98.5 248.4L99.0 249.5L99.5 250.6L100.0 251.7L100.5 252.8L101.0 253.8L101.5 254.9L102.0 255.9L102.5 257.0L103.0 258.0L103.5 259.0L104.0 260.0L104.5 261.0L105.0 262.0L105.5 263.0L106.0 263.9L106.5 264.9L107.0 265.8L107.5 266.8L108.0 267.7L108.5 268.6L109.0 269.5L109.5 270.4L110.0 271.3L110.5 272.2L111.0 273.1L111.5 273.9L112.0 274.8L112.5 275.6L113.0 276.4L113.5 277.3L114.0 278.1L114.5 278.9L115.0 279.7L115.5 280.5L116.0 281.2L116.5 282.0L117.0 282.8L117.5 283.5L118.0 284.2L118.5 285.0L119.0 285.7L119.5 286.4L120.0 287.1L120.5 287.8L121.0 288.4L121.5 289.1L122.0 289.8L122.5 290.4L123.0 291.1L123.5 291.7L124.0 292.3L124.5 292.9L125.0 293.5L125.5 294.1L126.0 294.7L126.5 295.3L127.0 295.8L127.5 296.4L128.0 296.9L128.5 297.5L129.0 298.0L129.5 298.5L130.0 299.0L130.5 299.5L131.0 300.0L131.5 300.5L132.0 300.9L132.5 301.4L133.0 301.8L133.5 302.3L134.0 302.7L134.5 303.1L135.0 303.5L135.5 303.9L136.0 304.3L136.5 304.7L137.0 305.1L137.5 305.4L138.0 305.8L138.5 306.1L139.0 306.4L139.5 306.8L140.0 307.1L140.5 307.4L141.0 307.7L141.5 308.0L142.0 308.2L142.5 308.5L143.0 308.8L143.5 309.0L144.0 309.2L144.5 309.5L145.0 309.7L145.5 309.9L146.0 310.1L146.5 310.3L147.0 310.4L147.5 310.6L148.0 310.8L148.5 310.9L149.0 311.1L149.5 311.2L150.0 311.3L150.5 311.4L151.0 311.5L151.5 311.6L152.0 311.7L152.5 311.8L153.0 311.8L153.5 311.9L154.0 311.9L154.5 312.0L155.0 312.0L155.5 312.0L156.0 312.0L156.5 312.0L157.0 312.0L157.5 312.0L158.0 311.9L158.5 311.9L159.0 311.8L159.5 311.8L160.0 311.7L160.5 311.6L161.0 311.5L161.5 311.4L162.0 311.3L162.5 311.2L163.0 311.1L163.5 310.9L164.0 310.8L164.5 310.6L165.0 310.4L165.5 310.3L166.0 310.1L166.5 309.9L167.0 309.7L167.5 309.5L168.0 309.2L168.5 309.0L169.0 308.8L169.5 308.5L170.0 308.2L170.5 308.0L171.0 307.7L171.5 307.4L172.0 307.1L172.5 306.8L173.0 306.4L173.5 306.1L174.0 305.8L174.5 305.4L175.0 305.1L175.5 304.7L176.0 304.3L176.5 303.9L177.0 303.5L177.5 303.1L178.0 302.7L178.5 302.3L179.0 301.8L179.5 301.4L180.0 300.9L180.5 300.5L181.0 300.0L181.5 299.5L182.0 299.0L182.5 298.5L183.0 298.0L183.5 297.5L184.0 296.9L184.5 296.4L185.0 295.8L185.5 295.3L186.0 294.7L186.5 294.1L187.0 293.5L187.5 292.9L188.0 292.3L188.5 291.7L189.0 291.1L189.5 290.4L190.0 289.8L190.5 289.1L191.0 288.4L191.5 287.8L192.0 287.1L192.5 286.4L193.0 285.7L193.5 285.0L194.0 284.2L194.5 283.5L195.0 282.8L195.5 282.0L196.0 281.2L196.5 280.5L197.0 279.7L197.5 278.9L198.0 278.1L198.5 277.3L199.0 276.4L199.5 275.6L200.0 274.8L200.5 273.9L201.0 273.1L201.5 272.2L202.0 271.3L202.5 270.4L203.0 269.5L203.5 268.6L204.0 267.7L204.5 266.8L205.0 265.8L205.5 264.9L206.0 263.9L206.5 263.0L207.0 262.0L207.5 261.0L208.0 260.0L208.5 259.0L209.0 258.0L209.5 257.0L210.0 255.9L210.5 254.9L211.0 253.8L211.5 252.8L212.0 251.7L212.5 250.6L213.0 249.5L213.5 248.4L214.0 247.3L214.5 246.2L215.0 245.1L215.5 243.9L216.0 242.8L216.5 241.6L217.0 240.4L217.5 239.3L218.0 238.1L218.5 236.9L219.0 235.7L219.5 234.5L220.0 233.2L220.5 232.0L221.0 230.8L221.5 229.5L222.0 228.2L222.5 227.0L223.0 225.7L223.5 224.4L224.0 223.1L224.5 221.8L225.0 220.4L225.5 219.1L226.0 217.8L226.5 216.4L227.0 215.1L227.5 213.7L228.0 212.3L228.5 210.9L229.0 209.5L229.5 208.1L230.0 206.7L230.5 205.3L231.0 203.8L231.5 202.4L232.0 200.9L232.5 199.5L233.0 198.0L233.5 196.5L234.0 195.0L234.5 193.5L235.0 192.0L235.5 190.5L236.0 188.9L236.5 187.4L237.0 185.8L237.5 184.3L238.0 182.7L238.5 181.1L239.0 179.5L239.5 177.9L240.0 176.3L240.5 174.7L241.0 173.1L241.5 171.4L242.0 169.8L242.5 168.1L243.0 166.4L243.5 164.8L244.0 163.1L244.5 161.4L245.0 159.7L245.5 158.0L246.0 156.2L246.5 154.5L247.0 152.8L247.5 151.0L248.0 149.2L248.5 147.5L249.0 145.7L249.5 143.9L250.0 142.1L250.5 140.3L251.0 138.4L251.5 136.6L252.0 134.8L252.5 132.9L253.0 131.1L253.5 129.2L254.0 127.3L254.5 125.4L255.0 123.5L255.5 121.6L256.0 119.7L256.5 117.8L257.0 115.8L257.5 113.9L258.0 111.9L258.5 110.0L259.0 108.0L259.5 106.0L260.0 104.0L260.5 102.0L261.0 100.0L261.5 98.0L262.0 95.9L262.5 93.9L263.0 91.8L263.5 89.8L264.0 87.7L264.5 85.6L265.0 83.5L265.5 81.4L266.0 79.3L266.5 77.2L267.0 75.1L267.5 72.9L268.0 70.8L268.5 68.6L269.0 66.4L269.5 64.3L270.0 62.1L270.5 59.9L271.0 57.7L271.5 55.5L272.0 53.2L272.5 51.0L273.0 48.8L273.5 46.5L274.0 44.2L274.5 42.0L275.0 39.7L275.5 37.4L276.0 35.1L276.5 32.8L277.0 30.4L277.5 28.1L278.0 25.8L278.5 23.4L279.0 21.1L279.5 18.7L280.0 16.3L280.5 13.9L281.0 11.5L281.5 9.1L282.0 6.7L282.5 4.3L283.0 1.8L283.5 -0.6L284.0 -3.1L284.5 -5.5L285.0 -8.0L285.5 -10.5L286.0 -13.0L286.5 -15.5L287.0 -18.0L287.5 -20.5L288.0 -23.1L288.5 -25.6L289.0 -28.2L289.5 -30.7L290.0 -33.3L290.5 -35.9L291.0 -38.5L291.5 -41.1L292.0 -43.7L292.5 -46.3L293.0 -48.9L293.5 -51.6L294.0 -54.2L294.5 -56.9L295.0 -59.6L295.5 -62.2L296.0 -64.9L296.5 -67.6L297.0 -70.3L297.5 -73.0L298.0 -75.8L298.5 -78.5L299.0 -81.2L299.5 -84.0L300.0 -86.8L300.5 -89.5L301.0 -92.3L301.5 -95.1L302.0 -97.9L302.5 -100.7L303.0 -103.6L303.5 -106.4L304.0 -109.2L304.5 -112.1L305.0 -114.9L305.5 -117.8L306.0 -120.7L306.5 -123.6L307.0 -126.5L307.5 -129.4L308.0 -132.3L308.5 -135.2L309.0 -138.2L309.5 -141.1L310.0 -144.1L310.5 -147.0L311.0 -150.0L311.5 -153.0L312.0 -156.0\" fill=\"none\" stroke=\"#1565C0\" stroke-width=\"3.4\"/></svg><g class=\"tel\" data-id=\"Cs\"><circle cx=\"156.0\" cy=\"312.0\" r=\"5.5\" fill=\"#000\"/></g><text x=\"52.0\" y=\"328.0\" font-size=\"13\" text-anchor=\"middle\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">−2</text><text x=\"104.0\" y=\"328.0\" font-size=\"13\" text-anchor=\"middle\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">−1</text><text x=\"208.0\" y=\"328.0\" font-size=\"13\" text-anchor=\"middle\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">1</text><text x=\"260.0\" y=\"328.0\" font-size=\"13\" text-anchor=\"middle\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">2</text><text x=\"150.0\" y=\"265.0\" font-size=\"13\" text-anchor=\"end\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">1</text><text x=\"150.0\" y=\"213.0\" font-size=\"13\" text-anchor=\"end\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">2</text><text x=\"150.0\" y=\"161.0\" font-size=\"13\" text-anchor=\"end\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">3</text><text x=\"150.0\" y=\"109.0\" font-size=\"13\" text-anchor=\"end\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">4</text><text x=\"150.0\" y=\"57.0\" font-size=\"13\" text-anchor=\"end\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">5</text><text x=\"304.0\" y=\"303.0\" font-size=\"13\" text-anchor=\"middle\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">x</text><text x=\"168.0\" y=\"13.0\" font-size=\"13\" text-anchor=\"middle\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">y</text></svg></div></div></div>";
+MINI.D = () => "<div class=minih><span>n gerade: ∪</span><span>n ungerade: ⤴</span><span style=font-size:.6em;color:#555>für AE III</span></div>";
+BLATT.D = () => "<div class=\"zeile l\" data-id=\"D1\" style=\"left:30px;top:14px;width:650px;height:50px;font-size:29px;line-height:1.3;\"><span style=\"display:inline-block;white-space:nowrap\">f(x) = <span style=\"color:#1565C0\">x<sup>6</sup></span> &emsp; g(x) = <span style=\"color:#C2410C\">x<sup>5</sup></span></span></div><div class=\"zeile l\" data-id=\"D2\" style=\"left:30px;top:71px;width:650px;height:50px;font-size:29px;line-height:1.3;\"><span style=\"display:inline-block;white-space:nowrap\"><span style=\"color:#1565C0\">6 ist gerade: symmetrisch zur y-Achse</span></span></div><div class=\"zeile l\" data-id=\"D3\" style=\"left:30px;top:128px;width:650px;height:50px;font-size:29px;line-height:1.3;\"><span style=\"display:inline-block;white-space:nowrap\"><span style=\"color:#C2410C\">5 ist ungerade: punktsymmetrisch</span></span></div><div class=\"zeile l\" data-id=\"D4\" style=\"left:30px;top:185px;width:650px;height:70px;font-size:29px;line-height:1.3;\"><span style=\"display:inline-block;white-space:nowrap\"><span class=lim><i>lim</i><small>x → ∞</small></span><span style=\"color:#1565C0\">x<sup>6</sup></span> = ∞ &emsp; <span class=lim><i>lim</i><small>x → ∞</small></span><span style=\"color:#C2410C\">x<sup>5</sup></span> = ∞</span></div><div class=\"zeile l\" data-id=\"D5\" style=\"left:30px;top:262px;width:650px;height:50px;font-size:29px;line-height:1.3;\"><span style=\"display:inline-block;white-space:nowrap\">(−10)<sup>6</sup> = 1 000 000</span></div><div class=\"zeile l\" data-id=\"D6\" style=\"left:30px;top:319px;width:650px;height:70px;font-size:29px;line-height:1.3;\"><span style=\"display:inline-block;white-space:nowrap\"><span class=lim><i>lim</i><small>x → −∞</small></span><span style=\"color:#1565C0\">x<sup>6</sup></span> = ∞</span></div><div class=\"zeile l\" data-id=\"D7\" style=\"left:30px;top:396px;width:650px;height:50px;font-size:29px;line-height:1.3;\"><span style=\"display:inline-block;white-space:nowrap\">(−10)<sup>5</sup> = −100 000</span></div><div class=\"zeile l\" data-id=\"D8\" style=\"left:30px;top:453px;width:650px;height:70px;font-size:29px;line-height:1.3;\"><span style=\"display:inline-block;white-space:nowrap\"><span class=lim><i>lim</i><small>x → −∞</small></span><span style=\"color:#C2410C\">x<sup>5</sup></span> = −∞</span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"Dg\" style=\"position:absolute;left:692px;top:14px;width:374px;height:470px;padding:0;font-size:20px;display:block\"><div class=\"nk\"><div class=\"rk\"><svg viewBox=\"-2 -2 328 436\" width=\"325\" style=\"max-width:100%;height:auto;display:block;margin:auto\"><rect width=\"324\" height=\"432\" fill=\"#fff\"/><path d=\"M0.0 0V432\" stroke=\"#dbe5ec\"/><path d=\"M27.0 0V432\" stroke=\"#dbe5ec\"/><path d=\"M54.0 0V432\" stroke=\"#dbe5ec\"/><path d=\"M81.0 0V432\" stroke=\"#dbe5ec\"/><path d=\"M108.0 0V432\" stroke=\"#dbe5ec\"/><path d=\"M135.0 0V432\" stroke=\"#dbe5ec\"/><path d=\"M162.0 0V432\" stroke=\"#dbe5ec\"/><path d=\"M189.0 0V432\" stroke=\"#dbe5ec\"/><path d=\"M216.0 0V432\" stroke=\"#dbe5ec\"/><path d=\"M243.0 0V432\" stroke=\"#dbe5ec\"/><path d=\"M270.0 0V432\" stroke=\"#dbe5ec\"/><path d=\"M297.0 0V432\" stroke=\"#dbe5ec\"/><path d=\"M324.0 0V432\" stroke=\"#dbe5ec\"/><path d=\"M0 0.0H324\" stroke=\"#dbe5ec\"/><path d=\"M0 27.0H324\" stroke=\"#dbe5ec\"/><path d=\"M0 54.0H324\" stroke=\"#dbe5ec\"/><path d=\"M0 81.0H324\" stroke=\"#dbe5ec\"/><path d=\"M0 108.0H324\" stroke=\"#dbe5ec\"/><path d=\"M0 135.0H324\" stroke=\"#dbe5ec\"/><path d=\"M0 162.0H324\" stroke=\"#dbe5ec\"/><path d=\"M0 189.0H324\" stroke=\"#dbe5ec\"/><path d=\"M0 216.0H324\" stroke=\"#dbe5ec\"/><path d=\"M0 243.0H324\" stroke=\"#dbe5ec\"/><path d=\"M0 270.0H324\" stroke=\"#dbe5ec\"/><path d=\"M0 297.0H324\" stroke=\"#dbe5ec\"/><path d=\"M0 324.0H324\" stroke=\"#dbe5ec\"/><path d=\"M0 351.0H324\" stroke=\"#dbe5ec\"/><path d=\"M0 378.0H324\" stroke=\"#dbe5ec\"/><path d=\"M0 405.0H324\" stroke=\"#dbe5ec\"/><path d=\"M0 432.0H324\" stroke=\"#dbe5ec\"/><path d=\"M0 216H324M162 0V432\" stroke=\"#000\" stroke-width=\"1.8\"/><path d=\"M324 216l-9 -5v10zM162 0l-5 9h10z\"/><g class=\"tel\" data-id=\"Dk1\"><svg x=\"0\" y=\"0\" width=\"324\" height=\"432\" viewBox=\"0 0 324 432\"><path d=\"M73.5 -830.4L74.0 -795.4L74.5 -761.4L75.0 -728.4L75.5 -696.3L76.0 -665.1L76.5 -634.8L77.0 -605.4L77.5 -576.8L78.0 -549.1L78.5 -522.2L79.0 -496.0L79.5 -470.7L80.0 -446.1L80.5 -422.2L81.0 -399.1L81.5 -376.7L82.0 -354.9L82.5 -333.8L83.0 -313.4L83.5 -293.6L84.0 -274.5L84.5 -255.9L85.0 -237.9L85.5 -220.5L86.0 -203.7L86.5 -187.4L87.0 -171.6L87.5 -156.4L88.0 -141.6L88.5 -127.4L89.0 -113.6L89.5 -100.3L90.0 -87.4L90.5 -75.0L91.0 -63.0L91.5 -51.4L92.0 -40.2L92.5 -29.4L93.0 -19.0L93.5 -9.0L94.0 0.7L94.5 10.0L95.0 19.0L95.5 27.7L96.0 36.0L96.5 44.0L97.0 51.7L97.5 59.2L98.0 66.3L98.5 73.2L99.0 79.8L99.5 86.2L100.0 92.3L100.5 98.2L101.0 103.8L101.5 109.2L102.0 114.4L102.5 119.4L103.0 124.1L103.5 128.7L104.0 133.1L104.5 137.3L105.0 141.3L105.5 145.2L106.0 148.8L106.5 152.4L107.0 155.7L107.5 158.9L108.0 162.0L108.5 164.9L109.0 167.7L109.5 170.4L110.0 172.9L110.5 175.4L111.0 177.7L111.5 179.9L112.0 182.0L112.5 184.0L113.0 185.9L113.5 187.7L114.0 189.4L114.5 191.0L115.0 192.5L115.5 194.0L116.0 195.4L116.5 196.7L117.0 197.9L117.5 199.1L118.0 200.2L118.5 201.2L119.0 202.2L119.5 203.2L120.0 204.0L120.5 204.9L121.0 205.7L121.5 206.4L122.0 207.1L122.5 207.7L123.0 208.3L123.5 208.9L124.0 209.4L124.5 209.9L125.0 210.4L125.5 210.9L126.0 211.3L126.5 211.6L127.0 212.0L127.5 212.3L128.0 212.6L128.5 212.9L129.0 213.2L129.5 213.4L130.0 213.7L130.5 213.9L131.0 214.1L131.5 214.2L132.0 214.4L132.5 214.6L133.0 214.7L133.5 214.8L134.0 215.0L134.5 215.1L135.0 215.2L135.5 215.2L136.0 215.3L136.5 215.4L137.0 215.5L137.5 215.5L138.0 215.6L138.5 215.6L139.0 215.7L139.5 215.7L140.0 215.8L140.5 215.8L141.0 215.8L141.5 215.8L142.0 215.9L142.5 215.9L143.0 215.9L143.5 215.9L144.0 215.9L144.5 215.9L145.0 215.9L145.5 216.0L146.0 216.0L146.5 216.0L147.0 216.0L147.5 216.0L148.0 216.0L148.5 216.0L149.0 216.0L149.5 216.0L150.0 216.0L150.5 216.0L151.0 216.0L151.5 216.0L152.0 216.0L152.5 216.0L153.0 216.0L153.5 216.0L154.0 216.0L154.5 216.0L155.0 216.0L155.5 216.0L156.0 216.0L156.5 216.0L157.0 216.0L157.5 216.0L158.0 216.0L158.5 216.0L159.0 216.0L159.5 216.0L160.0 216.0L160.5 216.0L161.0 216.0L161.5 216.0L162.0 216.0L162.5 216.0L163.0 216.0L163.5 216.0L164.0 216.0L164.5 216.0L165.0 216.0L165.5 216.0L166.0 216.0L166.5 216.0L167.0 216.0L167.5 216.0L168.0 216.0L168.5 216.0L169.0 216.0L169.5 216.0L170.0 216.0L170.5 216.0L171.0 216.0L171.5 216.0L172.0 216.0L172.5 216.0L173.0 216.0L173.5 216.0L174.0 216.0L174.5 216.0L175.0 216.0L175.5 216.0L176.0 216.0L176.5 216.0L177.0 216.0L177.5 216.0L178.0 216.0L178.5 216.0L179.0 215.9L179.5 215.9L180.0 215.9L180.5 215.9L181.0 215.9L181.5 215.9L182.0 215.9L182.5 215.8L183.0 215.8L183.5 215.8L184.0 215.8L184.5 215.7L185.0 215.7L185.5 215.6L186.0 215.6L186.5 215.5L187.0 215.5L187.5 215.4L188.0 215.3L188.5 215.2L189.0 215.2L189.5 215.1L190.0 215.0L190.5 214.8L191.0 214.7L191.5 214.6L192.0 214.4L192.5 214.2L193.0 214.1L193.5 213.9L194.0 213.7L194.5 213.4L195.0 213.2L195.5 212.9L196.0 212.6L196.5 212.3L197.0 212.0L197.5 211.6L198.0 211.3L198.5 210.9L199.0 210.4L199.5 209.9L200.0 209.4L200.5 208.9L201.0 208.3L201.5 207.7L202.0 207.1L202.5 206.4L203.0 205.7L203.5 204.9L204.0 204.0L204.5 203.2L205.0 202.2L205.5 201.2L206.0 200.2L206.5 199.1L207.0 197.9L207.5 196.7L208.0 195.4L208.5 194.0L209.0 192.5L209.5 191.0L210.0 189.4L210.5 187.7L211.0 185.9L211.5 184.0L212.0 182.0L212.5 179.9L213.0 177.7L213.5 175.4L214.0 172.9L214.5 170.4L215.0 167.7L215.5 164.9L216.0 162.0L216.5 158.9L217.0 155.7L217.5 152.4L218.0 148.8L218.5 145.2L219.0 141.3L219.5 137.3L220.0 133.1L220.5 128.7L221.0 124.1L221.5 119.4L222.0 114.4L222.5 109.2L223.0 103.8L223.5 98.2L224.0 92.3L224.5 86.2L225.0 79.8L225.5 73.2L226.0 66.3L226.5 59.2L227.0 51.7L227.5 44.0L228.0 36.0L228.5 27.7L229.0 19.0L229.5 10.0L230.0 0.7L230.5 -9.0L231.0 -19.0L231.5 -29.4L232.0 -40.2L232.5 -51.4L233.0 -63.0L233.5 -75.0L234.0 -87.4L234.5 -100.3L235.0 -113.6L235.5 -127.4L236.0 -141.6L236.5 -156.4L237.0 -171.6L237.5 -187.4L238.0 -203.7L238.5 -220.5L239.0 -237.9L239.5 -255.9L240.0 -274.5L240.5 -293.6L241.0 -313.4L241.5 -333.8L242.0 -354.9L242.5 -376.7L243.0 -399.1L243.5 -422.2L244.0 -446.1L244.5 -470.7L245.0 -496.0L245.5 -522.2L246.0 -549.1L246.5 -576.8L247.0 -605.4L247.5 -634.8L248.0 -665.1L248.5 -696.3L249.0 -728.4L249.5 -761.4L250.0 -795.4L250.5 -830.4\" fill=\"none\" stroke=\"#1565C0\" stroke-width=\"3.4\"/></svg></g><g class=\"tel\" data-id=\"Dk2\"><svg x=\"0\" y=\"0\" width=\"324\" height=\"432\" viewBox=\"0 0 324 432\"><path d=\"M64.0 1279.1L64.5 1252.2L65.0 1225.9L65.5 1200.2L66.0 1174.9L66.5 1150.2L67.0 1126.0L67.5 1102.3L68.0 1079.1L68.5 1056.4L69.0 1034.2L69.5 1012.4L70.0 991.1L70.5 970.3L71.0 949.9L71.5 930.0L72.0 910.4L72.5 891.4L73.0 872.7L73.5 854.5L74.0 836.6L74.5 819.2L75.0 802.2L75.5 785.5L76.0 769.2L76.5 753.3L77.0 737.8L77.5 722.7L78.0 707.8L78.5 693.4L79.0 679.2L79.5 665.5L80.0 652.0L80.5 638.9L81.0 626.1L81.5 613.6L82.0 601.4L82.5 589.5L83.0 577.9L83.5 566.6L84.0 555.5L84.5 544.8L85.0 534.3L85.5 524.1L86.0 514.2L86.5 504.5L87.0 495.1L87.5 485.9L88.0 477.0L88.5 468.3L89.0 459.8L89.5 451.6L90.0 443.6L90.5 435.8L91.0 428.2L91.5 420.8L92.0 413.7L92.5 406.7L93.0 399.9L93.5 393.4L94.0 387.0L94.5 380.8L95.0 374.8L95.5 368.9L96.0 363.3L96.5 357.8L97.0 352.5L97.5 347.3L98.0 342.3L98.5 337.4L99.0 332.7L99.5 328.2L100.0 323.7L100.5 319.5L101.0 315.3L101.5 311.3L102.0 307.4L102.5 303.7L103.0 300.1L103.5 296.6L104.0 293.2L104.5 289.9L105.0 286.8L105.5 283.7L106.0 280.8L106.5 277.9L107.0 275.2L107.5 272.5L108.0 270.0L108.5 267.5L109.0 265.2L109.5 262.9L110.0 260.7L110.5 258.6L111.0 256.6L111.5 254.6L112.0 252.8L112.5 251.0L113.0 249.2L113.5 247.6L114.0 246.0L114.5 244.4L115.0 243.0L115.5 241.6L116.0 240.2L116.5 238.9L117.0 237.7L117.5 236.5L118.0 235.4L118.5 234.3L119.0 233.3L119.5 232.3L120.0 231.4L120.5 230.5L121.0 229.6L121.5 228.8L122.0 228.0L122.5 227.3L123.0 226.6L123.5 225.9L124.0 225.3L124.5 224.7L125.0 224.2L125.5 223.6L126.0 223.1L126.5 222.6L127.0 222.2L127.5 221.7L128.0 221.3L128.5 221.0L129.0 220.6L129.5 220.3L130.0 219.9L130.5 219.6L131.0 219.4L131.5 219.1L132.0 218.9L132.5 218.6L133.0 218.4L133.5 218.2L134.0 218.0L134.5 217.8L135.0 217.7L135.5 217.5L136.0 217.4L136.5 217.3L137.0 217.1L137.5 217.0L138.0 216.9L138.5 216.8L139.0 216.8L139.5 216.7L140.0 216.6L140.5 216.5L141.0 216.5L141.5 216.4L142.0 216.4L142.5 216.3L143.0 216.3L143.5 216.3L144.0 216.2L144.5 216.2L145.0 216.2L145.5 216.1L146.0 216.1L146.5 216.1L147.0 216.1L147.5 216.1L148.0 216.1L148.5 216.1L149.0 216.0L149.5 216.0L150.0 216.0L150.5 216.0L151.0 216.0L151.5 216.0L152.0 216.0L152.5 216.0L153.0 216.0L153.5 216.0L154.0 216.0L154.5 216.0L155.0 216.0L155.5 216.0L156.0 216.0L156.5 216.0L157.0 216.0L157.5 216.0L158.0 216.0L158.5 216.0L159.0 216.0L159.5 216.0L160.0 216.0L160.5 216.0L161.0 216.0L161.5 216.0L162.0 216.0L162.5 216.0L163.0 216.0L163.5 216.0L164.0 216.0L164.5 216.0L165.0 216.0L165.5 216.0L166.0 216.0L166.5 216.0L167.0 216.0L167.5 216.0L168.0 216.0L168.5 216.0L169.0 216.0L169.5 216.0L170.0 216.0L170.5 216.0L171.0 216.0L171.5 216.0L172.0 216.0L172.5 216.0L173.0 216.0L173.5 216.0L174.0 216.0L174.5 216.0L175.0 216.0L175.5 215.9L176.0 215.9L176.5 215.9L177.0 215.9L177.5 215.9L178.0 215.9L178.5 215.9L179.0 215.8L179.5 215.8L180.0 215.8L180.5 215.7L181.0 215.7L181.5 215.7L182.0 215.6L182.5 215.6L183.0 215.5L183.5 215.5L184.0 215.4L184.5 215.3L185.0 215.2L185.5 215.2L186.0 215.1L186.5 215.0L187.0 214.9L187.5 214.7L188.0 214.6L188.5 214.5L189.0 214.3L189.5 214.2L190.0 214.0L190.5 213.8L191.0 213.6L191.5 213.4L192.0 213.1L192.5 212.9L193.0 212.6L193.5 212.4L194.0 212.1L194.5 211.7L195.0 211.4L195.5 211.0L196.0 210.7L196.5 210.3L197.0 209.8L197.5 209.4L198.0 208.9L198.5 208.4L199.0 207.8L199.5 207.3L200.0 206.7L200.5 206.1L201.0 205.4L201.5 204.7L202.0 204.0L202.5 203.2L203.0 202.4L203.5 201.5L204.0 200.6L204.5 199.7L205.0 198.7L205.5 197.7L206.0 196.6L206.5 195.5L207.0 194.3L207.5 193.1L208.0 191.8L208.5 190.4L209.0 189.0L209.5 187.6L210.0 186.0L210.5 184.4L211.0 182.8L211.5 181.0L212.0 179.2L212.5 177.4L213.0 175.4L213.5 173.4L214.0 171.3L214.5 169.1L215.0 166.8L215.5 164.5L216.0 162.0L216.5 159.5L217.0 156.8L217.5 154.1L218.0 151.2L218.5 148.3L219.0 145.2L219.5 142.1L220.0 138.8L220.5 135.4L221.0 131.9L221.5 128.3L222.0 124.6L222.5 120.7L223.0 116.7L223.5 112.5L224.0 108.3L224.5 103.8L225.0 99.3L225.5 94.6L226.0 89.7L226.5 84.7L227.0 79.5L227.5 74.2L228.0 68.7L228.5 63.1L229.0 57.2L229.5 51.2L230.0 45.0L230.5 38.6L231.0 32.1L231.5 25.3L232.0 18.3L232.5 11.2L233.0 3.8L233.5 -3.8L234.0 -11.6L234.5 -19.6L235.0 -27.8L235.5 -36.3L236.0 -45.0L236.5 -53.9L237.0 -63.1L237.5 -72.5L238.0 -82.2L238.5 -92.1L239.0 -102.3L239.5 -112.8L240.0 -123.5L240.5 -134.6L241.0 -145.9L241.5 -157.5L242.0 -169.4L242.5 -181.6L243.0 -194.1L243.5 -206.9L244.0 -220.0L244.5 -233.5L245.0 -247.2L245.5 -261.4L246.0 -275.8L246.5 -290.7L247.0 -305.8L247.5 -321.3L248.0 -337.2L248.5 -353.5L249.0 -370.2L249.5 -387.2L250.0 -404.6L250.5 -422.5L251.0 -440.7L251.5 -459.4L252.0 -478.4L252.5 -498.0L253.0 -517.9L253.5 -538.3L254.0 -559.1L254.5 -580.4L255.0 -602.2L255.5 -624.4L256.0 -647.1L256.5 -670.3L257.0 -694.0L257.5 -718.2L258.0 -742.9L258.5 -768.2L259.0 -793.9L259.5 -820.2L260.0 -847.1\" fill=\"none\" stroke=\"#C2410C\" stroke-width=\"3.4\"/></svg></g><text x=\"54.0\" y=\"232.0\" font-size=\"13\" text-anchor=\"middle\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">−2</text><text x=\"108.0\" y=\"232.0\" font-size=\"13\" text-anchor=\"middle\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">−1</text><text x=\"216.0\" y=\"232.0\" font-size=\"13\" text-anchor=\"middle\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">1</text><text x=\"270.0\" y=\"232.0\" font-size=\"13\" text-anchor=\"middle\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">2</text><text x=\"156.0\" y=\"383.0\" font-size=\"13\" text-anchor=\"end\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">−3</text><text x=\"156.0\" y=\"329.0\" font-size=\"13\" text-anchor=\"end\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">−2</text><text x=\"156.0\" y=\"275.0\" font-size=\"13\" text-anchor=\"end\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">−1</text><text x=\"156.0\" y=\"167.0\" font-size=\"13\" text-anchor=\"end\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">1</text><text x=\"156.0\" y=\"113.0\" font-size=\"13\" text-anchor=\"end\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">2</text><text x=\"156.0\" y=\"59.0\" font-size=\"13\" text-anchor=\"end\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">3</text><text x=\"316.0\" y=\"207.0\" font-size=\"13\" text-anchor=\"middle\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">x</text><text x=\"174.0\" y=\"13.0\" font-size=\"13\" text-anchor=\"middle\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"3.5\" paint-order=\"stroke\" font-weight=\"normal\">y</text></svg></div></div></div>";
+
+
+function setzeBogen() {} function setzeRolle() {}
+
+
+
+const PFEIL = '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';
+const STIFT = '<svg viewBox="0 0 64 64"><g transform="rotate(40 32 32)"><rect x="24" y="2" width="16" height="44" rx="3" fill="#FFC400" stroke="#1d1d22" stroke-width="2.5"/><rect x="24" y="2" width="16" height="9" rx="3" fill="#e46f9e" stroke="#1d1d22" stroke-width="2.5"/><path d="M24 46 L32 62 L40 46 Z" fill="#f3d9b1" stroke="#1d1d22" stroke-width="2.5" stroke-linejoin="round"/><path d="M29.5 57 L32 62 L34.5 57 Z" fill="#1d1d22"/></g></svg>';
+
+
+const buehne = document.getElementById('buehne');
+const ablage = document.getElementById('folien');
+const fuss = document.getElementById('fuss');
+const steuer = document.getElementById('steuer');
+
+
+/* ---------- Folien bauen ---------- */
+const teilVon = f => f.teil || f.g;
+const farbeVon = f => TEIL[teilVon(f)] ? TEIL[teilVon(f)].pf : '#334';
+const HAKEN = '<svg viewBox="0 0 24 24" width="30" height="30"><circle cx="12" cy="12" r="11" fill="#2E7D32"/><path d="M6.5 12.5 l3.5 3.5 7-8" stroke="#fff" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const KAP = {"A": ["Wie zeichne ich den Graphen?", "Wertetabelle anlegen, Punkte eintragen, glatt verbinden.", ""], "B": ["Welche Eigenschaften hat der Graph?", "D, W, Nullstelle und Symmetrie liest du am Graphen ab.", ""], "C": ["Wo steigt und wo fällt der Graph?", "Lies immer von links nach rechts.", ""], "D": ["Was verrät der Exponent n?", "Gerade oder ungerade: Daraus folgt der ganze Verlauf.", ""]};
+FOLIEN.forEach(f => {
+  const el = document.createElement('section');
+  el.className = 'folie';
+  if (f.art === 'titel') {
+    el.classList.add('hell');
+    el.innerHTML = `<div class="raum karo"></div>
+      <div class="titelkarte">
+        <div class="dach">Lern-Lounge – Mathematik Klasse 10</div>
+        <h1>Potenzfunktionen <span>Schritt für Schritt</span></h1>
+        <div class="unter">zeichnen, Eigenschaften, Monotonie, gerade und ungerade</div>
+        <div class="fluss">
+          ${TK.map((k, i) => `${i ? '<div class="strecke"></div>' : ''}<div class="station"><div class="kachel" style="background:#fff;border:3px solid ${TEIL[k].pf};font-size:30px;display:flex;align-items:center;justify-content:center">${ICON[i]}</div><b>${TEIL[k].name}</b><span>${AEL[i]}</span></div>`).join('')}
+        </div>
+        <div class="startwahl${TK.length > 3 ? ' viele' : ''}">
+          ${TK.map(k => `<button class="start" data-ziel="${k}" style="--c:${TEIL[k].pf}">${TEIL[k].name} ${PFEIL}</button>`).join('')}
+        </div>
+      </div>`;
+  } else if (f.art === 'kapitel') {
+    const t = TEIL[f.teil], farbe = farbeVon(f), K = KAP[f.teil];
+    el.classList.add('hell');
+    el.innerHTML = `<div class="kapitel" style="--c:${farbe};background:radial-gradient(circle at 80% 30%, rgba(255,255,255,.14), transparent 55%), ${farbe}">
+      <div class="zahl">${t.nr}</div>
+      <div class="teil">Teil ${t.nr} von ${TK.length}</div>
+      <h2>${K[0]}</h2>
+      <div class="aufg"><span>${K[1]}</span></div>
+      <div class="marke">${TK.map((_, q) => q + 1).map(n => `<i class="${n <= t.nr ? 'voll' : ''}"></i>`).join('')}</div>
+      <div class="mini">${MINI[f.teil]()}<p>${K[2]}</p></div>
+    </div>`;
+  } else if (f.art === 'schritt') {
+    const t = TEIL[teilVon(f)], farbe = farbeVon(f);
+    const eigene = FOLIEN.filter(s => s.art === 'schritt' && s.g === f.g);
+    f.nrImBsp = eigene.indexOf(f) + 1;
+    el.innerHTML = `
+      <div class="kopf">
+        <span class="chip" style="background:${farbe}"><span class="pkt">${t.nr}</span><span>${t.name}: ${KAP[f.g][0]}</span></span>
+        <span class="zaehler">Schritt <b>${f.nrImBsp}</b> von ${eigene.length}</span>
+      </div>
+      <div class="blatt karo b${f.g}" style="--c:${farbe};--pf:${farbe}">
+        ${BLATT[f.g]()}
+        <div class="notiz"></div>
+        <div class="ebene" style="position:absolute;inset:0;pointer-events:none"></div>
+      </div>
+      <div class="text">
+        <div class="titelzeile"><div class="nr" style="background:${farbe}">${f.nrImBsp}</div><h3>${f.titel}</h3></div>
+        <div class="schritte">${f.schritte.map(s => `<div class="satz" style="--g:${s.t.length > 100 ? 26 : s.t.length > 55 ? 29 : 34}px"><span class="hk">${HAKEN}</span><span style="flex:1">${s.t}</span></div>`).join('')}</div>
+        <div class="legende">
+          <div><span class="lr"></span>Gelber Rahmen: das ist neu</div>
+          <div><span class="lb" style="border:0;background:linear-gradient(90deg,#FFCC99 33%,#A9D3FB 33% 66%,#B9E3B4 66%)"></span>Farbig: gleiche Zahl, gleiche Farbe</div>
+          <div class="weiter">${f.schritte.length > 1 ? 'Dieser Schritt hat ' + f.schritte.length + ' Teile.' : '&nbsp;'}</div>
+        </div>
+      </div>`;
+  } else if (f.art === 'schluss') {
+    const t = TEIL[f.teil];
+    el.classList.add('hell');
+    const sprung = (ziel, klein, vor) => `<button class="sprung ${klein ? 'klein' : ''}" data-ziel="${ziel}" style="--c:${TEIL[ziel].pf}"><small>${vor}</small>${TEIL[ziel].name} ${PFEIL}</button>`;
+    const liste = LISTE[f.teil];
+    const naechst = NAECHST[f.teil];
+    el.innerHTML = `<div class="schlussgrund" style="--s:${t.pf}"></div>
+      <div class="schluss">
+        <div class="karte gross" style="border-top-color:${t.pf}"><h2 style="color:${t.pf}">${t.merke}</h2></div>
+        <div class="karte" style="--c:${t.pf};grid-column:1 / -1">
+          <h3><i></i>Das musst du wissen</h3>
+          <div class="kinnen">${MINI[f.teil]()}<ol class="liste">${liste.map((z, j) => `<li><b class="n">${j + 1}</b><span>${z}</span></li>`).join('')}</ol></div>
+          <button class="nochmal-bsp" data-kap="${f.teil}" style="--c:${t.pf};width:auto;padding:14px 40px">Nochmal ansehen ${PFEIL}</button>
+        </div>
+        <div class="sprungzeile">${naechst ? sprung(naechst, false, 'Weiter geht’s mit') : sprung('A', true, 'Nochmal von vorn')}</div>
+      </div>`;
+  }
+  ablage.appendChild(el);
+  f.el = el;
+});
+
+/* Fortschrittsleiste */
+const leiste = document.getElementById('fortschritt');
+FOLIEN.forEach((f, i) => {
+  const s = document.createElement('i');
+  s.addEventListener('click', e => { e.stopPropagation(); gehe(i, 0); });
+  leiste.appendChild(s);
+  f.balken = s;
+});
+
+/* ---------- Skalierung ---------- */
+let skala = 1;
+function skaliere() {
+  skala = Math.min(innerWidth / 1600, innerHeight / 900);
+  buehne.style.transform = `scale(${skala}) translate(-50%, -50%)`;
+}
+addEventListener('resize', skaliere); skaliere();
+
+/* ---------- Zustand einer Schrittfolie berechnen ---------- */
+function zustand(i, sub) {
+  const f = FOLIEN[i];
+  const sicht = new Set(), mark = new Set(); let bogen = null, roll = 0;
+  FOLIEN.forEach((g, j) => {
+    if (g.art !== 'schritt' || g.g !== f.g || j > i) return;
+    g.schritte.forEach((s, k) => {
+      if (j === i && k > sub) return;
+      (s.add || []).forEach(a => sicht.add(a));
+      (s.weg || []).forEach(a => sicht.delete(a));
+      (s.mark || []).forEach(a => mark.add(a));
+      if (s.bogen) bogen = s.bogen.bis;
+      if (s.roll !== undefined) roll = s.roll;
+    });
+  });
+  return { sicht, mark, bogen, roll, s: f.schritte[sub] };
+}
+
+/* ---------- Schritt abspielen ---------- */
+let lauf = 0;
+const warte = ms => new Promise(r => setTimeout(r, ms));
+const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function animiere(ms, id, fn) {
+  return new Promise(ok => {
+    if (ruhig) { fn(1); ok(); return; }
+    const t0 = performance.now();
+    const tick = jetzt => { if (id !== lauf) { ok(); return; } const t = Math.min(1, (jetzt - t0) / ms); fn(t); t < 1 ? requestAnimationFrame(tick) : ok(); };
+    requestAnimationFrame(tick);
+  });
+}
+
+function spiele(f, i, sub) {
+  const id = ++lauf;
+  const { sicht, mark, bogen, roll, s } = zustand(i, sub);
+  const blatt = f.el.querySelector('.blatt'), svg = blatt.querySelector('svg.tab');
+  const ebene = f.el.querySelector('.ebene'), notiz = f.el.querySelector('.notiz');
+  const teil = k => blatt.querySelector(`[data-id="${k}"]`) || blatt.querySelector(`[data-hm="${k}"]`);
+  ebene.innerHTML = '';
+  const neu = [...(s.add || [])];
+  blatt.dataset.neu = neu.join(" ");
+  blatt.querySelectorAll("[data-hm]").forEach(e => {const z=e.closest(".zeile");e.classList.toggle("hm-an", (s.mk || []).includes(e.dataset.hm) && (!z || !!z.dataset.karte || neu.includes(z.dataset.id)));});
+  blatt.querySelectorAll("[data-pfade]").forEach(e => e.classList.toggle("hm-an", (s.mk || []).some(m => e.dataset.pfade.split(" ").includes(m))));
+
+  f.el.querySelectorAll('.satz').forEach((el, j) => { el.className = 'satz ' + (j < sub - 3 ? 'fertig alt' : j < sub ? 'fertig' : j === sub ? 'jetzt' : 'spaeter'); });
+  blatt.querySelectorAll('.aufgabe .m').forEach(m => {
+    const k = m.dataset.m;
+    m.classList.toggle('mg', mark.has(k) && k[0] === 'g');
+    m.classList.toggle('ms', mark.has(k) && k[0] === 's');
+  });
+  blatt.querySelectorAll('[data-id]').forEach(el => {
+    const k = el.dataset.id; if (k === 'aufgabe' || k === 'tabelle') return;
+    el.classList.remove('zeichne', 'glimm', 'schreib', 'gefunden');
+    el.classList.toggle('sicht', sicht.has(k) && !neu.includes(k));
+  });
+
+  /* Ausgangslage am Kreis */
+  setzeBogen(svg, s.bogen ? s.bogen.von : bogen);
+  setzeRolle(svg, s.roll ? 0 : roll, 1);
+
+  notiz.innerHTML = ''; notiz.style.opacity = 0;
+
+  const rahmen = (el, kl) => {
+    const r = el.getBoundingClientRect(), o = blatt.getBoundingClientRect();
+    const d = document.createElement('div'); d.className = kl;
+    const pad = 8;
+    Object.assign(d.style, { left: ((r.left - o.left) / skala - pad) + 'px', top: ((r.top - o.top) / skala - pad) + 'px',
+      width: (r.width / skala + 2 * pad) + 'px', height: (r.height / skala + 2 * pad) + 'px' });
+    ebene.appendChild(d);
+    requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add('an')));
+  };
+
+  const schreibe = async () => {
+    if (!neu.length) return;
+    const stift = document.createElement('div');
+    stift.className = 'stift'; stift.innerHTML = STIFT;
+    ebene.appendChild(stift);
+    const setze = (x, y) => { stift.style.transform = `translate(${x - 6}px, ${y - 64}px)`; };
+    setze(1000, 700);
+    stift.style.transition = 'opacity .3s'; stift.style.opacity = 1;
+    await warte(250);
+    for (const k of neu) {
+      if (id !== lauf) return;
+      const el = teil(k);
+      const r = el.getBoundingClientRect(), o = blatt.getBoundingClientRect();
+      const cx = (r.left - o.left + r.width / 2) / skala, cy = (r.top - o.top + r.height / 2) / skala;
+      stift.style.transition = `transform ${neu.length > 3 ? .3 : .6}s cubic-bezier(.45,.05,.2,1), opacity .3s`;
+      setze(cx - 10, cy + 6);
+      await warte(neu.length > 3 ? 330 : 620);
+      if (id !== lauf) return;
+      const svgTeil = el instanceof SVGElement;
+      el.classList.add('sicht');
+      if (el.tagName === 'path') el.classList.add('zeichne'); else if (!svgTeil) el.classList.add('schreib');
+      if (!svgTeil) rahmen(el, 'ring');
+      await warte(neu.length > 3 ? 200 : svgTeil ? 600 : 520);
+    }
+    if (id !== lauf) return;
+    stift.style.transition = 'opacity .8s'; stift.style.opacity = 0;
+  };
+
+  (async () => {
+    await warte(550);
+    if (id !== lauf) return;
+    if (s.bogen) { const { von, bis } = s.bogen; await animiere(900 + Math.abs(bis - von) * 6, id, t => { const e = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; setzeBogen(svg, von + (bis - von) * e); }); }
+    if (id !== lauf) return;
+    (s.blick || []).forEach(k => { const e = teil(k); if (e) rahmen(e, 'blick'); });
+    if (s.roll) {
+      const vorab = neu.filter(k => k === 'strahl'), rest = neu.filter(k => k !== 'strahl');
+      vorab.forEach(k => teil(k).classList.add('sicht'));
+      await warte(vorab.length ? 600 : 100);
+      if (id !== lauf) return;
+      await animiere(s.roll > 3 ? 3200 : 2200, id, t => setzeRolle(svg, s.roll, t));
+      if (id !== lauf) return;
+      neu.length = 0; rest.forEach(k => neu.push(k));
+    }
+    await schreibe();
+    if (id !== lauf) return;
+    notiz.innerHTML = s.notiz || ''; notiz.style.opacity = 1;
+  })();
+}
+
+/* ---------- Navigation ---------- */
+let akt = -1, teilNr = 0;
+function gehe(i, sub) {
+  i = Math.max(0, Math.min(FOLIEN.length - 1, i));
+  const f = FOLIEN[i];
+  if (i !== akt) {
+    if (akt >= 0) FOLIEN[akt].el.classList.remove('an');
+    void f.el.offsetWidth;
+    f.el.classList.add('an');
+    akt = i;
+  }
+  teilNr = f.art === 'schritt' ? Math.max(0, Math.min(sub, f.schritte.length - 1)) : 0;
+  if (f.art === 'schritt') spiele(f, i, teilNr); else lauf++;
+  const hell = f.el.classList.contains('hell');
+  fuss.classList.toggle('hell', hell);
+  steuer.classList.toggle('hell', hell);
+  steuer.classList.toggle('unten', f.art !== 'schritt');
+  buehne.classList.toggle('schlussan', f.art === 'schluss');
+  FOLIEN.forEach((n, j) => { n.balken.style.background = j <= i ? (n.art === 'titel' ? 'var(--schiefer)' : farbeVon(n)) : ''; });
+}
+function weiter() {
+  const f = FOLIEN[akt];
+  if (f.art === 'schluss') return;
+  if (f.art === 'schritt' && teilNr < f.schritte.length - 1) gehe(akt, teilNr + 1);
+  else gehe(akt + 1, 0);
+}
+function zurueck() {
+  const f = FOLIEN[akt];
+  if (f.art === 'schritt' && teilNr > 0) gehe(akt, teilNr - 1);
+  else { const v = FOLIEN[akt - 1]; gehe(akt - 1, v && v.art === 'schritt' ? v.schritte.length - 1 : 0); }
+}
+window.__praes = { gehe, FOLIEN, weiter };
+
+addEventListener('keydown', e => {
+  if (['ArrowRight', 'PageDown', ' ', 'Enter', 'ArrowDown'].includes(e.key)) { e.preventDefault(); weiter(); }
+  else if (['ArrowLeft', 'PageUp', 'ArrowUp', 'Backspace'].includes(e.key)) { e.preventDefault(); zurueck(); }
+  else if (e.key === 'Home') gehe(0, 0);
+});
+document.getElementById('weiterBtn').addEventListener('click', e => { e.stopPropagation(); weiter(); });
+document.getElementById('zurueckBtn').addEventListener('click', e => { e.stopPropagation(); zurueck(); });
+const kapitel = (teil, bsp) => FOLIEN.findIndex(f => f.art === 'kapitel' && (bsp ? f.bsp === bsp : f.teil === teil));
+document.querySelectorAll('.nochmal-bsp').forEach(k => k.addEventListener('click', e => { e.stopPropagation(); gehe(kapitel(k.dataset.kap, k.dataset.bsp), 0); }));
+document.querySelectorAll('[data-ziel]').forEach(k => k.addEventListener('click', e => { e.stopPropagation(); gehe(kapitel(k.dataset.ziel, 0), 0); }));
+buehne.addEventListener('click', e => {
+  if (e.target.closest('button')) return;
+  const rect = buehne.getBoundingClientRect();
+  (e.clientX - rect.left < rect.width * .25) ? zurueck() : weiter();
+});
+let tx = null;
+addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
+addEventListener('touchend', e => {
+  if (tx === null) return;
+  const dx = e.changedTouches[0].clientX - tx; tx = null;
+  if (Math.abs(dx) > 50) { dx < 0 ? weiter() : zurueck(); }
+});
+
+gehe(0, 0);
+}
+
+</script>
+<script>
+(function(){
+  function still(){try{if('speechSynthesis' in window)speechSynthesis.cancel();}catch(e){}}
+  var z=document.getElementById('ll-zurueck');if(z)z.addEventListener('click',still);
+  window.addEventListener('pagehide',still);
+})();
+</script>
+<script src="../../fortschritt.js"></script>
+</body>
+</html>
