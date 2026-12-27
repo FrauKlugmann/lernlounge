@@ -438,8 +438,9 @@ function zu(){
  setTimeout(()=>{if(akt<0){gross.hidden=true;gross.style.opacity='';}},400);
 }
 function spaeterZu(){clearTimeout(zuTimer);zuTimer=setTimeout(zu,350);}
-function oeffne(href){zu();rahmen.src=href;fenster.hidden=false;document.body.style.overflow='hidden';}
-function schliesse(){fenster.hidden=true;rahmen.src='about:blank';document.body.style.overflow='';}
+// location.replace statt src: sonst legt jede Geschichte Einträge im Browser-Verlauf an und „← Lern-Lounge“ (history.back) braucht viele Klicks
+function oeffne(href){zu();rahmen.contentWindow.location.replace(new URL(href,location.href).href);fenster.hidden=false;document.body.style.overflow='hidden';}
+function schliesse(){fenster.hidden=true;rahmen.contentWindow.location.replace('about:blank');document.body.style.overflow='';}
 document.getElementById('zu').onclick=schliesse;
 karten.forEach((k,i)=>{
  if(maus){k.addEventListener('mouseenter',()=>zeige(i));k.addEventListener('mouseleave',spaeterZu);}
