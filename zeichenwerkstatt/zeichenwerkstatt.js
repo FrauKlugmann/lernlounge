@@ -424,14 +424,52 @@ function genAbb(r,k){
   html+=`<p>✎ ${HL}</p>`;
   return{head:AT[k],fix:'A'+k,sheetHtml:`das Blatt <a href="Zeichenblatt ${ABLATT[k]}.pdf" target="_blank" rel="noopener">„${ABLATT[k]}“</a>`,html,fig:f.items,checks,answer};
 }
-function drawVordruck(c,k){const{L,T}=k[0]==='A'?vordruckA(k[1]):vordruck(k);c.save();c.lineCap='round';for(const l of L){c.strokeStyle=l.c;c.lineWidth=l.w;c.beginPath();c.moveTo(...l.p);c.lineTo(...l.q);c.stroke()}
+function drawVordruck(c,k){const{L,T}=k[0]==='A'?vordruckA(k[1]):k[0]==='C'?vordruckC(k[1]):vordruck(k);c.save();c.lineCap='round';for(const l of L){c.strokeStyle=l.c;c.lineWidth=l.w;c.beginPath();c.moveTo(...l.p);c.lineTo(...l.q);c.stroke()}
   c.fillStyle='#111';c.textBaseline='middle';for(const t of T){c.fillStyle=t.c||'#111';c.font=`${t.i?'italic ':''}${t.b?'bold ':''}${t.s||4}px Arial`;c.textAlign=t.al||'center';c.fillText(t.txt,t.p[0],t.p[1])}c.restore()}
 
+/* ---------- Rubrik 6: Zirkel und Lineal (Klasse 6, ohne Komma) ---------- */
+const CT={D:'Dreieck aus drei Seiten',M:'Mittelsenkrechte',W:'Winkelhalbierende',T:'Kreis und Tangente',H:'Satz des Thales'};
+const CBLATT={D:'Dreieck mit dem Zirkel',M:'Mittelsenkrechte',W:'Winkelhalbierende',T:'Kreis und Tangente',H:'Satz des Thales'};
+const CP={D:[[[45,152],0,105,'A'],[[45,262],0,105,'A']],M:[[[38,118],8,105,'A'],[[62,252],33,105,'A']],W:[[[42,150],8,80,'S'],[[96,258],0,85,'S']],T:[[[78,112],25,70,'M'],[[70,222],-12,78,'M']],H:[[[42,148],0,115,'A'],[[42,258],0,115,'A']]};
+function vordruckC(k){
+  const L=[],T=[],l=(p,q,c='#111',w=.35)=>L.push({p,q,c,w}),t=(p,s,o={})=>T.push({p,txt:s,...o});
+  l([12,164],[198,164],'#999',.2);
+  CP[k].forEach(([p,a,len_,n],i)=>{l(p,bl(p,a,len_));
+    if(n==='M'){l([p[0]-1.2,p[1]-1.2],[p[0]+1.2,p[1]+1.2],'#111',.4);l([p[0]-1.2,p[1]+1.2],[p[0]+1.2,p[1]-1.2],'#111',.4)}else if(n==='A')l(bl(p,a+90,1.6),bl(p,a-90,1.6),'#111',.4);
+    t(bl(p,a+180,5),n,{b:1});t([16,58+112*i],'Aufgabe '+(i+1),{b:1,al:'left'})});
+  return{L,T};
+}
+function genZirkel(r,k){
+  const f=Fig(),checks=[];let html='',ans=[];const ue=(p,a,d)=>bl(p,a,d),strich=(p,a)=>lin(f,bl(p,a+90,1.8),bl(p,a-90,1.8)),nam=(p,n,a,d=5)=>f.text(zuFig(bl(p,a,d)),n),bog=(p,rr,a,w)=>f.arc(zuFig(p),rr,a-w/2,a+w/2);
+  const ri2=(a,b)=>2*ri(r,a/2,b/2),AB_=ov('AB'),HZ='Hilfslinien hauchdünn zeichnen. Die Zirkelbögen bleiben stehen.',W2=(p,q)=>angOf([q[0]-p[0],p[1]-q[1]]);
+  CP[k].forEach(([p,a,,n],i)=>{const A='Aufgabe '+(i+1)+': ';
+    if(k==='D'){let c,x,y,u;for(;;){c=ri(r,60,95);const b=ri(r,42,85),d=i?b:ri(r,42,85);if(b+d<c+14||b+c<d+12||d+c<b+12)continue;x=(b*b-d*d+c*c)/2/c;y=Math.sqrt(b*b-x*x);if(y<24||y>78||x<-18||x>c+18)continue;u=[d,b,c];break}
+      const B=bl(p,a,c),C=[p[0]+x,p[1]-y];lin(f,p,B);strich(B,a);lin(f,B,C);lin(f,p,C);f.pt(zuFig(C));f.pt(zuFig(B));nam(B,'B',a);nam(C,'C',90);bog(p,u[1],W2(p,C),26);bog(B,u[0],W2(B,C),26);
+      const g=angAt(C,p,B);html+=`<p><b>${i+1}.</b> Konstruiere das Dreieck ABC mit ${G('a = '+fcm(u[0]))}, ${G('b = '+fcm(u[1]))} und ${G('c = '+fcm(u[2]))}.</p>`;ans.push(`${i+1}. γ ≈ ${Math.round(g)}°`);
+      checks.push({t:A+'C liegt im hellblauen Kreis.',tip:'Um A zeichnest du den Bogen mit r = b, um B den Bogen mit r = a.'})}
+    if(k==='M'){const c=ri2(56,i?82:96),B=bl(p,a,c),m=bl(p,a,c/2),rr=c/2+10,h=Math.sqrt(rr*rr-c*c/4);lin(f,p,B);strich(B,a);f.pt(zuFig(B));nam(B,'B',a);lin(f,bl(m,a+90,h+7),bl(m,a-90,h+7));f.text(zuFig(bl(bl(m,a+90,h+3),a,4)),'m','side');rechts(f,m,a);
+      [90,-90].forEach(s=>{const X=bl(m,a+s,h);bog(p,rr,W2(p,X),24);bog(B,rr,W2(B,X),24)});
+      html+=`<p><b>${i+1}.</b> Trage ${G(AB_+' = '+fcm(c))} ab. Konstruiere die Mittelsenkrechte m mit Zirkel und Lineal.</p>`;ans.push(`${i+1}. Von A bis zur Mitte: ${fcm(c/2)}`);
+      checks.push({t:A+'m liegt überall im hellblauen Streifen.',tip:'Der Radius muss größer als die Hälfte der Strecke sein und bei beiden Bögen gleich bleiben.'})}
+    if(k==='W'){const w=i?ri2(100,150):ri2(40,84),e=70;lin(f,p,bl(p,a+w,e));lin(f,p,bl(p,a+w/2,e+6));f.text(zuFig(bl(bl(p,a+w/2,e+2),a+w/2-90,4)),'w','side');const rr=30,P=bl(p,a,rr),Q=bl(p,a+w,rr),q=Math.max(26,rr*Math.sin(rad(w/2))+6),X=bl(p,a+w/2,rr*Math.cos(rad(w/2))+Math.sqrt(q*q-(rr*Math.sin(rad(w/2)))**2));f.arc(zuFig(p),rr,a-6,a+w+6);bog(P,q,W2(P,X),28);bog(Q,q,W2(Q,X),28);
+      html+=`<p><b>${i+1}.</b> Trage in S den Winkel ${G('α = '+w+'°')} an. Konstruiere die Winkelhalbierende w mit Zirkel und Lineal.</p>`;ans.push(`${i+1}. Jeder Teil ist ${w/2}° groß.`);
+      checks.push({t:A+'Der zweite Schenkel und w liegen in den hellblauen Streifen.',tip:'Miss nach: Beide Teile müssen gleich groß sein.'})}
+    if(k==='T'){const rr=i?ri(r,22,33):ri(r,26,41);f.circle(zuFig(p),rr);const quer=(d,h,nm)=>{const m=bl(p,a,d);lin(f,bl(m,a+90,h),bl(m,a-90,h));f.text(zuFig(bl(bl(m,a+90,h-3),a,4)),nm,'side');rechts(f,m,a)};
+      if(!i){quer(rr,34,'t');const B=bl(p,a,rr);f.pt(zuFig(B));f.text(zuFig(bl(bl(B,a,5),a-90,5)),'B');html+=`<p><b>1.</b> Zeichne um M einen Kreis mit ${G('r = '+fcm(rr))}. Er schneidet den Strahl in B. Zeichne in B die Tangente t.</p>`;ans.push('1. d = '+fcm(2*rr));checks.push({t:A+'Kreis und Tangente liegen in den hellblauen Streifen.',tip:'Die Tangente steht in B senkrecht auf dem Radius. Lege die Mittellinie des Geodreiecks auf den Strahl.'})}
+      else{const d1=rr+ri(r,8,16),d2=rr-ri(r,8,15);quer(d1,30,'p');quer(d2,40,'s');const h=2*Math.sqrt(rr*rr-d2*d2);html+=`<p><b>2.</b> Zeichne um M einen Kreis mit ${G('d = '+fcm(2*rr))}. Zeichne senkrecht zum Strahl die Gerade p mit dem ${G('Abstand '+fcm(d1))} von M und die Gerade s mit dem ${G('Abstand '+fcm(d2))} von M.</p><p>${S('Welche Gerade ist die Passante, welche die Sekante')}?</p>`;ans.push(`2. r = ${fcm(rr)}, p ist eine Passante, s ist eine Sekante. Die Sehne auf s ist etwa ${fcm(h)} lang.`);checks.push({t:A+'Der Kreis, p und s liegen in den hellblauen Streifen.',tip:'Stelle den Zirkel auf den Radius ein, nicht auf den Durchmesser.'})}}
+    if(k==='H'){const c=ri2(66,i?96:100),b=ri(r,30,c-22),B=bl(p,a,c),M=bl(p,a,c/2),al=dg(Math.acos(b/c)),C=i?bl(B,180-al,b):bl(p,al,b),o=Math.sqrt(c*c-b*b);lin(f,p,B);strich(B,a);f.pt(zuFig(B));nam(B,'B',a);lin(f,p,C);lin(f,B,C);f.pt(zuFig(C));nam(C,'C',W2(M,C));f.arc(zuFig(M),c/2,0,180);f.text(zuFig([M[0],M[1]+5]),'M','small');strich(M,a);rechts(f,C,W2(C,p));
+      html+=`<p><b>${i+1}.</b> Konstruiere mit dem Satz des Thales ein Dreieck ABC mit ${G('γ = 90°')}, ${G('c = '+fcm(c))} und ${G((i?'a':'b')+' = '+fcm(b))}.</p>`;ans.push(`${i+1}. ${i?'b':'a'} ≈ ${fcm(o)}`);
+      checks.push({t:A+'C liegt im hellblauen Kreis.',tip:`Zeichne den Halbkreis um die Mitte von ${AB_}. Schlage dann um ${i?'B':'A'} einen Bogen.`})}
+  });
+  html+=`<p>${{D:S('Miss danach den Winkel γ')+' in beiden Dreiecken.',M:S('Miss die Strecke von A bis zur Mitte')+'.',W:S('Miss beide Teile')+' zur Kontrolle.',T:'',H:S('Miss danach die dritte Seite')+'.'}[k]}</p>`;
+  checks.push({t:HZ,tip:'Mit spitzem Bleistift wird es genau.'});if(k!=='W'&&k!=='T')checks.push({t:'Der Endpunkt B hat einen kleinen senkrechten Strich.',tip:'Anfangs- und Endpunkt jeder Strecke werden so gekennzeichnet.'});
+  const n=CBLATT[k];return{head:CT[k],fix:'C'+k,sheetHtml:`das Blatt <a href="Zeichenblatt ${n}.pdf" target="_blank" rel="noopener">„${n}“</a>`,html,fig:f.items,checks,answer:'Zum Vergleichen: '+ans.join('<br>')};
+}
 /* ---------- Codes ---------- */
 function makeTask(code){
   const m=/^([A-Z]{1,2}\d?)-(\d{4})$/.exec(code.trim().toUpperCase());if(!m)return null;
   const pre=m[1],seed=+m[2];let h=0;for(const ch of pre)h=h*31+ch.charCodeAt(0);
-  const r=mulberry32(seed*7919+h*104729);let t=null,sel={};OHNE_KOMMA=/^(L[SPRQKX]|A[KGVX])$/.test(pre);
+  const r=mulberry32(seed*7919+h*104729);let t=null,sel={};OHNE_KOMMA=/^(L[SPRQKX]|A[KGVX]|C[DMWTH])$/.test(pre);
   if(pre==='W'){t=genWinkel(r);sel={rub:'winkel'}}
   else if(/^D[1-4]$/.test(pre)){t=genDreieck(r,+pre[1]);sel={rub:'figur',fig:'D'}}
   else if(/^V[QRPATD]$/.test(pre)){t=genViereck(r,pre[1]);sel={rub:'figur',fig:'V'}}
@@ -439,11 +477,12 @@ function makeTask(code){
   else if(/^[SZN][WQPDHRC]2?$/.test(pre)){t=genKoerper(r,pre[0],pre[1],pre[2]==='2');sel={rub:'koerper',kmode:pre[0],kbody:pre[1],kmass:pre[2]==='2'?'2':'1'}}
   else if(/^L[SPRQKX]$/.test(pre)){t=genLinien(r,pre[1]);sel={rub:'linien',ltype:pre[1]}}
   else if(/^A[KGVX]$/.test(pre)){t=genAbb(r,pre[1]);sel={rub:'abb',atype:pre[1]}}
+  else if(/^C[DMWTH]$/.test(pre)){t=genZirkel(r,pre[1]);sel={rub:'zirkel',ctype:pre[1]}}
   if(!t)return null;t.code=pre+'-'+m[2];t.sel=sel;return t;
 }
 
 /* ---------- Auswahl ---------- */
-const st={rub:'winkel',fig:'D',dtype:'mix',vtype:'mix',kmode:'S',kbody:'Q',kmass:'1',ltype:'S',atype:'K'};
+const st={rub:'winkel',fig:'D',dtype:'mix',vtype:'mix',kmode:'S',kbody:'Q',kmass:'1',ltype:'S',atype:'K',ctype:'M'};
 try{Object.assign(st,JSON.parse(localStorage.getItem('zw-sel')||'{}'))}catch(e){}
 function saveSel(){try{localStorage.setItem('zw-sel',JSON.stringify(st))}catch(e){}}
 function seg(label,key,opts){return `<div class="seg"><span class="lbl">${label}</span>${opts.map(([v,t])=>`<button type="button" data-k="${key}" data-v="${v}" aria-pressed="${st[key]===v}">${t}</button>`).join('')}</div>`}
@@ -456,6 +495,7 @@ function renderOpts(){
     if(st.fig==='V')h+=seg('Viereck','vtype',[['mix','gemischt'],...Object.entries(VK)]);}
   else if(st.rub==='linien')h=seg('Thema','ltype',Object.entries(LT));
   else if(st.rub==='abb')h=seg('Thema','atype',Object.entries(AT));
+  else if(st.rub==='zirkel')h=seg('Thema','ctype',Object.entries(CT));
   else{if(st.kbody==='C')st.kmode='N';if(st.kmode!=='N'&&st.kbody==='H')st.kbody='P';
     const bl=st.kmode==='N'?[['W','Würfel'],['Q','Quader'],['D','Prisma'],['H','Pyramide'],['R','Pyramide mit Rechteck'],['P','Pyramide mit Zirkel ★★★'],['C','Zylinder']]:[['W','Würfel'],['Q','Quader'],['D','Prisma'],['P','Pyramide'],['R','Pyramide mit Rechteck']];
     h=seg('Darstellung','kmode',st.kbody==='C'?[['N','Netz']]:Object.entries(MODE))+seg('Körper','kbody',bl)+seg('Maßstab','kmass',[['1','1 : 1'],['2','1 : 2 ★★']]);}
@@ -469,6 +509,7 @@ function randomCode(){
   else if(st.rub==='figur'){if(st.fig==='D')pre='D'+(st.dtype==='mix'?1+Math.floor(r()*4):st.dtype);else if(st.fig==='V')pre='V'+(st.vtype==='mix'?pick(r,Object.keys(VK)):st.vtype);else pre='K'}
   else if(st.rub==='linien')pre='L'+st.ltype;
   else if(st.rub==='abb')pre='A'+st.atype;
+  else if(st.rub==='zirkel')pre='C'+st.ctype;
   else pre=st.kmode+st.kbody+(st.kmass==='2'?'2':'');
   return pre+'-'+(1000+Math.floor(r()*9000));
 }
@@ -515,7 +556,7 @@ function updateUI(){
   $('#stepText').textContent=ck.note||TEXT[ck.phase];
   $('#lockBtn').hidden=ck.phase!=='size';$('#undoBtn').hidden=ck.phase!=='fit';
   $('#tools').hidden=ck.phase==='none';$('#sizeGrp').hidden=ck.phase!=='size';$('#selfcheck').hidden=ck.phase!=='fit';$('#tolNote').hidden=ck.phase!=='fit';
-  $('#mirrorBtn').hidden=ck.phase!=='fit'||!!task&&task.code[0]==='A';
+  $('#mirrorBtn').hidden=ck.phase!=='fit'||!!task&&'AC'.includes(task.code[0]);
   $('#mirrorBtn').setAttribute('aria-pressed',ck.mirror);$('#ovToggle').setAttribute('aria-pressed',ck.show);$('#ovToggle').textContent=ck.show?'an':'aus';
   draw();
 }
@@ -727,6 +768,6 @@ function makeSample(t){
 /* ---------- Start ---------- */
 renderOpts();
 let startCode=null;try{startCode=localStorage.getItem('zw-code')}catch(e){}
-const hs={'#linien':'linien','#spiegeln':'abb'}[location.hash];const st0=(hs?null:startCode&&makeTask(startCode));if(hs){st.rub=hs;renderOpts()}
+const hz={'#figuren':'D','#zirkel':'M','#mittelsenkrechte':'M','#winkelhalbierende':'W','#kreis':'T','#thales':'H'}[location.hash],hs=hz?'zirkel':{'#linien':'linien','#spiegeln':'abb','#winkel':'winkel'}[location.hash];if(hz)st.ctype=hz;const st0=(hs?null:startCode&&makeTask(startCode));if(hs){st.rub=hs;renderOpts()}
 if(st0){Object.assign(st,st0.sel);renderOpts();loadTask(st0)}else newTask();
-window.__zw={vordruck,vordruckA,ABLATT,makeTask,ck,get task(){return task},setImage,makeSample,SHEET,V,s2i,i2s,fit,updateUI};
+window.__zw={vordruck,vordruckA,vordruckC,ABLATT,CBLATT,makeTask,ck,get task(){return task},setImage,makeSample,SHEET,V,s2i,i2s,fit,updateUI};
