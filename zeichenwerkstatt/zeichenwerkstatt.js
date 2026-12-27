@@ -341,25 +341,109 @@ function genLinien(r,k){
   const n=LBLATT[k];
   return{head:LT[k][0].toUpperCase()+LT[k].slice(1),fix:k,sheetHtml:`das Blatt <a href="Zeichenblatt ${n}.pdf" target="_blank" rel="noopener">„${n}“</a>`,html,fig:f.items,checks,answer};
 }
-function drawVordruck(c,k){const{L,T}=vordruck(k);c.save();c.lineCap='round';for(const l of L){c.strokeStyle=l.c;c.lineWidth=l.w;c.beginPath();c.moveTo(...l.p);c.lineTo(...l.q);c.stroke()}
-  c.fillStyle='#111';c.textBaseline='middle';for(const t of T){c.font=`${t.i?'italic ':''}${t.b?'bold ':''}${t.s||4}px Arial`;c.textAlign=t.al||'center';c.fillText(t.txt,t.p[0],t.p[1])}c.restore()}
+
+/* ---------- Rubrik 5: Spiegeln und Verschieben (Klasse 6, ohne Winkelgrößen, ohne Komma) ---------- */
+/* Auf den Blättern sind Punkte vorgedruckt. Die Aufgabe sagt, welche drei das Dreieck bilden. */
+const AT={K:'Spiegeln auf Karopapier',G:'Spiegeln mit dem Geodreieck',V:'Verschieben',X:'Vier Quadranten'};
+const ABLATT={K:'Spiegeln auf Karopapier',G:'Spiegeln mit dem Geodreieck',V:'Verschieben',X:'Vier Quadranten'};
+const ABC=[...'ABCDEFGH'];
+const AG_A=[[[105,108],78,50],[[105,221],12,88]]; // Punkt auf der Achse, Richtung, halbe Länge
+const AG_P=[[[-38,60],[-12,70],[22,63],[39,37],[8,41],[-20,32],[-41,18],[27,15]],[[-68,29],[-42,13],[-14,37],[9,21],[41,33],[66,14],[-52,-19],[24,-16]]]; // entlang der Achse, Abstand
+const agP=(i,j)=>{const[p,a]=AG_A[i],[u,d]=AG_P[i][j];return bl(bl(p,a,u),a+90,d)};
+const kz=(x,y)=>[14+5*x,54+5*y]; // Kästchen von links oben
+const AK_P=[[[3,13],[8,14],[14,12],[5,8],[11,9],[16,6],[8,3],[13,4]],[[5,20],[10,26],[14,18],[19,21],[23,27],[27,19],[32,22],[30,26]],[[5,41],[10,42],[14,39],[4,35],[9,37],[15,35],[8,33],[13,32]]];
+const AV_K=[[10,16],[15,18],[18,13],[12,10],[20,8],[23,16],[15,6],[25,11]];
+const AV_W=[[72,245],[94,252],[118,240],[80,222],[103,228],[124,215],[88,205],[110,202]];
+const AV_V=[['u',[16,196],12,45],['v',[16,212],-24,40],['w',[24,268],62,34]];
+const AX_O=[105,164];
+function vordruckA(k){
+  const L=[],T=[],l=(p,q,c='#111',w=.35)=>L.push({p,q,c,w}),t=(p,s,o={})=>T.push({p,txt:s,...o});
+  const pkt=(p,n,bg)=>{l([p[0]-1.1,p[1]-1.1],[p[0]+1.1,p[1]+1.1],'#111',.4);l([p[0]-1.1,p[1]+1.1],[p[0]+1.1,p[1]-1.1],'#111',.4);t([p[0]-3.1,p[1]-2.6],n,{b:1,s:3.8,bg})};
+  const karo=(y0,y1)=>{for(let i=0;i<=36;i++)l([14+5*i,54+5*y0],[14+5*i,54+5*y1],'#b4c6d8',.2);for(let i=y0;i<=y1;i++)l([14,54+5*i],[194,54+5*i],'#b4c6d8',.2)};
+  if(k==='G'){l([12,164],[198,164],'#999',.2);
+    AG_A.forEach(([p,a,h],i)=>{l(bl(p,a+180,h),bl(p,a,h),'#2E7D32',.6);t(bl(bl(p,a,h-3),a-90,4.5),'g',{i:1,b:1,c:'#2E7D32'});ABC.forEach((n,j)=>pkt(agP(i,j),n));t([16,58+112*i],'Aufgabe '+(i+1),{b:1,al:'left'})})}
+  if(k==='K'){karo(0,44);[16,30].forEach(y=>l(kz(0,y),kz(36,y),'#777',.4));
+    l(kz(18,.2),kz(18,15.8),'#2E7D32',.7);t([kz(18,0)[0]+3.6,kz(0,1)[1]+1],'g',{i:1,b:1,c:'#2E7D32',bg:1});l(kz(.2,23),kz(35.8,23),'#2E7D32',.7);t([kz(35,0)[0],kz(0,23)[1]-3.6],'h',{i:1,b:1,c:'#2E7D32',bg:1});
+    const Z=kz(18,37);L.push({p:Z,q:[Z[0]+.01,Z[1]],c:'#C62828',w:1.8});t([Z[0]+3.6,Z[1]-3],'Z',{b:1,c:'#C62828',bg:1});
+    AK_P.forEach((P,i)=>{P.forEach((q,j)=>pkt(kz(...q),ABC[j],1));t([16,[58,138,208][i]],'Aufgabe '+(i+1)+(i===2?' ★★★':''),{b:1,al:'left',bg:1})})}
+  if(k==='V'){karo(0,22);l([12,164.6],[198,164.6],'#999',.2);AV_K.forEach((q,j)=>pkt(kz(...q),ABC[j],1));AV_W.forEach((p,j)=>pkt(p,ABC[j]));
+    AV_V.forEach(([n,p,a,m])=>{const q=bl(p,a,m);l(p,q,'#00838F',.6);l(q,bl(q,a+158,3.4),'#00838F',.6);l(q,bl(q,a-158,3.4),'#00838F',.6);t(bl(bl(p,a,m/2),a+90,3.6),n,{i:1,b:1,c:'#00838F'})});
+    t([16,58],'Aufgabe 1',{b:1,al:'left',bg:1});t([16,170],'Aufgabe 2',{b:1,al:'left'})}
+  if(k==='X'){const[x,y]=AX_O;for(let i=-16;i<=16;i++)l([x+5*i,y-100],[x+5*i,y+100],'#b4c6d8',.2);for(let i=-20;i<=20;i++)l([x-80,y+5*i],[x+80,y+5*i],'#b4c6d8',.2);
+    l([x-80,y],[x+86,y],'#111',.5);l([x,y+100],[x,y-106],'#111',.5);[-1.1,1.1].forEach(d=>{l([x+86,y],[x+83.5,y+d],'#111',.5);l([x,y-106],[x+d,y-103.5],'#111',.5)});
+    for(let i=-8;i<=8;i++)if(i){l([x+10*i,y-1],[x+10*i,y+1]);t([x+10*i,y+4],String(i).replace('-','−'),{s:3.2,bg:1})}for(let i=-10;i<=10;i++)if(i){l([x-1,y-10*i],[x+1,y-10*i]);t([x-4.2,y-10*i],String(i).replace('-','−'),{s:3.2,bg:1})}
+    t([x-3,y+4],'0',{s:3.2,bg:1});t([x+85,y+5],'x',{i:1,b:1});t([x+4.5,y-104],'y',{i:1,b:1});
+    [['Quadrant I',62,-97],['Quadrant II',-62,-97],['Quadrant III',-62,97],['Quadrant IV',62,97]].forEach(([n,a,b])=>t([x+a,y+b],n,{b:1,s:3.6,c:'#00838F',bg:1}))}
+  return{L,T};
+}
+function genAbb(r,k){
+  const f=Fig();let html='',checks=[],answer='';const st1=s=>s+'′',ar=P=>Math.abs((P[1][0]-P[0][0])*(P[2][1]-P[0][1])-(P[2][0]-P[0][0])*(P[1][1]-P[0][1]))/2;
+  const HL='Hilfslinien hauchdünn zeichnen, die fertige Figur kräftig nachziehen.';
+  const wahl=(P,ok=()=>true)=>{for(let i=0;i<5000;i++){const a=ri(r,0,7),b=ri(r,0,7),c=ri(r,0,7);if(!(a<b&&b<c))continue;const Q=[P[a],P[b],P[c]];const mn=Math.min(dist(Q[0],Q[1]),dist(Q[1],Q[2]),dist(Q[0],Q[2]));if(ar(Q)>260&&mn>18&&2*ar(Q)/Math.max(dist(Q[0],Q[1]),dist(Q[1],Q[2]),dist(Q[0],Q[2]))>11&&ok(Q))return{Q,N:[ABC[a],ABC[b],ABC[c]]}}};
+  const zeig=(Q,B,N,hilf=true)=>{const q=Q.map(zuFig),b=B.map(zuFig);f.poly(q);if(hilf)q.forEach((p,i)=>f.line(p,b[i],'help'));f.poly(b);b.forEach(p=>f.pt(p));labelPts(f,b,N.map(st1),5)};
+  const spG=(p,o,a)=>{const v=sub(p,o),u=[Math.cos(rad(a)),-Math.sin(rad(a))],s=v[0]*u[0]+v[1]*u[1];return sub(add(o,mul(u,2*s)),v)};
+  if(k==='G'){
+    AG_A.forEach(([o,a],i)=>{const ab=p=>-(p[0]-o[0])*Math.sin(rad(a))-(p[1]-o[1])*Math.cos(rad(a));
+      const W=wahl(ABC.map((_,j)=>agP(i,j)),i?Q=>Q.some(p=>ab(p)>0)&&Q.some(p=>ab(p)<0):undefined);zeig(W.Q,W.Q.map(p=>spG(p,o,a)),W.N);
+      html+=`<p><b>${i+1}.</b> Verbinde ${G(W.N.join(', '))} zu einem Dreieck. Spiegle es an g.${i?' Achtung: g geht durch das Dreieck!':''}</p>`;
+      if(!i){html+=`<p>${S('Miss den Abstand von '+W.N[0]+' zu g')}.</p>`;answer='Der Abstand von '+W.N[0]+' zu g beträgt '+fcm(Math.abs(ab(W.Q[0])))+'.'}
+      checks.push({t:`Aufgabe ${i+1}: ${und(W.N.map(st1))} liegen in den hellblauen Kreisen.`,tip:'Lege die Mittellinie des Geodreiecks genau auf g und die lange Kante an den Punkt. Miss auf beiden Seiten von g den gleichen Abstand.'})});
+    checks.push({t:'Die Bildpunkte sind mit Strich beschriftet, z. B. A′.',tip:'Der Bildpunkt von A heißt A′.'});
+  }
+  if(k==='K'){
+    const tx=['Spiegle es an g.','Spiegle es an h.','Drehe es mit einer halben Drehung um Z (Punktspiegelung).'],S3=[(x,y)=>[36-x,y],(x,y)=>[x,46-y],(x,y)=>[36-x,74-y]];
+    const tp=['Zähle die Kästchen von jedem Punkt bis zur Achse und auf der anderen Seite genauso weit.','Zähle senkrecht zur Achse: hier also nach oben oder nach unten.','Zähle von jedem Punkt aus, wie viele Kästchen es nach rechts und nach oben oder unten bis Z sind. Gehe von Z genauso weiter.'];
+    [0,1,2].forEach(i=>{const W=wahl(AK_P[i].map(q=>kz(...q)),i===1?Q=>Q.some(p=>p[1]<169)&&Q.some(p=>p[1]>169):undefined);zeig(W.Q,W.Q.map(p=>kz(...S3[i](Math.round((p[0]-14)/5),Math.round((p[1]-54)/5)))),W.N);
+      html+=`<p><b>${i+1}.</b> ${i===2?'★★★ ':''}Verbinde ${G(W.N.join(', '))} zu einem Dreieck. ${tx[i]}</p>`;checks.push({t:`Aufgabe ${i+1}: ${und(W.N.map(st1))} liegen in den hellblauen Kreisen.`,tip:tp[i]})});
+  }
+  if(k==='V'){
+    let W,dx,dy;for(let i=0;i<3000;i++){dx=pick(r,[-1,1])*ri(r,5,12);dy=pick(r,[-1,1])*ri(r,2,6);W=wahl(AV_K.map(q=>kz(...q)));if(W.Q.every(p=>{const x=(p[0]-14)/5+dx,y=(p[1]-54)/5-dy;return x>=1&&x<=35&&y>=2&&y<=21}))break}
+    zeig(W.Q,W.Q.map(p=>add(p,[5*dx,-5*dy])),W.N,false);
+    html=`<p><b>1.</b> Verbinde ${G(W.N.join(', '))} zu einem Dreieck. Verschiebe es um ${G(Math.abs(dx)+' Kästchen nach '+(dx>0?'rechts':'links'))} und ${G(Math.abs(dy)+' Kästchen nach '+(dy>0?'oben':'unten'))}.</p>`;
+    checks.push({t:`Aufgabe 1: ${und(W.N.map(st1))} liegen in den hellblauen Kreisen.`,tip:'Zähle für jeden Eckpunkt neu, erst nach rechts oder links, dann nach oben oder unten.'});
+    const[n,,a,m]=pick(r,AV_V),U=wahl(AV_W);zeig(U.Q,U.Q.map(p=>bl(p,a,m)),U.N);
+    html+=`<p><b>2.</b> Verbinde ${G(U.N.join(', '))} zu einem Dreieck. Verschiebe es entlang des Pfeils ${G('<i>'+n+'</i>')}.</p><p>${S('Miss die Länge des Pfeils')}.</p>`;
+    checks.push({t:`Aufgabe 2: ${und(U.N.map(st1))} liegen in den hellblauen Kreisen.`,tip:'Zeichne durch jeden Eckpunkt eine Parallele zum Pfeil und trage darauf die Länge des Pfeils ab.'});
+    answer='Der Pfeil '+n+' ist '+fcm(m)+' lang.';
+  }
+  if(k==='X'){
+    const pz=(n,p)=>n+'('+p.map(v=>String(v).replace('-','−')).join(' | ')+')',mm=p=>[AX_O[0]+10*p[0],AX_O[1]-10*p[1]],an=pick(r,['y','x']);
+    const drei=(x0,x1,y0,y1,ok)=>{for(let i=0;i<9000;i++){const Q=[0,1,2].map(()=>[ri(r,x0,x1),ri(r,y0,y1)]),A=ar(Q);if(A<4||A>14||Math.min(dist(Q[0],Q[1]),dist(Q[1],Q[2]),dist(Q[0],Q[2]))<2.5)continue;
+        Q.sort((p,q)=>p[0]-q[0]||p[1]-q[1]);if((Q[1][0]-Q[0][0])*(Q[2][1]-Q[0][1])-(Q[2][0]-Q[0][0])*(Q[1][1]-Q[0][1])<0)[Q[1],Q[2]]=[Q[2],Q[1]];if(!ok||ok(Q))return Q}};
+    const frei=Q=>{const c=centroid(Q);return Q.every(p=>{const l=add(mul(p,10),mul(nrm(sub(p,c)),5)),x=l[0],y=l[1];return!(x>-9&&x<3)&&!(y>-8&&y<3)&&!(Math.abs(Math.abs(x)-62)<15&&Math.abs(y)>89)&&Math.abs(y)<101})}; // Punktnamen nicht auf Achsenzahlen oder Quadrantennamen
+    const sx=pick(r,[-1,1]),sy=pick(r,[-1,1]);let A,B,C,D,dx,dy;
+    if(an==='y'){const o=Q=>frei(Q)&&frei(Q.map(p=>[-p[0],p[1]]));A=sx<0?drei(-7,-2,2,8,o):drei(2,7,2,8,o);B=A.map(p=>[-p[0],p[1]])}else{const o=Q=>frei(Q)&&frei(Q.map(p=>[p[0],-p[1]]));A=sy<0?drei(-7,-2,-8,-2,o):drei(-7,-2,2,8,o);B=A.map(p=>[p[0],-p[1]])}
+    for(let i=0;i<4000;i++){dx=pick(r,[-1,1])*ri(r,an==='y'?5:0,an==='y'?9:3);dy=pick(r,[-1,1])*ri(r,an==='y'?0:6,an==='y'?3:12);if(!dx||!dy)continue;C=an==='y'?drei(-7,7,-8,-1,frei):drei(1,7,-8,8,frei);D=C.map(p=>add(p,[dx,dy]));if(!frei(D))continue;
+      if(D.every(p=>an==='y'?Math.abs(p[0])<=7&&p[1]<=-1&&p[1]>=-9:p[0]>=1&&p[0]<=7&&Math.abs(p[1])<=9)&&(an==='y'?Math.min(...D.map(p=>p[0]))>Math.max(...C.map(p=>p[0]))||Math.max(...D.map(p=>p[0]))<Math.min(...C.map(p=>p[0])):Math.min(...D.map(p=>p[1]))>Math.max(...C.map(p=>p[1]))||Math.max(...D.map(p=>p[1]))<Math.min(...C.map(p=>p[1]))))break}
+    const N1=['A','B','C'],N2=['D','E','F'];const mal=(Q,Bi,N,h)=>{zeig(Q.map(mm),Bi.map(mm),N,h);const q=Q.map(p=>zuFig(mm(p)));q.forEach(p=>f.pt(p));labelPts(f,q,N,5)};mal(A,B,N1,true);mal(C,D,N2,false);
+    html=`<p>Auf dem Blatt ist ein Koordinatensystem mit vier Quadranten vorgedruckt. 2 Kästchen sind 1 Einheit.</p><p><b>1.</b> Zeichne das Dreieck ${A.map((p,i)=>G(pz(N1[i],p))).join(', ')}. Spiegle es an der ${G(an+'-Achse')}.</p><p><b>2.</b> Zeichne das Dreieck ${C.map((p,i)=>G(pz(N2[i],p))).join(', ')}. Verschiebe es um ${G(Math.abs(dx)+' nach '+(dx>0?'rechts':'links'))} und ${G(Math.abs(dy)+' nach '+(dy>0?'oben':'unten'))}.</p><p>${S('Schreibe die Koordinaten der Bildpunkte auf')}.</p>`;
+    const T='Erst nach rechts oder links gehen, dann nach oben oder unten. Bei Minus geht es nach links oder nach unten.';
+    checks=[{t:'A, B, C und D, E, F liegen in den hellblauen Kreisen.',tip:T},{t:'A′, B′ und C′ liegen in den hellblauen Kreisen.',tip:`Zähle von jedem Punkt ${an==='y'?'waagerecht zur y-Achse':'senkrecht zur x-Achse'} und auf der anderen Seite genauso weit.`},{t:'D′, E′ und F′ liegen in den hellblauen Kreisen.',tip:'Verschiebe jeden Eckpunkt gleich weit.'}];
+    answer='1. '+B.map((p,i)=>pz(st1(N1[i]),p)).join(', ')+'<br>2. '+D.map((p,i)=>pz(st1(N2[i]),p)).join(', ');
+  }
+  html+=`<p>✎ ${HL}</p>`;
+  return{head:AT[k],fix:'A'+k,sheetHtml:`das Blatt <a href="Zeichenblatt ${ABLATT[k]}.pdf" target="_blank" rel="noopener">„${ABLATT[k]}“</a>`,html,fig:f.items,checks,answer};
+}
+function drawVordruck(c,k){const{L,T}=k[0]==='A'?vordruckA(k[1]):vordruck(k);c.save();c.lineCap='round';for(const l of L){c.strokeStyle=l.c;c.lineWidth=l.w;c.beginPath();c.moveTo(...l.p);c.lineTo(...l.q);c.stroke()}
+  c.fillStyle='#111';c.textBaseline='middle';for(const t of T){c.fillStyle=t.c||'#111';c.font=`${t.i?'italic ':''}${t.b?'bold ':''}${t.s||4}px Arial`;c.textAlign=t.al||'center';c.fillText(t.txt,t.p[0],t.p[1])}c.restore()}
 
 /* ---------- Codes ---------- */
 function makeTask(code){
   const m=/^([A-Z]{1,2}\d?)-(\d{4})$/.exec(code.trim().toUpperCase());if(!m)return null;
   const pre=m[1],seed=+m[2];let h=0;for(const ch of pre)h=h*31+ch.charCodeAt(0);
-  const r=mulberry32(seed*7919+h*104729);let t=null,sel={};OHNE_KOMMA=/^L[SPRQKX]$/.test(pre);
+  const r=mulberry32(seed*7919+h*104729);let t=null,sel={};OHNE_KOMMA=/^(L[SPRQKX]|A[KGVX])$/.test(pre);
   if(pre==='W'){t=genWinkel(r);sel={rub:'winkel'}}
   else if(/^D[1-4]$/.test(pre)){t=genDreieck(r,+pre[1]);sel={rub:'figur',fig:'D'}}
   else if(/^V[QRPATD]$/.test(pre)){t=genViereck(r,pre[1]);sel={rub:'figur',fig:'V'}}
   else if(pre==='K'){t=genKreis(r);sel={rub:'figur',fig:'K'}}
   else if(/^[SZN][WQPDHRC]2?$/.test(pre)){t=genKoerper(r,pre[0],pre[1],pre[2]==='2');sel={rub:'koerper',kmode:pre[0],kbody:pre[1],kmass:pre[2]==='2'?'2':'1'}}
   else if(/^L[SPRQKX]$/.test(pre)){t=genLinien(r,pre[1]);sel={rub:'linien',ltype:pre[1]}}
+  else if(/^A[KGVX]$/.test(pre)){t=genAbb(r,pre[1]);sel={rub:'abb',atype:pre[1]}}
   if(!t)return null;t.code=pre+'-'+m[2];t.sel=sel;return t;
 }
 
 /* ---------- Auswahl ---------- */
-const st={rub:'winkel',fig:'D',dtype:'mix',vtype:'mix',kmode:'S',kbody:'Q',kmass:'1',ltype:'S'};
+const st={rub:'winkel',fig:'D',dtype:'mix',vtype:'mix',kmode:'S',kbody:'Q',kmass:'1',ltype:'S',atype:'K'};
 try{Object.assign(st,JSON.parse(localStorage.getItem('zw-sel')||'{}'))}catch(e){}
 function saveSel(){try{localStorage.setItem('zw-sel',JSON.stringify(st))}catch(e){}}
 function seg(label,key,opts){return `<div class="seg"><span class="lbl">${label}</span>${opts.map(([v,t])=>`<button type="button" data-k="${key}" data-v="${v}" aria-pressed="${st[key]===v}">${t}</button>`).join('')}</div>`}
@@ -371,6 +455,7 @@ function renderOpts(){
     if(st.fig==='D')h+=seg('Gegeben','dtype',[['mix','gemischt'],...Object.entries(TRI_TYPES)]);
     if(st.fig==='V')h+=seg('Viereck','vtype',[['mix','gemischt'],...Object.entries(VK)]);}
   else if(st.rub==='linien')h=seg('Thema','ltype',Object.entries(LT));
+  else if(st.rub==='abb')h=seg('Thema','atype',Object.entries(AT));
   else{if(st.kbody==='C')st.kmode='N';if(st.kmode!=='N'&&st.kbody==='H')st.kbody='P';
     const bl=st.kmode==='N'?[['W','Würfel'],['Q','Quader'],['D','Prisma'],['H','Pyramide'],['R','Pyramide mit Rechteck'],['P','Pyramide mit Zirkel ★★★'],['C','Zylinder']]:[['W','Würfel'],['Q','Quader'],['D','Prisma'],['P','Pyramide'],['R','Pyramide mit Rechteck']];
     h=seg('Darstellung','kmode',st.kbody==='C'?[['N','Netz']]:Object.entries(MODE))+seg('Körper','kbody',bl)+seg('Maßstab','kmass',[['1','1 : 1'],['2','1 : 2 ★★']]);}
@@ -383,6 +468,7 @@ function randomCode(){
   if(st.rub==='winkel')pre='W';
   else if(st.rub==='figur'){if(st.fig==='D')pre='D'+(st.dtype==='mix'?1+Math.floor(r()*4):st.dtype);else if(st.fig==='V')pre='V'+(st.vtype==='mix'?pick(r,Object.keys(VK)):st.vtype);else pre='K'}
   else if(st.rub==='linien')pre='L'+st.ltype;
+  else if(st.rub==='abb')pre='A'+st.atype;
   else pre=st.kmode+st.kbody+(st.kmass==='2'?'2':'');
   return pre+'-'+(1000+Math.floor(r()*9000));
 }
@@ -391,7 +477,7 @@ function newTask(){loadTask(makeTask(randomCode()))}
 function loadTask(t){
   task=t;$('#taskHead').textContent='Aufgabe · '+t.head;$('#taskCode').textContent='Code '+t.code;$('#codeEcho').textContent=t.code;
   $('#taskText').innerHTML=t.html;if(t.sheetHtml)$('#sheetName').innerHTML=t.sheetHtml;else $('#sheetName').textContent=t.sheet||'ein leeres Blatt „Zeichenwerkstatt“';$('#sketch').innerHTML=t.sketch?sketchSVG(t.fig):'';
-  document.querySelectorAll('.nurGrad').forEach(e=>e.hidden=t.code[0]==='L');
+  document.querySelectorAll('.nurGrad').forEach(e=>e.hidden='LA'.includes(t.code[0]));
   try{localStorage.setItem('zw-code',t.code)}catch(e){}
   resetCheck();
 }
@@ -429,7 +515,7 @@ function updateUI(){
   $('#stepText').textContent=ck.note||TEXT[ck.phase];
   $('#lockBtn').hidden=ck.phase!=='size';$('#undoBtn').hidden=ck.phase!=='fit';
   $('#tools').hidden=ck.phase==='none';$('#sizeGrp').hidden=ck.phase!=='size';$('#selfcheck').hidden=ck.phase!=='fit';$('#tolNote').hidden=ck.phase!=='fit';
-  $('#mirrorBtn').hidden=ck.phase!=='fit';
+  $('#mirrorBtn').hidden=ck.phase!=='fit'||!!task&&task.code[0]==='A';
   $('#mirrorBtn').setAttribute('aria-pressed',ck.mirror);$('#ovToggle').setAttribute('aria-pressed',ck.show);$('#ovToggle').textContent=ck.show?'an':'aus';
   draw();
 }
@@ -587,7 +673,7 @@ cv.addEventListener('wheel',e=>{if(!img)return;e.preventDefault();if(e.shiftKey&
 /* Selbstcheck */
 function renderSelfcheck(){
   if(!task)return;const el=$('#selfcheck');
-  el.innerHTML=`<h3>Selbstcheck</h3>`+task.checks.map((c,i)=>{const a=ck.answers[i];return `<div class="ck"><p>${c.t}</p><div class="yn"><button type="button" class="y" data-i="${i}" data-a="1" aria-pressed="${a===1}">✓ passt</button><button type="button" class="n" data-i="${i}" data-a="0" aria-pressed="${a===0}">✗ passt nicht</button></div>${a===0?`<p class="tip">Tipp: ${c.tip}</p>`:''}</div>`}).join('')+(task.code[0]==='L'?verdict().replace(/ bzw\. 1°/g,''):verdict())+
+  el.innerHTML=`<h3>Selbstcheck</h3>`+task.checks.map((c,i)=>{const a=ck.answers[i];return `<div class="ck"><p>${c.t}</p><div class="yn"><button type="button" class="y" data-i="${i}" data-a="1" aria-pressed="${a===1}">✓ passt</button><button type="button" class="n" data-i="${i}" data-a="0" aria-pressed="${a===0}">✗ passt nicht</button></div>${a===0?`<p class="tip">Tipp: ${c.tip}</p>`:''}</div>`}).join('')+('LA'.includes(task.code[0])?verdict().replace(/ bzw\. 1°/g,''):verdict())+
   (task.answer?`<details><summary>Lösung zum Nachmessen</summary><p>${task.answer}</p></details>`:'');
 }
 function verdict(){const n=task.checks.length,ans=Object.values(ck.answers);if(ans.length<n)return '';const bad=ans.filter(a=>a===0).length;
@@ -641,6 +727,6 @@ function makeSample(t){
 /* ---------- Start ---------- */
 renderOpts();
 let startCode=null;try{startCode=localStorage.getItem('zw-code')}catch(e){}
-const st0=(location.hash==='#linien'?null:startCode&&makeTask(startCode));if(location.hash==='#linien'){st.rub='linien';renderOpts()}
+const hs={'#linien':'linien','#spiegeln':'abb'}[location.hash];const st0=(hs?null:startCode&&makeTask(startCode));if(hs){st.rub=hs;renderOpts()}
 if(st0){Object.assign(st,st0.sel);renderOpts();loadTask(st0)}else newTask();
-window.__zw={vordruck,makeTask,ck,get task(){return task},setImage,makeSample,SHEET,V,s2i,i2s,fit,updateUI};
+window.__zw={vordruck,vordruckA,ABLATT,makeTask,ck,get task(){return task},setImage,makeSample,SHEET,V,s2i,i2s,fit,updateUI};
