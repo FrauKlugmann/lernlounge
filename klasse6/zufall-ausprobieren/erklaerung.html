@@ -1,0 +1,579 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Erklärvideo – Klasse 6 – Kenngrößen und Zufall (Woche 4) – Zufall ausprobieren</title><style>:root{--g:#00805F;--gl:#D3F2E5}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#000;font-family:Arial,"Liberation Sans",Helvetica,sans-serif}
+.page{font-size:var(--fs);line-height:1.35;position:relative}
+.title{background:var(--g);color:#fff;font-weight:bold;font-size:1.45em;padding:.35em .7em;border-radius:3px;display:flex;align-items:center;justify-content:space-between;gap:.6em}
+.lh{background:#fff;color:var(--g);font-size:.6em;padding:.2em .7em;border-radius:1em;white-space:nowrap}
+.zn{font-weight:bold;font-size:.95em;padding:.3em .1em .45em}
+.box{border:2px solid var(--g);border-radius:4px;margin:0 0 .55em;break-inside:avoid}
+.box>h3{background:var(--gl);margin:0;padding:.2em .6em;font-size:1em;border-bottom:2px solid var(--g);display:flex;align-items:center;justify-content:space-between}
+.box .in{padding:.4em .6em .45em}
+.box p{margin:.25em 0}
+.f{display:inline-block;vertical-align:baseline;border:0;border-bottom:1.5px solid #222;height:1.45em;min-width:1em;margin:0 .12em;padding:0 .1em;font:inherit;text-align:center;background:transparent;border-radius:0;color:#1565C0;font-weight:bold;outline:none}
+.f.rot{color:#C62828!important;-webkit-text-fill-color:#C62828;opacity:1}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55em}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.55em}
+.card{border:1.5px solid var(--g);border-radius:6px;padding:.3em .5em .45em;height:100%}
+.card h4{margin:0 0 .3em;font-size:1em;color:var(--g);border-bottom:1.5px solid var(--gl);padding-bottom:.15em}
+.chip{display:block;margin:.35em 0}
+.formel{margin:.4em 0;padding:.35em .5em;background:#f2f2f2;border-radius:5px;font-weight:bold;text-align:center;line-height:1.9}
+.fz{margin-top:.45em;border:1.5px dashed var(--g);border-radius:6px;padding:.3em .6em;text-align:center;font-weight:bold;background:#fffdf0;font-size:.95em}
+.zl{margin:.35em 0;line-height:1.9}.zl.ls{margin:.05em 0;line-height:1.75}.lsgl{display:inline-block;min-width:3.1em;font-weight:bold}.umf{color:#6A1B9A;font-weight:bold;margin-left:.9em}.mgrid{gap:.4em 2em}.mgrid>div{min-width:0}.lhs{display:inline-block;min-width:3.6em;text-align:right}
+.foot{text-align:right;font-style:italic;color:#555;font-size:.75em;margin-top:.3em}
+button.lsg{font:inherit;font-size:.8em;font-weight:bold;background:#C62828;color:#fff;border:0;border-radius:6px;padding:.25em .8em;cursor:pointer}
+.st{color:#E0A000;font-weight:bold;letter-spacing:-.05em;display:inline-block;min-width:2.4em}
+.jr{display:flex;gap:.4em;align-items:flex-start;margin:.15em 0 .35em;break-inside:avoid}
+.jr .st{flex:0 0 3.3em;padding-top:.2em}
+.ji{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1.4em}
+.ji.eins{grid-template-columns:1fr}
+.sach{margin:.1em 0 .2em}
+.hinw{margin:.1em 0 .3em;font-size:.9em;color:#333}
+.otr{display:inline-block;border:1.5px solid #C62828;color:#C62828;border-radius:1em;padding:0 .55em;font-size:.85em;font-weight:bold;margin-left:.4em;white-space:nowrap}
+.fig svg{display:block;max-width:100%;height:auto}
+.mitbild{display:flex;gap:.7em;align-items:flex-start}
+.mitbild>.fig{flex:0 0 auto}
+.mitbild>div:last-child{flex:1;min-width:0}
+.bru{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.85em;line-height:1.1;margin:0 .12em}
+.bru>span:first-child{border-bottom:1.3px solid #000;padding:0 .15em}
+.rr{color:#C62828;font-weight:bold}.blau{color:#1565C0;font-weight:bold}.gruen{color:#2E7D32;font-weight:bold}.orange{color:#C2410C;font-weight:bold}.lila{color:#6A1B9A;font-weight:bold}
+table.tb{border-collapse:collapse;margin:.2em 0}
+table.tb td,table.tb th{border:1.3px solid #000;padding:.1em .45em;text-align:center;min-width:2.4em}
+table.tb th{background:#e6e6e6}
+.fuchs{font-size:.92em;color:#8a4b14;margin:.25em 0}
+.lsgsvg{display:none}.box.lsgan .lsgsvg{display:inline}
+.ok{display:inline-block;margin-left:.6em}
+.bruanm{display:inline-flex;align-items:center;vertical-align:middle;gap:.35em;line-height:1.3}
+.bruanm .bru{font-size:1em;line-height:1.3}
+.anm{display:inline-flex;flex-direction:column;font-size:.9em;line-height:1.45;color:#C2410C;font-weight:bold}
+.bogen{position:relative;display:inline-block;padding:2.3em 0 2.3em;margin:.1em 0}
+.bogen table.tb{table-layout:fixed;margin:0}
+.bogen table.tb td,.bogen table.tb th{min-width:0;padding:.1em 0}
+.bg{position:absolute;border:2px solid #555;height:.85em}
+.bg.o{top:1.35em;border-bottom:0;border-radius:50% 50% 0 0/100% 100% 0 0}
+.bg.u{bottom:1.35em;border-top:0;border-radius:0 0 50% 50%/0 0 100% 100%;border-color:#C2410C}
+.bgl{position:absolute;transform:translateX(-50%);font-size:.85em;white-space:nowrap}
+.bgl.o{top:0}.bgl.u{bottom:0}
+
+@media screen{
+ :root{--fs:19px}
+ .bar{position:sticky;top:0;z-index:10;background:#fff;border-bottom:2px solid #ddd;padding:8px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+ .bar button{font:inherit;font-size:16px;border:2px solid var(--g);background:#fff;color:#000;border-radius:8px;padding:8px 14px;cursor:pointer}
+ .bar .tab.on{background:var(--g);color:#fff;font-weight:bold}
+ .bar .sp{flex:1}
+ .bar button.warn{background:#C62828;border-color:#C62828;color:#fff;font-weight:bold}
+ .bar .gr button{padding:6px 10px;font-size:17px;min-width:2.2em}
+ .bar .gr{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+ .wrap{max-width:1100px;margin:0 auto;padding:14px 18px 40px}
+ .page{display:none}.page.on{display:block}
+ input.f:focus{background:#FFFDE7;box-shadow:0 0 0 2px #FDD835}
+ @media (max-width:760px){.grid2,.grid3{grid-template-columns:1fr!important}.ji{grid-template-columns:1fr}.mitbild{flex-wrap:wrap}}
+}
+@page{size:A4;margin:1.0cm 1.5cm 0.9cm 2.5cm}
+@page :left{margin-left:1.5cm;margin-right:2.5cm}
+@page :right{margin-left:2.5cm;margin-right:1.5cm}
+@media print{
+ :root{--fs:13.5px}
+ .bar,button.lsg{display:none!important}.wrap{padding:0;max-width:none}
+ .page{display:block!important;break-after:page;page-break-after:always}
+ .page:last-of-type{break-after:auto;page-break-after:auto}
+ .f{color:#000}
+ .zl{line-height:2.0}
+ .fig svg{width:var(--pw)!important;max-width:100%}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
+.lin{margin:.1em 0 .2em}
+.bogen{padding:2.0em 0}.bg.o{top:1.12em}.bg.u{bottom:1.12em}
+.mitbild>.fig:last-child{flex:0 0 auto}
+.mitbild>p{flex:0 0 auto}.mitbild>p.zl:last-child{margin-left:auto}
+.gl{display:inline-block;min-width:1.7em;font-weight:bold}
+.sys{display:inline-block;border-bottom:2.5px solid #000;padding:0 .3em .05em 0;margin:.15em 0 .25em;line-height:1.75;vertical-align:middle}
+.sys .r{display:block;white-space:nowrap}
+.schritt{display:inline-block;background:#00805F;color:#fff;border-radius:50%;width:1.35em;height:1.35em;text-align:center;line-height:1.35em;font-size:.8em;font-weight:bold;margin-right:.3em}
+.liste{margin:.15em 0;padding-left:0;list-style:none}.liste li{margin:.18em 0}
+.kl{font-size:.88em}
+.ksrow{display:flex;gap:1em;flex-wrap:wrap;align-items:flex-start}
+.ksrow>div{text-align:center}
+.cas{border:1.5px solid #1565C0;border-radius:6px;padding:.25em .5em;background:#f3f8ff;margin:.3em 0;font-size:.93em}
+.info{background:#FFF9DB;border-left:5px solid #D4A017;border-radius:4px;padding:.3em .6em;margin:.35em 0;font-size:.92em}
+
+
+.tk{color:#00838F;font-weight:bold}
+.zl.ls{margin:.05em 0;line-height:1.75}
+.mini{display:flex;gap:.6em;flex-wrap:wrap;justify-content:center}
+.mini>div{text-align:center;font-size:.85em}
+.aeh{display:inline-block;background:#fff;border:1.5px solid var(--g);color:var(--g);border-radius:1em;padding:0 .6em;font-size:.78em;font-weight:bold;margin-left:.4em;vertical-align:middle}
+.wahl{font-size:.9em}
+.wu{border-top:1.3px solid #000;padding:0 .1em;margin-left:.05em}
+
+.wu{border-top:1.3px solid #000;padding:0 .08em;margin-left:.03em}
+.orig{color:#1565C0;font-weight:bold}.bild{color:#C2410C;font-weight:bold}.par{color:#2E7D32;font-weight:bold}
+.vg{display:inline-flex;align-items:center;gap:.3em;vertical-align:middle}
+.vg .bru{font-size:1em}
+.falle{border:1.5px dashed #C62828;border-radius:6px;padding:.25em .55em;margin:.35em 0;font-size:.93em;background:#fff7f7}
+.schritte{margin:.2em 0;padding-left:1.3em}.schritte li{margin:.12em 0}
+.zl .lb{display:inline-block;min-width:7.5em}
+
+.fr .bru{font-size:.9em}
+.ktab{border-collapse:collapse;width:100%}.ktab td,.ktab th{border:1.3px solid #000;padding:.12em .4em;text-align:center;vertical-align:middle}.ktab th{background:#e6e6e6}.ktab .fig svg{margin:0 auto}
+.re .lhs{min-width:2.6em}
+.re .zl.ls{line-height:1.8}
+.jb{display:inline-flex;gap:.6em;align-items:center;vertical-align:top;max-width:calc(100% - 1.7em)}.jb>.fig{flex:0 0 auto}
+.wrz{border-top:1.3px solid #000;padding:0 .1em}
+@media print{.re>.fig svg{width:calc(var(--pw)*.88)!important}.re .zl.ls{white-space:nowrap}.re .lhs{min-width:1.9em}.re{gap:.35em!important}}
+.bru .f{border-bottom-color:transparent}.ref .re .zl.ls{white-space:nowrap}
+.jb>span{min-width:0}@media print{.jb input.f{max-width:100%}}
+.v1{color:#1565C0;font-weight:bold}.v2{color:#C2410C;font-weight:bold}
+
+.ov{text-decoration:overline;text-decoration-thickness:1.5px}
+.cA{color:#C2410C;font-weight:bold}.cB{color:#00838F;font-weight:bold}.cP{color:#2E7D32;font-weight:bold}
+.z{margin:.05em 0;line-height:1.85;display:flex;align-items:center;flex-wrap:nowrap}
+.z>.l{flex:0 0 auto;text-align:right;min-width:var(--l,3em)}.z>.r{padding-left:.35em}
+.baum{position:relative;margin:.1em 0}.baum>svg{position:absolute;left:0;top:0;width:100%;height:100%}
+.baum>.k{position:absolute;transform:translate(-50%,-50%);white-space:nowrap}
+.baum>.k.p{background:#fff;padding:0 .1em;color:#2E7D32;font-weight:bold;font-size:.92em}
+.baum>.k.n{background:#fff;border:1.6px solid #333;border-radius:1em;padding:.02em .5em;font-weight:bold}
+.baum>.k.x{transform:translate(0,-50%)}
+table.vt{border-collapse:collapse;margin:.2em 0}
+table.vt td,table.vt th{border:1.4px solid #000;padding:.12em .35em;text-align:center;min-width:3.6em;height:1.9em}
+table.vt th{background:#eee}table.vt .s{background:#f7f7f7}
+.vt.lk td{color:#333}
+.nb{white-space:nowrap}
+.card+.grid2{margin-top:.55em}
+.box .in{padding:.35em .6em .4em}
+.sb{display:flex;gap:.7em;align-items:center;flex-wrap:wrap}
+.sb>.fig{flex:0 0 auto}.sb>div:not(.fig){flex:1;min-width:0}
+.ji>div{min-width:0}
+@media screen and (max-width:1300px){.videoctl{top:106px!important}}
+@media print{.z{line-height:2.1}.jr{margin-bottom:.6em}.ji>div{line-height:1.6}.box{margin-bottom:.45em}}
+
+.bk{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.12;padding:0 .42em;position:relative;font-size:.92em;margin:0 .08em}
+.bk:before,.bk:after{content:"";position:absolute;top:0;bottom:0;width:.34em}
+.bk:before{left:0;border-left:.1em solid currentColor;border-radius:.5em 0 0 .5em/50% 0 0 50%}
+.bk:after{right:0;border-right:.1em solid currentColor;border-radius:0 .5em .5em 0/0 50% 50% 0}
+.bk .f{border-bottom-color:#999;height:1.2em}
+.sig{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1;margin:0 .15em}
+.sig>b{font-size:1.75em;font-weight:normal;line-height:.95}.sig>span{font-size:.74em;line-height:1.15;white-space:nowrap}
+.sig .f{height:1.3em}
+.wu2{border-top:1.4px solid #000;padding:.02em .12em 0;margin-left:.02em}
+.cn{color:#1565C0;font-weight:bold}.ck{color:#C2410C;font-weight:bold}.cp{color:#2E7D32;font-weight:bold}
+code{font-family:Consolas,"DejaVu Sans Mono",monospace;font-size:.93em;background:#eef3f3;border-radius:3px;padding:0 .25em;white-space:nowrap}
+table.tb.voll{width:100%}table.tb td.li,table.tb th.li{text-align:left}
+.pas{display:flex;flex-direction:column;align-items:center;gap:.12em;font-weight:bold}
+.pas>div{display:flex;gap:.6em}.pas>div>span{min-width:1.7em;text-align:center}
+.grid2>div{min-width:0}
+sub,sup{line-height:0}
+table.tb th{white-space:nowrap}.sig{margin-top:.12em;margin-bottom:.12em}
+.gg{margin:.1em 0;line-height:1.7}.gg b.t{display:inline-block;min-width:2.6em}
+.box .in{padding:.35em .6em .4em}
+@media print{:root{--fs:var(--druck,13.5px)}.weit .z{line-height:2.35}.weit .jr{margin-bottom:.95em}.weit .ji>div{line-height:1.75}}
+
+@media print{:root{--druck:13px}}.verst{display:none}</style><style>.stri,.fig svg.stri{height:1.35em;display:inline-block;max-width:none;vertical-align:middle;overflow:visible}.stri line{stroke:#111;stroke-width:2;stroke-linecap:round}
+.ta{display:inline-flex;align-items:center;min-width:6.6em;height:1.75em;cursor:pointer;border-bottom:1.5px solid #222;user-select:none;-webkit-user-select:none}
+td .ta{border-bottom:0;width:100%}.ta .stri{width:5.35em;flex:0 0 auto}.ta .stri line{stroke:#1565C0}.ta.rotl .stri line{stroke:#C62828}
+.ta .wen{font:inherit;font-weight:bold;line-height:1;border:1.5px solid #bbb;background:#fff;color:#555;border-radius:50%;width:1.5em;height:1.5em;margin-left:.3em;cursor:pointer;padding:0;flex:0 0 auto}
+.hit{fill:transparent;cursor:pointer;touch-action:none}.saeule{fill:#1565C0;fill-opacity:.75}.saeule.rotl{fill:#C62828}
+.urliste{background:#f7f7f7;border:1.3px solid #bbb;border-radius:5px;padding:.25em .6em;margin:.25em 0;line-height:1.6}
+.spalte{border-collapse:collapse}.jr .fig,.ji .fig{margin:.2em 0}.ji table.tb td{min-width:3em}
+.num{border-collapse:collapse;font-size:.95em}.num td,.num th{border:1px solid #999;padding:.1em .6em;text-align:left;min-width:3.4em}.num th{background:#e3e3e3;text-align:center;font-weight:normal;color:#444;min-width:1.6em}.num .kopf{background:#d6e9ea;font-weight:bold}
+.st{font-size:1.05em}
+@media print{.page{font-size:var(--pf)!important}.ta .wen{display:none}td .ta{height:1.65em}.fig svg.stri{width:auto!important}.ta svg.stri{width:5.35em!important}.urliste{line-height:1.4}.ji>div{line-height:1.5!important}.chip{margin:.22em 0}.jr{margin-bottom:.4em!important}.tb td,.tb th{height:1.75em}}
+</style><style>
+table.stw{border-collapse:collapse;width:100%;table-layout:fixed;margin:.3em 0}
+table.stw th,table.stw td{border:1.3px solid #000;text-align:center;padding:.1em 0;height:1.8em}
+table.stw th{background:#e6e6e6;font-size:.86em}table.stw td .f{width:92%!important;border-bottom:0;margin:0}
+table.stw .bl{border-left:3px solid #000}table.stw td:last-child,table.stw th:last-child{border-right:3px solid #000}
+.bs{color:#C2410C;font-weight:bold}.ex{color:#2E7D32;font-weight:bold}
+sup.h{font-size:.74em;line-height:0;vertical-align:.62em;color:#2E7D32;font-weight:bold}
+sup.h .f{height:1.55em;margin:0 0 0 .15em;color:#2E7D32;line-height:1.2;border:1.5px solid #2E7D32;border-radius:4px;vertical-align:middle;position:relative;top:-.15em}
+.ksrow>div .fig{margin-bottom:.45em}
+.blk{display:inline-block;border:1.5px solid #1565C0;border-radius:5px;padding:0 .4em;margin:0 .1em;background:#f3f8ff}
+table.qz{border-collapse:collapse;width:100%;table-layout:fixed;margin:.35em 0}table.qz td,table.qz th{border:1.3px solid #000;text-align:center;height:1.75em;padding:0}table.qz th{background:#e6e6e6;font-weight:bold}table.qz td .f{width:92%!important;border-bottom:0;margin:0}
+.rom{font-family:Georgia,"Liberation Serif",serif;font-weight:bold;letter-spacing:.04em}
+.fig svg text{font-family:Arial,"Liberation Sans",sans-serif}
+.fig svg{height:auto}.nb{white-space:nowrap}
+.ji .fig,.jr .fig{margin:.25em 0}
+@media print{.page{font-size:var(--pf)!important}input.f{max-width:100%}.potab{font-size:.88em}.potab td,.potab th{padding:.1em .28em!important}.ji>div{line-height:1.6!important}.chip{margin:.25em 0}.jr{margin-bottom:.5em!important}table.stw td{height:2.1em}table.qz td{height:2em}}
+</style><style>
+table.sr{border-collapse:collapse;margin:.25em 0;display:inline-table;vertical-align:top}
+table.sr td{border:1px solid #b9c7d6;width:1.6em;height:1.6em;min-width:1.6em;padding:0;text-align:center;line-height:1;font-weight:bold}
+table.sr td .f{border:0;margin:0;width:1.45em;height:1.45em;padding:0}
+table.sr tr.ue td{font-size:.86em}table.sr tr.ue td .f{color:#C2410C;font-size:1em}
+table.sr tr.ue td{height:1.45em}
+table.sr tr.strich td.s{border-bottom:2.5px solid #000}
+table.sr td.rest{padding:0 .3em;width:auto}
+.srz{display:flex;gap:1.6em;flex-wrap:wrap;align-items:flex-start}
+.srz>div{min-width:0}@media screen and (min-width:761px){.srz{flex-wrap:nowrap}.srz>div:last-child{flex:1}}@media print{.srz{flex-wrap:nowrap!important}.srz>div:last-child{flex:1}}table.sr{flex:0 0 auto}
+table.bg3{border-collapse:collapse;margin:.2em auto}table.bg3 td{padding:.05em .3em;text-align:center}table.bg3 tr:first-child td{font-size:1.25em;font-weight:bold}table.bg3 tr:last-child td{font-size:.92em}table.bg3 td{padding:.05em .12em}
+.fl{display:inline-flex;align-items:center;gap:.25em;margin:.1em 0}.fl .k{border:1.6px solid #333;border-radius:.5em;padding:.1em .45em;font-weight:bold;background:#fff}
+.fl .p{display:inline-flex;flex-direction:column;align-items:center;line-height:1;color:#1565C0;font-weight:bold;font-size:.92em}.fl .p.r{color:#C2410C}.fl .p b{font-size:1.35em;line-height:.8}
+.fo{display:inline-flex;align-items:flex-end;margin:.15em 0;flex-wrap:nowrap}.fo .n{min-width:1.9em;text-align:center;font-weight:bold;padding:0 .1em}.fo .o{font-size:.85em;color:#C2410C;font-weight:bold;text-align:center;margin:0 -.55em 1.35em;width:2.5em;line-height:1.15}.fo .o i{display:block;height:.55em;border:2px solid #C2410C;border-bottom:0;border-radius:50% 50% 0 0/100% 100% 0 0}
+.fo.wo .n{min-width:2.3em}.ji table.tb td,.ji table.tb th{min-width:0!important;padding:.1em .3em}
+input.f.lang{width:100%;text-align:left;margin:0}
+table.tb td.sm{min-width:2em}
+.geg{background:#c8f0c8;padding:0 .15em;border-radius:3px}.ges{background:#ffd3e2;padding:0 .15em;border-radius:3px}
+.gl3 b.t{display:inline-block;min-width:2.7em}
+.stufe{display:flex;align-items:center;gap:.4em;border-radius:5px;padding:.18em .5em;margin:.2em 0;font-weight:bold}
+.schritt.auf{margin-right:.1em}
+.z>.r{white-space:nowrap}
+@media print{table.sr td{width:5mm;min-width:5mm;height:5mm;font-size:1em}table.sr tr.ue td{height:4.4mm}table.sr td .f{width:4.6mm!important;height:4.6mm}table.sr td .f{max-width:none}.srz{gap:1.1em}.ji>div{padding-bottom:.1em}.schritt{-webkit-print-color-adjust:exact}input.f.lang{height:1.9em}}
+</style><style>.vz{display:none}.vz.on{display:inline}.fig{margin:.15em 0;line-height:0}.fig svg{overflow:visible}
+.ovf{border-top:1.6px solid #222!important;height:1.35em!important;margin-top:.12em}.ov{text-decoration:none!important;border-top:1.5px solid currentColor;padding-top:.02em;line-height:1}
+.reihe{display:flex;gap:1.2em;flex-wrap:wrap;align-items:flex-start}.reihe>div{min-width:0}.neb{display:flex;gap:1em;align-items:flex-start}.neb>.fig{flex:0 0 auto}.neb>div:last-child{flex:1;min-width:0}
+.card .fig svg{margin:0 auto}table.eig{border-collapse:collapse;width:100%}table.eig td,table.eig th{border:1.3px solid #000;padding:.12em .2em;text-align:center;font-size:.9em}table.eig th{background:#e6e6e6}table.eig td:first-child{text-align:left;font-weight:bold}table.eig .f{border-bottom:0;width:1.6em}
+.baum .f{height:1.3em}.baum>.k.h{border:1.8px solid #00805F;border-radius:.5em;background:#fff;padding:.08em .5em;font-weight:bold}
+@media screen{.fig svg{width:var(--sw);max-width:100%}}@media print{.neb{flex-wrap:nowrap}.info{line-height:1.3}.ji>div{line-height:1.45!important}.jr{margin-bottom:.35em!important}input.f.lang{height:1.7em}}</style><style>
+.cL{color:#1565C0;font-weight:bold}.cP2{color:#C2410C;font-weight:bold}
+.trp{display:flex;align-items:flex-start;margin:.1em 0 .2em}
+.trp .e{border:2px solid var(--tc);color:var(--tc);border-radius:.4em;background:#fff;font-weight:bold;padding:.18em .1em;min-width:3em;text-align:center;font-size:1.1em}
+.trp .p{flex:1;text-align:center;font-weight:bold;font-size:.92em;line-height:1.5;white-space:nowrap}
+.trp .p .u .f{color:#C2410C}.trp .p .u{color:#C2410C;display:block;border-top:2px solid #999}.trp .p .o{color:#1565C0;display:block}
+.vgl{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.4em}
+.vgl>div{border:1.5px solid var(--g);border-radius:6px;text-align:center;padding:.25em .15em;font-size:.93em;line-height:1.3}
+.vgl b{display:block;font-size:1.1em}
+table.et{border-collapse:collapse;margin:.2em 0}table.et td,table.et th{border:1.3px solid #000;text-align:center;width:3.1em;height:1.75em;padding:0}table.et th{background:#e6e6e6}table.et .f{border:0;width:2.2em!important;margin:0}
+table.et .kk{border-right:4px solid #C62828}
+.bon{border:1.5px solid #999;border-radius:3px;padding:.3em .7em;background:#fcfcf7;display:inline-block;font-family:"Liberation Mono",Menlo,Consolas,monospace;font-size:.92em}
+.bon div{display:flex;justify-content:space-between;gap:1.6em}.bon .s{border-top:1.5px dashed #555;margin-top:.15em;padding-top:.15em;font-weight:bold}
+table.fp{border-collapse:collapse}table.fp td,table.fp th{border:1.3px solid #000;padding:.12em .6em;text-align:center}table.fp th{background:#e6e6e6}table.fp td:first-child{text-align:left;font-weight:bold}
+table.kal{border-collapse:collapse}table.kal td,table.kal th{border:1.3px solid #000;padding:.08em .1em;text-align:center;width:2.3em}table.kal th{background:#e6e6e6}
+.rz{line-height:1.8}.rz .f{margin-left:.15em}.bru{font-size:.9em}.ji .nb{display:inline-block;white-space:normal;max-width:100%}
+.fuchsz{background:#FFF1E3;border-radius:6px;padding:.2em .6em;margin:.35em 0 0;font-size:.93em}
+@media screen{.vgl{font-size:1em}}@media screen and (max-width:760px){.vgl{grid-template-columns:repeat(3,minmax(0,1fr))}.trp{font-size:.8em}}
+</style><style>.zs{white-space:nowrap}sub{font-size:.7em}.cu{color:#C62828;font-weight:bold}.ca{color:#1565C0;font-weight:bold}
+.vgl b .f{color:#1565C0}.trp.k7 .e{min-width:2.5em;font-size:1em}.trp.k7 .p{font-size:.86em}
+.fig svg text{font-weight:bold}.rz2{line-height:1.75}table.tb.w td .f{border-bottom:0;margin:0}
+table.tb.w td .fig svg{margin:0 auto}.ji .neb{gap:.6em}@media print{.ji .fig{margin:.1em 0}.chip{margin:.15em 0}}</style><style>
+.zwinfo{background:#E8F5F6;border-left:5px solid #00838F;border-radius:4px;padding:.25em .6em;margin:.35em 0;font-size:.93em}
+.ka{color:#1565C0;font-weight:bold}.kb{color:#C2410C;font-weight:bold}.kc{color:#2E7D32;font-weight:bold}
+.fo1{background:#B2E3E6;border-radius:.3em;padding:.05em .3em;white-space:nowrap}.fv1{background:#E0CDF0;border-radius:.3em;padding:.05em .3em;white-space:nowrap}.fr1{background:#FFE9A8;border-radius:.3em;padding:.05em .3em;white-space:nowrap}
+.sechs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.4em;align-items:end}.sechs>div{text-align:center}.sechs .fig svg{margin:0 auto}
+.drei{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6em;align-items:end}.drei>div{text-align:center}.drei .fig svg{margin:0 auto}
+.vier{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5em;align-items:end}.vier>div{text-align:center;line-height:1.35}.vier .fig svg{margin:0 auto}
+.fm{background:#f2f2f2;border-radius:6px;padding:.3em .7em;font-weight:bold;font-size:1.08em;display:inline-block;margin:.25em 0}
+.neb>.rz2{min-width:0}.f.ovf{min-width:1.9em}.grid2>div+div.tr{border-left:1.5px solid var(--gl);padding-left:.7em}
+.trp.v .e{min-width:3.2em}.aoz{display:flex;align-items:baseline;gap:.3em;line-height:2}.aoz input.f{flex:1;min-width:0;width:auto!important}
+@media screen and (max-width:900px){.jr .neb{flex-wrap:wrap}.jr .neb>div:last-child{flex:1 1 9em}.jr input.f{max-width:100%}}
+@media screen and (max-width:760px){.sechs{grid-template-columns:repeat(3,1fr)}}
+@media print{.zwinfo{line-height:1.3}.fig svg{height:auto}}
+</style><style id="video-style">
+.videoctl{position:sticky;top:60px;z-index:12;background:#fff;padding:6px 8px;border:1.5px solid #00805F;border-radius:8px;display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:6px 0 8px;font:15px Arial,sans-serif}
+.videoctl button{font:inherit;font-weight:bold;border:1.5px solid #00805F;background:#fff;color:#000;border-radius:7px;padding:7px 12px;cursor:pointer}
+.videoctl button:disabled{opacity:.4;cursor:default}
+.videoctl .go{background:#00805F;color:#fff}.videoctl .go.warn{background:#C62828;border-color:#C62828}
+.videoctl .hint{color:#444;flex-basis:100%}
+.videoctl select{font:inherit;padding:5px;border:1.5px solid #00805F;border-radius:6px;background:#fff;max-width:16em}
+.videoctl .status{color:#555;font-size:13px}
+.speaking{background:#FFF2BD!important;box-shadow:0 0 0 3px #E9B72B!important;border-radius:4px}
+svg .seite.vglow{animation:vglow .9s ease-in-out infinite}
+@keyframes vglow{50%{stroke-width:10}}
+input.f,.box{scroll-margin-top:150px}
+@media print{.videoctl{display:none!important}}
+</style><style id="kz-style">
+.cd{color:#00838F;font-weight:bold}.cmed{color:#C2410C;font-weight:bold}.cmit{color:#1565C0;font-weight:bold}.cmod{color:#2E7D32;font-weight:bold}.cq{color:#AD1457;font-weight:bold}.crel{color:#6A1B9A;font-weight:bold}.cerg{color:#1565C0;font-weight:bold}
+.xq,.xt{position:relative;display:inline-block;line-height:1}.xq::before{content:"";position:absolute;left:.02em;right:.02em;top:.12em;border-top:.09em solid currentColor}
+.xt::before{content:"~";position:absolute;left:50%;top:-.4em;transform:translateX(-50%);line-height:1}
+.br{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.12;margin:.12em .14em;font-weight:bold}
+.br>.o{border-bottom:1.6px solid #000;padding:0 .18em .06em}.br>.u{padding:.06em .18em 0}
+.br .o.ce,.br .o .f{color:#C2410C}.br .u.cn,.br .u .f{color:#1565C0}.br .f{border:1.2px solid #999!important;border-radius:4px;height:1.4em;margin:.06em 0;padding:0}
+.br.w>.o,.br.w>.u{font-weight:bold;color:#000}
+table.rl{border-collapse:collapse;margin:.25em 0}table.rl td{border:1.3px solid #000;min-width:2.5em;height:1.8em;text-align:center;padding:0 .25em;font-weight:bold;position:relative}
+table.rl td .f{border:0;margin:0;width:2.2em!important;padding:0}table.rl.br4 td .f{width:2.9em!important}
+table.rl td.med{background:#FDE3D3}table.rl td.qu{background:#F9D9E5}table.rl td.weg{border-top:0;border-bottom:0;min-width:.7em}
+table.rl td.li{border-left:3px solid #C2410C}table.rl td.x::after{content:"";position:absolute;left:10%;right:10%;top:50%;border-top:2px solid #C62828;transform:rotate(-28deg)}
+.wenn{visibility:hidden}.wenn.an{visibility:visible}
+.fig{margin:.25em 0}.fig svg text{font-family:Arial,"Liberation Sans",sans-serif}
+.ein>div:not(.fig):not(.formel){line-height:1.75}.fig svg.bp text{font-weight:normal}.fig svg.bp text.b{font-weight:bold}.turm rect{transition:transform .8s}.lsgsvg{display:none}
+.kreis{display:inline-block;width:1em;height:1em;border-radius:50%;border:1.4px solid #333;vertical-align:-.12em;margin:0 .06em}
+.z>.r{white-space:normal!important}.re2{line-height:1.85}.re2 .l{display:inline-block;min-width:var(--l,3em);text-align:right}
+table.tb.w td,table.tb.w th{padding:.1em .4em}table.tb td .f{border-bottom:0;margin:0}
+.ji .f.lang{width:100%!important;text-align:left;margin:0}
+.ji>div{min-width:0}.box p{margin:.2em 0}.bmp .k.n .f{border:0;width:1.6em!important;height:1.12em;margin:0}
+.baum>.k.n{line-height:1.2;padding:.02em .45em;min-width:1.9em;text-align:center}.baum .kopf{position:absolute;transform:translate(-50%,0);font-size:.82em;color:#444;white-space:nowrap}
+.ein{display:flex;gap:1.2em;align-items:center}.ein>*{min-width:0}.ein>.fig,.ein>table{flex:0 0 auto}
+.liste li{display:flex;gap:.35em;align-items:baseline}.liste li>.schritt{flex:0 0 auto;margin:0}
+.drei{align-items:start}.nurtafel{font-size:.88em;color:#444}
+@media screen and (max-width:900px){table.tb th{white-space:normal}table.tb td .f{max-width:100%}.ji table.tb{max-width:100%}}@media screen and (max-width:760px){.ein{flex-wrap:wrap}.fig svg{width:min(var(--sw),100%)!important}}
+@media print{.nurtafel,.wenn{display:none!important}table.rl td{height:1.95em}.ji>div{line-height:1.55!important}.jr{margin-bottom:.55em!important}.box p{margin:.15em 0}.br .f{height:1.6em}.fig svg{width:var(--pw)!important}}
+</style><style>
+/* Lern-Lounge: Zurück-Knopf */
+.ll-oben{max-width:1080px;margin:0 auto;padding:10px 16px 0;box-sizing:border-box}
+.ll-leiste{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 4px}
+.ll-zurueck{font:700 16px/1.2 Arial,Helvetica,sans-serif;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:8px 16px;border-radius:999px;cursor:pointer;text-decoration:none;box-sizing:border-box;background:#fff;color:#1b1f20;border:2px solid #5a4a8a}
+.ll-zurueck:hover{background:#f1edfb}.ll-zurueck:focus-visible{outline:3px solid #1b1f20;outline-offset:2px}
+.ll-oben.ll-fix{position:fixed;left:12px;bottom:12px;z-index:2147483000;padding:0;margin:0;max-width:none;width:auto}.ll-fix .ll-leiste{margin:0}.ll-fix .ll-zurueck{box-shadow:0 3px 12px rgba(0,0,0,.3)}
+@media print{.ll-oben{display:none!important}}
+</style></head><body><div class="ll-oben"><div class="ll-leiste"><a class="ll-zurueck" id="ll-zurueck" href="../">← Lern-Lounge</a></div></div><div class="bar"><button class="tab" data-p="z1">Z1</button><button class="tab" data-p="z2">Z2</button><button class="tab" data-p="z3">Z3</button><button class="tab" data-p="z4">Z4</button><span class="gr" title="Zeichen ins gewählte Feld einsetzen"><button>;</button><button>+</button><button>−</button><button>·</button><button>:</button><button>=</button><button>%</button><button>K</button><button>Z</button><button>r</button><button>b</button><button>g</button><button>ja</button><button>nein</button></span><span class="sp"></span><button id="clr1">Seite leeren</button><button id="clrA">Alles löschen</button></div><div class="wrap"><section class="page" id="z1" style="--pf:14.7px"><div class="title"><span>Was ist ein Zufallsexperiment?</span></div><div class="zn">Z1: Ich kann Zufallsexperimente erkennen und alle Ergebnisse angeben.</div><div class="box"><h3><span>Merke</span></h3><div class="in"><div class="grid2"><div class="card"><h4>Zufallsexperiment</h4><span class="chip"><span class="schritt">1</span>Alle Ergebnisse sind vorher <input data-k="z1-a" data-l="bekannt" class="f " style="width:4.8em" aria-label="Lücke" autocomplete="off">.</span><span class="chip"><span class="schritt">2</span>Welches kommt, kann <input data-k="z1-b" data-l="niemand" class="f " style="width:4.8em" aria-label="Lücke" autocomplete="off"> vorhersagen.</span><span class="chip"><span class="schritt">3</span>Du kannst den Versuch beliebig oft <input data-k="z1-c" data-l="wiederholen" class="f " style="width:6.4em" aria-label="Lücke" autocomplete="off">.</span></div><div class="card"><h4>Ergebnisse</h4><span class="chip">Was herauskommen kann, heißt <span class="cerg">Ergebnis</span>.</span><span class="chip">Münze: <span class="cerg">Kopf; <input data-k="z1-d" data-l="Zahl" class="f " style="width:3.0em" aria-label="Lücke" autocomplete="off"></span></span><span class="chip">Spielwürfel: <span class="cerg">1; 2; 3; 4; 5; <input data-k="z1-e" data-l="6" class="f " style="width:1.9em" aria-label="Lücke" autocomplete="off"></span></span></div></div><div class="fz">Jedes Ergebnis wird nur einmal aufgeschrieben.</div></div></div><div class="box"><h3><span>Musterbeispiel</span></h3><div class="in"><p><span class="schritt">1</span> Du drehst das Glücksrad und schaust auf die Farbe.</p><div class="ein"><div class="fig"><svg class="" viewBox="-32 -38 64 70" style="--sw:115px;--pw:28.0mm" role="img"><path d="M0,0 L0.00,-30.00 A30,30 0 0 1 21.21,-21.21z" fill="#E57373" stroke="#222" stroke-width="1"/><text x="7.7" y="-15.5" font-size="6.6" text-anchor="middle">rot</text><path d="M0,0 L21.21,-21.21 A30,30 0 0 1 30.00,0.00z" fill="#64A8EE" stroke="#222" stroke-width="1"/><text x="18.5" y="-4.7" font-size="6.6" text-anchor="middle">blau</text><path d="M0,0 L30.00,0.00 A30,30 0 0 1 21.21,21.21z" fill="#FFE082" stroke="#222" stroke-width="1"/><text x="18.5" y="10.7" font-size="6.6" text-anchor="middle">gelb</text><path d="M0,0 L21.21,21.21 A30,30 0 0 1 0.00,30.00z" fill="#E57373" stroke="#222" stroke-width="1"/><text x="7.7" y="21.5" font-size="6.6" text-anchor="middle">rot</text><path d="M0,0 L0.00,30.00 A30,30 0 0 1 -21.21,21.21z" fill="#64A8EE" stroke="#222" stroke-width="1"/><text x="-7.7" y="21.5" font-size="6.6" text-anchor="middle">blau</text><path d="M0,0 L-21.21,21.21 A30,30 0 0 1 -30.00,0.00z" fill="#E57373" stroke="#222" stroke-width="1"/><text x="-18.5" y="10.7" font-size="6.6" text-anchor="middle">rot</text><path d="M0,0 L-30.00,0.00 A30,30 0 0 1 -21.21,-21.21z" fill="#81C784" stroke="#222" stroke-width="1"/><text x="-18.5" y="-4.7" font-size="6.6" text-anchor="middle">grün</text><path d="M0,0 L-21.21,-21.21 A30,30 0 0 1 -0.00,-30.00z" fill="#E57373" stroke="#222" stroke-width="1"/><text x="-7.7" y="-15.5" font-size="6.6" text-anchor="middle">rot</text><path d="M-4,-36 h8 l-4,8z" fill="#C62828"/><circle r="2.5" fill="#222"/></svg></div><div>Felder: <input data-k="z1-m1" data-l="8" class="f " style="width:1.9em" aria-label="Lücke" autocomplete="off"><br>Ergebnisse: <input data-k="z1-m2" data-l="rot; blau; gelb; grün" class="f " style="width:11.6em" aria-label="Lücke" autocomplete="off"><br>Anzahl der Ergebnisse: <input data-k="z1-m3" data-l="4" class="f " style="width:1.9em" aria-label="Lücke" autocomplete="off"><br>Rot steht auf vier Feldern, zählt aber nur <input data-k="z1-m4" data-l="einmal" class="f " style="width:4.2em" aria-label="Lücke" autocomplete="off">.</div></div><p><span class="schritt">2</span> Ist es ein Zufallsexperiment? Begründe.</p><table class="tb w"><tr><th>Versuch</th><th>ja oder nein</th><th>Grund</th></tr><tr><th>Eine Karte verdeckt ziehen</th><td><input data-k="z1-n1" data-l="ja" class="f " style="width:2.4em" aria-label="Lücke" autocomplete="off"></td><td><input data-k="z1-n2" data-l="Niemand weiß vorher, welche kommt." class="f " style="width:19.0em" aria-label="Lücke" autocomplete="off"></td></tr><tr><th>Einen Stein loslassen</th><td><input data-k="z1-n3" data-l="nein" class="f " style="width:3.0em" aria-label="Lücke" autocomplete="off"></td><td><input data-k="z1-n4" data-l="Er fällt immer nach unten." class="f " style="width:19.0em" aria-label="Lücke" autocomplete="off"></td></tr></table></div></div><div class="box"><h3><span>Jetzt ihr</span><button type='button' class='lsg'>Lösung zeigen</button></h3><div class="in"><div class="jr"><span class="st">★</span><div class="ji"><div><b>a)</b> Schreibe alle Ergebnisse auf.<br>Münze werfen: <input data-k="z1-a1" data-j="Kopf; Zahl" class="f " style="width:6.4em" aria-label="Lücke" autocomplete="off"><br>Zettel mit 1 bis 5 ziehen: <input data-k="z1-a2" data-j="1; 2; 3; 4; 5" class="f " style="width:7.0em" aria-label="Lücke" autocomplete="off"></div><div><b>b)</b> Ist es ein Zufallsexperiment?<br>Du drückst den Lichtschalter. <input data-k="z1-b1" data-j="nein" class="f " style="width:3.0em" aria-label="Lücke" autocomplete="off"><br>Du ziehst im Dunkeln eine Socke. <input data-k="z1-b2" data-j="ja" class="f " style="width:2.4em" aria-label="Lücke" autocomplete="off"></div></div></div><div class="jr"><span class="st">★★</span><div class="ji"><div><b>c)</b> Auf einem besonderen Würfel stehen diese Zahlen: 1; 1; 2; 2; 3; 3<br>Ergebnisse: <input data-k="z1-c1" data-j="1; 2; 3" class="f " style="width:4.6em" aria-label="Lücke" autocomplete="off"><br>Anzahl: <input data-k="z1-c2" data-j="3" class="f " style="width:1.9em" aria-label="Lücke" autocomplete="off"></div><div><b>d)</b> Du wirfst einen Spielwürfel. Sicher, möglich oder unmöglich?<br>Du würfelst eine Sieben. <input data-k="z1-d1" data-j="unmöglich" class="f " style="width:5.8em" aria-label="Lücke" autocomplete="off"><br>Die Zahl ist gerade. <input data-k="z1-d2" data-j="möglich" class="f " style="width:4.6em" aria-label="Lücke" autocomplete="off"><br>Die Zahl ist kleiner als sieben. <input data-k="z1-d3" data-j="sicher" class="f " style="width:3.8em" aria-label="Lücke" autocomplete="off"></div></div></div><div class="jr"><span class="st">★★★</span><div class="ji"><div><b>e)</b> Entwirf ein Glücksrad mit 6 Feldern und genau 3 Ergebnissen. Schreibe die Farben der Felder auf.<br><input data-k="z1-e1" data-j="z. B. rot, rot, rot, blau, blau, gelb" class="f lang" style="width:18.0em" aria-label="Lücke" autocomplete="off"></div><div><b>f)</b> Es kam fünfmal nacheinander Kopf. Der Fuchs sagt: „Jetzt kommt sicher Zahl!“ Was meinst du?<br><input data-k="z1-f1" data-j="Nein. Jeder Wurf ist neu, die Münze" class="f lang" style="width:18.0em" aria-label="Lücke" autocomplete="off"><br><input data-k="z1-f2" data-j="merkt sich die letzten Würfe nicht." class="f lang" style="width:18.0em" aria-label="Lücke" autocomplete="off"></div></div></div></div></div><p class="foot">Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</p></section><section class="page" id="z2" style="--pf:14.4px"><div class="title"><span>Ein Zufallsexperiment planen und durchführen</span></div><div class="zn">Z2: Ich kann ein Zufallsexperiment planen, durchführen und mit Häufigkeiten auswerten.</div><div class="box"><h3><span>Merke</span></h3><div class="in"><div class="grid2"><div class="card"><h4>Planen</h4><span class="chip"><span class="schritt">1</span>Frage und alle <input data-k="z2-a" data-l="Ergebnisse" class="f " style="width:5.8em" aria-label="Lücke" autocomplete="off"> aufschreiben</span><span class="chip"><span class="schritt">2</span>Anzahl der Versuche festlegen</span><span class="chip"><span class="schritt">3</span>Regel: immer auf die <input data-k="z2-b" data-l="gleiche" class="f " style="width:4.4em" aria-label="Lücke" autocomplete="off"> Art werfen</span></div><div class="card"><h4>Durchführen und auswerten</h4><span class="chip"><span class="schritt">4</span>Jeden Versuch in die <input data-k="z2-c" data-l="Strichliste" class="f " style="width:6.0em" aria-label="Lücke" autocomplete="off"> eintragen</span><span class="chip"><span class="schritt">5</span>absolute und <span class="crel">relative Häufigkeit</span> bestimmen</span><span class="chip"><span class="schritt">6</span>Antwort auf die Frage geben</span></div></div><div class="info"><b>Aus der Geschichte:</b> Der Franzose Buffon ließ vor rund 250 Jahren eine Münze 4.040‑mal werfen. 2.048‑mal lag die gleiche Seite oben. Das sind etwa 50,7 %.</div></div></div><div class="box"><h3><span>Musterbeispiel</span></h3><div class="in"><p>Wie landet ein Flaschendeckel häufiger? Er wurde 20‑mal geworfen.</p><div class="ein"><div class="fig"><svg class="" viewBox="-14 8 112 33" style="--sw:164px;--pw:40.0mm" role="img"><path d="M4,20 q14,-9 28,0 v6 q-14,6 -28,0z" fill="#CFD8DC" stroke="#333" stroke-width="1.2"/><ellipse cx="18" cy="20" rx="14" ry="4.6" fill="#78909C" stroke="#333" stroke-width="1.2"/><path d="M54,17 q14,-6 28,0 v7 q-14,8 -28,0z" fill="#CFD8DC" stroke="#333" stroke-width="1.2"/><ellipse cx="68" cy="17" rx="14" ry="4.6" fill="#ECEFF1" stroke="#333" stroke-width="1.2"/><text x="18" y="38" font-size="7.5" text-anchor="middle">Öffnung oben (O)</text><text x="76" y="38" font-size="7.5" text-anchor="middle">unten (U)</text></svg></div><div class="urliste" style="flex:1"><b>Urliste:</b> O; U; U; O; O; U; O; O; U; O; O; O; U; O; U; O; O; U; O; O</div></div><table class="tb w"><tr><th>Ergebnis</th><th>Strichliste</th><th>absolute Häufigkeit</th><th>relative Häufigkeit</th><th>in Prozent</th></tr><tr><th>oben (O)</th><td><span class="ta" title="Tippen: ein Strich mehr"><input data-k="z2-t1" data-l="13" class="f hid" style="display:none" aria-label="Lücke" autocomplete="off"><svg class="stri" viewBox="0 0 96 24"></svg><button type="button" class="wen" title="Ein Strich weniger">−</button></span></td><td><input data-k="z2-m1" data-l="13" class="f " style="width:2.0em" aria-label="Lücke" autocomplete="off"></td><td><span class="br"><span class="o ce"><input data-k="z2-m2" data-l="13" class="f " style="width:2.0em" aria-label="Lücke" autocomplete="off"></span><span class="u cn">20</span></span> = <span class="br"><span class="o ce"><input data-k="z2-m3" data-l="65" class="f " style="width:2.0em" aria-label="Lücke" autocomplete="off"></span><span class="u cn">100</span></span></td><td><input data-k="z2-m4" data-l="65 %" class="f " style="width:3.2em" aria-label="Lücke" autocomplete="off"></td></tr><tr><th>unten (U)</th><td><span class="ta" title="Tippen: ein Strich mehr"><input data-k="z2-t2" data-l="7" class="f hid" style="display:none" aria-label="Lücke" autocomplete="off"><svg class="stri" viewBox="0 0 96 24"></svg><button type="button" class="wen" title="Ein Strich weniger">−</button></span></td><td><input data-k="z2-m5" data-l="7" class="f " style="width:1.9em" aria-label="Lücke" autocomplete="off"></td><td><span class="br"><span class="o ce"><input data-k="z2-m6" data-l="7" class="f " style="width:2.0em" aria-label="Lücke" autocomplete="off"></span><span class="u cn">20</span></span> = <span class="br"><span class="o ce"><input data-k="z2-m7" data-l="35" class="f " style="width:2.0em" aria-label="Lücke" autocomplete="off"></span><span class="u cn">100</span></span></td><td><input data-k="z2-m8" data-l="35 %" class="f " style="width:3.2em" aria-label="Lücke" autocomplete="off"></td></tr></table><p>Probe: 13 + 7 = <input data-k="z2-m9" data-l="20" class="f " style="width:2.0em" aria-label="Lücke" autocomplete="off"> und 65 % + 35 % = <input data-k="z2-m10" data-l="100 %" class="f " style="width:3.8em" aria-label="Lücke" autocomplete="off"></p><p>Antwort: Der Deckel landet häufiger mit der Öffnung nach <input data-k="z2-m11" data-l="oben" class="f " style="width:3.0em" aria-label="Lücke" autocomplete="off">.</p></div></div><div class="box"><h3><span>Jetzt ihr</span><button type='button' class='lsg'>Lösung zeigen</button></h3><div class="in"><div class="jr"><span class="st">★</span><div class="ji"><div><b>a)</b> 10 Münzwürfe: 4‑mal Kopf, 6‑mal Zahl.<br>relative Häufigkeit Kopf: <input data-k="z2-a1" data-j="40 %" class="f " style="width:3.2em" aria-label="Lücke" autocomplete="off"><br>relative Häufigkeit Zahl: <input data-k="z2-a2" data-j="60 %" class="f " style="width:3.2em" aria-label="Lücke" autocomplete="off"></div><div><b>b)</b> Wirf selbst eine Münze 20‑mal.<br>Kopf: <span class="ta" title="Tippen: ein Strich mehr"><input data-k="z2-b1" data-j="11" class="f hid" style="display:none" aria-label="Lücke" autocomplete="off"><svg class="stri" viewBox="0 0 96 24"></svg><button type="button" class="wen" title="Ein Strich weniger">−</button></span> Zahl: <span class="ta" title="Tippen: ein Strich mehr"><input data-k="z2-b2" data-j="9" class="f hid" style="display:none" aria-label="Lücke" autocomplete="off"><svg class="stri" viewBox="0 0 96 24"></svg><button type="button" class="wen" title="Ein Strich weniger">−</button></span><br>Kopf in Prozent: <input data-k="z2-b3" data-j="z. B. 55 %" class="f " style="width:5.6em" aria-label="Lücke" autocomplete="off"></div></div></div><div class="jr"><span class="st">★★</span><div class="ji"><div><b>c)</b> Beim Würfeln kam 9‑mal die Sechs. Es wurde 50‑mal gewürfelt.<br><span class="br"><span class="o ce"><input data-k="z2-c1" data-j="9" class="f " style="width:2.0em" aria-label="Lücke" autocomplete="off"></span><span class="u cn"><input data-k="z2-c2" data-j="50" class="f " style="width:2.0em" aria-label="Lücke" autocomplete="off"></span></span> = <span class="br"><span class="o ce"><input data-k="z2-c3" data-j="18" class="f " style="width:2.0em" aria-label="Lücke" autocomplete="off"></span><span class="u cn">100</span></span> = <input data-k="z2-c4" data-j="18 %" class="f " style="width:3.2em" aria-label="Lücke" autocomplete="off"></div><div><b>d)</b> Drei Gruppen werfen den Deckel je 20‑mal. Oben: 12‑mal, 14‑mal und 13‑mal.<br>Alle zusammen: <span class="br"><span class="o ce"><input data-k="z2-d1" data-j="39" class="f " style="width:2.0em" aria-label="Lücke" autocomplete="off"></span><span class="u cn"><input data-k="z2-d2" data-j="60" class="f " style="width:2.0em" aria-label="Lücke" autocomplete="off"></span></span> = <span class="br"><span class="o ce"><input data-k="z2-d3" data-j="13" class="f " style="width:2.0em" aria-label="Lücke" autocomplete="off"></span><span class="u cn">20</span></span> = <input data-k="z2-d4" data-j="65 %" class="f " style="width:3.2em" aria-label="Lücke" autocomplete="off"></div></div></div><div class="jr"><span class="st">★★★</span><div class="ji"><div><b>e)</b> Tim wirft den Deckel mal hoch, mal lässt er ihn nur vom Tisch rutschen. Was ist daran ungünstig?<br><input data-k="z2-e1" data-j="Er muss immer gleich werfen, sonst" class="f lang" style="width:18.0em" aria-label="Lücke" autocomplete="off"><br><input data-k="z2-e2" data-j="kann man die Würfe nicht vergleichen." class="f lang" style="width:18.0em" aria-label="Lücke" autocomplete="off"></div><div><b>f)</b> Plane einen eigenen Versuch mit einem Radiergummi. Schreibe Frage, Ergebnisse und Anzahl auf.<br><input data-k="z2-f1" data-j="Auf welcher Seite landet er am häufigsten?" class="f lang" style="width:18.0em" aria-label="Lücke" autocomplete="off"><br><input data-k="z2-f2" data-j="flach, lange Kante, kurze Kante; 50‑mal" class="f lang" style="width:18.0em" aria-label="Lücke" autocomplete="off"></div></div></div></div></div><p class="foot">Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</p></section><section class="page" id="z3" style="--pf:12.6px"><div class="title"><span>Das Baumdiagramm</span></div><div class="zn">Z3: Ich kann ein zweistufiges Zufallsexperiment im Baumdiagramm darstellen und die Ergebnisse ablesen.</div><div class="box"><h3><span>Merke</span></h3><div class="in"><div class="ein"><div class="baum bmp" style="width:14em;height:9.10em"><svg viewBox="0 0 14 9.10" preserveAspectRatio="none"><g stroke="#333" stroke-width=".1"><line x1=".4" y1="5.20" x2="4.2" y2="3.35"/><line x1="4.2" y1="3.35" x2="8.7" y2="2.42"/><line x1="4.2" y1="3.35" x2="8.7" y2="4.28"/><line x1=".4" y1="5.20" x2="4.2" y2="7.05"/><line x1="4.2" y1="7.05" x2="8.7" y2="6.12"/><line x1="4.2" y1="7.05" x2="8.7" y2="7.98"/><circle cx=".4" cy="5.2" r=".2" fill="#333"/></g></svg><span class="k n" style="left:4.2em;top:3.35em">K</span><span class="k n" style="left:8.7em;top:2.42em">K</span><span class="k x cerg" style="left:11.6em;top:2.42em">KK</span><span class="k n" style="left:8.7em;top:4.28em">Z</span><span class="k x cerg" style="left:11.6em;top:4.28em">KZ</span><span class="k n" style="left:4.2em;top:7.05em">Z</span><span class="k n" style="left:8.7em;top:6.12em">K</span><span class="k x cerg" style="left:11.6em;top:6.12em">ZK</span><span class="k n" style="left:8.7em;top:7.98em">Z</span><span class="k x cerg" style="left:11.6em;top:7.98em">ZZ</span><span class="kopf" style="left:5.12em;top:0">1. Münze</span><span class="kopf" style="left:10.61em;top:0">2. Münze</span><span class="kopf" style="left:15.98em;top:0">Ergebnis</span></div><div><p>Zwei Versuche nacheinander sind ein <b>zweistufiges</b> Zufallsexperiment.</p><p>Jeder Ast zeigt ein mögliches <input data-k="z3-a" data-l="Ergebnis" class="f " style="width:4.8em" aria-label="Lücke" autocomplete="off">.</p><p>Ein <input data-k="z3-b" data-l="Pfad" class="f " style="width:3.0em" aria-label="Lücke" autocomplete="off"> führt vom Start bis zum Ende.</p><p>KZ und ZK sind <input data-k="z3-c" data-l="verschiedene" class="f " style="width:6.8em" aria-label="Lücke" autocomplete="off"> Ergebnisse.</p></div></div><div class="fz">Am Ende jedes Pfades steht <input data-k="z3-d" data-l="ein" class="f " style="width:2.4em" aria-label="Lücke" autocomplete="off"> Ergebnis des ganzen Experiments.</div></div></div><div class="box"><h3><span>Musterbeispiel</span></h3><div class="in"><p>Du wirfst zuerst eine Münze (Kopf K, Zahl Z). Dann drehst du ein Glücksrad mit den Farben rot (r), blau (b) und gelb (g).</p><div class="ein"><div class="baum bmp" style="width:14.6em;height:13.10em"><svg viewBox="0 0 14.6 13.10" preserveAspectRatio="none"><g stroke="#333" stroke-width=".1"><line x1=".4" y1="7.20" x2="4.2" y2="4.35"/><line x1="4.2" y1="4.35" x2="8.7" y2="2.45"/><line x1="4.2" y1="4.35" x2="8.7" y2="4.35"/><line x1="4.2" y1="4.35" x2="8.7" y2="6.25"/><line x1=".4" y1="7.20" x2="4.2" y2="10.05"/><line x1="4.2" y1="10.05" x2="8.7" y2="8.15"/><line x1="4.2" y1="10.05" x2="8.7" y2="10.05"/><line x1="4.2" y1="10.05" x2="8.7" y2="11.95"/><circle cx=".4" cy="7.199999999999999" r=".2" fill="#333"/></g></svg><span class="k n" style="left:4.2em;top:4.35em">K</span><span class="k n" style="left:8.7em;top:2.45em">r</span><span class="k x cerg" style="left:11.6em;top:2.45em">Kr</span><span class="k n" style="left:8.7em;top:4.35em"><input data-k="z3-tb1" data-l="b" class="f " style="width:1.6em" aria-label="Lücke" autocomplete="off"></span><span class="k x cerg" style="left:11.6em;top:4.35em"><input data-k="z3-te1" data-l="Kb" class="f " style="width:2.3em" aria-label="Lücke" autocomplete="off"></span><span class="k n" style="left:8.7em;top:6.25em"><input data-k="z3-tb2" data-l="g" class="f " style="width:1.6em" aria-label="Lücke" autocomplete="off"></span><span class="k x cerg" style="left:11.6em;top:6.25em"><input data-k="z3-te2" data-l="Kg" class="f " style="width:2.3em" aria-label="Lücke" autocomplete="off"></span><span class="k n" style="left:4.2em;top:10.05em"><input data-k="z3-ta1" data-l="Z" class="f " style="width:1.6em" aria-label="Lücke" autocomplete="off"></span><span class="k n" style="left:8.7em;top:8.15em"><input data-k="z3-tb3" data-l="r" class="f " style="width:1.6em" aria-label="Lücke" autocomplete="off"></span><span class="k x cerg" style="left:11.6em;top:8.15em"><input data-k="z3-te3" data-l="Zr" class="f " style="width:2.3em" aria-label="Lücke" autocomplete="off"></span><span class="k n" style="left:8.7em;top:10.05em"><input data-k="z3-tb4" data-l="b" class="f " style="width:1.6em" aria-label="Lücke" autocomplete="off"></span><span class="k x cerg" style="left:11.6em;top:10.05em"><input data-k="z3-te4" data-l="Zb" class="f " style="width:2.3em" aria-label="Lücke" autocomplete="off"></span><span class="k n" style="left:8.7em;top:11.95em"><input data-k="z3-tb5" data-l="g" class="f " style="width:1.6em" aria-label="Lücke" autocomplete="off"></span><span class="k x cerg" style="left:11.6em;top:11.95em"><input data-k="z3-te5" data-l="Zg" class="f " style="width:2.3em" aria-label="Lücke" autocomplete="off"></span><span class="kopf" style="left:5.12em;top:0">Münze</span><span class="kopf" style="left:10.61em;top:0">Glücksrad</span><span class="kopf" style="left:15.98em;top:0">Ergebnis</span></div><div>1. Stufe: <input data-k="z3-m1" data-l="2" class="f " style="width:1.9em" aria-label="Lücke" autocomplete="off"> Äste<br>2. Stufe: von jedem Kreis <input data-k="z3-m2" data-l="3" class="f " style="width:1.9em" aria-label="Lücke" autocomplete="off"> Äste<br>Es gibt <input data-k="z3-m3" data-l="6" class="f " style="width:1.9em" aria-label="Lücke" autocomplete="off"> Ergebnisse.<br>Bei <input data-k="z3-m4" data-l="2" class="f " style="width:1.9em" aria-label="Lücke" autocomplete="off"> Ergebnissen ist Blau dabei:<br><input data-k="z3-m5" data-l="Kb und Zb" class="f " style="width:6.0em" aria-label="Lücke" autocomplete="off"></div></div></div></div><div class="box"><h3><span>Jetzt ihr</span><button type='button' class='lsg'>Lösung zeigen</button></h3><div class="in"><div class="jr"><span class="st">★</span><div class="ji"><div><b>a)</b> Ein Glücksrad hat nur rot (r) und blau (b). Du drehst zweimal. Ergänze.<div class="baum bmp" style="width:14em;height:9.10em"><svg viewBox="0 0 14 9.10" preserveAspectRatio="none"><g stroke="#333" stroke-width=".1"><line x1=".4" y1="5.20" x2="4.2" y2="3.35"/><line x1="4.2" y1="3.35" x2="8.7" y2="2.42"/><line x1="4.2" y1="3.35" x2="8.7" y2="4.28"/><line x1=".4" y1="5.20" x2="4.2" y2="7.05"/><line x1="4.2" y1="7.05" x2="8.7" y2="6.12"/><line x1="4.2" y1="7.05" x2="8.7" y2="7.98"/><circle cx=".4" cy="5.2" r=".2" fill="#333"/></g></svg><span class="k n" style="left:4.2em;top:3.35em">r</span><span class="k n" style="left:8.7em;top:2.42em">r</span><span class="k x cerg" style="left:11.6em;top:2.42em">rr</span><span class="k n" style="left:8.7em;top:4.28em"><input data-k="z3-ab1" data-j="b" class="f " style="width:1.6em" aria-label="Lücke" autocomplete="off"></span><span class="k x cerg" style="left:11.6em;top:4.28em"><input data-k="z3-ae1" data-j="rb" class="f " style="width:2.3em" aria-label="Lücke" autocomplete="off"></span><span class="k n" style="left:4.2em;top:7.05em"><input data-k="z3-aa1" data-j="b" class="f " style="width:1.6em" aria-label="Lücke" autocomplete="off"></span><span class="k n" style="left:8.7em;top:6.12em"><input data-k="z3-ab2" data-j="r" class="f " style="width:1.6em" aria-label="Lücke" autocomplete="off"></span><span class="k x cerg" style="left:11.6em;top:6.12em"><input data-k="z3-ae2" data-j="br" class="f " style="width:2.3em" aria-label="Lücke" autocomplete="off"></span><span class="k n" style="left:8.7em;top:7.98em"><input data-k="z3-ab3" data-j="b" class="f " style="width:1.6em" aria-label="Lücke" autocomplete="off"></span><span class="k x cerg" style="left:11.6em;top:7.98em"><input data-k="z3-ae3" data-j="bb" class="f " style="width:2.3em" aria-label="Lücke" autocomplete="off"></span><span class="kopf" style="left:5.12em;top:0">1. Drehung</span><span class="kopf" style="left:10.61em;top:0">2. Drehung</span><span class="kopf" style="left:15.98em;top:0">Ergebnis</span></div></div><div><b>b)</b> Eine App wählt zufällig: zuerst Pizza (P) oder Nudeln (N), dann Eis (E) oder Obst (O).<div class="baum bmp" style="width:14em;height:9.10em"><svg viewBox="0 0 14 9.10" preserveAspectRatio="none"><g stroke="#333" stroke-width=".1"><line x1=".4" y1="5.20" x2="4.2" y2="3.35"/><line x1="4.2" y1="3.35" x2="8.7" y2="2.42"/><line x1="4.2" y1="3.35" x2="8.7" y2="4.28"/><line x1=".4" y1="5.20" x2="4.2" y2="7.05"/><line x1="4.2" y1="7.05" x2="8.7" y2="6.12"/><line x1="4.2" y1="7.05" x2="8.7" y2="7.98"/><circle cx=".4" cy="5.2" r=".2" fill="#333"/></g></svg><span class="k n" style="left:4.2em;top:3.35em"><input data-k="z3-ba0" data-j="P" class="f " style="width:1.6em" aria-label="Lücke" autocomplete="off"></span><span class="k n" style="left:8.7em;top:2.42em"><input data-k="z3-bb0" data-j="E" class="f " style="width:1.6em" aria-label="Lücke" autocomplete="off"></span><span class="k x cerg" style="left:11.6em;top:2.42em"><input data-k="z3-be0" data-j="PE" class="f " style="width:2.3em" aria-label="Lücke" autocomplete="off"></span><span class="k n" style="left:8.7em;top:4.28em"><input data-k="z3-bb1" data-j="O" class="f " style="width:1.6em" aria-label="Lücke" autocomplete="off"></span><span class="k x cerg" style="left:11.6em;top:4.28em"><input data-k="z3-be1" data-j="PO" class="f " style="width:2.3em" aria-label="Lücke" autocomplete="off"></span><span class="k n" style="left:4.2em;top:7.05em"><input data-k="z3-ba1" data-j="N" class="f " style="width:1.6em" aria-label="Lücke" autocomplete="off"></span><span class="k n" style="left:8.7em;top:6.12em"><input data-k="z3-bb2" data-j="E" class="f " style="width:1.6em" aria-label="Lücke" autocomplete="off"></span><span class="k x cerg" style="left:11.6em;top:6.12em"><input data-k="z3-be2" data-j="NE" class="f " style="width:2.3em" aria-label="Lücke" autocomplete="off"></span><span class="k n" style="left:8.7em;top:7.98em"><input data-k="z3-bb3" data-j="O" class="f " style="width:1.6em" aria-label="Lücke" autocomplete="off"></span><span class="k x cerg" style="left:11.6em;top:7.98em"><input data-k="z3-be3" data-j="NO" class="f " style="width:2.3em" aria-label="Lücke" autocomplete="off"></span><span class="kopf" style="left:5.12em;top:0">Essen</span><span class="kopf" style="left:10.61em;top:0">Nachtisch</span><span class="kopf" style="left:15.98em;top:0">Ergebnis</span></div></div></div></div><div class="jr"><span class="st">★★</span><div class="ji"><div><b>c)</b> Drehe zuerst das Rad mit rot, blau und gelb. Wirf dann die Münze.<div class="baum bmp" style="width:14em;height:11.60em"><svg viewBox="0 0 14 11.60" preserveAspectRatio="none"><g stroke="#333" stroke-width=".1"><line x1=".4" y1="6.45" x2="4.2" y2="3.15"/><line x1="4.2" y1="3.15" x2="8.7" y2="2.33"/><line x1="4.2" y1="3.15" x2="8.7" y2="3.97"/><line x1=".4" y1="6.45" x2="4.2" y2="6.45"/><line x1="4.2" y1="6.45" x2="8.7" y2="5.62"/><line x1="4.2" y1="6.45" x2="8.7" y2="7.27"/><line x1=".4" y1="6.45" x2="4.2" y2="9.75"/><line x1="4.2" y1="9.75" x2="8.7" y2="8.93"/><line x1="4.2" y1="9.75" x2="8.7" y2="10.57"/><circle cx=".4" cy="6.449999999999999" r=".2" fill="#333"/></g></svg><span class="k n" style="left:4.2em;top:3.15em"><input data-k="z3-ca0" data-j="r" class="f " style="width:1.6em" aria-label="Lücke" autocomplete="off"></span><span class="k n" style="left:8.7em;top:2.33em"><input data-k="z3-cb0" data-j="K" class="f " style="width:1.6em" aria-label="Lücke" autocomplete="off"></span><span class="k x cerg" style="left:11.6em;top:2.33em"><input data-k="z3-ce0" data-j="rK" class="f " style="width:2.3em" aria-label="Lücke" autocomplete="off"></span><span class="k n" style="left:8.7em;top:3.97em"><input data-k="z3-cb1" data-j="Z" class="f " style="width:1.6em" aria-label="Lücke" autocomplete="off"></span><span class="k x cerg" style="left:11.6em;top:3.97em"><input data-k="z3-ce1" data-j="rZ" class="f " style="width:2.3em" aria-label="Lücke" autocomplete="off"></span><span class="k n" style="left:4.2em;top:6.45em"><input data-k="z3-ca1" data-j="b" class="f " style="width:1.6em" aria-label="Lücke" autocomplete="off"></span><span class="k n" style="left:8.7em;top:5.62em"><input data-k="z3-cb2" data-j="K" class="f " style="width:1.6em" aria-label="Lücke" autocomplete="off"></span><span class="k x cerg" style="left:11.6em;top:5.62em"><input data-k="z3-ce2" data-j="bK" class="f " style="width:2.3em" aria-label="Lücke" autocomplete="off"></span><span class="k n" style="left:8.7em;top:7.27em"><input data-k="z3-cb3" data-j="Z" class="f " style="width:1.6em" aria-label="Lücke" autocomplete="off"></span><span class="k x cerg" style="left:11.6em;top:7.27em"><input data-k="z3-ce3" data-j="bZ" class="f " style="width:2.3em" aria-label="Lücke" autocomplete="off"></span><span class="k n" style="left:4.2em;top:9.75em"><input data-k="z3-ca2" data-j="g" class="f " style="width:1.6em" aria-label="Lücke" autocomplete="off"></span><span class="k n" style="left:8.7em;top:8.93em"><input data-k="z3-cb4" data-j="K" class="f " style="width:1.6em" aria-label="Lücke" autocomplete="off"></span><span class="k x cerg" style="left:11.6em;top:8.93em"><input data-k="z3-ce4" data-j="gK" class="f " style="width:2.3em" aria-label="Lücke" autocomplete="off"></span><span class="k n" style="left:8.7em;top:10.57em"><input data-k="z3-cb5" data-j="Z" class="f " style="width:1.6em" aria-label="Lücke" autocomplete="off"></span><span class="k x cerg" style="left:11.6em;top:10.57em"><input data-k="z3-ce5" data-j="gZ" class="f " style="width:2.3em" aria-label="Lücke" autocomplete="off"></span><span class="kopf" style="left:5.12em;top:0">Glücksrad</span><span class="kopf" style="left:10.61em;top:0">Münze</span><span class="kopf" style="left:15.98em;top:0">Ergebnis</span></div></div><div><b>d)</b> Schau auf den Baum aus c).<br>Ergebnisse insgesamt: <input data-k="z3-d1" data-j="6" class="f " style="width:1.9em" aria-label="Lücke" autocomplete="off"><br>Ergebnisse mit Kopf: <input data-k="z3-d2" data-j="3" class="f " style="width:1.9em" aria-label="Lücke" autocomplete="off"><br>Welche sind das? <input data-k="z3-d3" data-j="rK; bK; gK" class="f " style="width:7.0em" aria-label="Lücke" autocomplete="off"><br>Ergebnisse ohne Rot: <input data-k="z3-d4" data-j="4" class="f " style="width:1.9em" aria-label="Lücke" autocomplete="off"></div></div></div><div class="jr"><span class="st">★★★</span><div class="ji"><div><b>e)</b> Du wirfst drei Münzen nacheinander. Wie viele Pfade hat der Baum?<br><input data-k="z3-e9" data-j="2 · 2 · 2 = 8 Pfade" class="f lang" style="width:18.0em" aria-label="Lücke" autocomplete="off"></div><div><b>f)</b> In der ersten Stufe hat ein Baum 3 Äste, danach kommen an jeden Kreis 4 Äste. Wie viele Ergebnisse gibt es? Erkläre.<br><input data-k="z3-f1" data-j="12, denn 3‑mal gibt es je 4 Äste." class="f lang" style="width:18.0em" aria-label="Lücke" autocomplete="off"></div></div></div></div></div><p class="foot">Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</p></section><section class="page" id="z4" style="--pf:13.4px"><div class="title"><span>Mit und ohne Zurücklegen</span></div><div class="zn">Z4: Ich kann mit dem Baumdiagramm Ergebnisse zählen und eigene zweistufige Experimente planen.</div><div class="box"><h3><span>Merke</span></h3><div class="in"><div class="grid2"><div class="card"><h4>Mit Zurücklegen</h4><span class="chip">Die Kugel kommt wieder in den Beutel.</span><span class="chip">2. Stufe: <input data-k="z4-a" data-l="gleich viele" class="f " style="width:6.4em" aria-label="Lücke" autocomplete="off"> Äste wie in der 1. Stufe</span></div><div class="card"><h4>Ohne Zurücklegen</h4><span class="chip">Die Kugel bleibt draußen.</span><span class="chip">2. Stufe: ein Ast <input data-k="z4-b" data-l="weniger" class="f " style="width:4.4em" aria-label="Lücke" autocomplete="off">, denn eine Kugel fehlt</span></div></div><div class="fz">Anzahl der Ergebnisse = Äste der 1. Stufe <input data-k="z4-c" data-l="·" class="f " style="width:1.9em" aria-label="Lücke" autocomplete="off"> Äste der 2. Stufe</div><p class="hinw">Das gilt, wenn von jedem Kreis gleich viele Äste abgehen.</p></div></div><div class="box"><h3><span>Musterbeispiel</span></h3><div class="in"><p>Im Beutel sind drei Kugeln: rot <span class="kreis" style="background:#D32F2F"></span>, blau <span class="kreis" style="background:#1E6FD0"></span> und gelb <span class="kreis" style="background:#FBC02D"></span>. Du ziehst zweimal.</p><div class="grid2"><div><b>mit Zurücklegen</b><div class="baum bmp" style="width:14em;height:16.28em"><svg viewBox="0 0 14 16.28" preserveAspectRatio="none"><g stroke="#333" stroke-width=".1"><line x1=".4" y1="8.79" x2="4.2" y2="3.93"/><line x1="4.2" y1="3.93" x2="8.7" y2="2.31"/><line x1="4.2" y1="3.93" x2="8.7" y2="3.93"/><line x1="4.2" y1="3.93" x2="8.7" y2="5.55"/><line x1=".4" y1="8.79" x2="4.2" y2="8.79"/><line x1="4.2" y1="8.79" x2="8.7" y2="7.17"/><line x1="4.2" y1="8.79" x2="8.7" y2="8.79"/><line x1="4.2" y1="8.79" x2="8.7" y2="10.41"/><line x1=".4" y1="8.79" x2="4.2" y2="13.65"/><line x1="4.2" y1="13.65" x2="8.7" y2="12.03"/><line x1="4.2" y1="13.65" x2="8.7" y2="13.65"/><line x1="4.2" y1="13.65" x2="8.7" y2="15.27"/><circle cx=".4" cy="8.790000000000001" r=".2" fill="#333"/></g></svg><span class="k n" style="left:4.2em;top:3.93em">r</span><span class="k n" style="left:8.7em;top:2.31em">r</span><span class="k x cerg" style="left:11.6em;top:2.31em">rr</span><span class="k n" style="left:8.7em;top:3.93em">b</span><span class="k x cerg" style="left:11.6em;top:3.93em">rb</span><span class="k n" style="left:8.7em;top:5.55em">g</span><span class="k x cerg" style="left:11.6em;top:5.55em">rg</span><span class="k n" style="left:4.2em;top:8.79em">b</span><span class="k n" style="left:8.7em;top:7.17em">r</span><span class="k x cerg" style="left:11.6em;top:7.17em"><input data-k="z4-me3" data-l="br" class="f " style="width:2.3em" aria-label="Lücke" autocomplete="off"></span><span class="k n" style="left:8.7em;top:8.79em">b</span><span class="k x cerg" style="left:11.6em;top:8.79em"><input data-k="z4-me4" data-l="bb" class="f " style="width:2.3em" aria-label="Lücke" autocomplete="off"></span><span class="k n" style="left:8.7em;top:10.41em">g</span><span class="k x cerg" style="left:11.6em;top:10.41em"><input data-k="z4-me5" data-l="bg" class="f " style="width:2.3em" aria-label="Lücke" autocomplete="off"></span><span class="k n" style="left:4.2em;top:13.65em">g</span><span class="k n" style="left:8.7em;top:12.03em"><input data-k="z4-mb6" data-l="r" class="f " style="width:1.6em" aria-label="Lücke" autocomplete="off"></span><span class="k x cerg" style="left:11.6em;top:12.03em"><input data-k="z4-me6" data-l="gr" class="f " style="width:2.3em" aria-label="Lücke" autocomplete="off"></span><span class="k n" style="left:8.7em;top:13.65em"><input data-k="z4-mb7" data-l="b" class="f " style="width:1.6em" aria-label="Lücke" autocomplete="off"></span><span class="k x cerg" style="left:11.6em;top:13.65em"><input data-k="z4-me7" data-l="gb" class="f " style="width:2.3em" aria-label="Lücke" autocomplete="off"></span><span class="k n" style="left:8.7em;top:15.27em"><input data-k="z4-mb8" data-l="g" class="f " style="width:1.6em" aria-label="Lücke" autocomplete="off"></span><span class="k x cerg" style="left:11.6em;top:15.27em"><input data-k="z4-me8" data-l="gg" class="f " style="width:2.3em" aria-label="Lücke" autocomplete="off"></span><span class="kopf" style="left:5.12em;top:0">1. Zug</span><span class="kopf" style="left:10.61em;top:0">2. Zug</span><span class="kopf" style="left:15.98em;top:0">Ergebnis</span></div>Ergebnisse: <input data-k="z4-n1" data-l="3 · 3 = 9" class="f " style="width:5.2em" aria-label="Lücke" autocomplete="off"></div><div><b>ohne Zurücklegen</b><div class="baum bmp" style="width:14em;height:16.28em"><svg viewBox="0 0 14 16.28" preserveAspectRatio="none"><g stroke="#333" stroke-width=".1"><line x1=".4" y1="8.79" x2="4.2" y2="3.93"/><line x1="4.2" y1="3.93" x2="8.7" y2="2.71"/><line x1="4.2" y1="3.93" x2="8.7" y2="5.15"/><line x1=".4" y1="8.79" x2="4.2" y2="8.79"/><line x1="4.2" y1="8.79" x2="8.7" y2="7.58"/><line x1="4.2" y1="8.79" x2="8.7" y2="10.01"/><line x1=".4" y1="8.79" x2="4.2" y2="13.65"/><line x1="4.2" y1="13.65" x2="8.7" y2="12.44"/><line x1="4.2" y1="13.65" x2="8.7" y2="14.87"/><circle cx=".4" cy="8.790000000000001" r=".2" fill="#333"/></g></svg><span class="k n" style="left:4.2em;top:3.93em">r</span><span class="k n" style="left:8.7em;top:2.71em">b</span><span class="k x cerg" style="left:11.6em;top:2.71em">rb</span><span class="k n" style="left:8.7em;top:5.15em">g</span><span class="k x cerg" style="left:11.6em;top:5.15em">rg</span><span class="k n" style="left:4.2em;top:8.79em">b</span><span class="k n" style="left:8.7em;top:7.58em"><input data-k="z4-ob2" data-l="r" class="f " style="width:1.6em" aria-label="Lücke" autocomplete="off"></span><span class="k x cerg" style="left:11.6em;top:7.58em"><input data-k="z4-oe2" data-l="br" class="f " style="width:2.3em" aria-label="Lücke" autocomplete="off"></span><span class="k n" style="left:8.7em;top:10.01em"><input data-k="z4-ob3" data-l="g" class="f " style="width:1.6em" aria-label="Lücke" autocomplete="off"></span><span class="k x cerg" style="left:11.6em;top:10.01em"><input data-k="z4-oe3" data-l="bg" class="f " style="width:2.3em" aria-label="Lücke" autocomplete="off"></span><span class="k n" style="left:4.2em;top:13.65em">g</span><span class="k n" style="left:8.7em;top:12.44em"><input data-k="z4-ob4" data-l="r" class="f " style="width:1.6em" aria-label="Lücke" autocomplete="off"></span><span class="k x cerg" style="left:11.6em;top:12.44em"><input data-k="z4-oe4" data-l="gr" class="f " style="width:2.3em" aria-label="Lücke" autocomplete="off"></span><span class="k n" style="left:8.7em;top:14.87em"><input data-k="z4-ob5" data-l="b" class="f " style="width:1.6em" aria-label="Lücke" autocomplete="off"></span><span class="k x cerg" style="left:11.6em;top:14.87em"><input data-k="z4-oe5" data-l="gb" class="f " style="width:2.3em" aria-label="Lücke" autocomplete="off"></span><span class="kopf" style="left:5.12em;top:0">1. Zug</span><span class="kopf" style="left:10.61em;top:0">2. Zug</span><span class="kopf" style="left:15.98em;top:0">Ergebnis</span></div>Ergebnisse: <input data-k="z4-n2" data-l="3 · 2 = 6" class="f " style="width:5.2em" aria-label="Lücke" autocomplete="off"></div></div><p>Ohne Zurücklegen fehlen die Ergebnisse <input data-k="z4-n3" data-l="rr; bb; gg" class="f " style="width:5.8em" aria-label="Lücke" autocomplete="off">.</p></div></div><div class="box"><h3><span>Jetzt ihr</span><button type='button' class='lsg'>Lösung zeigen</button></h3><div class="in"><div class="jr"><span class="st">★</span><div class="ji"><div><b>a)</b> Vier verschiedene Karten. Du ziehst zweimal <b>mit</b> Zurücklegen. Wie viele Ergebnisse gibt es?<br><input data-k="z4-a1" data-j="4 · 4 = 16" class="f " style="width:6.0em" aria-label="Lücke" autocomplete="off"></div><div><b>b)</b> Die gleichen vier Karten. Du ziehst zweimal <b>ohne</b> Zurücklegen. Wie viele Ergebnisse gibt es?<br><input data-k="z4-b1" data-j="4 · 3 = 12" class="f " style="width:6.0em" aria-label="Lücke" autocomplete="off"></div></div></div><div class="jr"><span class="st">★★</span><div class="ji"><div><b>c)</b> Fünf Kinder losen: zuerst, wer Klassensprecher wird, dann, wer Stellvertreter wird. Wie viele Möglichkeiten gibt es?<br><input data-k="z4-c1" data-j="5 · 4 = 20" class="f " style="width:6.0em" aria-label="Lücke" autocomplete="off"><br>Mit oder ohne Zurücklegen? <input data-k="z4-c2" data-j="ohne" class="f " style="width:3.2em" aria-label="Lücke" autocomplete="off"></div><div><b>d)</b> Im Beutel sind zwei rote Kugeln <span class="kreis" style="background:#D32F2F"></span><span class="kreis" style="background:#D32F2F"></span> und eine blaue <span class="kreis" style="background:#1E6FD0"></span>. Du ziehst zweimal ohne Zurücklegen und schaust auf die Farbe.<br>Ergebnisse: <input data-k="z4-d1" data-j="rr; rb; br" class="f " style="width:6.0em" aria-label="Lücke" autocomplete="off"><br>Nicht möglich: <input data-k="z4-d2" data-j="bb" class="f " style="width:2.4em" aria-label="Lücke" autocomplete="off"></div></div></div><div class="jr"><span class="st">★★★</span><div class="ji"><div><b>e)</b> Plane ein zweistufiges Zufallsexperiment mit genau 8 Ergebnissen.<br><input data-k="z4-e1" data-j="z. B. Münze werfen, dann Glücksrad" class="f lang" style="width:18.0em" aria-label="Lücke" autocomplete="off"><br><input data-k="z4-e2" data-j="mit 4 Farben drehen: 2 · 4 = 8" class="f lang" style="width:18.0em" aria-label="Lücke" autocomplete="off"></div><div><b>f)</b> Du greifst aus dem Beutel vom Musterbeispiel zwei Kugeln <b>gleichzeitig</b>. Wie viele Ergebnisse gibt es jetzt? Erkläre.<br><input data-k="z4-f1" data-j="3 (rb, rg, bg), denn es gibt keine" class="f lang" style="width:18.0em" aria-label="Lücke" autocomplete="off"><br><input data-k="z4-f2" data-j="Reihenfolge: rb und br ist das Gleiche." class="f lang" style="width:18.0em" aria-label="Lücke" autocomplete="off"></div></div></div></div></div><p class="foot">Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</p></section></div><script>(()=>{
+const nr=v=>parseFloat(String(v).replace(',','.'))||0;
+function striche(n){let o='',x=3;while(n>0){const m=Math.min(n,5);for(let i=0;i<Math.min(m,4);i++)o+=`<line x1="${x+i*6}" y1="3" x2="${x+i*6}" y2="21"/>`;if(m===5)o+=`<line x1="${x-3}" y1="19" x2="${x+21}" y2="5"/>`;x+=30;n-=5;}return o;}
+const tas=[...document.querySelectorAll('.ta')],sae=[...document.querySelectorAll('.saeule')];
+const inp=k=>document.querySelector('input[data-k="'+k+'"]');
+function male(){
+ tas.forEach(t=>{const i=t.querySelector('input'),s=i.value+i.classList.contains('rot');if(t._s===s)return;t._s=s;t.querySelector('svg').innerHTML=striche(nr(i.value));t.classList.toggle('rotl',i.classList.contains('rot'));});
+ sae.forEach(r=>{const i=r._i||(r._i=inp(r.dataset.i)),s=i.value+i.classList.contains('rot');if(r._s===s)return;r._s=s;const h=nr(i.value)/+r.dataset.step*10,x=+r.dataset.x,y=+r.dataset.y;
+  if(r.dataset.kind==='s'){r.setAttribute('x',x);r.setAttribute('y',y-h);r.setAttribute('width',r.dataset.bw);r.setAttribute('height',h);}else{r.setAttribute('x',x);r.setAttribute('y',y);r.setAttribute('width',h);r.setAttribute('height',r.dataset.bw);}
+  r.classList.toggle('rotl',i.classList.contains('rot'));});}
+male();setInterval(male,120);
+tas.forEach(t=>{const i=t.querySelector('input');t.addEventListener('click',e=>{if(i.disabled)return;const n=nr(i.value)+(e.target.closest('.wen')?-1:1);i.value=n>0?Math.min(n,15):'';male();});});
+document.querySelectorAll('.hit').forEach(h=>{const r=[...h.parentNode.querySelectorAll('.saeule')].find(q=>q.dataset.i===h.dataset.i),i=inp(h.dataset.i);let an=false;
+ const setz=e=>{if(i.disabled)return;const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(h.ownerSVGElement.getScreenCTM().inverse()),sn=+r.dataset.snap,st=+r.dataset.step;
+  let v=(r.dataset.kind==='s'?+r.dataset.y-p.y:p.x-+r.dataset.x)/10*st;v=Math.max(0,Math.min(+r.dataset.max,Math.round(v/sn)*sn));i.value=v?String(v).replace('.',','):'';male();};
+ h.addEventListener('pointerdown',e=>{an=true;h.setPointerCapture(e.pointerId);setz(e);});h.addEventListener('pointermove',e=>an&&setz(e));['pointerup','pointercancel'].forEach(n=>h.addEventListener(n,()=>an=false));});
+})();</script><script>(function(){
+const $$=(q,r)=>[...(r||document).querySelectorAll(q)];
+const tabs=$$('.tab'),pages=$$('.page');
+function zeigeSeite(id){pages.forEach(p=>p.classList.toggle('on',p.id===id));tabs.forEach(t=>t.classList.toggle('on',t.dataset.p===id));window.scrollTo(0,0);}
+tabs.forEach(t=>t.onclick=()=>zeigeSeite(t.dataset.p));
+let letztes=null;
+document.addEventListener('focusin',e=>{if(e.target.matches('input.f'))letztes=e.target;});
+$$('.gr button').forEach(b=>{b.addEventListener('mousedown',e=>e.preventDefault());b.onclick=()=>{const i=letztes;if(!i||i.disabled)return;
+ const a=i.selectionStart??i.value.length,z=i.selectionEnd??a;i.value=i.value.slice(0,a)+b.textContent+i.value.slice(z);i.focus();const p=a+b.textContent.length;try{i.setSelectionRange(p,p)}catch(e){}};});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.matches('input.f'))return;const f=$$('input.f',e.target.closest('.page')).filter(x=>!x.disabled&&x.offsetParent);const k=f.indexOf(e.target);if(f[k+1])f[k+1].focus();});
+document.addEventListener('input',e=>{const i=e.target;if(!i.matches||!i.matches('input'))return;
+ if(/\*/.test(i.value)){const p=i.selectionStart;i.value=i.value.replace(/\*/g,'·');try{i.setSelectionRange(p,p)}catch(x){}}});
+$$('button.lsg').forEach(b=>{b.onclick=()=>{const box=b.closest('.box'),an=!box.classList.contains('lsgan');box.classList.toggle('lsgan',an);
+ $$('input.f[data-j]',box).forEach(i=>{if(an){i.dataset.alt=i.value;i.dataset.w=i.style.width;i.value=i.dataset.j;i.classList.add('rot');i.disabled=true;
+   const n=i.dataset.j.length*0.62+0.7;if(n>parseFloat(i.style.width))i.style.width=n+'em';}
+  else{i.value=i.dataset.alt||'';i.style.width=i.dataset.w;i.classList.remove('rot');i.disabled=false;}});
+ b.textContent=an?'Lösung ausblenden':'Lösung zeigen';};});
+function leere(p){$$('button.lsg',p).forEach(b=>{if(b.closest('.box').classList.contains('lsgan'))b.click();});$$('input.f',p).forEach(i=>{i.value='';});}
+function sicher(b,text,tun){let t=null;b.onclick=()=>{if(t){clearTimeout(t);t=null;b.textContent=text;b.classList.remove('warn');tun();return;}
+ b.textContent='Wirklich? Nochmal tippen';b.classList.add('warn');t=setTimeout(()=>{t=null;b.textContent=text;b.classList.remove('warn');},3500);};}
+sicher(document.getElementById('clr1'),'Seite leeren',()=>leere(document.querySelector('.page.on')));
+sicher(document.getElementById('clrA'),'Alles löschen',()=>pages.forEach(leere));
+const h0=location.hash.slice(1);zeigeSeite(pages.some(p=>p.id===h0)?h0:pages[0].id);
+})();</script><style id="pen-style">
+.penbox{display:inline-flex;align-items:center;gap:4px;margin-left:8px}
+.penbox.float{position:fixed;left:10px;bottom:10px;z-index:9999;background:#fff;border:1.5px solid #00805F;border-radius:10px;padding:5px 7px;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.penbox button{width:34px;height:34px;border-radius:50%;border:2px solid #bbb;background:#fff;cursor:pointer;padding:0;font-size:17px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+.penbox button.c{background:var(--c)}
+.penbox button.c::after{content:'✎';color:#fff;font-size:15px}
+.penbox button.on{border-color:#E9B72B;box-shadow:0 0 0 3px #E9B72B}
+.penbox button.geo{width:auto;border-radius:8px;padding:0 8px;font-size:13px;font-weight:bold;gap:3px}
+.pen-host{position:relative}
+canvas.ink{position:absolute;left:0;top:0;pointer-events:none;z-index:30}
+body.pen-on canvas.ink{pointer-events:auto;touch-action:none;cursor:crosshair}
+body.pen-on.radier canvas.ink{cursor:cell}
+.geodr{position:absolute;left:0;top:0;width:0;height:0;z-index:40;transform-origin:0 0}
+.geodr svg{position:absolute;overflow:visible;pointer-events:none;font-family:Arial,sans-serif}
+.geodr .koerper{pointer-events:visiblePainted;cursor:move;touch-action:none}
+.geodr .dreh{pointer-events:visiblePainted;cursor:grab;touch-action:none}
+@media print{.penbox,canvas.ink,.geodr{display:none!important}}
+</style><script id="pen-script">(()=>{
+if(/schueler/.test(location.search))return;
+const FARBEN=[['#111','Schwarz'],['#C62828','Rot'],['#2E7D32','Grün'],['#1565C0','Blau']];
+let hosts=[...document.querySelectorAll('.page')];
+if(!hosts.length)hosts=[document.querySelector('main')||document.body];
+let modus=null;
+const box=document.createElement('span');box.className='penbox';
+box.innerHTML=FARBEN.map(([c,n])=>`<button class="c" style="--c:${c}" data-m="${c}" title="Stift ${n}"></button>`).join('')
+ +'<button data-m="radier" title="Radiergummi">🧽</button><button class="geo" data-g="1" title="Geodreieck ein/aus: verschieben am Körper, drehen am Kreis, mit dem Stift an der langen Kante entlang zeichnen">📐 Geodreieck</button>';
+const bar=(document.querySelector('.bar .tab')||{closest:()=>null}).closest('.bar');
+if(bar){const sp=bar.querySelector('.sp');bar.insertBefore(box,sp||null);}else{box.classList.add('float');document.body.appendChild(box);}
+const knoepfe=()=>box.querySelectorAll('button[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===modus));
+const setze=m=>{modus=(modus===m?null:m);document.body.classList.toggle('pen-on',!!modus);document.body.classList.toggle('radier',modus==='radier');knoepfe();};
+const sichtbar=()=>hosts.find(h=>h.classList.contains('on'))||hosts.find(h=>h.offsetParent!==null)||hosts[0];
+/* ---------- Geodreieck ---------- */
+const CM=28,L=16*CM,H=L/2,R=150;
+const G={cx:0,cy:0,a:0,an:false,host:null};
+const geo=document.createElement('div');geo.className='geodr';geo.style.display='none';
+(function(){let t='';
+ t+=`<polygon class="koerper" points="${-L/2},0 ${L/2},0 0,${-H}" fill="rgba(200,230,255,.55)" stroke="#0D47A1" stroke-width="1.6"/>`;
+ t+=`<line x1="0" y1="0" x2="0" y2="${-H}" stroke="#0D47A1" stroke-width=".8" stroke-dasharray="4 3"/>`;
+ for(let i=-15;i<=15;i++){const x=i*CM/2,gross=i%2===0;
+  t+=`<line x1="${x}" y1="0" x2="${x}" y2="${gross?-12:-7}" stroke="#0D47A1" stroke-width="1.2"/>`;
+  if(gross)t+=`<text x="${x}" y="-16" font-size="11" text-anchor="middle" fill="#0D47A1">${Math.abs(i/2)}</text>`;}
+ t+=`<path d="M${-R},0 A${R},${R} 0 0 1 ${R},0" fill="none" stroke="#0D47A1" stroke-width="1"/>`;
+ for(let d=10;d<180;d+=10){const r=d*Math.PI/180,c=Math.cos(r),s=Math.sin(r),r1=R-(d%30===0?12:6);
+  t+=`<line x1="${(R*c).toFixed(1)}" y1="${(-R*s).toFixed(1)}" x2="${(r1*c).toFixed(1)}" y2="${(-r1*s).toFixed(1)}" stroke="#0D47A1" stroke-width="1"/>`;
+  if(d%30===0)t+=`<text x="${((R-24)*c).toFixed(1)}" y="${(-(R-24)*s+4).toFixed(1)}" font-size="10" text-anchor="middle" fill="#0D47A1">${d}°</text>`;}
+ t+=`<text class="gw" x="0" y="-60" font-size="15" font-weight="bold" text-anchor="middle" fill="#0D47A1">0°</text>`;
+ t+=`<g class="dreh"><circle cx="${L/2-46}" cy="-18" r="14" fill="#0D47A1"/><text x="${L/2-46}" y="-12.5" font-size="16" text-anchor="middle" fill="#fff">↻</text></g>`;
+ geo.innerHTML=`<svg width="${L+20}" height="${H+20}" viewBox="${-L/2-10} ${-H-10} ${L+20} ${H+20}" style="left:${-L/2-10}px;top:${-H-10}px">${t}</svg>`;})();
+const gwText=geo.querySelector('.gw');
+function geoZeichne(){geo.style.transform=`translate(${G.cx}px,${G.cy}px) rotate(${G.a}deg)`;let w=((-G.a)%180+180)%180;gwText.textContent=Math.round(w)+'°';}
+function geoPlatz(h){const r=h.getBoundingClientRect();G.cx=Math.min(h.offsetWidth/2,Math.max(L/2+10,h.offsetWidth/2));
+ G.cy=Math.max(H+20,Math.min(h.scrollHeight-20,window.innerHeight*0.6-r.top));}
+function geoZeigen(an){G.an=an;const h=sichtbar();if(an){if(G.host!==h){h.appendChild(geo);G.host=h;geoPlatz(h);}geo.style.display='';geoZeichne();}else geo.style.display='none';
+ box.querySelector('.geo').classList.toggle('on',an);}
+const hp=(e,h)=>{const r=h.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];};
+let zug=null;
+geo.addEventListener('pointerdown',e=>{const k=e.target.closest('.koerper,.dreh');if(!k)return;e.preventDefault();e.stopPropagation();
+ geo.setPointerCapture(e.pointerId);const [x,y]=hp(e,G.host);
+ zug=k.classList.contains('dreh')?{dreh:true,w0:Math.atan2(y-G.cy,x-G.cx)*180/Math.PI-G.a}:{dx:x-G.cx,dy:y-G.cy};});
+geo.addEventListener('pointermove',e=>{if(!zug)return;e.preventDefault();const [x,y]=hp(e,G.host);
+ if(zug.dreh){let a=Math.atan2(y-G.cy,x-G.cx)*180/Math.PI-zug.w0;const n=Math.round(a/15)*15;if(Math.abs(a-n)<2.5)a=n;G.a=a;}
+ else{G.cx=x-zug.dx;G.cy=y-zug.dy;}geoZeichne();});
+const geoEnde=()=>{zug=null;};geo.addEventListener('pointerup',geoEnde);geo.addEventListener('pointercancel',geoEnde);
+function aufKante(x,y,immer){const a=G.a*Math.PI/180,c=Math.cos(a),s=Math.sin(a),dx=x-G.cx,dy=y-G.cy;
+ let lx=dx*c+dy*s;const ly=-dx*s+dy*c;if(!immer&&(Math.abs(ly)>26||Math.abs(lx)>L/2+6))return null;
+ lx=Math.max(-L/2,Math.min(L/2,lx));return [G.cx+lx*c,G.cy+lx*s];}
+/* ---------- Stifte ---------- */
+const flaechen=hosts.map(h=>{
+ h.classList.add('pen-host');
+ const cv=document.createElement('canvas');cv.className='ink';h.appendChild(cv);
+ const F={h,cv,ctx:cv.getContext('2d'),striche:[],w:1};
+ const groesse=()=>{const r=window.devicePixelRatio||1,w=h.offsetWidth,hh=h.scrollHeight;if(!w)return;
+  F.w=w;cv.style.width=w+'px';cv.style.height=hh+'px';cv.width=Math.round(w*r);cv.height=Math.round(hh*r);F.ctx.setTransform(r,0,0,r,0,0);male(F);};
+ F.groesse=groesse;
+ try{new ResizeObserver(groesse).observe(h);}catch(e){window.addEventListener('resize',groesse);}
+ groesse();
+ let akt=null;
+ const pkt=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)/F.w,(e.clientY-r.top)/F.w];};
+ cv.addEventListener('pointerdown',e=>{if(!modus)return;e.preventDefault();cv.setPointerCapture(e.pointerId);
+  if(modus==='radier'){radiere(F,pkt(e));akt={radier:true};return;}
+  const p=pkt(e),k=(G.an&&G.host===h)?aufKante(p[0]*F.w,p[1]*F.w,false):null;
+  if(k){const q=[k[0]/F.w,k[1]/F.w];akt={c:modus,p:[q,q.slice()],kante:true};}else akt={c:modus,p:[p]};
+  F.striche.push(akt);male(F);});
+ cv.addEventListener('pointermove',e=>{if(!akt)return;e.preventDefault();
+  if(akt.radier){radiere(F,pkt(e));return;}
+  if(akt.kante){const p=pkt(e),k=aufKante(p[0]*F.w,p[1]*F.w,true);akt.p[1]=[k[0]/F.w,k[1]/F.w];male(F);return;}
+  akt.p.push(pkt(e));male(F);});
+ const ende=()=>{akt=null;};
+ cv.addEventListener('pointerup',ende);cv.addEventListener('pointercancel',ende);
+ return F;
+});
+function male(F){const c=F.ctx;c.clearRect(0,0,F.cv.width,F.cv.height);c.lineCap='round';c.lineJoin='round';
+ for(const s of F.striche){c.strokeStyle=s.c;c.lineWidth=3;c.beginPath();
+  s.p.forEach(([x,y],i)=>{i?c.lineTo(x*F.w,y*F.w):c.moveTo(x*F.w,y*F.w);});
+  if(s.p.length===1){c.lineTo(s.p[0][0]*F.w+.1,s.p[0][1]*F.w);}c.stroke();}}
+function radiere(F,[x,y]){const r=14/F.w,vorher=F.striche.length;
+ F.striche=F.striche.filter(s=>!s.p.some(([a,b])=>Math.hypot(a-x,b-y)<r));if(F.striche.length!==vorher)male(F);}
+const leeren=F=>{F.striche=[];male(F);};
+box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.g){geoZeigen(!G.an);return;}
+ if(b.dataset.m)setze(b.dataset.m);});
+const c1=document.getElementById('clr1'),cA=document.getElementById('clrA');
+if(c1)c1.addEventListener('click',()=>{if(c1.classList.contains('warn')){const F=flaechen.find(f=>f.h===sichtbar());if(F)leeren(F);}},true);
+if(cA)cA.addEventListener('click',()=>{if(cA.classList.contains('warn'))flaechen.forEach(leeren);},true);
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>setTimeout(()=>{flaechen.forEach(f=>f.groesse());if(G.an){G.host=null;geoZeigen(true);}},50)));
+})();</script><script id="kz-script">(()=>{
+const inp=k=>document.querySelector('input[data-k="'+k+'"]'),zahl=k=>{const v=inp(k).value.split('=').pop().replace(/[^0-9,.-]/g,'').replace(',','.');return v===''?NaN:parseFloat(v)};
+const wn=[...document.querySelectorAll('[data-wenn]')],bk=[...document.querySelectorAll('g[data-bk]')],tu=[...document.querySelectorAll('g[data-turm]')];
+function los(){
+ wn.forEach(e=>{const [k,v]=e.dataset.wenn.split('=');const an=inp(k).value.replace(/\s/g,'')===v.replace(/\s/g,'');if(e.dataset.cl)e.classList.toggle(e.dataset.cl,an);else e.classList.toggle('an',an);});
+ tu.forEach(g=>{const [k,v]=g.dataset.turm.split('=');const an=inp(k).value.replace(/[^0-9]/g,'')===v;if(g._a===an)return;g._a=an;g.querySelectorAll('rect[data-t]').forEach(r=>r.style.transform=an?r.dataset.t:'none');});
+ bk.forEach(g=>{const ks=g.dataset.bk.split(','),v=ks.map(zahl),rot=ks.some(k=>inp(k).classList.contains('rot')),s=v.join()+rot;if(g._s===s)return;g._s=s;
+  const a=+g.dataset.a,st=+g.dataset.st,mx=+g.dataset.mx,X=q=>(q-a)/st*10,y=+g.dataset.y,h=7,c=rot?'#C62828':'#111',ok=q=>!isNaN(q)&&q>=a&&q<=mx;let o='';
+  const L=(x1,y1,x2,y2,f)=>o+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${f||c}" stroke-width="1.5"/>`;
+  if(ok(v[1])&&ok(v[3])&&v[1]<v[3])o+=`<rect x="${X(v[1])}" y="${y-h}" width="${X(v[3])-X(v[1])}" height="${2*h}" fill="#F9D9E5" stroke="${c}" stroke-width="1.5"/>`;
+  else [1,3].forEach(i=>ok(v[i])&&L(X(v[i]),y-h,X(v[i]),y+h));
+  if(ok(v[2]))L(X(v[2]),y-h,X(v[2]),y+h,rot?c:'#C2410C');
+  if(ok(v[0])){L(X(v[0]),y-4,X(v[0]),y+4);if(ok(v[1]))L(X(v[0]),y,X(v[1]),y);}
+  if(ok(v[4])){L(X(v[4]),y-4,X(v[4]),y+4);if(ok(v[3]))L(X(v[3]),y,X(v[4]),y);}
+  g.innerHTML=o;});
+}
+los();setInterval(los,150);
+})();</script><script id="video-script">(()=>{
+const ROT="#C62828",BLAU="#1565C0",GRUEN="#2E7D32",FC={h:ROT,g:BLAU,a:GRUEN};
+const SKRIPT={"z1": [{"t": "Ein Zufallsexperiment hat drei Merkmale. Erstens weißt du vorher, was alles herauskommen kann.", "f": ["z1-a"], "kap": "Merke", "box": "Merke"}, {"t": "Zweitens kann niemand vorhersagen, welches Ergebnis kommt.", "f": ["z1-b"]}, {"t": "Drittens kannst du den Versuch beliebig oft wiederholen.", "f": ["z1-c"]}, {"t": "Was herauskommen kann, heißt Ergebnis. Bei einer Münze sind es Kopf und Zahl.", "f": ["z1-d"]}, {"t": "Beim Spielwürfel sind es die Zahlen eins bis sechs.", "f": ["z1-e"]}, {"t": "Das Glücksrad hat acht Felder. Wir schauen auf die Farbe.", "f": ["z1-m1"], "kap": "Musterbeispiel", "box": "Musterbeispiel"}, {"t": "Möglich sind Rot, Blau, Gelb und Grün. Das sind vier Ergebnisse.", "f": ["z1-m2", "z1-m3"]}, {"t": "Rot gibt es auf vier Feldern. Als Ergebnis schreiben wir es trotzdem nur einmal auf.", "f": ["z1-m4"]}, {"t": "Du ziehst eine Karte verdeckt. Das ist ein Zufallsexperiment, denn niemand weiß vorher, welche Karte kommt.", "f": ["z1-n1", "z1-n2"]}, {"t": "Du lässt einen Stein los. Das ist kein Zufallsexperiment. Er fällt immer nach unten.", "f": ["z1-n3", "z1-n4"]}, {"t": "Jetzt bist du dran! Bearbeite die Aufgaben im Kasten „Jetzt ihr“ selbstständig. Danach geht es mit dem Reiter Z zwei weiter.", "kap": "Jetzt ihr", "box": "Jetzt ihr"}], "z2": [{"t": "Ein guter Versuch wird geplant. Du schreibst zuerst deine Frage und alle möglichen Ergebnisse auf.", "f": ["z2-a"], "kap": "Merke", "box": "Merke"}, {"t": "Dann legst du fest, wie oft du es versuchst. Wichtig ist: Du wirfst immer auf die gleiche Art. Sonst ist der Versuch nicht fair.", "f": ["z2-b"]}, {"t": "Beim Durchführen machst du für jeden Versuch einen Strich in die Strichliste. Danach bestimmst du die absolute und die relative Häufigkeit.", "f": ["z2-c"]}, {"t": "Der Franzose Buffon ließ eine Münze mehr als viertausendmal werfen. Eine Seite lag bei etwa einundfünfzig Prozent der Würfe oben.", "q": ".info"}, {"t": "Ein Flaschendeckel wurde zwanzigmal geworfen. O heißt, die Öffnung zeigt nach oben. U heißt, sie zeigt nach unten. Wir machen für jeden Wurf einen Strich.", "f": ["z2-t1", "z2-t2"], "kap": "Musterbeispiel", "box": "Musterbeispiel"}, {"t": "Dreizehnmal lag die Öffnung oben. Dreizehn Zwanzigstel sind fünfundsechzig Hundertstel. Das sind fünfundsechzig Prozent.", "f": ["z2-m1", "z2-m2", "z2-m3", "z2-m4"]}, {"t": "Siebenmal lag sie unten. Sieben Zwanzigstel sind fünfunddreißig Hundertstel, also fünfunddreißig Prozent.", "f": ["z2-m5", "z2-m6", "z2-m7", "z2-m8"]}, {"t": "Wir machen die Probe. Dreizehn plus sieben sind zwanzig. Die Prozente ergeben zusammen einhundert.", "f": ["z2-m9", "z2-m10"]}, {"t": "Jetzt die Antwort. Der Deckel landet häufiger mit der Öffnung nach oben.", "f": ["z2-m11"]}, {"t": "Jetzt bist du dran! Bearbeite die Aufgaben im Kasten „Jetzt ihr“ selbstständig. Danach geht es mit dem Reiter Z drei weiter.", "kap": "Jetzt ihr", "box": "Jetzt ihr"}], "z3": [{"t": "Manchmal passieren zwei Zufallsversuche nacheinander, zum Beispiel zwei Münzwürfe. Das ist ein zweistufiges Zufallsexperiment. Du kannst es als Baum zeichnen. Jeder Ast zeigt ein mögliches Ergebnis dieser Stufe.", "f": ["z3-a"], "kap": "Merke", "box": "Merke"}, {"t": "Ein Pfad beginnt beim Start und geht über zwei Äste bis zum Ende.", "f": ["z3-b"]}, {"t": "Zuerst Kopf und dann Zahl ist etwas anderes als zuerst Zahl und dann Kopf. Das sind verschiedene Ergebnisse.", "f": ["z3-c"]}, {"t": "Am Ende jedes Pfades steht genau ein Ergebnis.", "f": ["z3-d"]}, {"t": "Jetzt werfen wir eine Münze und drehen danach ein Glücksrad. In der ersten Stufe gibt es Kopf und Zahl, also zwei Äste.", "f": ["z3-ta1", "z3-m1"], "kap": "Musterbeispiel", "box": "Musterbeispiel"}, {"t": "Nach Kopf kann Rot, Blau oder Gelb kommen. Nach Zahl auch. Von jedem Kreis gehen drei Äste ab.", "f": ["z3-tb1", "z3-tb2", "z3-tb3", "z3-tb4", "z3-tb5", "z3-m2"]}, {"t": "Jetzt lesen wir jeden Pfad ab. Kopf und Rot, Kopf und Blau, Kopf und Gelb. Dann Zahl und Rot, Zahl und Blau, Zahl und Gelb.", "f": ["z3-te1", "z3-te2", "z3-te3", "z3-te4", "z3-te5"]}, {"t": "Das sind zusammen sechs Ergebnisse.", "f": ["z3-m3"]}, {"t": "Blau ist bei zwei Ergebnissen dabei. Einmal mit Kopf und einmal mit Zahl.", "f": ["z3-m4", "z3-m5"]}, {"t": "Jetzt bist du dran! Bearbeite die Aufgaben im Kasten „Jetzt ihr“ selbstständig. Danach geht es mit dem Reiter Z vier weiter.", "kap": "Jetzt ihr", "box": "Jetzt ihr"}], "z4": [{"t": "Beim Ziehen gibt es zwei Möglichkeiten. Mit Zurücklegen kommt die Kugel wieder in den Beutel. Beim zweiten Zug ist alles wie am Anfang. Es gibt gleich viele Äste.", "f": ["z4-a"], "kap": "Merke", "box": "Merke"}, {"t": "Ohne Zurücklegen bleibt die Kugel draußen. Beim zweiten Zug fehlt sie. Deshalb gibt es einen Ast weniger.", "f": ["z4-b"]}, {"t": "Die Anzahl der Ergebnisse bekommst du ohne Zählen. Du multiplizierst die Äste der ersten Stufe mit den Ästen der zweiten Stufe.", "f": ["z4-c"]}, {"t": "Links legen wir die Kugel zurück. Nach Gelb kann wieder Rot, Blau oder Gelb kommen.", "f": ["z4-mb6", "z4-mb7", "z4-mb8"], "kap": "Musterbeispiel", "box": "Musterbeispiel"}, {"t": "Jetzt schreiben wir die Ergebnisse an die Pfade. Nach Blau: Blau Rot, Blau Blau, Blau Gelb. Nach Gelb: Gelb Rot, Gelb Blau, Gelb Gelb.", "f": ["z4-me3", "z4-me4", "z4-me5", "z4-me6", "z4-me7", "z4-me8"]}, {"t": "Drei mal drei sind neun Ergebnisse.", "f": ["z4-n1"]}, {"t": "Rechts bleibt die Kugel draußen. Ist Blau weg, können nur noch Rot oder Gelb kommen. Ist Gelb weg, bleiben Rot und Blau.", "f": ["z4-ob2", "z4-ob3", "z4-ob4", "z4-ob5"]}, {"t": "Wir lesen wieder die Pfade ab. Blau Rot, Blau Gelb, Gelb Rot, Gelb Blau.", "f": ["z4-oe2", "z4-oe3", "z4-oe4", "z4-oe5"]}, {"t": "Drei mal zwei sind sechs Ergebnisse.", "f": ["z4-n2"]}, {"t": "Zweimal die gleiche Farbe geht ohne Zurücklegen nicht. Deshalb fehlen Rot Rot, Blau Blau und Gelb Gelb.", "f": ["z4-n3"]}, {"t": "Jetzt bist du dran! Bearbeite die Aufgaben im Kasten „Jetzt ihr“ selbstständig. Damit hast du alle Ziele dieser Woche geschafft.", "kap": "Jetzt ihr", "box": "Jetzt ihr"}]};
+const synth=window.speechSynthesis;let stimme=null;
+function waehleStimme(){if(!synth)return;const v=synth.getVoices().filter(x=>/^de/i.test(x.lang));
+ stimme=v.find(x=>/natural/i.test(x.name)&&/de-DE/i.test(x.lang))||v.find(x=>/google deutsch/i.test(x.name))||v.find(x=>/anna|helena|petra|markus|yannick/i.test(x.name)&&/de-DE/i.test(x.lang))||v.find(x=>/de-DE/i.test(x.lang))||v[0]||null;}
+if(synth){waehleStimme();try{synth.addEventListener('voiceschanged',waehleStimme)}catch(e){synth.onvoiceschanged=waehleStimme}}
+const saetze=t=>t.match(/[^.!?]+[.!?]*/g).map(s=>s.trim()).filter(Boolean);
+let lauf=null,token=0,wachhund=null;
+function stopWachhund(){if(wachhund){clearTimeout(wachhund);wachhund=null;}}
+function sprich(liste,fertig){
+ const my=++token;let k=0;
+ const weiter=()=>{if(my!==token)return;stopWachhund();
+  if(k>=liste.length){fertig();return;}
+  const text=liste[k++];let u;
+  try{u=new SpeechSynthesisUtterance(text);u.lang='de-DE';u.rate=.92;if(stimme)u.voice=stimme;}catch(e){keineStimme();return;}
+  let gestartet=false;
+  u.onstart=()=>{if(my!==token)return;gestartet=true;stopWachhund();
+    wachhund=setTimeout(()=>{if(my===token){synth.cancel();weiter();}},text.length*110+5000);};
+  u.onend=()=>{if(my===token)weiter();};
+  u.onerror=e=>{if(my!==token)return;if(e&&(e.error==='interrupted'||e.error==='canceled'))return;weiter();};
+  synth.speak(u);
+  wachhund=setTimeout(()=>{if(my===token&&!gestartet)keineStimme();},6000);
+ };
+ weiter();
+}
+function keineStimme(){const r=lauf;stopAlles();if(r)status(r.id,'Keine Sprachausgabe. iPad: Stummschalter und Lautstärke prüfen. Computer: Chrome, Edge oder Safari verwenden.');}
+function abbrechen(){token++;stopWachhund();if(synth)synth.cancel();}
+const page=id=>document.getElementById(id);
+const feld=k=>document.querySelector('input.f[data-k="'+k+'"]');
+const fig=k=>document.querySelector('[data-fk="'+k+'"]');
+function linie(fk,s){const d=fig(fk);return d&&d.querySelector('.seite[data-s="'+s+'"]');}
+function boxMit(p,titel){return [...p.querySelectorAll('.box')].find(b=>b.querySelector('h3')?.textContent.trim()===titel);}
+let aktiv=[];
+function markiereAus(){aktiv.forEach(el=>el.classList.remove('speaking','vglow'));aktiv=[];}
+function markiere(el,cls){if(!el)return;el.classList.add(cls||'speaking');aktiv.push(el);}
+const vz=k=>[...document.querySelectorAll('.vz[data-z="'+k+'"]')];
+function wirkung(st){(st.z||[]).forEach(k=>vz(k).forEach(e=>{if(!e.classList.contains('tmp'))e.classList.add('on');}));
+ (st.f||[]).forEach(k=>{const i=feld(k);if(i)i.value=i.dataset.l;});if(st.an)document.querySelectorAll('.'+st.an).forEach(e=>e.style.display='inline');
+ if(st.farbe)Object.entries(st.farbe).forEach(([s,c])=>{const l=linie(st.fig,s);if(l){l.setAttribute('stroke',FC[c]);l.setAttribute('stroke-width',5);}});
+}
+function zeige(st,p){
+ markiereAus();document.querySelectorAll('.vz.tmp.on').forEach(e=>e.classList.remove('on'));wirkung(st);(st.z||[]).forEach(k=>vz(k).forEach(e=>e.classList.add('on')));
+ (st.f||[]).forEach(k=>markiere(feld(k)));
+ (st.glow||[]).forEach(s=>markiere(linie(st.fig,s),'vglow'));
+ if(st.farbe)Object.keys(st.farbe).forEach(s=>markiere(linie(st.fig,s),'vglow'));
+ let ziel=null;
+ if(st.q){const el=p.querySelector(st.q);markiere(el);ziel=el;}
+ if(st.box){const b=boxMit(p,st.box);if(b){b.scrollIntoView({block:'start',behavior:'smooth'});ziel=null;}}
+ const f0=(st.f||[]).map(feld).find(Boolean);if(!ziel&&st.z&&vz(st.z[0])[0])ziel=vz(st.z[0])[0].closest('.fig');
+ ziel=ziel||(st.fig?fig(st.fig):null)||f0;
+ if(ziel)ziel.scrollIntoView({block:'center',behavior:'smooth'});
+}
+function status(id,t){const c=page(id)?.querySelector('.videoctl .status');if(c)c.textContent=t;}
+function knoepfe(){document.querySelectorAll('.videoctl').forEach(c=>{const an=lauf&&lauf.id===c.parentNode.id;
+ c.querySelector('.pause').textContent=an&&lauf.pausiert?'▶ Weiter':'⏸ Pause';
+ c.querySelector('.pause').disabled=!an;c.querySelector('.zur').disabled=!an;c.querySelector('.vor').disabled=!an;});}
+function schritt(){
+ const r=lauf;if(!r||r.pausiert)return;
+ if(r.i>=r.schritte.length){markiereAus();status(r.id,'Erklärung beendet');lauf=null;knoepfe();return;}
+ const st=r.schritte[r.i],p=page(r.id);
+ zeige(st,p);kapitelAnzeige(r);
+ status(r.id,'Schritt '+(r.i+1)+' von '+r.schritte.length);
+ sprich(saetze(st.t),()=>{if(lauf!==r)return;r.i++;schritt();});
+}
+function kapitelAnzeige(r){const sel=page(r.id).querySelector('.videoctl select');let k=0;
+ r.schritte.forEach((s,i)=>{if(s.kap&&i<=r.i)k=i;});sel.value=String(k);}
+function starte(id,ab){
+ abbrechen();markiereAus();
+ const schritte=SKRIPT[id];ab=ab||0;
+ schritte.slice(0,ab).forEach(wirkung);
+ lauf={id,schritte,i:ab,pausiert:false};knoepfe();
+ const los=()=>{if(lauf&&lauf.id===id)schritt();};
+ if(synth&&synth.speaking)setTimeout(los,80);else los();
+}
+function springe(n){const r=lauf;if(!r)return;abbrechen();
+ n=Math.max(0,Math.min(r.schritte.length-1,n));
+ if(n>r.i)r.schritte.slice(r.i,n).forEach(wirkung);
+ r.i=n;r.pausiert=false;knoepfe();setTimeout(schritt,80);}
+function pause(){const r=lauf;if(!r)return;
+ if(r.pausiert){r.pausiert=false;knoepfe();schritt();}
+ else{r.pausiert=true;abbrechen();status(r.id,'Pausiert – tippe auf ▶ Weiter');knoepfe();}}
+function stopAlles(){abbrechen();markiereAus();if(lauf){status(lauf.id,'Gestoppt');}lauf=null;knoepfe();}
+function eigeneEintraege(id){return [...page(id).querySelectorAll('input.f[data-l]')].some(i=>i.value.trim()!==''&&i.value.trim()!==i.dataset.l);}
+for(const p of document.querySelectorAll('.page')){
+ const id=p.id,sk=SKRIPT[id];if(!sk)continue;
+ const c=document.createElement('div');c.className='videoctl';
+ const opts=sk.map((s,i)=>s.kap?'<option value="'+i+'">'+s.kap+'</option>':'').join('');
+ c.innerHTML='<span class="hint">Tippe auf ▶ Start, um dir die Erklärung anzuhören.</span>'+
+  '<button class="go" type="button">▶ Start</button><button class="pause" type="button">⏸ Pause</button>'+
+  '<button class="zur" type="button" title="Einen Schritt zurück">◀ Zurück</button><button class="vor" type="button" title="Einen Schritt weiter">Vor ▶</button>'+
+  '<button class="stop" type="button">■ Stopp</button>'+
+  '<label class="kap">Abschnitt: <select>'+opts+'</select></label><span class="status" aria-live="polite"></span>';
+ p.insertBefore(c,p.firstChild);
+ const go=c.querySelector('.go'),sel=c.querySelector('select');
+ if(!synth||typeof SpeechSynthesisUtterance==='undefined'){c.querySelector('.status').textContent='Sprachausgabe in diesem Browser nicht verfügbar';}
+ let warn=null;
+ const startMitPruefung=ab=>{
+  if(!warn&&eigeneEintraege(id)){warn=setTimeout(()=>{warn=null;go.textContent='▶ Start';go.classList.remove('warn');},4000);
+   go.textContent='Deine Einträge werden überschrieben – nochmal tippen';go.classList.add('warn');go.dataset.ab=ab;return;}
+  clearTimeout(warn);warn=null;go.textContent='▶ Start';go.classList.remove('warn');delete go.dataset.ab;starte(id,+ab||0);};
+ go.onclick=()=>startMitPruefung(go.dataset.ab||0);
+ sel.onchange=()=>{if(lauf&&lauf.id===id)springe(+sel.value);else{go.dataset.ab=sel.value;startMitPruefung(sel.value);}};
+ c.querySelector('.pause').onclick=pause;
+ c.querySelector('.zur').onclick=()=>lauf&&springe(lauf.i-1);
+ c.querySelector('.vor').onclick=()=>lauf&&springe(lauf.i+1);
+ c.querySelector('.stop').onclick=stopAlles;
+}
+knoepfe();
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',stopAlles));
+window.addEventListener('pagehide',()=>{if(synth)synth.cancel();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&lauf&&!lauf.pausiert)pause();});
+})();</script><script src="../../fortschritt.js"></script></body></html>
