@@ -768,6 +768,6 @@ function makeSample(t){
 /* ---------- Start ---------- */
 renderOpts();
 let startCode=null;try{startCode=localStorage.getItem('zw-code')}catch(e){}
-const hz={'#figuren':'D','#zirkel':'M','#mittelsenkrechte':'M','#winkelhalbierende':'W','#kreis':'T','#thales':'H'}[location.hash],hs=hz?'zirkel':{'#linien':'linien','#spiegeln':'abb','#winkel':'winkel'}[location.hash];if(hz)st.ctype=hz;const st0=(hs?null:startCode&&makeTask(startCode));if(hs){st.rub=hs;renderOpts()}
+const hz={'#figuren':'D','#zirkel':'M','#mittelsenkrechte':'M','#winkelhalbierende':'W','#kreis':'T','#thales':'H'}[location.hash],hs=hz?'zirkel':{'#linien':'linien','#spiegeln':'abb','#winkel':'winkel','#netz':'koerper','#schraegbild':'koerper'}[location.hash];if(hs==='koerper'){st.kmode=location.hash==='#netz'?'N':'S';st.kbody='Q'}if(hz)st.ctype=hz;const st0=(hs?null:startCode&&makeTask(startCode));if(hs){st.rub=hs;renderOpts()}
 if(st0){Object.assign(st,st0.sel);renderOpts();loadTask(st0)}else newTask();
 window.__zw={vordruck,vordruckA,vordruckC,ABLATT,CBLATT,makeTask,ck,get task(){return task},setImage,makeSample,SHEET,V,s2i,i2s,fit,updateUI};
