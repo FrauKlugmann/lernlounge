@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Knobelproblem · Der Livestream-Rekord</title>
+<style>
+:root{color-scheme:light;--t:#0A7F8C;--td:#075E68;--tl:#DFF5F6;--gold:#E0A100;--ok:#2E7D32;--rot:#C62828}
+*{box-sizing:border-box}
+html{background:#fff}
+body{margin:0;background:#fff;color:#000;font-family:Arial,"Liberation Sans",Helvetica,sans-serif;font-size:18px;line-height:1.45;padding:14px 16px 28px}
+[hidden]{display:none!important}
+.wrap{max-width:900px;margin:0 auto}
+.oben{display:flex;justify-content:space-between;align-items:center;gap:.6em;flex-wrap:wrap;font-size:.8em;color:#5a5a5a;margin-bottom:.4em}
+.oben a{color:var(--td);font-weight:700;text-decoration:none;border:1.5px solid var(--t);border-radius:999px;padding:.25em .8em;background:var(--tl)}
+.kopf{background:var(--t);color:#fff;text-align:center;padding:.5em .6em .6em;border-radius:10px 10px 0 0}
+.kopf small{display:block;letter-spacing:.08em;text-transform:uppercase;font-size:.7em;font-weight:700;opacity:.95}
+.kopf h1{margin:.1em 0 0;font-size:1.55em}
+.karte{border:2px solid var(--t);border-top:none;padding:.8em .9em 1em}
+.karte+.karte,.block{margin-top:.9em}
+.block{border:2px solid var(--t);border-radius:10px;overflow:hidden}
+.block>h2{margin:0;font-size:1em;background:var(--tl);border-bottom:2px solid var(--t);padding:.35em .8em;display:flex;justify-content:space-between;align-items:center;gap:.6em}
+.block>div{padding:.7em .9em .9em}
+.story{display:grid;grid-template-columns:auto 1fr;gap:.9em;align-items:start}
+.story svg.fuchs{width:92px;height:auto}
+.story p{margin:.25em 0}
+.sprech{font:inherit;font-size:.9em;border:1.5px solid var(--t);background:#fff;color:var(--td);border-radius:999px;padding:.2em .8em;cursor:pointer;font-weight:700}
+.f{font-style:italic}.handys{display:flex;gap:1.2em;flex-wrap:wrap;justify-content:center;margin:.9em 0 .3em}
+.handy{width:230px;border:3px solid #222;border-radius:22px;padding:.7em .8em .9em;background:#fff}
+.handy .uhr{font-weight:700;font-size:1.25em;text-align:center}
+.handy .spiel{text-align:center;font-size:.8em;color:#444;margin:.1em 0 .5em}
+.balken{height:22px;border:2px solid var(--td);border-radius:999px;overflow:hidden;background:#fff}
+.balken i{display:block;height:100%;width:0;background:var(--t);transition:width 1.6s ease}
+.handy .proz{text-align:center;font-weight:700;font-size:1.3em;margin-top:.25em}
+.plus{text-align:center;font-weight:700;color:var(--td);margin:.2em 0 0}
+.frage{font-weight:700;font-size:1.1em;background:#FFF6D6;border-left:6px solid var(--gold);padding:.45em .7em;margin:.8em 0 0}
+.zeile{display:flex;align-items:center;gap:.5em;flex-wrap:wrap;margin:.55em 0}
+.zeile label{flex:1 1 15em}
+.ein{font:inherit;height:1.9em;width:5.2em;text-align:center;border:1.5px solid #000;border-radius:0;background:#fff;color:#000;padding:0 .2em}
+.ein.kurz{width:3em}
+.ein.satz{width:100%;text-align:left;padding:0 .5em}
+.ein:focus{outline:none;background:#FFF3B0}
+.ok{border-color:var(--ok)!important;background:#E5F4E6!important;border-width:2.5px!important}
+.gelb{border-color:#B58900!important;background:#FFF3B0!important;border-width:2.5px!important}
+.rot{border-color:var(--rot)!important;background:#FDE7E7!important;border-width:2.5px!important}
+.wahl button{font:inherit;min-width:4.5em;height:1.9em;border:1.5px solid #000;background:#fff;cursor:pointer;margin-right:.4em}
+.wahl button.an{background:var(--tl);border-color:var(--t);border-width:2.5px;font-weight:700}
+.knopf{font:inherit;font-weight:700;border:none;border-radius:8px;padding:.5em 1.1em;cursor:pointer;background:var(--t);color:#fff}
+.knopf.hell{background:#fff;color:var(--td);border:2px solid var(--t)}
+.knopf.klein{font-size:.8em;padding:.3em .8em}
+.knopf:disabled{opacity:.45;cursor:default}
+.meld{font-weight:700;margin:.5em 0 0;min-height:1.4em}
+.tipp{border:1.5px dashed var(--t);border-radius:8px;padding:.45em .7em;margin:.5em 0;background:#fff}
+.tipp b{color:var(--td)}
+.pokalinfo{font-size:.85em;font-weight:400;color:#333}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .2em;line-height:1.15}
+.frac span:first-child{border-bottom:2px solid currentColor;padding:0 .25em .1em}
+.frac span:last-child{padding-top:.1em}
+.sieg{text-align:center;position:relative;overflow:hidden}
+.sieg svg{width:110px;height:auto}
+.sieg h3{margin:.2em 0;font-size:1.35em}
+.sieg p{margin:.3em 0}
+.konf{position:absolute;top:-12px;width:9px;height:14px;opacity:0}
+@media (prefers-reduced-motion:no-preference){
+  .konf{animation:fall 2.6s ease-in forwards}
+  .sieg svg{animation:hops .7s ease-out 2}
+}
+@keyframes fall{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(330px) rotate(540deg)}}
+@keyframes hops{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.lsg{color:var(--rot)}
+.lsg h3{margin:.7em 0 .2em;font-size:1em;color:#000}
+.lsg p{margin:.3em 0}
+.lsg .abk{color:var(--td);border:1.5px dashed var(--t);border-radius:8px;padding:.4em .7em;margin-top:.7em}
+.unten{display:flex;justify-content:space-between;align-items:center;gap:.6em;flex-wrap:wrap;margin-top:1em}
+.fuss{text-align:right;font-size:.75em;color:#444;margin-top:1.2em}
+.bild{margin:.9em 0 .3em;text-align:center}.bild svg{max-width:100%;height:auto}
+.bild text{font-family:Arial,Helvetica,sans-serif}
+.zettel{display:flex;gap:.8em;flex-wrap:wrap;justify-content:center}
+.zettel>div{border:2px solid #222;border-radius:10px;padding:.5em .8em;min-width:8.5em;background:#fff;text-align:center}
+.zettel b{display:block}.zettel .w{font-size:1.3em;font-weight:700}
+.zettel small{display:block;color:#444}
+.tab{border-collapse:collapse;margin:0 auto}.tab th,.tab td{border:1.5px solid #000;padding:.3em .8em;text-align:center}.tab th{background:#E6E6E6}
+.wahl{display:inline-flex;flex-wrap:wrap;gap:.3em}.wahl button{margin-right:0;padding:0 .7em}
+@media (max-width:560px){.story{grid-template-columns:1fr}.story svg.fuchs{width:70px}}
+@media print{.knopf,.sprech,.oben a,.unten{display:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="oben">
+  <a href="../index.html">← Lern-Lounge</a>
+  <span>Emil-Petri-Schule Arnstadt</span>
+</div>
+
+<div class="kopf">
+  <small>Knobelproblem der Woche · Mathematik 11 <span style="text-transform:none">gA</span> · Differentialrechnung · Funktionsuntersuchung komplett</small>
+  <h1>Der Livestream-Rekord</h1>
+</div>
+
+<div class="karte">
+  <div class="story">
+    <svg viewBox="0 0 120 120" width="110" aria-hidden="true"><rect x="10" y="10" width="100" height="100" rx="14" fill="#E6F4F5"/><rect x="22" y="32" width="76" height="50" rx="7" fill="#fff" stroke="#0A7F8C" stroke-width="4"/><path d="M52 45 v24 l20 -12z" fill="#0A7F8C"/><rect x="66" y="22" width="34" height="17" rx="6" fill="#C62828"/><text x="83" y="35" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle" font-family="Arial">LIVE</text><path d="M44 94h32" stroke="#0A7F8C" stroke-width="5" stroke-linecap="round"/></svg>
+    <div>
+      <p id="storytext">🦊 Der Fuchs streamt 6 Stunden lang sein Lieblingsspiel. Seine Zuschauerzahl (in Hundert) ist <b>Z(t) = t³ − 12t² + 36t</b>. Zur selben Zeit startet die Eule ihren Stream mit <b>B(t) = 20t · e<sup>−0,25t</sup></b> (t in Stunden nach dem Start, 0 ≤ t ≤ 6).<br>Beide behaupten: „Ich hatte die meisten Zuschauer!“ Und die Eule legt nach: „Am Ende haben alle nur noch bei mir geschaut.“</p>
+    </div>
+  </div>
+  <div class="bild"><svg viewBox="0 0 640 230" role="img" aria-label="Zuschauerzahlen von Fuchs und Eule ohne Achseneinteilung">
+<rect x="0" y="0" width="640" height="230" rx="14" fill="#F7FBFB"/>
+<line x1="50" y1="195" x2="625" y2="195" stroke="#000" stroke-width="1.6"/><line x1="50" y1="205" x2="50" y2="14" stroke="#000" stroke-width="1.6"/>
+<path d="M50.0 195.0 L54.6 186.1 L59.2 177.6 L63.8 169.3 L68.4 161.4 L73.0 153.7 L77.6 146.3 L82.2 139.1 L86.8 132.3 L91.4 125.7 L96.0 119.4 L100.6 113.3 L105.2 107.5 L109.8 102.0 L114.4 96.7 L119.0 91.6 L123.6 86.8 L128.2 82.3 L132.8 78.0 L137.4 73.9 L142.0 70.0 L146.6 66.4 L151.2 62.9 L155.8 59.7 L160.4 56.8 L165.0 54.0 L169.6 51.4 L174.2 49.0 L178.8 46.9 L183.4 44.9 L188.0 43.1 L192.6 41.5 L197.2 40.1 L201.8 38.9 L206.4 37.8 L211.0 37.0 L215.6 36.2 L220.2 35.7 L224.8 35.3 L229.4 35.1 L234.0 35.0 L238.6 35.1 L243.2 35.3 L247.8 35.7 L252.4 36.2 L257.0 36.8 L261.6 37.6 L266.2 38.5 L270.8 39.5 L275.4 40.6 L280.0 41.9 L284.6 43.2 L289.2 44.7 L293.8 46.3 L298.4 48.0 L303.0 49.8 L307.6 51.6 L312.2 53.6 L316.8 55.7 L321.4 57.8 L326.0 60.0 L330.6 62.3 L335.2 64.6 L339.8 67.1 L344.4 69.6 L349.0 72.1 L353.6 74.7 L358.2 77.4 L362.8 80.1 L367.4 82.8 L372.0 85.6 L376.6 88.5 L381.2 91.3 L385.8 94.2 L390.4 97.1 L395.0 100.1 L399.6 103.0 L404.2 106.0 L408.8 109.0 L413.4 112.0 L418.0 115.0 L422.6 118.0 L427.2 121.0 L431.8 124.0 L436.4 127.0 L441.0 129.9 L445.6 132.9 L450.2 135.8 L454.8 138.7 L459.4 141.5 L464.0 144.4 L468.6 147.2 L473.2 149.9 L477.8 152.6 L482.4 155.3 L487.0 157.9 L491.6 160.4 L496.2 162.9 L500.8 165.4 L505.4 167.7 L510.0 170.0 L514.6 172.2 L519.2 174.3 L523.8 176.4 L528.4 178.4 L533.0 180.2 L537.6 182.0 L542.2 183.7 L546.8 185.3 L551.4 186.8 L556.0 188.1 L560.6 189.4 L565.2 190.5 L569.8 191.5 L574.4 192.4 L579.0 193.2 L583.6 193.8 L588.2 194.3 L592.8 194.7 L597.4 194.9 L602.0 195.0" fill="none" stroke="#1565C0" stroke-width="3.5"/><path d="M50.0 195.0 L54.6 190.1 L59.2 185.2 L63.8 180.6 L68.4 176.0 L73.0 171.5 L77.6 167.2 L82.2 162.9 L86.8 158.8 L91.4 154.8 L96.0 150.9 L100.6 147.1 L105.2 143.4 L109.8 139.7 L114.4 136.2 L119.0 132.8 L123.6 129.5 L128.2 126.3 L132.8 123.1 L137.4 120.1 L142.0 117.1 L146.6 114.2 L151.2 111.4 L155.8 108.7 L160.4 106.1 L165.0 103.5 L169.6 101.1 L174.2 98.7 L178.8 96.3 L183.4 94.1 L188.0 91.9 L192.6 89.8 L197.2 87.7 L201.8 85.8 L206.4 83.9 L211.0 82.0 L215.6 80.2 L220.2 78.5 L224.8 76.8 L229.4 75.2 L234.0 73.7 L238.6 72.2 L243.2 70.8 L247.8 69.4 L252.4 68.1 L257.0 66.8 L261.6 65.6 L266.2 64.4 L270.8 63.3 L275.4 62.2 L280.0 61.2 L284.6 60.2 L289.2 59.3 L293.8 58.4 L298.4 57.5 L303.0 56.7 L307.6 56.0 L312.2 55.2 L316.8 54.5 L321.4 53.9 L326.0 53.3 L330.6 52.7 L335.2 52.2 L339.8 51.7 L344.4 51.2 L349.0 50.8 L353.6 50.4 L358.2 50.0 L362.8 49.7 L367.4 49.4 L372.0 49.1 L376.6 48.9 L381.2 48.6 L385.8 48.4 L390.4 48.3 L395.0 48.1 L399.6 48.0 L404.2 48.0 L408.8 47.9 L413.4 47.9 L418.0 47.8 L422.6 47.9 L427.2 47.9 L431.8 47.9 L436.4 48.0 L441.0 48.1 L445.6 48.2 L450.2 48.4 L454.8 48.5 L459.4 48.7 L464.0 48.9 L468.6 49.1 L473.2 49.3 L477.8 49.6 L482.4 49.9 L487.0 50.1 L491.6 50.4 L496.2 50.7 L500.8 51.1 L505.4 51.4 L510.0 51.7 L514.6 52.1 L519.2 52.5 L523.8 52.9 L528.4 53.3 L533.0 53.7 L537.6 54.1 L542.2 54.6 L546.8 55.0 L551.4 55.5 L556.0 55.9 L560.6 56.4 L565.2 56.9 L569.8 57.4 L574.4 57.9 L579.0 58.4 L583.6 58.9 L588.2 59.5 L592.8 60.0 L597.4 60.6 L602.0 61.1" fill="none" stroke="#E65100" stroke-width="3.5"/>
+<text x="60" y="22" font-size="15" font-weight="bold">Zuschauer in Hundert</text><text x="624" y="216" font-size="15" font-weight="bold" text-anchor="end">t in h</text>
+<text x="395" y="165" font-size="16" font-weight="bold" fill="#1565C0" text-anchor="end">🦊 Z(t)</text><text x="560" y="45" font-size="16" font-weight="bold" fill="#E65100">🦉 B(t)</text>
+</svg></div>
+  <p class="frage">Wer hält den Zuschauerrekord, und wie hoch ist er? Ab wann hat die Eule mehr Zuschauer als der Fuchs? Wann ist der Vorsprung des Fuchses am größten?</p>
+</div>
+
+<div class="block">
+  <h2><span>Deine Ergebnisse</span><span class="pokalinfo" id="pokalinfo"></span></h2>
+  <div id="haupt">
+    <div class="zeile"><label for="za">Rekord des Fuchses (Anzahl der Zuschauer):</label><span><input class="ein" id="za" inputmode="decimal" autocomplete="off"> Zuschauer</span></div>
+    <div class="zeile"><label for="zb">Rekord der Eule (Anzahl der Zuschauer, auf Zehner gerundet):</label><span><input class="ein" id="zb" inputmode="decimal" autocomplete="off"> Zuschauer</span></div>
+    <div class="zeile"><label>Den höheren Rekord hält</label><span class="wahl" id="wr"><button type="button" data-v="f">der Fuchs</button><button type="button" data-v="e">die Eule</button></span></div>
+    <div class="zeile"><label for="tu">Die Eule überholt den Fuchs nach t ≈ (zwei Nachkommastellen)</label><span><input class="ein" id="tu" inputmode="decimal" autocomplete="off"> h</span></div>
+    <div class="zeile"><label for="tv">Der Vorsprung des Fuchses ist am größten nach t ≈ (zwei Nachkommastellen)</label><span><input class="ein" id="tv" inputmode="decimal" autocomplete="off"> h</span></div>
+    <div class="zeile"><input class="ein satz" id="satz" placeholder="Antwortsatz" autocomplete="off" aria-label="Antwortsatz"></div>
+    <button class="knopf" id="pruef" type="button">Prüfen</button>
+    <p class="meld" id="meld" aria-live="polite"></p>
+  </div>
+</div>
+
+<div class="block">
+  <h2><span>Tipps vom Fuchs</span><button class="knopf klein" id="tippbtn" type="button">Tipp 1 zeigen (gratis)</button></h2>
+  <div id="tipps">
+    <p id="tipphinweis">Erst selbst knobeln! Der erste Tipp ist gratis. Auch mit ihm gibt es noch den Pokal in Gold.</p>
+    <div class="tipp" hidden><b>Tipp 1 (gratis):</b> Ein Rekord ist ein <b>Hochpunkt</b>. Bei B(t) brauchst du Produkt- und Kettenregel. Denke an die Einheit „in Hundert“.</div>
+    <div class="tipp" hidden><b>Tipp 2:</b> Z′(t) = 3t² − 24t + 36 &emsp; B′(t) = (20 − 5t) · e<sup>−0,25t</sup>. Prüfe auch die Ränder 0 und 6.</div>
+    <div class="tipp" hidden><b>Tipp 3:</b> Überholen heißt: Beide haben gleich viele Zuschauer. Löse <b>Z(t) = B(t)</b> mit dem CAS. Welche Lösung gehört zur Frage?</div>
+    <div class="tipp" hidden><b>Tipp 4:</b> Der Vorsprung ist selbst eine Funktion: <b>d(t) = Z(t) − B(t)</b>.</div>
+    <div class="tipp" hidden><b>Tipp 5:</b> Zeichne d(t) mit dem CAS für 0 ≤ t ≤ 2,88 und bestimme das Maximum (Grafische Lösung) oder löse d′(t) = 0 mit solve.</div>
+  </div>
+</div>
+
+<div class="block" id="siegblock" hidden>
+  <h2><span>Geschafft!</span></h2>
+  <div class="sieg" id="sieg">
+    <svg viewBox="0 0 120 120" width="110" aria-hidden="true"><path id="pk1" d="M35 20h50v25a25 25 0 0 1-50 0z" fill="#E0A100"/><path id="pk2" d="M35 28H20a14 14 0 0 0 15 20M85 28h15a14 14 0 0 1-15 20" fill="none" stroke="#E0A100" stroke-width="6"/><rect id="pk3" x="48" y="72" width="24" height="26" fill="#E0A100"/><rect x="36" y="98" width="48" height="10" rx="3" fill="#555"/></svg>
+    <h3 id="siegtitel"></h3>
+    <p id="siegtext"></p>
+    <p><b>Fuchs:</b> „Rekord ist Rekord! Aber nach drei Stunden brauche ich wohl bessere Witze.“</p>
+  </div>
+</div>
+
+<div class="block" id="bonusblock" hidden>
+  <h2><span>Zugabe für Unermüdliche ★★</span></h2>
+  <div>
+    <p>Die Eule will beim nächsten Mal den Rekord. Ihr Modell heißt jetzt <b>B(t) = a · t · e<sup>−0,25t</sup></b>. Bisher war a = 20. Wie groß muss a mindestens sein, damit sie den Rekord des Fuchses erreicht?</p>
+    <div class="zeile"><label for="zk">a ≈ (zwei Nachkommastellen):</label><span><input class="ein" id="zk" inputmode="decimal" autocomplete="off"></span></div>
+    <div class="zeile"><label>Ändert sich dabei der Zeitpunkt, an dem die Eule die meisten Zuschauer hat?</label><span class="wahl" id="zw"><button type="button" data-v="ja">ja</button><button type="button" data-v="nein">nein</button></span></div>
+    <button class="knopf" id="pruef2" type="button">Prüfen</button>
+    <p class="meld" id="meld2" aria-live="polite"></p>
+  </div>
+</div>
+
+<div class="block" id="lsgblock" hidden>
+  <h2><span>Lösung mit Rechenweg</span><button class="knopf klein hell" id="lsgbtn" type="button">Lösung zeigen</button></h2>
+  <div class="lsg" id="lsg" hidden>
+    <h3>1. Rekord des Fuchses</h3>
+    <p>Z′(t) = 3t² − 24t + 36 = 0 | : 3 → t² − 8t + 12 = 0 → t₁ = 2 ; t₂ = 6 (Rand)</p>
+    <p>Z″(t) = 6t − 24 → Z″(2) = −12 &lt; 0 → Hochpunkt &emsp; Z(2) = 32 → 3200 Zuschauer</p>
+    <h3>2. Rekord der Eule</h3>
+    <p>B′(t) = 20 · e<sup>−0,25t</sup> + 20t · (−0,25) · e<sup>−0,25t</sup> = (20 − 5t) · e<sup>−0,25t</sup> = 0 → t = 4</p>
+    <p>B(4) = 80 · e<sup>−1</sup> ≈ 29,43 → etwa 2940 Zuschauer &emsp; Ränder: B(0) = 0 ; B(6) ≈ 26,8 → Hochpunkt bei t = 4</p>
+    <h3>3. Überholen: Z(t) = B(t) (CAS)</h3>
+    <p>solve(t³ − 12t² + 36t = 20t · e^(−0,25t), t) → t = 0 (Start) ; t ≈ 2,88</p>
+    <h3>4. Größter Vorsprung</h3>
+    <p>d(t) = Z(t) − B(t) → Maximum mit dem CAS: t ≈ 1,31 ; d(1,31) ≈ 9,93 → etwa 990 Zuschauer Vorsprung</p>
+    <h3>Antwort</h3>
+    <p>Der Fuchs hält den Rekord mit 3200 Zuschauern nach 2 Stunden. Die Eule kommt nach 4 Stunden auf etwa 2940. Ab etwa 2,88 Stunden hat sie mehr Zuschauer als der Fuchs. Der Vorsprung des Fuchses ist nach etwa 1,31 Stunden am größten.</p>
+    <div id="lsgbonus" hidden>
+      <h3>Zugabe</h3>
+      <p>B′(t) = a · (1 − 0,25t) · e<sup>−0,25t</sup> = 0 → t = 4. Der Faktor a streckt nur den Graphen, der Zeitpunkt bleibt gleich.</p>
+      <p>B(4) = 4a · e<sup>−1</sup> = 32 → a = 8e ≈ 21,75</p>
+    </div>
+  </div>
+</div>
+
+<div class="unten">
+  <button class="knopf klein hell" id="neu" type="button">Neu beginnen</button>
+  <span>
+    <input class="ein" id="code" style="width:7em" placeholder="Code" autocomplete="off" aria-label="Lehrer-Code" hidden>
+    <button class="knopf klein hell" id="lehrer" type="button">Lehrer</button>
+  </span>
+</div>
+
+<p class="fuss">Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</p>
+</div>
+
+<script>
+(function(){
+"use strict";
+var KEY="knobel-ga-funktionsuntersuchung-livestream";
+var SOLL={"za":{"t":"z","s":3200,"tol":0},"zb":{"t":"z","s":2940,"tol":4},"wr":{"t":"w","s":"f"},"tu":{"t":"z","s":2.88,"tol":0.011},"tv":{"t":"z","s":1.31,"tol":0.011}}, SOLL2={"zk":{"t":"z","s":21.75,"tol":0.011},"zw":{"t":"w","s":"nein"}}, TMAX=5;
+var S={v:{},n:{},g:{},tipps:0,checks:0,fertig:false,pokal:null,bonus:false,frei:false,lsg:false};
+var $=function(id){return document.getElementById(id);};
+try{var a=JSON.parse(localStorage.getItem(KEY)||"null");if(a&&a.v){S=a;S.g=S.g||{};}}catch(e){}
+function merk(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function zahl(t){t=String(t||"").trim().replace(/\s/g,"").replace(/[−–]/g,"-").replace(",",".");if(t===""||isNaN(t))return null;return Number(t);}
+
+/* Balken füllen */
+setTimeout(function(){[].forEach.call(document.querySelectorAll(".balken i"),function(b){b.style.width=b.dataset.w+"%";});},250);
+
+/* Stern wird Malpunkt */
+$("satz").addEventListener("input",function(){if(this.value.indexOf("*")>=0)this.value=this.value.replace(/\*/g,"·");S.v.satz=this.value;merk();});
+
+/* Auswahl */
+[].forEach.call(document.querySelectorAll(".wahl"),function(w){[].forEach.call(w.children,function(b){b.addEventListener("click",function(){
+  if(w.dataset.fest)return;S.v[w.id]=b.dataset.v;zeigWahl();merk();});});});
+function zeigWahl(){[].forEach.call(document.querySelectorAll(".wahl"),function(w){[].forEach.call(w.children,function(b){b.classList.toggle("an",S.v[w.id]===b.dataset.v);});});}
+
+function pokalName(t){return t<=1?"Gold":(t<=3?"Silber":"Bronze");}
+function zeigPokalinfo(){
+  $("pokalinfo").textContent=S.fertig?("Pokal: "+S.pokal):("Möglicher Pokal: "+pokalName(S.tipps));
+}
+
+/* Tipps */
+function zeigTipps(){
+  var t=document.querySelectorAll("#tipps .tipp");
+  for(var i=0;i<t.length;i++)t[i].hidden=i>=S.tipps;
+  $("tipphinweis").hidden=S.tipps>0;
+  var b=$("tippbtn");
+  if(S.tipps>=TMAX){b.disabled=true;b.textContent="Alle Tipps offen";}
+  else{b.disabled=false;b.textContent="Tipp "+(S.tipps+1)+" zeigen"+(S.tipps===0?" (gratis)":"");}
+  zeigPokalinfo();zeigLsgBlock();
+}
+$("tippbtn").addEventListener("click",function(){if(S.tipps<TMAX){S.tipps++;merk();zeigTipps();}});
+
+/* Prüfen */
+function pruefe(soll,meldId){
+  var alle=true,leer=false,gelb=false;
+  Object.keys(soll).forEach(function(id){
+    var el=$(id),ok,so=soll[id];
+    if(so.t==="w"){
+      if(el.dataset.fest)return;
+      if(!S.v[id]){leer=true;alle=false;return;}
+      ok=S.v[id]===so.s;
+      [].forEach.call(el.children,function(b){b.classList.remove("ok","gelb","rot");
+        if(b.dataset.v===S.v[id])b.classList.add(ok?"ok":((S.n[id]||0)===0?"gelb":"rot"));});
+      if(ok){el.dataset.fest="1";}else{if((S.n[id]||0)===0)gelb=true;S.n[id]=(S.n[id]||0)+1;alle=false;}
+      return;
+    }
+    if(el.disabled)return;
+    S.v[id]=el.value;
+    var z=zahl(el.value);
+    el.classList.remove("ok","gelb","rot");
+    if(z===null){leer=true;alle=false;return;}
+    ok=Math.abs(z-so.s)<=(so.tol||0)+1e-9;
+    if(ok){el.classList.add("ok");el.disabled=true;S.g[id]=1;}
+    else{if((S.n[id]||0)===0){el.classList.add("gelb");gelb=true;}else el.classList.add("rot");S.n[id]=(S.n[id]||0)+1;alle=false;}
+  });
+  var m=$(meldId);
+  if(alle){m.textContent="";}
+  else if(leer){m.textContent="Fülle alle Felder aus. Grüne Felder stimmen schon.";}
+  else if(gelb){m.textContent="Prüfe noch einmal.";}
+  else{m.textContent="Noch nicht richtig. Knoble weiter oder hole dir einen Tipp.";}
+  return alle;
+}
+$("pruef").addEventListener("click",function(){
+  S.checks++;
+  if(pruefe(SOLL,"meld")&&!S.fertig){S.fertig=true;S.pokal=pokalName(S.tipps);S.bonus=true;sieg(true);}
+  merk();zeigLsgBlock();
+});
+$("pruef2").addEventListener("click",function(){
+  if(pruefe(SOLL2,"meld2")){$("meld2").textContent="Stark! Auch die Zugabe ist geknackt.";S.bonusfertig=true;$("lsgbonus").hidden=false;}
+  merk();
+});
+
+function sieg(neu){
+  var farbe={Gold:"#E0A100",Silber:"#9AA3AD",Bronze:"#B5702C"}[S.pokal];
+  ["pk1","pk3"].forEach(function(i){$(i).setAttribute("fill",farbe);});$("pk2").setAttribute("stroke",farbe);
+  $("siegtitel").textContent="Knobel-Pokal in "+S.pokal;
+  $("siegtext").textContent=S.tipps===0?"Ganz ohne Tipp gelöst. Das schaffen nur echte Profis!":S.tipps===1?"Nur mit dem Gratis-Tipp gelöst. Stark!":("Gelöst mit "+S.tipps+(S.tipps===1?" Tipp.":" Tipps."));
+  $("siegblock").hidden=false;$("bonusblock").hidden=false;
+  $("tippbtn").disabled=true;zeigPokalinfo();
+  if(neu){
+    var f=["#0A7F8C","#E0A100","#E8701A","#2E7D32","#C62828"],s=$("sieg");
+    for(var i=0;i<40;i++){var k=document.createElement("i");k.className="konf";k.style.left=(Math.random()*100)+"%";k.style.background=f[i%5];k.style.animationDelay=(Math.random()*0.8)+"s";s.appendChild(k);}
+    $("siegblock").scrollIntoView({behavior:"smooth",block:"center"});
+  }
+}
+
+/* Lösung */
+function zeigLsgBlock(){
+  var darf=S.fertig||S.frei||(S.tipps>=TMAX&&S.checks>=3);
+  $("lsgblock").hidden=!darf;
+  $("lsg").hidden=!S.lsg;
+  $("lsgbtn").textContent=S.lsg?"Lösung ausblenden":"Lösung zeigen";
+  $("lsgbonus").hidden=!(S.frei||S.bonusfertig);
+}
+$("lsgbtn").addEventListener("click",function(){S.lsg=!S.lsg;merk();zeigLsgBlock();});
+
+/* Lehrer-Code */
+$("lehrer").addEventListener("click",function(){
+  var c=$("code");
+  if(c.hidden){c.hidden=false;c.focus();return;}
+  if(c.value.trim().toUpperCase()==="EPS2026"){S.frei=true;S.lsg=true;c.value="";c.hidden=true;$("bonusblock").hidden=false;merk();zeigLsgBlock();$("lsgblock").scrollIntoView({behavior:"smooth"});}
+  else{c.classList.add("rot");}
+});
+$("code").addEventListener("input",function(){this.classList.remove("rot");});
+$("code").addEventListener("keydown",function(e){if(e.key==="Enter")$("lehrer").click();});
+
+/* Neu beginnen (zweimal tippen) */
+var neuT=null;
+$("neu").addEventListener("click",function(){
+  if(!neuT){this.textContent="Wirklich? Noch einmal tippen";var b=this;neuT=setTimeout(function(){neuT=null;b.textContent="Neu beginnen";},3000);return;}
+  try{localStorage.removeItem(KEY);}catch(e){}
+  location.reload();
+});
+
+/* Enter springt weiter */
+var felder=Object.keys(SOLL).filter(function(i){return SOLL[i].t!=="w";}).concat(["satz"]);
+felder.forEach(function(id,i){$(id).addEventListener("keydown",function(e){if(e.key==="Enter"){var n=$(felder[i+1]);if(n&&!n.disabled)n.focus();else $("pruef").focus();}});});
+
+/* Stand wiederherstellen */
+[SOLL,SOLL2].forEach(function(so){Object.keys(so).forEach(function(id){
+  var el=$(id);
+  if(so[id].t==="w"){if(S.v[id]===so[id].s&&(S.n[id]!=null||S.fertig)&&(so===SOLL?S.fertig||S.checks>0:S.bonusfertig)){el.dataset.fest="1";[].forEach.call(el.children,function(b){if(b.dataset.v===so[id].s)b.classList.add("ok");});}return;}
+  if(S.v[id]!=null)el.value=S.v[id];
+  if(S.g[id]){el.classList.add("ok");el.disabled=true;}
+});});
+if(S.v.satz!=null)$("satz").value=S.v.satz;
+zeigWahl();
+if(S.fertig){[].forEach.call(document.querySelectorAll("#haupt .wahl"),function(w){w.dataset.fest="1";[].forEach.call(w.children,function(b){if(b.dataset.v===SOLL[w.id].s)b.classList.add("ok");});});sieg(false);}
+if(S.frei)$("bonusblock").hidden=false;
+if(S.bonusfertig)$("meld2").textContent="Stark! Auch die Zugabe ist geknackt.";
+zeigTipps();
+})();
+</script>
+</body>
+</html>
