@@ -78,10 +78,10 @@ ol.schema{margin:.2em 0 .4em;padding-left:1.3em}ol.schema li{margin:.15em 0}
 <div>
   <section class="box"><h2>Wo steht das <span class="pa">a</span>?</h2><div class="in">
     <div class="vier" id="vier"></div>
-    <table class="ue" style="margin-top:6px"><tr><td>dahinter: f(x) + <span class="pa">a</span></td><td><b>verschiebt in y-Richtung</b></td></tr>
-      <tr><td>davor: <span class="pa">a</span> · f(x)</td><td><b>streckt oder staucht</b><br><span class="pa">a</span> &lt; 0: spiegelt an der x-Achse</td></tr>
-      <tr><td>an der Klammer: (x − <span class="pa">a</span>)</td><td><b>verschiebt in x-Richtung</b><br><span class="pa">a</span> &gt; 0: nach rechts</td></tr>
-      <tr><td>mittendrin: x³ − <span class="pa">a</span> · x</td><td><b>verändert die Form</b></td></tr></table>
+    <table class="ue" style="margin-top:6px"><tr><td><b>absolutes Glied</b><br>(dahinter): f(x) + <span class="pa">a</span></td><td><b>verschiebt in y-Richtung</b></td></tr>
+      <tr><td><b>Faktor vor der Funktion</b><br>(davor): <span class="pa">a</span> · f(x)</td><td><b>streckt oder staucht</b><br><span class="pa">a</span> &lt; 0: spiegelt an der x-Achse</td></tr>
+      <tr><td><b>in der Klammer</b>: (x + <span class="pa">a</span>)</td><td><b>verschiebt in x-Richtung</b><br><span class="pa">a</span> &gt; 0: nach links<br><span class="pa">a</span> &lt; 0: nach rechts</td></tr>
+      <tr><td><b>mittendrin</b>: x³ − <span class="pa">a</span> · x<br>oder x³ − 3<span class="pa">a</span>x²</td><td><b>verändert die Form</b></td></tr></table>
   </div></section>
 
   <section class="box" style="margin-top:14px"><h2>Fallunterscheidung: f<sub class="pa">a</sub>(x) = x³ − <span class="pa">a</span> · x</h2><div class="in">
@@ -123,6 +123,7 @@ ol.schema{margin:.2em 0 .4em;padding-left:1.3em}ol.schema li{margin:.15em 0}
 
 <div class="falle"><h2>Achtung, Falle:</h2><ul>
   <li><b>(<span class="pa">a</span>³)′ = 0</b>, nicht 3<span class="pa">a</span>². Wir leiten nach x ab, <span class="pa">a</span>³ ist nur eine Zahl.</li>
+  <li><b>Plus heißt links:</b> (x + 2)² ist um 2 nach links verschoben, (x − 2)² um 2 nach rechts.</li>
   <li><b>Vorzeichen:</b> 6<span class="pa">a</span> ist nur für <span class="pa">a</span> &gt; 0 positiv. Für <span class="pa">a</span> &lt; 0 tauschen Hoch- und Tiefpunkt die Plätze.</li>
   <li><b>Extremstelle ist keine Nullstelle:</b> f<sub class="pa">a</sub>′(3) = 0, nicht f<sub class="pa">a</sub>(3) = 0.</li>
 </ul></div>
@@ -143,7 +144,7 @@ const f=x=>x**3-3*x*x;
 const A=sys("g1",-2,4,-5,2,38,1);const pt=(x,y,t,dx,dy,c)=>`<circle cx="${A.X(x)}" cy="${A.Y(y)}" r="5" fill="${c||"#6A1B9A"}"/><text x="${A.X(x)+dx}" y="${A.Y(y)+dy}" font-size="15" font-weight="bold" fill="${c||"#6A1B9A"}" stroke="#fff" stroke-width="4" paint-order="stroke">${t}</text>`;
 A.setz(A.kurve(f,"#1565C0")+pt(0,0,"H",-5,-10)+pt(2,-4,"T",-5,22)+pt(1,-2,"W",10,2)+`<text x="${A.X(2.2)}" y="${A.Y(1.4)}" font-size="14" font-weight="bold" fill="#00838F">a = 1</text>`);
 const g=x=>x**3-3*x;
-document.getElementById("vier").innerHTML=[["dahinter",x=>g(x)+2],["davor",x=>2*g(x)],["Klammer",x=>g(x-1)],["mittendrin",x=>x**3+x]].map(([t,h],n)=>{const P=(k,c,w)=>{let d="";for(let i=0;i<=100;i++){const x=-2.9+5.8*i/100;d+=(d?"L":"M")+(35+x*11).toFixed(1)+" "+(35-Math.max(-9,Math.min(9,k(x)))*6).toFixed(1);}return `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" clip-path="url(#vc${n})"/>`;};
+document.getElementById("vier").innerHTML=[["absolutes Glied",x=>g(x)+2],["Faktor",x=>2*g(x)],["in der Klammer",x=>g(x+1)],["mittendrin",x=>x**3+x]].map(([t,h],n)=>{const P=(k,c,w)=>{let d="";for(let i=0;i<=100;i++){const x=-2.9+5.8*i/100;d+=(d?"L":"M")+(35+x*11).toFixed(1)+" "+(35-Math.max(-9,Math.min(9,k(x)))*6).toFixed(1);}return `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" clip-path="url(#vc${n})"/>`;};
   return `<div><svg viewBox="0 0 70 70"><clipPath id="vc${n}"><rect x="3" y="3" width="64" height="64"/></clipPath><path d="M4 35H66M35 4V66" stroke="#999"/>${P(g,"#c4c4c4",2.2)}${P(h,"#1565C0",2.6)}</svg>${t}</div>`;}).join("");
 }
 </script>

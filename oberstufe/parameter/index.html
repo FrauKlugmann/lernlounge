@@ -130,13 +130,13 @@ const regler=(min,max,step,v)=>'<label>a: <input type="range" min="'+min+'" max=
 
 /* Entdecken Z1: vier Plätze */
 function platzInit(K){const E=K.querySelector(".ent"),r=E.querySelector("input");let p=0;
-  const F=[(x,a)=>x**4-4*x*x+a,(x,a)=>a*(x**4-4*x*x),(x,a)=>(x-a)**4-4*(x-a)**2,(x,a)=>x**4-a*x*x],N=[0,1,0,4],T=["x⁴ − 4x² + @","@ · (x⁴ − 4x²)","(x − @)⁴ − 4 · (x − @)²","x⁴ − @ · x²"],M=[[-4,4],[-2,2],[-2,2],[-3,5]];
+  const F=[(x,a)=>x**4-4*x*x+a,(x,a)=>a*(x**4-4*x*x),(x,a)=>(x+a)**4-4*(x+a)**2,(x,a)=>x**4-a*x*x],N=[0,1,0,4],T=["x⁴ − 4x² + @","@ · (x⁴ − 4x²)","(x + @)⁴ − 4 · (x + @)²","x⁴ − @ · x²"],M=[[-4,4],[-2,2],[-2,2],[-3,5]];
   const z=()=>{const a=+r.value;E.querySelector(".ent-x").textContent="a = "+mz(a);E.querySelectorAll("[data-p]").forEach(b=>b.classList.toggle("knopf-an",+b.dataset.p===p));
     E.querySelector(".ent-bild").innerHTML=graph(x=>x**4-4*x*x,[-4,4,-6,5],38,K=>K.kurve(x=>F[p](x,a),"#00838F",3.5),{max:360});
     E.querySelector(".ent-info").innerHTML='<b>'+(FS+"(x) = "+T[p]).replace(/@/g,PA)+'</b><br><span style="color:#1565C0">blau: f(x) = x⁴ − 4x²</span> &emsp; <span style="color:#00838F">türkis: mit a</span>';};
   E.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{p=+b.dataset.p;r.min=M[p][0];r.max=M[p][1];r.value=N[p];z();});r.addEventListener("input",z);z();}
 const PLATZ='<style>.ek{font:inherit;border:1.5px solid #000;background:#fff;color:#000;height:1.9em;min-width:2.6em;margin:.1em .2em;cursor:pointer}.ek.knopf-an{background:#00805F;color:#fff}</style><div class="ent"><div class="ent-bild"></div><div class="ent-st">'+
-  ["dahinter","davor","an der Klammer","mittendrin"].map((t,i)=>'<button type="button" class="ek" data-p="'+i+'">a '+t+'</button>').join("")+'</div><div class="ent-st">'+regler(-4,4,0.5,0)+'</div><div class="ent-info"></div></div>';
+  ["als absolutes Glied (dahinter)","als Faktor (davor)","in der Klammer","mittendrin"].map((t,i)=>'<button type="button" class="ek" data-p="'+i+'">a '+t+'</button>').join("")+'</div><div class="ent-st">'+regler(-4,4,0.5,0)+'</div><div class="ent-info"></div></div>';
 
 /* Entdecken Z3: Triff den Punkt */
 function trefInit(K){termInit9(K);const E=K.querySelector(".ent"),r=E.querySelector("input");
@@ -161,7 +161,7 @@ const BLATT = {
   uebungen: [
     { reiter: "Z1 Was macht das a?", titel: "Was macht das a mit dem Graphen?", aufgaben: [
       { art: "eigen", name: "Entdecken", auftrag: "Wähle einen Platz für das @ und verändere @. Probiere auch @ = 0 und negative Zahlen.", init: platzInit, html: PLATZ,
-        nach: "<p>x⁴ − 4x² + @ &emsp; ((*verschiebt in y-Richtung|verschiebt in x-Richtung|streckt oder staucht|verändert die Form))<br>@ · (x⁴ − 4x²) &emsp; ((verschiebt in y-Richtung|verschiebt in x-Richtung|*streckt oder staucht|verändert die Form))<br>(x − @)⁴ − 4 · (x − @)² &emsp; ((verschiebt in y-Richtung|*verschiebt in x-Richtung|streckt oder staucht|verändert die Form))<br>x⁴ − @ · x² &emsp; ((verschiebt in y-Richtung|verschiebt in x-Richtung|streckt oder staucht|*verändert die Form))</p>" },
+        nach: "<p>x⁴ − 4x² + @ &emsp; ((*verschiebt in y-Richtung|verschiebt in x-Richtung|streckt oder staucht|verändert die Form))<br>@ · (x⁴ − 4x²) &emsp; ((verschiebt in y-Richtung|verschiebt in x-Richtung|*streckt oder staucht|verändert die Form))<br>(x + @)⁴ − 4 · (x + @)² &emsp; ((verschiebt in y-Richtung|*verschiebt in x-Richtung|streckt oder staucht|verändert die Form))<br>x⁴ − @ · x² &emsp; ((verschiebt in y-Richtung|verschiebt in x-Richtung|streckt oder staucht|*verändert die Form))<br>In der Klammer (x + @) heißt @ &gt; 0: Der Graph wandert nach ((*links|rechts)).</p>" },
       { art: "luecke", name: "Wie viele Nullstellen? · ohne CAS", auftrag: "F@(x) = x² − 4x + @", nummern: true, init: termInit9,
         items: ["Der Scheitelpunkt liegt immer bei x = [2]. Er wandert mit @: S( 2 | "+TA("a-4")+" )",
                 "zwei Nullstellen für @ ((*&lt;|=|&gt;)) [4] &emsp; genau eine für @ = [4] &emsp; keine für @ ((&lt;|=|*&gt;)) [4]"], nach: TIPP9 },
@@ -172,10 +172,10 @@ const BLATT = {
                 "Für @ &lt; 0 gilt: lim<sub>x→∞</sub> F@(x) = ((∞|*−∞))",
                 "Symmetrie für jedes @: ((achsensymmetrisch zur y-Achse|*punktsymmetrisch zum Koordinatenursprung|keine))"] },
       { art: "richtigfalsch", name: "Stimmt das?",
-        items: [["Bei f(x) + @ bleiben die Extremstellen gleich.",true],["Bei @ · f(x) mit @ &gt; 0 bleiben die Nullstellen gleich.",true],["(x − 2)³ ist um 2 nach links verschoben.",false],["Ein negativer Faktor @ vertauscht Hoch- und Tiefpunkte.",true]] },
+        items: [["Bei f(x) + @ bleiben die Extremstellen gleich.",true],["Bei @ · f(x) mit @ &gt; 0 bleiben die Nullstellen gleich.",true],["(x − 2)³ ist gegenüber x³ um 2 nach links verschoben.",false],["Ein negativer Faktor @ vertauscht Hoch- und Tiefpunkte.",true]] },
       { art: "luecke", name: "★", nummern: false, auftrag: "Welches a gehört zum Graphen? · ohne CAS", bild: B_STRECK,
         items: ["Der Graph gehört zu F@(x) = @ · (x³ − 3x). Er hat den Hochpunkt H(−1 | 4).<br>Für @ = 1 liegt der Hochpunkt bei H(−1 | [2]). → @ = [2]",
-                "Der Graph von F@(x) = (x − @)³ − 3 · (x − @) hat den Tiefpunkt T(3 | −2). Für @ = 0 liegt er bei T(1 | −2). → @ = [2]"] },
+                "Der Graph von F@(x) = (x + @)³ − 3 · (x + @) hat den Tiefpunkt T(3 | −2). Für @ = 0 liegt er bei T(1 | −2). → @ = [-2]"] },
       { art: "luecke", name: "★★", nummern: false, auftrag: "Der Brückenbogen", bild: B_BOGEN, init: termInit9,
         items: ["🦊 Unter einer Straßenbrücke liegt ein Bogen: b<sub>a</sub>(x) = @ · x · (20 − x) (x und b(x) in m).<br>Breite des Bogens am Boden: [20] m – sie hängt ((von a|*nicht von a)) ab.",
                 "Höchster Punkt bei x = [10]. Höhe dort: "+TA("100a")+" m. Der Bogen ist 5 m hoch → @ = [0,05]",
