@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spickzettel · Extremwertprobleme I</title>
+<meta name="claude:search" content="Spickzettel zu Extremwertproblemen, Mathematik 11 gA: Haupt- und Nebenbedingung, Zielfunktion, Definitionsbereich, Randwerte und CAS-Befehle auf einer Seite.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#000;font:17px/1.4 Arial,Helvetica,sans-serif;padding:16px}
+.wrap{max-width:1000px;margin:0 auto}
+.kopf{background:#B3261E;color:#fff;text-align:center;padding:10px 12px 12px;border-radius:4px}
+.kopf small{display:block;font-size:13px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;opacity:.92}
+.kopf h1{margin:2px 0 0;font-size:28px}
+.spalten{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+@media(max-width:700px){.spalten{grid-template-columns:1fr}}
+.box{border:2px solid #B3261E;border-radius:4px;break-inside:avoid}
+.box h2{margin:0;background:#FBE3E1;font-size:17px;padding:6px 10px;border-bottom:2px solid #B3261E}
+.in{padding:8px 10px}
+.in p{margin:.3em 0}
+.pille{display:inline-block;border-radius:999px;padding:3px 12px;font-weight:700;border:2px solid currentColor;margin:2px 0}
+.pf{color:#E65100}.pw{color:#6A1B9A}.pp{color:#000}
+.pfeil{font-weight:700;margin:0 .3em}
+.merk.xy .pf,.merk.xy .pw{font-weight:700}
+.spw{display:flex;justify-content:center;align-items:flex-start;gap:4px;flex-wrap:wrap}
+.sp1{display:inline-flex;flex-direction:column;align-items:center}
+.lab{font-size:14px;font-weight:700;line-height:1.15;margin-top:2px;text-align:center}
+.punkt{font-size:19px;padding:4px 16px 4px}
+.kk{display:inline-flex;flex-direction:column;align-items:center;vertical-align:top}
+.kk b{font-size:19px}
+.kk .lab{font-size:12.5px;white-space:nowrap}
+.spw .pfeil{margin-top:6px}
+
+.graue{background:#F2F2F2;border-radius:6px;padding:6px 10px;font-weight:700;text-align:center;margin:.4em 0}
+.merk{border:2px dashed #555;border-radius:6px;padding:5px 10px;margin:.5em 0}
+table{border-collapse:collapse;width:100%;font-size:16px}
+td,th{border:1.5px solid #000;padding:4px 6px;text-align:left;vertical-align:middle}
+th{background:#F2F2F2}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.1;margin:0 .1em;font-size:.95em}
+.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .12em}
+sup.x{font-size:.7em;vertical-align:.8em;display:inline-block;line-height:1}
+sup.x .fr{font-size:.95em}
+.f{color:#1565C0;font-weight:700}.d{color:#C62828;font-weight:700}
+.kette{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:16px}
+.kette span.k{border:1.5px solid #000;border-radius:6px;padding:3px 8px;background:#fff}
+.falle{margin-top:14px;border:2px dashed #B3261E;background:#fff8f7;border-radius:4px;padding:8px 12px}
+.falle h2{margin:0 0 4px;font-size:17px;color:#B3261E}
+.falle ul{margin:0;padding-left:1.2em}
+.svg{display:block;margin:4px auto;max-width:100%}
+.fuss{text-align:right;font-style:italic;color:#666;font-size:13px;margin-top:10px}
+.rot{color:#C62828;font-weight:700}.gr{color:#2E7D32;font-weight:700}.pk{color:#AD1457;font-weight:700}
+.bed{font-size:20px;text-align:center;margin:.3em 0}.bed b{color:#C62828}
+.kern{border:2px solid #00838F;background:#E6F4F5;border-radius:6px;padding:6px 10px;margin:.4em 0;font-size:17px}
+.ast{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;font-size:15px;margin:.4em 0}
+.ast div{border:1.5px solid #000;border-radius:6px;padding:4px}
+.ast .e{font-weight:700;margin-top:3px}
+ol.schema{margin:.2em 0 .4em;padding-left:1.3em}ol.schema li{margin:.15em 0}
+.bsp{font-size:15px;background:#F7F7F7;border-radius:6px;padding:6px 10px;line-height:1.5}
+.cas{font:15px "Courier New",monospace;background:#F2F4F7;border:1px solid #999;border-radius:4px;padding:2px 6px}
+.vzt{width:auto;margin:.4em 0;font-size:15px}.vzt td,.vzt th{text-align:center;padding:3px 8px}.vzt th{text-align:left}
+.ue td{font-size:15px}.ue td:first-child{white-space:nowrap}
+.ast .e{border:none;padding:0}
+.t{color:#E65100;font-weight:700}.v{color:#6A1B9A;font-weight:700}
+.kl{background:#E3F2FD;color:#0D47A1;font-weight:700;padding:0 5px;border-radius:4px}.kr{background:#FFE7CC;color:#BF360C;font-weight:700;padding:0 5px;border-radius:4px}.vg td,.vg th{text-align:center;font-size:15px}
+</style>
+<style>
+.u{background:#B2EBF2;color:#006064;font-weight:700;padding:0 4px;border-radius:4px}.vv{background:#FFE0B2;color:#BF360C;font-weight:700;padding:0 4px;border-radius:4px}
+.inn{background:#DCEDC8;color:#33691E;font-weight:700;padding:0 4px;border-radius:4px}.aus{background:#E3F2FD;color:#0D47A1;font-weight:700;padding:0 4px;border-radius:4px}
+.formel{font-size:20px;text-align:center;margin:.3em 0;font-weight:700;color:#00838F}
+.blk{font-weight:700;color:#00838F;border-bottom:2px solid #00838F;margin-top:.4em}
+.vier{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:14px;font-weight:700}.vier svg{width:100%;border:1px solid #bbb;border-radius:6px}
+.pa{color:#00838F;font-weight:700}.vier svg{display:block}
+.gls{display:grid;grid-template-columns:max-content max-content;column-gap:5px}.gls span:not(.pa){text-align:right}.gls i{font-style:normal}.ue td:last-child{text-align:center}.ue td:nth-child(2){white-space:nowrap}
+</style></head>
+<body>
+<div class="wrap">
+<div class="kopf"><small>Spickzettel · Differentialrechnung</small><h1>Extremwertprobleme</h1></div>
+
+<div class="spalten">
+<div>
+  <section class="box"><h2>Zwei Bedingungen</h2><div class="in">
+    <div class="ast" style="grid-template-columns:1fr 1fr">
+      <div><b class="v">Hauptbedingung (HB)</b><br>Was soll möglichst groß oder klein werden?<div class="e v">A = x · y</div></div>
+      <div><b class="t">Nebenbedingung (NB)</b><br>Was ist fest vorgegeben?<div class="e t">2x + y = 40</div></div></div>
+    <div class="kern" style="text-align:center"><b>Zwei Variablen sind eine zu viel.<br>Die Nebenbedingung wirft eine hinaus.</b></div>
+  </div></section>
+
+  <section class="box" style="margin-top:14px"><h2>Typische Bedingungen</h2><div class="in">
+    <table class="ue"><tr><th>Situation</th><th>HB</th><th>NB</th></tr>
+      <tr><td>Zaun an einer Wand</td><td><b class="v">A = x · y</b></td><td><b class="t">2x + y = Zaunlänge</b></td></tr>
+      <tr><td>Rechteck mit Umfang u</td><td><b class="v">A = x · y</b></td><td><b class="t">2x + 2y = u</b></td></tr>
+      <tr><td>Schachtel aus<br>quadratischer Pappe</td><td><b class="v">V = a² · x</b></td><td><b class="t">a + 2x = Pappe</b></td></tr>
+      <tr><td>Rechteck unter<br>einem Graphen</td><td><b class="v">A = x · y</b></td><td><b class="t">y = f(x)</b></td></tr>
+      <tr><td>… symmetrisch<br>zur y-Achse</td><td><b class="v">A = 2x · y</b></td><td><b class="t">y = f(x)</b></td></tr></table>
+  </div></section>
+
+  <section class="box" style="margin-top:14px"><h2>Hochpunkt oder Rand?</h2><div class="in">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center;font-weight:700;font-size:14px"><div><svg class="svg" id="g1"></svg><span class="v">am Hochpunkt</span></div><div><svg class="svg" id="g2"></svg><span class="gr">am Rand</span></div></div>
+    <div class="kern">Der <b>größte Wert</b> liegt an einem <b class="v">Hochpunkt</b> oder am <b class="gr">Rand</b>.<br>Der <b>kleinste Wert</b> liegt an einem <b class="v">Tiefpunkt</b> oder am <b class="gr">Rand</b>.</div>
+  </div></section>
+
+</div>
+
+<div>
+  <section class="box"><h2>In 7 Schritten: Fan-Zone mit 40 m Gitter an der Bühne</h2><div class="in">
+    <svg class="svg" viewBox="0 0 300 150" width="270" style="font-family:Arial"><rect x="20" y="6" width="260" height="28" fill="#4a4f5c"/><text x="150" y="26" font-size="15" font-weight="bold" fill="#fff" text-anchor="middle">Bühne</text><rect x="70" y="34" width="160" height="80" fill="#FFF3E0"/><path d="M70 34V114H230V34" fill="none" stroke="#E65100" stroke-width="4"/><g font-size="17" font-weight="bold" fill="#00838F" text-anchor="middle"><text x="54" y="80">x</text><text x="246" y="80">x</text><text x="150" y="137">y</text></g></svg>
+    <div class="blk">A Aufstellen</div>
+    <div class="bsp"><b>1</b> x: Tiefe in m, y: Breite in m<br><b>2</b> <b class="v">A = x · y</b><br><b>3</b> <b class="t">2x + y = 40</b> → y = 40 − 2x</div>
+    <div class="blk">B Zielfunktion</div>
+    <div class="bsp"><b>4</b> <b class="f">A(x) = x · (40 − 2x) = −2x² + 40x</b><br>x ≥ 0 und 40 − 2x ≥ 0 → <b class="gr">D = [0; 20]</b></div>
+    <div class="blk">C Optimum</div>
+    <div class="bsp"><b>5</b> A′(x) = −4x + 40 = 0 → x<sub>E</sub> = 10<br>A″(10) = −4 &lt; 0 → Hochpunkt</div>
+    <div class="bsp" style="margin-top:4px"><b>6</b> <b class="gr">Randwerte</b> vergleichen
+      <table class="vg" style="margin:4px 0;background:#fff"><tr><th>x</th><td>0</td><td><b>10</b></td><td>20</td></tr><tr><th>A(x)</th><td>0</td><td style="background:#C8E6C9"><b>200</b></td><td>0</td></tr></table></div>
+    <div class="bsp" style="margin-top:4px"><b>7</b> y = 40 m − 2 · 10 m = 20 m<br>Die Fan-Zone ist 10 m tief, 20 m breit und 200 m² groß.</div>
+  </div></section>
+  
+  <section class="box" style="margin-top:14px"><h2>Mit dem CAS</h2><div class="in">
+    <p><span class="cas">Define a(x)=x·(40−2·x)</span></p><p><span class="cas">solve(diff(a(x),x)=0,x)</span></p>
+    <p><span class="cas">diff(a(x),x,2)|x=10</span></p><p><span class="cas">a(0)</span> <span class="cas">a(10)</span> <span class="cas">a(20)</span></p>
+    <p style="font-size:15px">Kontrolle: Grafik ▸ Analyse ▸ Grafische Lösung ▸ Maximum</p>
+  </div></section>
+</div>
+</div>
+
+<div class="falle"><h2>Achtung, Falle:</h2><ul>
+  <li><b>Klammer vergessen:</b> A(x) = x · (40 − 2x), nicht x · 40 − 2x</li>
+  <li><b>Definitionsbereich vergessen:</b> Darf die Fan-Zone nur 8 m tief sein, gilt D = [0; 8]. Die Stelle 10 liegt nicht in D → größter Wert am Rand: A(8) = 192</li>
+  <li><b>Zu früh aufgehört:</b> x ist noch nicht die Antwort. Zweite Größe berechnen und Antwortsatz schreiben!</li>
+</ul></div>
+
+<p class="fuss">Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</p>
+</div>
+<script>
+{const z=(id,b,xm,dots)=>{const f=x=>-2*x*x+40*x,X=x=>14+x*9,Y=y=>104-y*.44;let d="",e="";for(let i=0;i<=80;i++){const x=20*i/80;if(x<=b)d+=(d?"L":"M")+X(x).toFixed(1)+" "+Y(f(x)).toFixed(1);if(x>=b)e+=(e?"L":"M")+X(x).toFixed(1)+" "+Y(f(x)).toFixed(1);}
+ const el=document.getElementById(id);el.setAttribute("viewBox","0 0 210 120");el.innerHTML=`<path d="M4 104H200M14 116V4" stroke="#000" stroke-width="1.4"/><path d="M206 104l-8 -4v8zM14 0l-4 8h8z"/><path d="${e}" fill="none" stroke="#b8c4d6" stroke-width="2" stroke-dasharray="5 4"/><path d="${d}" fill="none" stroke="#1565C0" stroke-width="3"/><path d="M14 104H${X(b)}" stroke="#2E7D32" stroke-width="5"/>`+dots.map(([x,c])=>`<circle cx="${X(x)}" cy="${Y(f(x))}" r="6" fill="${c}"/>`).join("");};
+z("g1",20,0,[[10,"#6A1B9A"]]);z("g2",8,0,[[8,"#2E7D32"]]);}
+</script>
+<script src="../../fortschritt.js"></script>
+</body>
+</html>
