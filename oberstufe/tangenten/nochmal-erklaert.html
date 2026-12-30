@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nochmal erklärt – Tangenten</title><meta name="claude:search" content="Nochmal erklärt, Oberstufe Differentialrechnung Woche 5: Tangentengleichung in vier Schritten, Punkte mit vorgegebenem Anstieg, Steigung in Prozent und Steigungswinkel.">
+<style>
+  :root {
+    --tinte: #1d1d22; --grau: #5b5f6b; --papier: #f6f1e8;
+    --schiefer: #2c303a; --schiefer2: #4a4f5c;
+    --t1: #0E8A8A; --t2: #5A3E9E; --prop: #1565C0; --rot: #B3261E;
+    --ring: #FFC400; --karo: #d6e4f0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { font-family: Arial, Helvetica, sans-serif; color: var(--tinte); background: #1b2a2e; overflow: hidden; -webkit-font-smoothing: antialiased; }
+  .hinten { position: fixed; inset: 0; background: radial-gradient(circle at 30% 20%, #2f5458, #142024 70%); }
+
+  /* Bühne 1600 × 900, wird passend skaliert */
+  #buehne { position: absolute; left: 50%; top: 50%; width: 1600px; height: 900px; transform-origin: 0 0; overflow: hidden;
+    background: var(--papier); box-shadow: 0 0 60px rgba(0,0,0,.5); user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+  .folie { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity .55s ease, visibility 0s linear .55s; }
+  .folie.an { opacity: 1; visibility: visible; transition: opacity .55s ease, visibility 0s; z-index: 2; }
+
+  /* Karopapier */
+  .karo { background-color: #fff;
+    background-image: linear-gradient(var(--karo) 1.5px, transparent 1.5px), linear-gradient(90deg, var(--karo) 1.5px, transparent 1.5px);
+    background-size: 32px 32px; background-position: -1px -1px; }
+
+  /* ---------- Titelfolie ---------- */
+  .raum { position: absolute; inset: 0; overflow: hidden; transform: scale(1.06); transition: transform 9s ease-out; }
+  .folie.an .raum { transform: scale(1); }
+  .raum::after { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, rgba(14,138,138,.55), rgba(20,30,40,.55)); }
+  .raum svg.deko { position: absolute; width: 1400px; left: 120px; top: 90px; opacity: .55; transform: rotate(-6deg); }
+  .titelkarte { position: absolute; left: 50%; top: 50%; width: 1080px; transform: translate(-50%, -46%); opacity: 0; z-index: 2;
+    background: rgba(255,255,255,.95); border-radius: 34px; padding: 50px 64px 44px; box-shadow: 0 30px 80px rgba(0,0,0,.35);
+    border-top: 12px solid var(--t1); text-align: center; }
+  .folie.an .titelkarte { animation: hoch .9s .15s cubic-bezier(.2,.8,.2,1) forwards; }
+  @keyframes hoch { from { opacity: 0; transform: translate(-50%, -40%); } to { opacity: 1; transform: translate(-50%, -50%); } }
+  .dach { font-size: 18px; letter-spacing: .16em; text-transform: uppercase; color: #6b6f7a; font-weight: bold; }
+  .titelkarte h1 { font-size: 86px; line-height: 1.02; margin: 16px 0 14px; letter-spacing: -.02em; }
+  .titelkarte h1 span { color: var(--t1); display: block; font-size: 64px; margin-top: 6px; }
+  .titelkarte .unter { font-size: 28px; color: #444; line-height: 1.35; }
+  .fluss { display: flex; align-items: center; justify-content: center; margin: 38px 0 30px; }
+  .station { width: 220px; display: flex; flex-direction: column; align-items: center; gap: 12px; opacity: 0; }
+  .folie.an .station { animation: auf .6s cubic-bezier(.2,.9,.3,1.3) forwards; }
+  .folie.an .station:nth-child(1) { animation-delay: .7s; }
+  .folie.an .station:nth-child(3) { animation-delay: 1.3s; }
+  .folie.an .station:nth-child(5) { animation-delay: 1.9s; }
+  @keyframes auf { from { opacity: 0; transform: translateY(18px) scale(.85); } to { opacity: 1; transform: none; } }
+  .kachel { width: 116px; height: 116px; border-radius: 28px; display: grid; place-items: center; box-shadow: 0 10px 24px rgba(0,0,0,.18); }
+  .kachel svg { width: 70px; height: 70px; }
+  .station b { font-size: 23px; }
+  .station span { font-size: 17px; color: #666; margin-top: -6px; }
+  .strecke { width: 110px; height: 6px; border-radius: 3px; background: repeating-linear-gradient(90deg, #c9c3b8 0 12px, transparent 12px 22px); position: relative; margin-bottom: 70px; opacity: 0; }
+  .folie.an .strecke { animation: auf .4s forwards; }
+  .folie.an .strecke:nth-child(2) { animation-delay: 1.1s; }
+  .folie.an .strecke:nth-child(4) { animation-delay: 1.7s; }
+  .strecke::after { content: ""; position: absolute; top: -7px; left: 0; width: 20px; height: 20px; border-radius: 50%; background: var(--ring);
+    box-shadow: 0 0 0 5px rgba(255,196,0,.3); animation: fahrt 2.2s 2.4s infinite ease-in-out; opacity: 0; }
+  @keyframes fahrt { 0% { left: -6px; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { left: 96px; opacity: 0; } }
+  .tipp { font-size: 19px; color: #777; }
+
+  /* ---------- Kapitelfolien ---------- */
+  .kapitel { position: absolute; inset: 0; color: #fff; display: flex; flex-direction: column; justify-content: center; padding: 0 150px; overflow: hidden; }
+  .kapitel .zahl { position: absolute; right: 70px; top: 50%; transform: translateY(-50%); font-size: 640px; font-weight: bold; line-height: 1; opacity: .1; }
+  .folie.an .kapitel .zahl { animation: zahl 1.4s cubic-bezier(.2,.8,.2,1); }
+  @keyframes zahl { from { transform: translate(120px, -50%); opacity: 0; } }
+  .kapitel .teil { font-size: 26px; letter-spacing: .2em; text-transform: uppercase; font-weight: bold; opacity: .8; }
+  .kapitel h2 { font-size: 84px; line-height: 1.04; margin: 18px 0 30px; max-width: 780px; letter-spacing: -.015em; }
+  .kapitel .aufg { display: flex; align-items: center; gap: 18px; max-width: 780px; font-size: 34px; line-height: 1.35; background: rgba(255,255,255,.14);
+    border-left: 8px solid #fff; border-radius: 0 18px 18px 0; padding: 18px 24px; }
+  .kapitel > *:not(.zahl):not(.mini) { opacity: 0; }
+  .folie.an .kapitel > .teil { animation: rein .7s .1s forwards; }
+  .folie.an .kapitel > h2 { animation: rein .7s .25s forwards; }
+  .folie.an .kapitel > .aufg { animation: rein .7s .45s forwards; }
+  .folie.an .kapitel > .marke { animation: rein .7s .65s forwards; }
+  @keyframes rein { from { opacity: 0; transform: translateX(-40px); } to { opacity: 1; transform: none; } }
+  .kapitel .marke { position: absolute; left: 150px; bottom: 110px; display: flex; gap: 14px; }
+  .kapitel .marke i { width: 54px; height: 10px; border-radius: 5px; background: rgba(255,255,255,.35); }
+  .kapitel .marke i.voll { background: #fff; }
+  .mini { position: absolute; right: 80px; top: 50%; width: 460px; transform: translateY(-50%); background: #fff; color: var(--tinte); border-radius: 28px;
+    padding: 26px 28px 24px; box-shadow: 0 24px 60px rgba(0,0,0,.3); opacity: 0; }
+  .folie.an .mini { animation: miniauf .8s .8s cubic-bezier(.2,.9,.3,1.2) forwards; }
+  @keyframes miniauf { from { opacity: 0; transform: translateY(-40%) scale(.9) rotate(3deg); } to { opacity: 1; transform: translateY(-50%); } }
+  .mini svg { width: 100%; display: block; }
+  .mini p { font-size: 23px; line-height: 1.3; margin-top: 12px; text-align: center; font-weight: bold; }
+
+  /* ---------- Schrittfolien ---------- */
+  .kopf { position: absolute; left: 44px; right: 44px; top: 30px; height: 52px; display: flex; align-items: center; gap: 18px; }
+  .chip { display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 20px 0 14px; border-radius: 999px; color: #fff; font-weight: bold; font-size: 19px; }
+  .chip .pkt { width: 24px; height: 24px; border-radius: 50%; background: rgba(255,255,255,.3); display: grid; place-items: center; font-size: 14px; }
+  .kopf .zaehler { margin-left: auto; font-size: 19px; color: var(--grau); font-weight: bold; letter-spacing: .03em; }
+  .kopf .zaehler b { color: var(--tinte); font-size: 24px; }
+
+  .blatt { position: absolute; left: 44px; top: 104px; width: 1080px; height: 724px; border-radius: 18px; overflow: hidden;
+    box-shadow: 0 18px 50px rgba(40,30,10,.18), 0 2px 6px rgba(40,30,10,.08); }
+  .folie .blatt { opacity: 0; transform: translateY(16px) scale(.985); transition: opacity .6s .1s, transform .7s .1s cubic-bezier(.2,.8,.2,1); }
+  .folie.an .blatt { opacity: 1; transform: none; }
+  .blatt::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 10px; background: var(--c); }
+  .aufgabe { position: absolute; left: 44px; right: 40px; top: 30px; font-size: 34px; line-height: 1.3; background: #fff; padding: 12px 18px;
+    border: 3px solid var(--c); border-radius: 14px; display: flex; gap: 14px; align-items: baseline; }
+  .aufgabe .lab { font-weight: bold; color: var(--c); flex: none; }
+  .aufgabe .m { border-radius: 6px; transition: background .4s, box-shadow .4s, color .4s; }
+  .aufgabe .m.mg { background: #b8f0c4; box-shadow: 0 0 0 4px #b8f0c4; }
+  .aufgabe .m.ms { color: var(--rot); font-weight: bold; background: #ffc9d9; box-shadow: 0 0 0 4px #ffc9d9; }
+
+  svg.tab { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .tel { opacity: 0; transition: opacity .3s; }
+  .tel.sicht { opacity: 1; }
+  path.tel.zeichne { stroke-dasharray: 160; stroke-dashoffset: 160; animation: zieh .8s ease-out forwards; filter: drop-shadow(0 0 6px rgba(255,196,0,.95)); }
+  path.tel.glimm { filter: drop-shadow(0 0 6px rgba(255,196,0,.95)); }
+  @keyframes zieh { to { stroke-dashoffset: 0; } }
+  .zelle, .op { position: absolute; display: grid; place-items: center; opacity: 0; }
+  .zelle.sicht, .op.sicht { opacity: 1; }
+  .zelle { font-size: 48px; font-weight: bold; }
+  .zelle.kz { font-size: 25px; }
+  .zelle.x { background: #ffc9d9; }
+  .op { width: 110px; height: 52px; font-size: 34px; font-weight: bold; color: var(--pf); white-space: nowrap; }
+  .schreib { animation: schreib .55s steps(12, end) both; }
+  @keyframes schreib { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+  .gefunden { animation: gefunden .9s cubic-bezier(.2,.9,.3,1.4) both; }
+  @keyframes gefunden { 0% { transform: scale(.3); opacity: 0; } 60% { transform: scale(1.25); opacity: 1; } 100% { transform: none; } }
+
+  .notiz { position: absolute; left: 44px; right: 40px; top: 486px; bottom: 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
+  .notiz.mitte { top: 150px; }
+  .notiz > * { animation: notizrein .55s .15s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes notizrein { from { opacity: 0; transform: translateY(14px); } }
+  .rechnung { font-size: 44px; font-weight: bold; background: #fff; border: 3px solid var(--tinte); border-radius: 14px; padding: 8px 30px; white-space: nowrap;
+    box-shadow: 0 8px 0 rgba(0,0,0,.08); }
+  .rechnung b { color: var(--pf); }
+  .kasten { font-size: 36px; background: #fff; border: 3px solid var(--pf); border-radius: 16px; padding: 14px 28px; text-align: center; line-height: 1.3; }
+  .kasten b { color: var(--pf); }
+  .kasten .luecke { display: inline-block; min-width: 150px; border-bottom: 4px solid var(--pf); }
+  .notiz.mitte .kasten { font-size: 44px; }
+  .pille { display: inline-block; background: var(--pf); color: #fff; font-weight: bold; font-size: 32px; padding: 10px 30px; border-radius: 999px;
+    box-shadow: 0 6px 16px rgba(0,0,0,.2); }
+  .antwort { font-size: 40px; background: #fff; border: 3px solid var(--c); border-radius: 16px; padding: 16px 32px; box-shadow: 0 10px 24px rgba(0,0,0,.1); }
+  .antwort b { color: var(--c); }
+  .chips { display: flex; gap: 40px; font-size: 32px; }
+  .chips span { display: flex; align-items: center; gap: 14px; }
+  .chips i { font-style: normal; font-weight: bold; font-size: 24px; padding: 6px 16px; border-radius: 10px; }
+  .chips .g { background: #b8f0c4; }
+  .chips .s { color: var(--rot); background: #ffc9d9; }
+  .groessen { display: flex; align-items: center; gap: 28px; }
+  .gr { background: #fff; border: 3px solid var(--tinte); border-radius: 18px; padding: 14px 30px 16px; text-align: center; box-shadow: 0 8px 0 rgba(0,0,0,.08); }
+  .gr small { display: block; font-size: 22px; color: var(--grau); font-weight: bold; margin-bottom: 4px; }
+  .gr b { font-size: 42px; }
+  .gpf { font-size: 64px; font-weight: bold; color: var(--pf); }
+  .tipp2 { font-size: 28px; color: var(--grau); }
+
+  .ring { position: absolute; border-radius: 14px; border: 5px solid var(--ring); opacity: 0; transform: scale(1.5); pointer-events: none;
+    box-shadow: 0 0 0 4px rgba(255,255,255,.85), 0 0 26px 6px rgba(255,196,0,.75); }
+  .ring.an { animation: ringan .45s cubic-bezier(.2,.9,.3,1.4) forwards, puls 1.6s .45s infinite ease-in-out; }
+  @keyframes ringan { to { opacity: 1; transform: scale(1); } }
+  @keyframes puls { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 1; transform: scale(1.06); box-shadow: 0 0 0 4px rgba(255,255,255,.85), 0 0 40px 14px rgba(255,196,0,.95); } }
+  .blick { position: absolute; border-radius: 14px; border: 4px dashed var(--ring); opacity: 0; transform: scale(1.04); transition: opacity .5s, transform .5s;
+    box-shadow: 0 0 22px rgba(255,196,0,.45); pointer-events: none; }
+  .blick.an { opacity: 1; transform: none; }
+  .stift { position: absolute; left: 0; top: 0; width: 70px; height: 70px; opacity: 0; pointer-events: none; z-index: 5; filter: drop-shadow(0 6px 6px rgba(0,0,0,.35)); }
+
+  .text { position: absolute; left: 1164px; top: 104px; width: 392px; height: 660px; display: flex; flex-direction: column; }
+  .titelzeile { display: flex; align-items: center; gap: 18px; }
+  .nr { flex: none; width: 92px; height: 92px; border-radius: 26px; color: #fff; display: grid; place-items: center; font-size: 46px; font-weight: bold;
+    box-shadow: 0 10px 24px rgba(0,0,0,.18); transform: scale(.6) rotate(-8deg); opacity: 0; transition: transform .6s .15s cubic-bezier(.2,.9,.3,1.4), opacity .4s .15s; }
+  .folie.an .nr { transform: none; opacity: 1; }
+  .titelzeile h3 { font-size: 27px; line-height: 1.15; }
+  .schritte { margin-top: 30px; display: flex; flex-direction: column; gap: 20px; }
+  .satz { font-size: 21px; line-height: 1.32; color: #8a8a8a; display: flex; gap: 14px; transition: all .45s; }
+  .satz .hk { flex: none; width: 28px; height: 28px; border-radius: 50%; border: 3px solid #cfc8bb; margin-top: 3px; display: grid; place-items: center; transition: all .35s; }
+  .satz .hk svg { width: 16px; height: 16px; opacity: 0; }
+  .satz.fertig .hk { background: #2E9E4F; border-color: #2E9E4F; }
+  .satz.fertig .hk svg { opacity: 1; }
+  .satz.jetzt { font-size: var(--g); line-height: 1.24; color: var(--tinte); font-weight: bold; animation: satzrein .55s cubic-bezier(.2,.8,.2,1); }
+  .satz.jetzt .hk { width: 34px; height: 34px; margin-top: 5px; border-color: var(--ring); background: #fff8dc; animation: hkpuls 1.4s infinite; }
+  @keyframes hkpuls { 50% { box-shadow: 0 0 0 7px rgba(255,196,0,.28); } }
+  @keyframes satzrein { from { opacity: 0; transform: translateX(26px); } }
+  .satz.spaeter, .satz.alt { display: none; }
+  .satz.fertig { font-size: 18px; line-height: 1.25; }
+  .satz .laut { display: none; }
+  .satz.jetzt .laut { display: grid; }
+  .legende { margin-top: auto; display: flex; flex-direction: column; gap: 10px; font-size: 17px; color: var(--grau); }
+  .legende div { display: flex; align-items: center; gap: 12px; }
+  .legende .lr { width: 30px; height: 22px; border-radius: 6px; border: 4px solid var(--ring); box-shadow: 0 0 10px rgba(255,196,0,.7); }
+  .legende .lb { width: 30px; height: 22px; border-radius: 6px; border: 3px dashed var(--ring); }
+  .legende .weiter { font-size: 16px; color: #9a958c; }
+
+  /* Vorlese-Knopf */
+  .laut { flex: none; width: 54px; height: 54px; border-radius: 50%; border: 3px solid var(--t1); background: #fff; color: var(--t1); cursor: pointer;
+    display: grid; place-items: center; box-shadow: 0 4px 0 #0a6666; align-self: flex-start; }
+  .laut svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+  .laut.an { background: var(--t1); color: #fff; }
+  .laut.an .w { animation: wel 1s infinite; }
+  @keyframes wel { 50% { opacity: .15; } }
+  .kapitel .laut { border-color: #fff; color: var(--c); box-shadow: 0 4px 0 rgba(0,0,0,.25); align-self: center; }
+
+  /* ---------- Schlussfolie ---------- */
+  .schlussgrund { position: absolute; inset: 0; background: radial-gradient(circle at 80% 20%, rgba(255,255,255,.16), transparent 55%), linear-gradient(150deg, var(--s), #1b2a33); }
+  .schluss { position: absolute; left: 50%; top: 50%; width: 1360px; transform: translate(-50%, -46%); opacity: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .folie.an .schluss { animation: hoch .9s .15s cubic-bezier(.2,.8,.2,1) forwards; }
+  .karte { background: rgba(255,255,255,.97); border-radius: 28px; padding: 34px 36px 40px; box-shadow: 0 24px 60px rgba(0,0,0,.35); }
+  .karte.gross { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 22px; border-top: 12px solid; padding: 26px 40px; }
+  .karte.gross h2 { font-size: 40px; color: var(--prop); letter-spacing: -.01em; }
+  .karte h3 { font-size: 30px; margin-bottom: 14px; display: flex; align-items: center; gap: 12px; }
+  .karte h3 i { width: 14px; height: 32px; border-radius: 4px; background: var(--c); }
+  .karte h3 .laut { margin-left: auto; width: 48px; height: 48px; }
+  .kinnen { display: grid; grid-template-columns: 250px 1fr; gap: 24px; align-items: center; }
+  .liste { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+  .liste li { font-size: 23px; line-height: 1.3; display: flex; gap: 12px; align-items: center; }
+  .liste li b.n { flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--ring); color: var(--tinte); display: grid; place-items: center; font-size: 19px; }
+  .startwahl { display: flex; justify-content: center; gap: 22px; }
+  .startwahl.viele { gap: 12px; flex-wrap: nowrap; }
+  .startwahl.viele .start { font-size: 20px; padding: 12px 18px 12px 22px; gap: 6px; white-space: nowrap; }
+  .startwahl.viele .start svg { width: 20px; height: 20px; }
+  .start { display: flex; align-items: center; gap: 12px; font: bold 28px Arial; color: #fff; background: var(--c); border: none; border-radius: 999px;
+    padding: 16px 34px 16px 40px; cursor: pointer; box-shadow: 0 6px 0 rgba(0,0,0,.25); }
+  .start svg, .sprung svg { width: 28px; height: 28px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .start:active, .sprung:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,.25); }
+  .sprungzeile { grid-column: 1 / -1; display: flex; justify-content: center; }
+  .sprung { display: flex; align-items: center; gap: 16px; font: bold 34px Arial; color: #fff; border: 4px solid #fff; border-radius: 999px; cursor: pointer;
+    padding: 14px 34px 14px 44px; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 80%, #fff), var(--c)); box-shadow: 0 8px 0 rgba(0,0,0,.3), 0 0 0 0 rgba(255,255,255,.6);
+    animation: lockt 2.2s 1.2s infinite; }
+  .sprung small { font-size: 20px; font-weight: bold; opacity: .9; display: block; text-align: left; margin-right: 6px; }
+  .sprung.klein { font-size: 26px; padding: 10px 28px 10px 34px; animation: none; }
+  @keyframes lockt { 0%, 60%, 100% { box-shadow: 0 8px 0 rgba(0,0,0,.3), 0 0 0 0 rgba(255,255,255,.55); } 30% { box-shadow: 0 8px 0 rgba(0,0,0,.3), 0 0 0 16px rgba(255,255,255,0); } }
+  .nochmal-bsp { margin-top: 22px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; font: bold 23px Arial; color: #fff;
+    background: var(--c); border: none; border-radius: 999px; padding: 14px 24px; cursor: pointer; box-shadow: 0 5px 0 rgba(0,0,0,.25); }
+  .nochmal-bsp svg { width: 24px; height: 24px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .nochmal-bsp:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,.25); }
+  .nochmal { grid-column: 1 / -1; justify-self: center; font: bold 22px Arial; color: #fff; border: 3px solid #fff; border-radius: 999px; padding: 12px 34px; cursor: pointer;
+    background: rgba(255,255,255,.12); }
+
+  /* ---------- Leisten ---------- */
+  .fuss { position: absolute; right: 44px; bottom: 14px; font-size: 15px; color: #6b6f7a; text-align: right; z-index: 20; font-style: italic; }
+  .fuss.hell { color: #fff; text-shadow: 0 0 4px #000, 0 1px 3px #000; }
+  #fortschritt { position: absolute; left: 0; right: 0; top: 0; height: 8px; display: flex; gap: 3px; z-index: 30; padding: 0 3px; }
+  #fortschritt i { flex: 1; background: rgba(0,0,0,.12); border-radius: 0 0 4px 4px; transition: background .4s; cursor: pointer; }
+  #steuer { position: absolute; left: 1164px; bottom: 44px; display: flex; gap: 14px; z-index: 30; align-items: center; }
+  #steuer button { width: 64px; height: 64px; border-radius: 50%; border: none; cursor: pointer; color: #fff;
+    background: linear-gradient(180deg, var(--schiefer2), var(--schiefer)); box-shadow: 0 4px 0 #15171c; display: grid; place-items: center; }
+  #steuer button.vor { width: auto; padding: 0 30px 0 34px; border-radius: 999px; font: bold 24px Arial; gap: 10px; display: flex;
+    background: linear-gradient(180deg, #ffd54a, #f5b800); color: var(--tinte); box-shadow: 0 4px 0 #b58800; }
+  #steuer button svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  #steuer button:active { transform: translateY(3px); box-shadow: 0 1px 0 #15171c; }
+  #steuer.hell button:not(.vor) { background: rgba(255,255,255,.2); box-shadow: 0 4px 0 rgba(0,0,0,.25); }
+  #steuer.unten { left: 50%; transform: translateX(-50%); bottom: 50px; }
+  #buehne.schlussan #steuer { display: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  }
+  
+  /* ---------- Zusätze Bogenmaß ---------- */
+  .gd { color: #1565C0; } .bm { color: #C2410C; } .rd { color: #1d1d22; }
+  .br { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.08; margin: 0 5px; }
+  .br > span:first-child { padding: 0 8px 3px; }
+  .br > span:last-child { border-top: .09em solid currentColor; padding: 3px 8px 0; align-self: stretch; text-align: center; }
+  .br .br { font-size: .72em; margin: 0 2px; }
+  .ek { display: inline-block; border: 3px dashed #1d1d22; border-radius: 50%; padding: 2px 14px; line-height: 1.15; }
+  .aufgabe { align-items: center; }
+  .aufgabe .br { font-size: .74em; }
+  .kapitel .aufg .br { font-size: .78em; }
+  .titelkarte h1 { font-size: 92px; }
+  .kachel svg { width: 84px; height: 84px; }
+  .mini svg { max-height: 300px; }
+
+  svg.tab .tel { transition: opacity .35s; }
+  .zelle { transition: opacity .3s; }
+  .zelle.kz { font-size: 24px; }
+  .zelle .br { font-size: .68em; }
+  .zelle.gx span { background: #ffc9d9; color: var(--rot); padding: 0 26px; border-radius: 10px; }
+  .op.gleich { height: 80px; font-size: 66px; color: var(--tinte); text-shadow: 0 0 5px #fff, 0 0 5px #fff, 0 0 9px #fff, 0 0 12px #fff; }
+  .bruch { position: absolute; width: 180px; display: flex; flex-direction: column; align-items: stretch; opacity: 0; transition: opacity .3s; }
+  .bruch.sicht { opacity: 1; }
+  .bruch .bz { height: 84px; display: grid; place-items: center; font-size: 48px; font-weight: bold; }
+  .bruch .bz .br { font-size: .68em; }
+  .bruch i { height: 6px; background: #000; border-radius: 3px; margin: 2px 6px; }
+  .xf { background: #ffc9d9; color: var(--rot); padding: 0 26px; border-radius: 10px; }
+  .kreis { position: absolute; border: 4px dashed #1d1d22; border-radius: 50%; opacity: 0; transition: opacity .3s; pointer-events: none; }
+  .kreis.sicht { opacity: 1; }
+  path.tel.zeichne { stroke-dasharray: var(--l, 160); stroke-dashoffset: var(--l, 160); }
+
+  .rechnung .br { font-size: .9em; }
+  .rechnung b { color: inherit; }
+  .antwort { font-size: 40px; white-space: nowrap; }
+  .antwort .br { font-size: .8em; }
+  .tipp2 { font-weight: bold; }
+  .merke { font-size: 32px; font-weight: bold; color: var(--pf); background: #fff; border: 3px dashed var(--pf); border-radius: 14px; padding: 14px 26px; text-align: center; line-height: 1.3; }
+  .reihe { display: flex; gap: 30px; align-items: center; }
+  .lcd { background: #c9d7bb; border: 6px solid #2c303a; border-radius: 14px; padding: 6px 18px 8px; min-width: 300px; text-align: right;
+    font-family: Arial, sans-serif; box-shadow: inset 0 3px 8px rgba(0,0,0,.18); }
+  .lcd small { display: block; text-align: left; font-size: 23px; font-weight: bold; white-space: nowrap; }
+  .lcd b { font-size: 46px; }
+  .reihe .rechnung { font-size: 38px; padding: 8px 20px; }
+
+  /* Blatt A: Kreis links, Notiz rechts daneben */
+  .bA .notiz { left: 440px; right: 36px; top: 150px; bottom: 250px; }
+  /* Blatt B: Kreis links, Tabelle rechts, Notiz unter dem Kreis */
+  .bB .notiz { left: 40px; right: auto; width: 420px; top: 560px; bottom: 30px; }
+  .bB .pille { font-size: 28px; }
+  .thead, .trow { position: absolute; display: flex; align-items: center; font-weight: bold; }
+  .thead > span, .trow > span { text-align: center; display: block; }
+  .thead { font-size: 25px; }
+  .trow { font-size: 40px; opacity: 0; transition: opacity .3s; }
+  .trow.sicht { opacity: 1; }
+  .trow .br { font-size: .66em; }
+  .trow .rd { font-size: 32px; color: #444; }
+  /* Blatt C: Rechenzeilen */
+  .bC1 .notiz { top: 500px; }
+  .bC2 .notiz { top: 566px; }
+  .zeile, .zeilebox { position: absolute; height: 110px; display: flex; align-items: center; justify-content: center; font-size: 46px; font-weight: bold; white-space: nowrap; gap: .26em; }
+  .zt { gap: .26em; }
+  .zeile { opacity: 0; transition: opacity .3s; }
+  .zeile.sicht { opacity: 1; }
+  .zeile.klein { font-size: 32px; color: #5b5f6b; }
+  .zeile .br, .zeilebox .br { font-size: .82em; }
+  .zt { opacity: 0; transition: opacity .3s; display: inline-flex; align-items: center; height: 100%; }
+  .zt.sicht { opacity: 1; }
+  .kernbox { background: #fff; border: 3px dashed var(--pf); border-radius: 14px; padding: 6px 28px; font-size: 40px; }
+  .minih span { display: inline-flex; align-items: center; gap: .26em; }
+  .minih .br span { display: block; }
+  .minih { font-size: 34px; font-weight: bold; display: flex; flex-direction: column; gap: 18px; align-items: center; padding: 14px 0 6px; white-space: nowrap; }
+  .minih .br { font-size: .85em; }
+  .formeln { display: flex; flex-direction: column; gap: 14px; align-items: flex-start; margin-bottom: 18px; }
+  .karte .rechnung b, .karte .rechnung { font-weight: bold; }
+
+  /* Schlussfolien */
+  .karte.gross h2 { text-align: center; }
+  .karte .rechnung { font-size: 31px; padding: 8px 20px; display: inline-block; }
+  .karte .klein { font-size: 24px; line-height: 1.35; }
+  .liste.eng { gap: 8px; }
+  .liste.eng li { font-size: 22px; }
+  table.quer { width: 100%; border-collapse: collapse; margin: 6px 0 4px; }
+  table.quer th, table.quer td { border: 3px solid #000; text-align: center; font-weight: bold; padding: 8px 6px; height: 76px; }
+  table.quer th { background: #F2F2F2; font-size: 24px; width: 170px; }
+  table.quer td { font-size: 36px; }
+  table.quer td .br { font-size: .7em; }
+  table.quer td.rd { font-size: 28px; color: #444; }
+
+  .zeile[data-id="kern"], .zeile[data-id="kopf"] { height: 70px; }
+.mk1,.mk2{border-radius:8px;padding:0 4px;transition:background .4s}.blatt[data-neu~="a01"] .bA .mk1,.blatt[data-neu~="a01"] .mk1,.blatt[data-neu~="b01"] .mk1{background:#BBDEFB}.blatt[data-neu~="a01"] .mk2,.blatt[data-neu~="b01"] .mk2{background:#FFE0B2}
+.lgs{display:inline-flex;flex-direction:column;vertical-align:middle;border-bottom:3px solid currentColor;padding:2px 10px 4px 2px;line-height:1.3;white-space:nowrap}.lgs b{display:inline-block;width:1.8em}
+</style>
+<style>
+/* Lern-Lounge: Zurück-Knopf */
+.ll-oben{max-width:1080px;margin:0 auto;padding:10px 16px 0;box-sizing:border-box}
+.ll-leiste{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 4px}
+.ll-zurueck{font:700 16px/1.2 Arial,Helvetica,sans-serif;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:8px 16px;border-radius:999px;cursor:pointer;text-decoration:none;box-sizing:border-box;background:#fff;color:#1b1f20;border:2px solid #5a4a8a}
+.ll-zurueck:hover{background:#f1edfb}.ll-zurueck:focus-visible{outline:3px solid #1b1f20;outline-offset:2px}
+.ll-oben.ll-fix{position:fixed;left:12px;bottom:12px;z-index:2147483000;padding:0;margin:0;max-width:none;width:auto}.ll-fix .ll-leiste{margin:0}.ll-fix .ll-zurueck{box-shadow:0 3px 12px rgba(0,0,0,.3)}
+@media print{.ll-oben{display:none!important}}
+</style>
+<style>
+.ostr{display:inline-flex;gap:8px}.ostr .oz{display:inline-flex;align-items:center;justify-content:center;width:var(--oz);height:var(--oz);border:3px solid #1565C0;border-radius:10px;color:#1565C0;background:#fff;font-weight:bold;font-size:calc(var(--oz)*.55)}
+.ostr .oz.e{background:#C2410C;border-color:#C2410C;color:#fff}.ostr .oz.g{background:#9e9e9e;border-color:#555;color:#fff}
+.bed{display:inline-block;background:#fff;border:3px solid var(--pf);border-radius:16px;padding:10px 20px;font-size:32px;line-height:1.25;text-align:center;white-space:normal}
+.minih .ostr{gap:5px}
+.bA .notiz,.bB .notiz,.bC .notiz{top:480px!important;left:44px!important;right:40px!important;bottom:26px!important;width:auto!important}
+.kinnen .minih{font-size:22px;white-space:normal;gap:10px}
+.bA .zeile,.bB .zeile,.bC .zeile{justify-content:flex-start}.klein2{font-size:.6em;color:#5b5f6b;margin-left:.6em}.minih svg{max-width:100%}
+.ptm{opacity:0;transition:opacity .4s}.ptm.hm-an{opacity:1}.hm{border-radius:6px;padding:0 4px;transition:background .5s,box-shadow .5s}.hm.hm-an{background:var(--hmc);box-shadow:0 0 0 2px rgba(0,0,0,.12)}.tz{opacity:0;transition:opacity .3s}.tz.sicht{opacity:1}svg.bogen{opacity:0;transition:opacity .5s}svg.bogen.sicht{opacity:1}
+</style><style id="wurzel-style">.wz{display:inline-block;white-space:nowrap;line-height:1.2}.wz .rz{font-size:1.12em;margin-right:-.03em}.wz .ra{display:inline-block;border-top:.07em solid currentColor;padding:.06em .15em 0 .08em;line-height:1.15}.wz .ix{font-size:.6em;margin-right:-.32em;vertical-align:1.05em;line-height:0;font-weight:bold}.wz .br{font-size:.8em}.zeile.l{justify-content:flex-start;padding-left:20px}.satz span{overflow-wrap:anywhere;hyphens:auto}.ov{text-decoration:overline}</style><style>.zeile .vt{white-space:nowrap}.titelkarte h1{font-size:78px!important}.startwahl.viele .start{font-size:18px}.zeile{justify-content:flex-start}.zeile .br{font-size:.8em;margin:0 4px}
+svg .kg,svg .bk{transition:opacity .4s}svg:has(.kg.hm-an) .kg:not(.hm-an){opacity:.22}svg .kg.hm-an circle{stroke:#000;stroke-width:3}svg:has(.bk.hm-an) .bk:not(.hm-an){opacity:.35}
+svg .pf line,svg .pf .kn{transition:stroke .4s,stroke-width .4s}svg .pf.hm-an line{stroke:#C62828;stroke-width:5}svg .pf.hm-an .kn{stroke:#C62828;stroke-width:3.5}svg .ast.hm-an .hr{fill:#FFE082}
+.hm{display:inline-block}td.hm{display:table-cell}</style><style>.bk{display:inline-flex;align-items:center;vertical-align:middle}.bk::before,.bk::after{content:"(";font-size:2.15em;line-height:1;font-weight:300}.bk::after{content:")"}.bk>span{display:inline-flex;flex-direction:column;align-items:center;line-height:1.12}.bk i{font-style:normal;display:block}
+.nw{white-space:nowrap}sup{font-size:.68em;line-height:0}.sig{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin:0 .15em}.sig b{font-size:1.45em;line-height:.95;font-weight:400}.sig small{font-size:.6em;white-space:nowrap}
+.nk{width:100%;height:100%;background:#fff;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-sizing:border-box;padding:6px;box-shadow:0 0 0 1.5px #d5dde6;white-space:normal;font-weight:bold;text-align:center}
+.ntab{border-collapse:collapse}.ntab th,.ntab td{border:1.6px solid #000;padding:5px 9px;text-align:center;background:#fff}.ntab th{background:#F2F2F2}.ntab .br{font-size:.8em}
+svg .ze rect,svg .ze circle{transition:fill .4s}svg .ze.hm-an rect,svg .ze.hm-an circle{fill:#FFE082}svg .sa rect{transition:fill .4s}svg .sa.hm-an rect{fill:#FFB74D;stroke:#C2410C}
+.zeile .bk .nw{display:inline}.titelkarte{padding:36px 64px 32px!important}.titelkarte h1{font-size:56px!important;margin:10px 0 8px!important}.titelkarte h1 span{font-size:44px!important}.titelkarte .fluss{margin:22px 0 14px!important}.ntab td,.ntab th{white-space:nowrap}.liste li .bk{margin:0 .1em}.karte.gross h2 .bk{vertical-align:middle}</style><style id="pot-style">sup{font-size:.72em;line-height:0;vertical-align:.5em}sup.hx{line-height:1.05;vertical-align:.45em}sup:has(.frac),sup:has(.bru){display:inline-block!important;overflow:hidden!important;font-size:.64em!important;line-height:1.1!important;vertical-align:.62em!important;padding:.05em .04em 0!important;white-space:nowrap}sup .frac{font-size:1em!important;margin:0 .06em!important}.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 .12em;font-size:.88em}.fz{border-bottom:1.6px solid currentColor;padding:0 .15em}.fn{padding:.05em .15em 0}.wz{white-space:nowrap;display:inline-block;vertical-align:middle}.wi{font-size:.68em;vertical-align:.75em;margin-right:-.4em;position:relative;z-index:1}.wq{display:inline-block;position:relative;padding-left:.68em}.wq>svg{position:absolute;left:0;top:0;width:.72em;height:100%;overflow:visible}.wq>svg path{fill:none;stroke:currentColor;stroke-width:1.6px}.wr{display:inline-block;border-top:1.6px solid currentColor;padding:.08em .14em 0 .12em;line-height:1.25}.gkl{display:inline-flex;align-items:center;vertical-align:middle}.gkl>i{font-style:normal;font-size:1.8em;line-height:1}sup .frac{font-size:1em!important;margin:0 .06em!important}.rk{font-size:22px;line-height:1.75}.rk b{font-weight:bold}.minih{gap:10px!important}.minih span{display:inline-block!important}.minih .frac,.minih .wq,.minih .wz,.minih .wr,.minih .wi{display:inline-block!important}.minih .frac{display:inline-flex!important}.minih .fz,.minih .fn{display:block!important}.liste li>span{display:block}</style><style>.lim{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin:0 .2em}.lim i{font-style:normal}.lim small{font-size:.6em;white-space:nowrap}.fq{display:inline-block;line-height:1;border-top:.07em solid currentColor}.wt td,.wt th{font-size:22px;padding:7px 8px!important;min-width:58px}.nk{padding:4px!important}.minih .lim{display:inline-flex!important}.minih{white-space:nowrap!important}.vk{border-collapse:collapse;font-size:17px;line-height:1.2}.vk td,.vk th{border:1.5px solid #000;padding:5px;text-align:center;font-weight:normal}.vk th{background:#F2F2F2;font-weight:bold}.kapitel .mini p:empty{display:none}.titelkarte .dach{white-space:nowrap}.station{width:230px!important}</style><style id="ga-style">.gl{display:inline-flex;align-items:center;white-space:nowrap}.gl i{font-style:normal;width:76px;flex:none;color:#1d1d22}.gl b{text-align:right;padding-right:.28em;flex:none;font-weight:bold}
+.hm{padding:0 2px!important}.wq{display:inline-block;position:relative;vertical-align:middle;margin-left:.08em;padding-left:.6em}.wq svg{position:absolute;left:0;top:0;width:.62em;height:100%;overflow:visible}.wq>span{display:block;border-top:2.6px solid currentColor;padding:.1em .18em .04em .1em;white-space:nowrap}
+.kl{font-size:.72em;color:#5b5f6b}.ans{color:#C62828;background:#F2F2F2;border-radius:10px;padding:8px 22px}
+.zeile.kt{background:#fff;border:3px solid;border-radius:14px;justify-content:center;text-align:center;line-height:1.3;white-space:nowrap;padding:0 8px;box-sizing:border-box}.zeile.kt small{font-size:.72em;color:#5b5f6b}
+.zeile.gk{display:block;background:#fff;border-radius:12px;padding:8px;box-sizing:border-box;box-shadow:0 0 0 1.5px #d5dde6}.zeile.gk svg.gsv{position:static;width:100%;height:100%;overflow:visible}.gsv .h{paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round}
+.zeile.cas{display:block;background:#2c303a;border-radius:18px;padding:12px;box-sizing:border-box}.scr{background:#dfe7d3;border-radius:8px;height:100%;padding:8px 14px;box-sizing:border-box;font-size:29px;line-height:1.25;color:#111}.scr .au{text-align:right;font-size:27px;line-height:1.28;margin-top:4px}.au .tz{display:inline-block;text-align:left}
+sub{font-size:.62em;line-height:0;vertical-align:-.3em}.startwahl.viele{flex-wrap:wrap!important;gap:14px!important}.startwahl.viele .start{font-size:20px!important;width:290px;justify-content:space-between}
+.titelkarte h1{font-size:66px!important}.station{width:240px!important}.station span{font-size:18px!important;margin:0!important}
+.kinnen{grid-template-columns:330px 1fr!important}.kinnen .minih{font-size:31px!important;gap:12px!important}.mini .minih{font-size:36px}.schluss .karte.gross h2{font-size:35px}.liste li{font-size:24px!important}.kapitel h2{font-size:72px}.tz{display:inline-block}.satz span{hyphens:manual}</style><style id="ga2">.hb{display:inline-flex;flex-direction:column;align-items:center;font-size:.5em;line-height:1.02;vertical-align:1.15em;margin:0 .1em}.hb>span:last-child{border-top:.1em solid currentColor;padding:0 .12em}
+.zeile sup{font-size:.64em;line-height:0;vertical-align:.52em}.satz sup{font-size:.7em;line-height:0}.kapitel sup,.karte sup,.minih sup{font-size:.62em;line-height:0;vertical-align:.5em}.gl b{width:auto}.gl i:empty{width:0!important}
+.lim{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1;margin-right:.2em}.lim small{font-size:.5em}.ntab{font-size:1em}.ntab td,.ntab th{padding:7px 13px}.scr{height:100%}.minih{line-height:1.3}
+.unt{text-decoration:underline;text-underline-offset:5px}.gsv sub{font-size:14px}.minih .br{display:inline-flex!important;flex-direction:column!important;gap:0!important;margin:0 .12em}.minih .br>span{display:block!important}.minih .wq,.minih .wq>span{display:inline-block!important}.minih .hb{display:inline-flex!important;flex-direction:column!important;gap:0!important}.minih>span{white-space:nowrap}.minih{align-items:center}</style></head>
+<body><div class="ll-oben ll-fix"><div class="ll-leiste"><a class="ll-zurueck" id="ll-zurueck" href="../">← Lern-Lounge</a></div></div>
+
+<div class="hinten"></div>
+<div id="buehne">
+  <div id="fortschritt"></div>
+  <div id="folien"></div>
+  <div class="fuss" id="fuss">Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</div>
+  <div id="steuer">
+    <button id="zurueckBtn" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button id="weiterBtn" class="vor" aria-label="Weiter">Weiter <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+</div>
+<script>
+{
+/* ---------- Farben: Ergebnisse blau, Wahrscheinlichkeiten grün ---------- */
+const LILA = '#6A1B9A', GRUEN = '#2E7D32', BLAU = '#1565C0', ROT = '#B3261E';
+const gr = t => `<span style="color:${GRUEN}">${t}</span>`;
+const br = (a, b) => `<span class="br"><span>${a}</span><span>${b}</span></span>`;
+const TEIL = {"A": {"nr": 1, "name": "Tangente verstehen", "pf": "#1565C0", "merke": "Merke: Die Tangente hat denselben Anstieg wie der Graph im Berührpunkt: <span class=\"nw\">m = f′(x<sub>T</sub>)</span>"}, "B": {"nr": 2, "name": "Vier Schritte", "pf": "#E65100", "merke": "Merke: Berührpunkt → Anstieg → n → Gleichung"}, "C": {"nr": 3, "name": "Mit negativer Stelle", "pf": "#2E7D32", "merke": "Merke: Negative Zahlen immer in Klammern einsetzen."}, "D": {"nr": 4, "name": "Anstieg gegeben", "pf": "#C62828", "merke": "Merke: Anstieg gegeben → f′(x) = m lösen"}, "E": {"nr": 5, "name": "Prozent und Winkel", "pf": "#AD1457", "merke": "Merke: m = 0,2 heißt 20 % Steigung. Winkel: tan α = m"}};
+const FOLIEN = [{"art": "titel"}, {"art": "kapitel", "teil": "A", "ziel": "A"}, {"art": "schritt", "g": "A", "teil": "A", "titel": "Tangente im Bild", "schritte": [{"t": "Wir betrachten die Stelle 4. Dort liegt der Punkt P auf dem Graphen.", "add": ["a0", "a1", "a", "a_p"]}, {"t": "Die Tangente berührt den Graphen in P und zeigt genau in seine Richtung.", "add": ["a_t", "a2"]}]}, {"art": "schritt", "g": "A", "teil": "A", "titel": "Anstieg und Gleichung", "schritte": [{"t": "Von P aus: 1 nach rechts, dann 2 nach oben. Der Anstieg ist 2", "add": ["a_d1", "a_x1", "a_d2", "a_x2", "a3"]}, {"t": "Die Gerade schneidet die y‑Achse bei −5. Das ist n", "add": ["a_n", "a4"]}, {"t": "Eine Gerade hat die Form y = m · x + n. Damit steht die Gleichung fest.", "add": ["a5"]}, {"t": "Ablesen ist oft ungenau. Darum rechnen wir. Den Anstieg liefert die Ableitung.", "add": ["a6"]}]}, {"art": "schluss", "teil": "A"}, {"art": "kapitel", "teil": "B", "ziel": "B"}, {"art": "schritt", "g": "B", "teil": "B", "titel": "Berührpunkt", "schritte": [{"t": "Gegeben sind die Funktion und die Berührstelle 4", "add": ["b0", "b"]}, {"t": "Wir setzen 4 in f ein: 8 − 8 + 3 = 3", "add": ["b1", "b2", "b_p"], "mk": ["by", "by2", "bx1"]}]}, {"art": "schritt", "g": "B", "teil": "B", "titel": "Anstieg", "schritte": [{"t": "Wir leiten ab und setzen 4 in f′ ein.", "add": ["b3", "b4"], "mk": ["bm"]}]}, {"art": "schritt", "g": "B", "teil": "B", "titel": "n berechnen", "schritte": [{"t": "Eine Gerade hat immer diese Form. m kennen wir schon, n fehlt noch.", "add": ["b5", "b6"], "mk": ["bk2"]}, {"t": "Der Punkt P liegt auf der Tangente. Darum setzen wir seine Koordinaten für x und y ein.", "add": ["b7"], "mk": ["by2", "by3", "bx1", "bx2", "bm", "bm2"]}, {"t": "2 · 4 = 8. Dann auf beiden Seiten 8 subtrahieren.", "add": ["b8", "bo"]}, {"t": "3 − 8 = −5", "add": ["b9"]}]}, {"art": "schritt", "g": "B", "teil": "B", "titel": "Tangentengleichung", "schritte": [{"t": "m und n einsetzen, x bleibt stehen.", "add": ["b10", "b11", "b_t"]}]}, {"art": "schluss", "teil": "B"}, {"art": "kapitel", "teil": "C", "ziel": "C"}, {"art": "schritt", "g": "C", "teil": "C", "titel": "Berührpunkt", "schritte": [{"t": "Die Berührstelle ist −1", "add": ["c0", "c"]}, {"t": "Einsetzen mit Klammern: (−1)³ = −1 und −2 · (−1) = + 2", "add": ["c1", "c2"], "mk": ["cy"]}, {"t": "Das ist der Berührpunkt.", "add": ["c2b", "c_p"], "mk": ["cx", "cy", "cy2"]}]}, {"art": "schritt", "g": "C", "teil": "C", "titel": "Anstieg", "schritte": [{"t": "Zuerst die Ableitung bilden.", "add": ["c3", "c4"]}, {"t": "(−1)² ist + 1. Also bleibt 3 − 2 = 1", "add": ["c5"], "mk": ["cm"]}]}, {"art": "schritt", "g": "C", "teil": "C", "titel": "n und Gleichung", "schritte": [{"t": "Punkt und Anstieg in y = m · x + n einsetzen.", "add": ["c6", "c7"], "mk": ["cy2", "cy3", "cm", "cm2", "cx", "cx2"]}, {"t": "Auf beiden Seiten 1 addieren.", "add": ["c8", "co", "c9"]}, {"t": "Fertig ist die Tangente.", "add": ["c10", "c11", "c_t"]}, {"t": "Nicht erschrecken: Weiter rechts schneidet sie den Graphen noch einmal. Das ist erlaubt.", "add": ["c_s"]}]}, {"art": "schluss", "teil": "C"}, {"art": "kapitel", "teil": "D", "ziel": "D"}, {"art": "schritt", "g": "D", "teil": "D", "titel": "Anstieg ablesen", "schritte": [{"t": "Gesucht sind Punkte, in denen die Tangente parallel zu g ist.", "add": ["d0", "d1", "d"]}, {"t": "Parallele Geraden sind gleich steil. Der Anstieg von g ist 7, die Zahl vor dem x", "add": ["d2"], "mk": ["dm1", "dm2"]}]}, {"art": "schritt", "g": "D", "teil": "D", "titel": "f′(x) = m lösen", "schritte": [{"t": "Die Ableitung gibt den Anstieg an.", "add": ["d3"]}, {"t": "Sie soll 7 sein. Also setzen wir f′⁠(x) = 7", "add": ["d4"], "mk": ["dm2", "dm3"]}, {"t": "Umstellen: 5 addieren, dann durch 3 dividieren.", "add": ["do1", "d5", "do2", "d6"]}, {"t": "Wurzel ziehen. Es gibt zwei Stellen.", "add": ["do3", "d7"]}]}, {"art": "schritt", "g": "D", "teil": "D", "titel": "Punkte angeben", "schritte": [{"t": "Beide Stellen in f einsetzen.", "add": ["d8", "d9"]}, {"t": "An diesen zwei Punkten hat der Graph den Anstieg 7", "add": ["d10", "d_p1", "d_1", "d_p2", "d_2"]}]}, {"art": "schritt", "g": "D2", "teil": "D", "titel": "Wenn es keine Lösung gibt", "schritte": [{"t": "Eine andere Frage zur gleichen Funktion.", "add": ["q0", "q1"]}, {"t": "Wieder f′⁠(x) = m aufschreiben und umstellen.", "add": ["q2", "qo1", "q3", "qo2", "q4"]}, {"t": "Keine Zahl ergibt mit sich selbst multipliziert −1", "add": ["q5"]}, {"t": "Das ist auch eine richtige Antwort!", "add": ["q6"]}]}, {"art": "schluss", "teil": "D"}, {"art": "kapitel", "teil": "E", "ziel": "E"}, {"art": "schritt", "g": "E", "teil": "E", "titel": "Steigung in Prozent", "schritte": [{"t": "Die Funktion beschreibt die Höhe der Rampe.", "add": ["e0", "e1", "e"]}, {"t": "Die Steigung an einer Stelle ist der Anstieg der Tangente.", "add": ["e2", "e_p", "e_t"]}, {"t": "Ableiten und 5 einsetzen.", "add": ["e3"], "mk": ["em"]}, {"t": "0,2 bedeutet: auf 100 m geht es 20 m hoch. Das sind 20 %", "add": ["e4", "e_w"], "mk": ["em", "em2"]}]}, {"art": "schritt", "g": "E", "teil": "E", "titel": "Steigungswinkel", "schritte": [{"t": "Im rechtwinkligen Dreieck gilt: tan α ist Höhe durch Strecke, also m", "add": ["e5"], "blick": ["e_w"]}, {"t": "Mit tan⁻¹ berechnet der Rechner den Winkel. Er muss auf Grad (Deg) stehen!", "add": ["eo", "e6"]}]}, {"art": "schritt", "g": "E", "teil": "E", "titel": "Umgekehrt fragen", "schritte": [{"t": "Jetzt ist die Steigung gegeben. 30 % sind m = 0,3", "add": ["e7"]}, {"t": "Wir setzen r′⁠(x) = 0,3 und lösen nach x auf.", "add": ["e8", "eo2", "e9"]}, {"t": "Der Antwortsatz gehört dazu.", "add": ["e10"]}]}, {"art": "schluss", "teil": "E"}];
+const TK = ["A", "B", "C", "D", "E"];
+const LISTE = {"A": ["Die Tangente ist eine Gerade: y = m · x + n", "Sie berührt den Graphen im Punkt P(x<sub>T</sub> | f(x<sub>T</sub>))", "Anstieg der Tangente: m = f′(x<sub>T</sub>)", "n: Dort schneidet die Gerade die y-Achse", "Gesucht sind also nur m und n"], "B": ["Berührpunkt: x<sub>T</sub> in f einsetzen", "Anstieg: x<sub>T</sub> in f′ einsetzen", "n: Punkt und m in y = m · x + n einsetzen", "t(x) = m · x + n aufschreiben", "CAS mit tanLine nur zur Kontrolle"], "C": ["Klammern setzen: (−1)³ und (−1)²", "Berührpunkt, Anstieg, n, Gleichung", "Die Tangente berührt den Graphen in P", "An anderer Stelle darf sie ihn schneiden"], "D": ["Parallel zu g heißt: gleicher Anstieg wie g", "f′(x) = m aufschreiben", "Gleichung lösen: Stellen", "Stellen in f einsetzen: Funktionswerte", "Keine Lösung? Dann gibt es keinen solchen Punkt"], "E": ["Steigung an einer Stelle: in f′ einsetzen", "m mal 100 ergibt die Steigung in Prozent", "Winkel: α = tan⁻¹(m)", "Umgekehrt: Prozent in m umwandeln, f′(x) = m lösen", "Antwortsatz mit Einheit"]};
+const NAECHST = {"A": "B", "B": "C", "C": "D", "D": "E", "E": null};
+const MINI = {"A": "<div class=\"minih\"><span>y = m · x + n</span></div>", "B": "<div class=\"minih\"><span>f(x) = <span class=\"br\"><span>1</span><span>2</span></span>x² − 2x + 3</span><span>x<sub>T</sub> = 4</span></div>", "C": "<div class=\"minih\"><span>f(x) = x³ − 2x</span><span>x<sub>T</sub> = −1</span></div>", "D": "<div class=\"minih\"><span>f(x) = x³ − 5x</span><span>g(x) = 7x + 3</span></div>", "E": "<div class=\"minih\"><span>r(x) = 0,02x²</span><span><span style=\"font-size:.7em\">x und r(x) in m</span></span></div>"};
+const SMINI = {"A": "<div class=\"minih\"><span>m: Anstieg</span><span>n: Schnitt mit der</span><span>y-Achse</span></div>", "B": "<div class=\"minih\"><span>P(4 | 3)</span><span>m = 2</span><span>n = −5</span><span><span style=\"color:#E65100\">t(x) = 2x − 5</span></span></div>", "C": "<div class=\"minih\"><span>P(−1 | 1)</span><span>m = 1</span><span><span style=\"color:#E65100\">t(x) = x + 2</span></span></div>", "D": "<div class=\"minih\"><span>f′(x) = 7</span><span>P<sub>1</sub>(−2 | 2)</span><span>P<sub>2</sub>(2 | −2)</span></div>", "E": "<div class=\"minih\"><span>bei 5 m: 20 %</span><span>α ≈ 11°</span><span>30 % bei 7,5 m</span></div>"};
+const BLATT = {"A": "<div class=\"zeile l\" data-karte=\"1\" data-id=\"a0\" style=\"left:26px;top:16px;width:661px;height:72px;font-size:34px\"><span class=\"nw\" style=\"display:inline-block\">f(x) = <span class=\"br\"><span>1</span><span>2</span></span>x² − 2x + 3</span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"a1\" style=\"left:26px;top:108px;width:661px;height:54px;font-size:32px\"><span class=\"nw\" style=\"display:inline-block\">Berührstelle: &nbsp;x<sub>T</sub> = <span style=\"color:#6A1B9A\">4</span></span></div><div class=\"zeile kt\" data-karte=\"1\" data-id=\"a2\" style=\"left:26px;top:182px;width:661px;height:60px;font-size:26px;border-color:#E65100;\"><div>Tangente: Gerade, die den Graphen in P berührt</div></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"a3\" style=\"left:26px;top:262px;width:661px;height:56px;font-size:31px\"><span class=\"nw\" style=\"display:inline-block\"><span style=\"color:#E65100\">m</span>: &nbsp;1 nach rechts, 2 nach oben → <span style=\"color:#E65100\">m = 2</span></span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"a4\" style=\"left:26px;top:338px;width:661px;height:56px;font-size:31px\"><span class=\"nw\" style=\"display:inline-block\"><span style=\"color:#2E7D32\">n</span>: &nbsp;Schnitt mit der y-Achse → <span style=\"color:#2E7D32\">n = −5</span></span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"a5\" style=\"left:26px;top:414px;width:661px;height:62px;font-size:38px\"><span class=\"nw\" style=\"display:inline-block\"><span style=\"color:#E65100\">t(x) = 2x − 5</span></span></div><div class=\"zeile kt\" data-karte=\"1\" data-id=\"a6\" style=\"left:26px;top:496px;width:661px;height:62px;font-size:27px;border-color:#C62828;\"><div>m = f′(x<sub>T</sub>) &nbsp;→&nbsp; der Anstieg kommt aus der Ableitung</div></div><div class=\"zeile gk\" data-id=\"a\" style=\"left:701px;top:16px;width:361px;height:528px\"><svg class=\"tab gsv\" viewBox=\"0 0 345.0 512.0\" width=\"345.0\" height=\"512.0\" font-family=\"Arial\"><path d=\"M36.0 494.0V32.0M57.0 494.0V32.0M78.0 494.0V32.0M99.0 494.0V32.0M120.0 494.0V32.0M141.0 494.0V32.0M162.0 494.0V32.0M183.0 494.0V32.0M204.0 494.0V32.0M225.0 494.0V32.0M246.0 494.0V32.0M267.0 494.0V32.0M288.0 494.0V32.0M309.0 494.0V32.0M36 494.0H309.0M36 473.0H309.0M36 452.0H309.0M36 431.0H309.0M36 410.0H309.0M36 389.0H309.0M36 368.0H309.0M36 347.0H309.0M36 326.0H309.0M36 305.0H309.0M36 284.0H309.0M36 263.0H309.0M36 242.0H309.0M36 221.0H309.0M36 200.0H309.0M36 179.0H309.0M36 158.0H309.0M36 137.0H309.0M36 116.0H309.0M36 95.0H309.0M36 74.0H309.0M36 53.0H309.0M36 32.0H309.0\" stroke=\"#cfdbe6\" stroke-width=\"1\" fill=\"none\"/><path d=\"M36 263.0H323.0M78 494.0V22.0\" stroke=\"#000\" stroke-width=\"2\"/><path d=\"M331.0 263.0l-11 -5v10zM78 14.0l-5 11h10z\"/><text x=\"329.0\" y=\"253.0\" font-size=\"18\" text-anchor=\"middle\" font-style=\"italic\">x</text><text x=\"89\" y=\"22.0\" font-size=\"18\" font-style=\"italic\">y</text><polyline points=\"36.0,32.0 37.0,34.9 37.9,37.7 38.9,40.5 39.8,43.3 40.8,46.1 41.7,48.8 42.7,51.5 43.6,54.2 44.6,56.9 45.6,59.6 46.5,62.2 47.5,64.8 48.4,67.4 49.4,70.0 50.3,72.6 51.3,75.1 52.2,77.6 53.2,80.1 54.2,82.5 55.1,85.0 56.1,87.4 57.0,89.8 58.0,92.2 58.9,94.5 59.9,96.9 60.8,99.2 61.8,101.5 62.8,103.7 63.7,106.0 64.7,108.2 65.6,110.4 66.6,112.6 67.5,114.8 68.5,116.9 69.4,119.0 70.4,121.1 71.4,123.2 72.3,125.2 73.3,127.3 74.2,129.3 75.2,131.3 76.1,133.2 77.1,135.2 78.0,137.1 79.0,139.0 80.0,140.9 80.9,142.7 81.9,144.6 82.8,146.4 83.8,148.2 84.7,149.9 85.7,151.7 86.6,153.4 87.6,155.1 88.6,156.8 89.5,158.4 90.5,160.1 91.4,161.7 92.4,163.3 93.3,164.9 94.3,166.4 95.2,167.9 96.2,169.5 97.2,170.9 98.1,172.4 99.1,173.8 100.0,175.3 101.0,176.7 101.9,178.0 102.9,179.4 103.8,180.7 104.8,182.0 105.8,183.3 106.7,184.6 107.7,185.9 108.6,187.1 109.6,188.3 110.5,189.5 111.5,190.6 112.4,191.8 113.4,192.9 114.4,194.0 115.3,195.0 116.3,196.1 117.2,197.1 118.2,198.1 119.1,199.1 120.1,200.1 121.0,201.0 122.0,201.9 123.0,202.8 123.9,203.7 124.9,204.6 125.8,205.4 126.8,206.2 127.7,207.0 128.7,207.8 129.6,208.5 130.6,209.3 131.6,210.0 132.5,210.6 133.5,211.3 134.4,211.9 135.4,212.6 136.3,213.2 137.3,213.7 138.2,214.3 139.2,214.8 140.1,215.3 141.1,215.8 142.1,216.3 143.0,216.7 144.0,217.1 144.9,217.5 145.9,217.9 146.8,218.3 147.8,218.6 148.7,218.9 149.7,219.2 150.7,219.5 151.6,219.7 152.6,219.9 153.5,220.1 154.5,220.3 155.4,220.5 156.4,220.6 157.3,220.7 158.3,220.8 159.3,220.9 160.2,221.0 161.2,221.0 162.1,221.0 163.1,221.0 164.0,221.0 165.0,220.9 165.9,220.8 166.9,220.7 167.9,220.6 168.8,220.4 169.8,220.3 170.7,220.1 171.7,219.9 172.6,219.7 173.6,219.4 174.5,219.1 175.5,218.8 176.5,218.5 177.4,218.2 178.4,217.8 179.3,217.4 180.3,217.0 181.2,216.6 182.2,216.1 183.1,215.7 184.1,215.2 185.1,214.7 186.0,214.1 187.0,213.6 187.9,213.0 188.9,212.4 189.8,211.8 190.8,211.1 191.7,210.5 192.7,209.8 193.7,209.1 194.6,208.3 195.6,207.6 196.5,206.8 197.5,206.0 198.4,205.2 199.4,204.4 200.3,203.5 201.3,202.6 202.3,201.7 203.2,200.8 204.2,199.8 205.1,198.9 206.1,197.9 207.0,196.9 208.0,195.8 208.9,194.8 209.9,193.7 210.9,192.6 211.8,191.5 212.8,190.3 213.7,189.2 214.7,188.0 215.6,186.8 216.6,185.5 217.5,184.3 218.5,183.0 219.5,181.7 220.4,180.4 221.4,179.0 222.3,177.7 223.3,176.3 224.2,174.9 225.2,173.5 226.1,172.0 227.1,170.5 228.1,169.1 229.0,167.5 230.0,166.0 230.9,164.4 231.9,162.9 232.8,161.3 233.8,159.6 234.7,158.0 235.7,156.3 236.7,154.7 237.6,152.9 238.6,151.2 239.5,149.5 240.5,147.7 241.4,145.9 242.4,144.1 243.3,142.2 244.3,140.4 245.3,138.5 246.2,136.6 247.2,134.7 248.1,132.7 249.1,130.7 250.0,128.7 251.0,126.7 251.9,124.7 252.9,122.6 253.9,120.6 254.8,118.5 255.8,116.3 256.7,114.2 257.7,112.0 258.6,109.8 259.6,107.6 260.5,105.4 261.5,103.1 262.5,100.9 263.4,98.6 264.4,96.3 265.3,93.9 266.3,91.6 267.2,89.2 268.2,86.8 269.1,84.3 270.1,81.9 271.1,79.4 272.0,76.9 273.0,74.4 273.9,71.9 274.9,69.3 275.8,66.7 276.8,64.1 277.7,61.5 278.7,58.9 279.7,56.2 280.6,53.5 281.6,50.8 282.5,48.1 283.5,45.3 284.4,42.6 285.4,39.8 286.3,36.9 287.3,34.1 288.0,32.1\" fill=\"none\" stroke=\"#1565C0\" stroke-width=\"3.6\" stroke-linejoin=\"round\" /><path d=\"M36 259.0v8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"36\" y=\"284.0\" font-size=\"16\" text-anchor=\"middle\">−1</text><path d=\"M120 259.0v8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"120\" y=\"284.0\" font-size=\"16\" text-anchor=\"middle\">1</text><path d=\"M162 259.0v8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"162\" y=\"284.0\" font-size=\"16\" text-anchor=\"middle\">2</text><path d=\"M204 259.0v8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"204\" y=\"284.0\" font-size=\"16\" text-anchor=\"middle\">3</text><path d=\"M246 259.0v8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"246\" y=\"284.0\" font-size=\"16\" text-anchor=\"middle\">4</text><path d=\"M288 259.0v8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"288\" y=\"284.0\" font-size=\"16\" text-anchor=\"middle\">5</text><path d=\"M74 473.0h8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"69\" y=\"479.0\" font-size=\"16\" text-anchor=\"end\">−5</text><path d=\"M74 431.0h8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"69\" y=\"437.0\" font-size=\"16\" text-anchor=\"end\">−4</text><path d=\"M74 389.0h8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"69\" y=\"395.0\" font-size=\"16\" text-anchor=\"end\">−3</text><path d=\"M74 347.0h8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"69\" y=\"353.0\" font-size=\"16\" text-anchor=\"end\">−2</text><path d=\"M74 305.0h8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"69\" y=\"311.0\" font-size=\"16\" text-anchor=\"end\">−1</text><path d=\"M74 221.0h8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"69\" y=\"227.0\" font-size=\"16\" text-anchor=\"end\">1</text><path d=\"M74 179.0h8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"69\" y=\"185.0\" font-size=\"16\" text-anchor=\"end\">2</text><path d=\"M74 137.0h8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"69\" y=\"143.0\" font-size=\"16\" text-anchor=\"end\">3</text><path d=\"M74 95.0h8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"69\" y=\"101.0\" font-size=\"16\" text-anchor=\"end\">4</text><path d=\"M74 53.0h8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"69\" y=\"59.0\" font-size=\"16\" text-anchor=\"end\">5</text><g class=\"tel\" data-id=\"a_t\"><path d=\"M67.5 494.0L298.5 32.0\" stroke=\"#E65100\" stroke-width=\"3.4\" fill=\"none\"/></g><g class=\"tel\" data-id=\"a_d1\"><path d=\"M246 137.0L288 137.0\" stroke=\"#000\" stroke-width=\"3\" fill=\"none\" stroke-dasharray=\"\"/></g><g class=\"tel\" data-id=\"a_d2\"><path d=\"M288 137.0L288 53.0\" stroke=\"#000\" stroke-width=\"3\" fill=\"none\" stroke-dasharray=\"\"/></g><text class=\"h\" x=\"84.3\" y=\"111.8\" font-size=\"22\" font-weight=\"bold\" font-style=\"italic\" fill=\"#1565C0\">f</text><g class=\"tel\" data-id=\"a_p\"><circle cx=\"246\" cy=\"137.0\" r=\"7\" fill=\"#6A1B9A\" stroke=\"#fff\" stroke-width=\"2\"/><text class=\"h\" x=\"234\" y=\"129.0\" font-size=\"20\" font-weight=\"bold\" text-anchor=\"end\" fill=\"#6A1B9A\">P</text></g><g class=\"tel\" data-id=\"a_x1\"><text class=\"h\" x=\"267.0\" y=\"160.1\" font-size=\"18\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#000\">1</text></g><g class=\"tel\" data-id=\"a_x2\"><text class=\"h\" x=\"299.8\" y=\"99.2\" font-size=\"18\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#000\">2</text></g><g class=\"tel\" data-id=\"a_n\"><circle cx=\"78\" cy=\"473.0\" r=\"7\" fill=\"#2E7D32\" stroke=\"#fff\" stroke-width=\"2\"/><text class=\"h\" x=\"92\" y=\"481.0\" font-size=\"20\" font-weight=\"bold\" text-anchor=\"start\" fill=\"#2E7D32\">n</text></g></svg></div>", "B": "<div class=\"zeile l\" data-karte=\"1\" data-id=\"b0\" style=\"left:26px;top:16px;width:661px;height:70px;font-size:27px\"><span class=\"nw\" style=\"display:inline-block\"><span style=\"color:#2E7D32\">geg.:</span> f(x) = <span class=\"br\"><span>1</span><span>2</span></span>x² − 2x + 3, x<sub>T</sub> = 4 &emsp; <span style=\"color:#B3261E\">ges.:</span> t(x)</span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"b1\" style=\"left:26px;top:93px;width:661px;height:42px;font-size:25px\"><span class=\"nw\" style=\"display:inline-block\"><span class=\"unt\">1) Berührpunkt</span></span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"b2\" style=\"left:26px;top:142px;width:661px;height:70px;font-size:30px\"><span class=\"nw\" style=\"display:inline-block\">f(4) = <span class=\"br\"><span>1</span><span>2</span></span> · 4² − 2 · 4 + 3 = <span class=\"hm\" data-hm=\"by\" style=\"--hmc:#E1BEE7\"><span style=\"color:#6A1B9A\">3</span></span> &nbsp;→ P(<span class=\"hm\" data-hm=\"bx1\" style=\"--hmc:#FFCC80\">4</span> | <span class=\"hm\" data-hm=\"by2\" style=\"--hmc:#E1BEE7\">3</span>)</span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"b3\" style=\"left:26px;top:219px;width:661px;height:42px;font-size:25px\"><span class=\"nw\" style=\"display:inline-block\"><span class=\"unt\">2) Anstieg</span></span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"b4\" style=\"left:26px;top:268px;width:661px;height:54px;font-size:30px\"><span class=\"nw\" style=\"display:inline-block\">f′(x) = x − 2 &nbsp;→&nbsp; m = f′(4) = 4 − 2 = <span class=\"hm\" data-hm=\"bm\" style=\"--hmc:#FFE0B2\"><span style=\"color:#E65100\">2</span></span></span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"b5\" style=\"left:26px;top:329px;width:661px;height:42px;font-size:25px\"><span class=\"nw\" style=\"display:inline-block\"><span class=\"unt\">3) n berechnen</span></span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"b6\" style=\"left:26px;top:379px;width:661px;height:48px;font-size:31px\"><span class=\"nw\" style=\"display:inline-block\"><span class=\"gl\" data-g=\"a\"><i></i><b><span class=\"hm\" data-hm=\"bk1\" style=\"--hmc:#FFF176\">y</span></b><span>= <span class=\"hm\" data-hm=\"bk2\" style=\"--hmc:#FFF176\">m</span> · <span class=\"hm\" data-hm=\"bk3\" style=\"--hmc:#FFF176\">x</span> + n</span></span></span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"b7\" style=\"left:26px;top:434px;width:661px;height:48px;font-size:31px\"><span class=\"nw\" style=\"display:inline-block\"><span class=\"gl\" data-g=\"a\"><i></i><b><span class=\"hm\" data-hm=\"by3\" style=\"--hmc:#E1BEE7\">3</span></b><span>= <span class=\"hm\" data-hm=\"bm2\" style=\"--hmc:#FFE0B2\">2</span> · <span class=\"hm\" data-hm=\"bx2\" style=\"--hmc:#FFCC80\">4</span> + n</span></span></span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"b8\" style=\"left:26px;top:489px;width:661px;height:48px;font-size:31px\"><span class=\"nw\" style=\"display:inline-block\"><span class=\"gl\" data-g=\"a\"><i></i><b>3</b><span>= 8 + n<span class=\"tz\" data-id=\"bo\" style=\"color:#6A1B9A;margin-left:.7em\">|&nbsp;− 8</span></span></span></span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"b9\" style=\"left:26px;top:544px;width:661px;height:48px;font-size:31px\"><span class=\"nw\" style=\"display:inline-block\"><span class=\"gl\" data-g=\"a\"><i></i><b>−5</b><span>= <span style=\"color:#2E7D32\">n</span></span></span></span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"b10\" style=\"left:26px;top:599px;width:661px;height:42px;font-size:25px\"><span class=\"nw\" style=\"display:inline-block\"><span class=\"unt\">4) Tangentengleichung</span></span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"b11\" style=\"left:26px;top:648px;width:661px;height:56px;font-size:36px\"><span class=\"nw\" style=\"display:inline-block\">t(x) = <span style=\"color:#E65100\">2</span>x <span style=\"color:#2E7D32\">− 5</span></span></div><div class=\"zeile gk\" data-id=\"b\" style=\"left:701px;top:16px;width:361px;height:528px\"><svg class=\"tab gsv\" viewBox=\"0 0 345.0 512.0\" width=\"345.0\" height=\"512.0\" font-family=\"Arial\"><path d=\"M36.0 494.0V32.0M57.0 494.0V32.0M78.0 494.0V32.0M99.0 494.0V32.0M120.0 494.0V32.0M141.0 494.0V32.0M162.0 494.0V32.0M183.0 494.0V32.0M204.0 494.0V32.0M225.0 494.0V32.0M246.0 494.0V32.0M267.0 494.0V32.0M288.0 494.0V32.0M309.0 494.0V32.0M36 494.0H309.0M36 473.0H309.0M36 452.0H309.0M36 431.0H309.0M36 410.0H309.0M36 389.0H309.0M36 368.0H309.0M36 347.0H309.0M36 326.0H309.0M36 305.0H309.0M36 284.0H309.0M36 263.0H309.0M36 242.0H309.0M36 221.0H309.0M36 200.0H309.0M36 179.0H309.0M36 158.0H309.0M36 137.0H309.0M36 116.0H309.0M36 95.0H309.0M36 74.0H309.0M36 53.0H309.0M36 32.0H309.0\" stroke=\"#cfdbe6\" stroke-width=\"1\" fill=\"none\"/><path d=\"M36 263.0H323.0M78 494.0V22.0\" stroke=\"#000\" stroke-width=\"2\"/><path d=\"M331.0 263.0l-11 -5v10zM78 14.0l-5 11h10z\"/><text x=\"329.0\" y=\"253.0\" font-size=\"18\" text-anchor=\"middle\" font-style=\"italic\">x</text><text x=\"89\" y=\"22.0\" font-size=\"18\" font-style=\"italic\">y</text><polyline points=\"36.0,32.0 37.0,34.9 37.9,37.7 38.9,40.5 39.8,43.3 40.8,46.1 41.7,48.8 42.7,51.5 43.6,54.2 44.6,56.9 45.6,59.6 46.5,62.2 47.5,64.8 48.4,67.4 49.4,70.0 50.3,72.6 51.3,75.1 52.2,77.6 53.2,80.1 54.2,82.5 55.1,85.0 56.1,87.4 57.0,89.8 58.0,92.2 58.9,94.5 59.9,96.9 60.8,99.2 61.8,101.5 62.8,103.7 63.7,106.0 64.7,108.2 65.6,110.4 66.6,112.6 67.5,114.8 68.5,116.9 69.4,119.0 70.4,121.1 71.4,123.2 72.3,125.2 73.3,127.3 74.2,129.3 75.2,131.3 76.1,133.2 77.1,135.2 78.0,137.1 79.0,139.0 80.0,140.9 80.9,142.7 81.9,144.6 82.8,146.4 83.8,148.2 84.7,149.9 85.7,151.7 86.6,153.4 87.6,155.1 88.6,156.8 89.5,158.4 90.5,160.1 91.4,161.7 92.4,163.3 93.3,164.9 94.3,166.4 95.2,167.9 96.2,169.5 97.2,170.9 98.1,172.4 99.1,173.8 100.0,175.3 101.0,176.7 101.9,178.0 102.9,179.4 103.8,180.7 104.8,182.0 105.8,183.3 106.7,184.6 107.7,185.9 108.6,187.1 109.6,188.3 110.5,189.5 111.5,190.6 112.4,191.8 113.4,192.9 114.4,194.0 115.3,195.0 116.3,196.1 117.2,197.1 118.2,198.1 119.1,199.1 120.1,200.1 121.0,201.0 122.0,201.9 123.0,202.8 123.9,203.7 124.9,204.6 125.8,205.4 126.8,206.2 127.7,207.0 128.7,207.8 129.6,208.5 130.6,209.3 131.6,210.0 132.5,210.6 133.5,211.3 134.4,211.9 135.4,212.6 136.3,213.2 137.3,213.7 138.2,214.3 139.2,214.8 140.1,215.3 141.1,215.8 142.1,216.3 143.0,216.7 144.0,217.1 144.9,217.5 145.9,217.9 146.8,218.3 147.8,218.6 148.7,218.9 149.7,219.2 150.7,219.5 151.6,219.7 152.6,219.9 153.5,220.1 154.5,220.3 155.4,220.5 156.4,220.6 157.3,220.7 158.3,220.8 159.3,220.9 160.2,221.0 161.2,221.0 162.1,221.0 163.1,221.0 164.0,221.0 165.0,220.9 165.9,220.8 166.9,220.7 167.9,220.6 168.8,220.4 169.8,220.3 170.7,220.1 171.7,219.9 172.6,219.7 173.6,219.4 174.5,219.1 175.5,218.8 176.5,218.5 177.4,218.2 178.4,217.8 179.3,217.4 180.3,217.0 181.2,216.6 182.2,216.1 183.1,215.7 184.1,215.2 185.1,214.7 186.0,214.1 187.0,213.6 187.9,213.0 188.9,212.4 189.8,211.8 190.8,211.1 191.7,210.5 192.7,209.8 193.7,209.1 194.6,208.3 195.6,207.6 196.5,206.8 197.5,206.0 198.4,205.2 199.4,204.4 200.3,203.5 201.3,202.6 202.3,201.7 203.2,200.8 204.2,199.8 205.1,198.9 206.1,197.9 207.0,196.9 208.0,195.8 208.9,194.8 209.9,193.7 210.9,192.6 211.8,191.5 212.8,190.3 213.7,189.2 214.7,188.0 215.6,186.8 216.6,185.5 217.5,184.3 218.5,183.0 219.5,181.7 220.4,180.4 221.4,179.0 222.3,177.7 223.3,176.3 224.2,174.9 225.2,173.5 226.1,172.0 227.1,170.5 228.1,169.1 229.0,167.5 230.0,166.0 230.9,164.4 231.9,162.9 232.8,161.3 233.8,159.6 234.7,158.0 235.7,156.3 236.7,154.7 237.6,152.9 238.6,151.2 239.5,149.5 240.5,147.7 241.4,145.9 242.4,144.1 243.3,142.2 244.3,140.4 245.3,138.5 246.2,136.6 247.2,134.7 248.1,132.7 249.1,130.7 250.0,128.7 251.0,126.7 251.9,124.7 252.9,122.6 253.9,120.6 254.8,118.5 255.8,116.3 256.7,114.2 257.7,112.0 258.6,109.8 259.6,107.6 260.5,105.4 261.5,103.1 262.5,100.9 263.4,98.6 264.4,96.3 265.3,93.9 266.3,91.6 267.2,89.2 268.2,86.8 269.1,84.3 270.1,81.9 271.1,79.4 272.0,76.9 273.0,74.4 273.9,71.9 274.9,69.3 275.8,66.7 276.8,64.1 277.7,61.5 278.7,58.9 279.7,56.2 280.6,53.5 281.6,50.8 282.5,48.1 283.5,45.3 284.4,42.6 285.4,39.8 286.3,36.9 287.3,34.1 288.0,32.1\" fill=\"none\" stroke=\"#1565C0\" stroke-width=\"3.6\" stroke-linejoin=\"round\" /><path d=\"M36 259.0v8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"36\" y=\"284.0\" font-size=\"16\" text-anchor=\"middle\">−1</text><path d=\"M120 259.0v8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"120\" y=\"284.0\" font-size=\"16\" text-anchor=\"middle\">1</text><path d=\"M162 259.0v8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"162\" y=\"284.0\" font-size=\"16\" text-anchor=\"middle\">2</text><path d=\"M204 259.0v8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"204\" y=\"284.0\" font-size=\"16\" text-anchor=\"middle\">3</text><path d=\"M246 259.0v8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"246\" y=\"284.0\" font-size=\"16\" text-anchor=\"middle\">4</text><path d=\"M288 259.0v8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"288\" y=\"284.0\" font-size=\"16\" text-anchor=\"middle\">5</text><path d=\"M74 473.0h8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"69\" y=\"479.0\" font-size=\"16\" text-anchor=\"end\">−5</text><path d=\"M74 431.0h8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"69\" y=\"437.0\" font-size=\"16\" text-anchor=\"end\">−4</text><path d=\"M74 389.0h8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"69\" y=\"395.0\" font-size=\"16\" text-anchor=\"end\">−3</text><path d=\"M74 347.0h8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"69\" y=\"353.0\" font-size=\"16\" text-anchor=\"end\">−2</text><path d=\"M74 305.0h8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"69\" y=\"311.0\" font-size=\"16\" text-anchor=\"end\">−1</text><path d=\"M74 221.0h8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"69\" y=\"227.0\" font-size=\"16\" text-anchor=\"end\">1</text><path d=\"M74 179.0h8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"69\" y=\"185.0\" font-size=\"16\" text-anchor=\"end\">2</text><path d=\"M74 137.0h8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"69\" y=\"143.0\" font-size=\"16\" text-anchor=\"end\">3</text><path d=\"M74 95.0h8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"69\" y=\"101.0\" font-size=\"16\" text-anchor=\"end\">4</text><path d=\"M74 53.0h8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"69\" y=\"59.0\" font-size=\"16\" text-anchor=\"end\">5</text><g class=\"tel\" data-id=\"b_t\"><path d=\"M67.5 494.0L298.5 32.0\" stroke=\"#E65100\" stroke-width=\"3.4\" fill=\"none\"/></g><text class=\"h\" x=\"84.3\" y=\"111.8\" font-size=\"22\" font-weight=\"bold\" font-style=\"italic\" fill=\"#1565C0\">f</text><g class=\"tel\" data-id=\"b_p\"><circle cx=\"246\" cy=\"137.0\" r=\"7\" fill=\"#6A1B9A\" stroke=\"#fff\" stroke-width=\"2\"/><text class=\"h\" x=\"232\" y=\"131.0\" font-size=\"20\" font-weight=\"bold\" text-anchor=\"end\" fill=\"#6A1B9A\">P(4 | 3)</text></g></svg></div>", "C": "<div class=\"zeile l\" data-karte=\"1\" data-id=\"c0\" style=\"left:26px;top:16px;width:637px;height:50px;font-size:28px\"><span class=\"nw\" style=\"display:inline-block\"><span style=\"color:#2E7D32\">geg.:</span> f(x) = x³ − 2x, x<sub>T</sub> = −1 &emsp; <span style=\"color:#B3261E\">ges.:</span> t(x)</span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"c1\" style=\"left:26px;top:72px;width:637px;height:42px;font-size:25px\"><span class=\"nw\" style=\"display:inline-block\"><span class=\"unt\">1) Berührpunkt</span></span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"c2\" style=\"left:26px;top:121px;width:637px;height:50px;font-size:30px\"><span class=\"nw\" style=\"display:inline-block\">f(−1) = (−1)³ − 2 · (−1) = −1 + 2 = <span class=\"hm\" data-hm=\"cy\" style=\"--hmc:#E1BEE7\"><span style=\"color:#6A1B9A\">1</span></span></span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"c2b\" style=\"left:26px;top:177px;width:637px;height:48px;font-size:31px\"><span class=\"nw\" style=\"display:inline-block\">P(<span class=\"hm\" data-hm=\"cx\" style=\"--hmc:#FFCC80\">−1</span> | <span class=\"hm\" data-hm=\"cy2\" style=\"--hmc:#E1BEE7\">1</span>)</span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"c3\" style=\"left:26px;top:231px;width:637px;height:42px;font-size:25px\"><span class=\"nw\" style=\"display:inline-block\"><span class=\"unt\">2) Anstieg</span></span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"c4\" style=\"left:26px;top:280px;width:637px;height:48px;font-size:30px\"><span class=\"nw\" style=\"display:inline-block\">f′(x) = 3x² − 2</span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"c5\" style=\"left:26px;top:334px;width:637px;height:50px;font-size:30px\"><span class=\"nw\" style=\"display:inline-block\">m = f′(−1) = 3 · (−1)² − 2 = 3 − 2 = <span class=\"hm\" data-hm=\"cm\" style=\"--hmc:#FFE0B2\"><span style=\"color:#E65100\">1</span></span></span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"c6\" style=\"left:26px;top:390px;width:637px;height:42px;font-size:25px\"><span class=\"nw\" style=\"display:inline-block\"><span class=\"unt\">3) n berechnen</span></span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"c7\" style=\"left:26px;top:439px;width:637px;height:48px;font-size:31px\"><span class=\"nw\" style=\"display:inline-block\"><span class=\"gl\" data-g=\"a\"><i></i><b><span class=\"hm\" data-hm=\"cy3\" style=\"--hmc:#E1BEE7\">1</span></b><span>= <span class=\"hm\" data-hm=\"cm2\" style=\"--hmc:#FFE0B2\">1</span> · <span class=\"hm\" data-hm=\"cx2\" style=\"--hmc:#FFCC80\">(−1)</span> + n</span></span></span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"c8\" style=\"left:26px;top:493px;width:637px;height:48px;font-size:31px\"><span class=\"nw\" style=\"display:inline-block\"><span class=\"gl\" data-g=\"a\"><i></i><b>1</b><span>= −1 + n<span class=\"tz\" data-id=\"co\" style=\"color:#6A1B9A;margin-left:.7em\">|&nbsp;+ 1</span></span></span></span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"c9\" style=\"left:26px;top:547px;width:637px;height:48px;font-size:31px\"><span class=\"nw\" style=\"display:inline-block\"><span class=\"gl\" data-g=\"a\"><i></i><b>2</b><span>= <span style=\"color:#2E7D32\">n</span></span></span></span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"c10\" style=\"left:26px;top:602px;width:637px;height:42px;font-size:25px\"><span class=\"nw\" style=\"display:inline-block\"><span class=\"unt\">4) Tangentengleichung</span></span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"c11\" style=\"left:26px;top:650px;width:637px;height:54px;font-size:34px\"><span class=\"nw\" style=\"display:inline-block\">t(x) = <span style=\"color:#E65100\">x</span> <span style=\"color:#2E7D32\">+ 2</span> &ensp;<span class=\"kl\">1 · x schreibt man x</span></span></div><div class=\"zeile gk\" data-id=\"c\" style=\"left:677px;top:16px;width:385px;height:498px\"><svg class=\"tab gsv\" viewBox=\"0 0 369.0 482.0\" width=\"369.0\" height=\"482.0\" font-family=\"Arial\"><path d=\"M36.0 464.0V32.0M63.0 464.0V32.0M90.0 464.0V32.0M117.0 464.0V32.0M144.0 464.0V32.0M171.0 464.0V32.0M198.0 464.0V32.0M225.0 464.0V32.0M252.0 464.0V32.0M279.0 464.0V32.0M306.0 464.0V32.0M333.0 464.0V32.0M36.0 464.0H333.0M36.0 437.0H333.0M36.0 410.0H333.0M36.0 383.0H333.0M36.0 356.0H333.0M36.0 329.0H333.0M36.0 302.0H333.0M36.0 275.0H333.0M36.0 248.0H333.0M36.0 221.0H333.0M36.0 194.0H333.0M36.0 167.0H333.0M36.0 140.0H333.0M36.0 113.0H333.0M36.0 86.0H333.0M36.0 59.0H333.0M36.0 32.0H333.0\" stroke=\"#cfdbe6\" stroke-width=\"1\" fill=\"none\"/><path d=\"M36.0 329.0H347.0M171.0 464.0V22.0\" stroke=\"#000\" stroke-width=\"2\"/><path d=\"M355.0 329.0l-11 -5v10zM171.0 14.0l-5 11h10z\"/><text x=\"353.0\" y=\"319.0\" font-size=\"18\" text-anchor=\"middle\" font-style=\"italic\">x</text><text x=\"182.0\" y=\"22.0\" font-size=\"18\" font-style=\"italic\">y</text><polyline points=\"72.0,463.7 73.1,455.4 74.1,447.3 75.1,439.4 76.2,431.8 77.2,424.4 78.2,417.1 79.3,410.1 80.3,403.3 81.4,396.7 82.4,390.3 83.4,384.1 84.5,378.0 85.5,372.2 86.6,366.6 87.6,361.1 88.6,355.8 89.7,350.8 90.7,345.9 91.8,341.1 92.8,336.6 93.8,332.2 94.9,328.0 95.9,324.0 97.0,320.1 98.0,316.4 99.0,312.9 100.1,309.5 101.1,306.3 102.2,303.2 103.2,300.3 104.2,297.5 105.3,294.9 106.3,292.4 107.4,290.1 108.4,287.9 109.4,285.9 110.5,284.0 111.5,282.2 112.6,280.6 113.6,279.1 114.6,277.7 115.7,276.4 116.7,275.3 117.7,274.3 118.8,273.4 119.8,272.6 120.9,271.9 121.9,271.4 122.9,270.9 124.0,270.6 125.0,270.4 126.1,270.2 127.1,270.2 128.1,270.3 129.2,270.4 130.2,270.7 131.3,271.0 132.3,271.5 133.3,272.0 134.4,272.6 135.4,273.3 136.5,274.1 137.5,274.9 138.5,275.8 139.6,276.8 140.6,277.9 141.7,279.0 142.7,280.2 143.7,281.4 144.8,282.7 145.8,284.1 146.9,285.5 147.9,287.0 148.9,288.6 150.0,290.1 151.0,291.8 152.1,293.4 153.1,295.2 154.1,296.9 155.2,298.7 156.2,300.5 157.3,302.4 158.3,304.3 159.3,306.2 160.4,308.1 161.4,310.1 162.4,312.1 163.5,314.1 164.5,316.1 165.6,318.2 166.6,320.2 167.6,322.3 168.7,324.4 169.7,326.4 170.8,328.5 171.8,330.6 172.8,332.7 173.9,334.8 174.9,336.8 176.0,338.9 177.0,340.9 178.0,343.0 179.1,345.0 180.1,347.0 181.2,349.0 182.2,350.9 183.2,352.8 184.3,354.8 185.3,356.6 186.4,358.5 187.4,360.3 188.4,362.1 189.5,363.8 190.5,365.5 191.6,367.1 192.6,368.7 193.6,370.3 194.7,371.8 195.7,373.2 196.8,374.6 197.8,376.0 198.8,377.3 199.9,378.5 200.9,379.6 201.9,380.7 203.0,381.8 204.0,382.7 205.1,383.6 206.1,384.4 207.1,385.1 208.2,385.7 209.2,386.3 210.3,386.8 211.3,387.2 212.3,387.5 213.4,387.7 214.4,387.8 215.5,387.8 216.5,387.7 217.5,387.5 218.6,387.2 219.6,386.8 220.7,386.3 221.7,385.7 222.7,385.0 223.8,384.1 224.8,383.2 225.9,382.1 226.9,380.9 227.9,379.6 229.0,378.1 230.0,376.5 231.1,374.8 232.1,373.0 233.1,371.0 234.2,368.9 235.2,366.6 236.3,364.2 237.3,361.7 238.3,359.0 239.4,356.1 240.4,353.1 241.4,350.0 242.5,346.7 243.5,343.2 244.6,339.6 245.6,335.8 246.6,331.8 247.7,327.7 248.7,323.4 249.8,319.0 250.8,314.3 251.8,309.5 252.9,304.5 253.9,299.3 255.0,293.9 256.0,288.4 257.0,282.6 258.1,276.7 259.1,270.6 260.2,264.3 261.2,257.7 262.2,251.0 263.3,244.1 264.3,236.9 265.4,229.6 266.4,222.1 267.4,214.3 268.5,206.3 269.5,198.1 270.6,189.7 271.6,181.1 272.6,172.2 273.7,163.2 274.7,153.8 275.8,144.3 276.8,134.5 277.8,124.5 278.9,114.3 279.9,103.8 281.0,93.1 282.0,82.1 283.0,70.9 284.1,59.4 285.1,47.7 286.1,35.7 286.4,32.2\" fill=\"none\" stroke=\"#1565C0\" stroke-width=\"3.6\" stroke-linejoin=\"round\" /><path d=\"M63.0 325.0v8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"63.0\" y=\"350.0\" font-size=\"16\" text-anchor=\"middle\">−2</text><path d=\"M117.0 325.0v8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"117.0\" y=\"350.0\" font-size=\"16\" text-anchor=\"middle\">−1</text><path d=\"M225.0 325.0v8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"225.0\" y=\"350.0\" font-size=\"16\" text-anchor=\"middle\">1</text><path d=\"M279.0 325.0v8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"279.0\" y=\"350.0\" font-size=\"16\" text-anchor=\"middle\">2</text><path d=\"M333.0 325.0v8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"333.0\" y=\"350.0\" font-size=\"16\" text-anchor=\"middle\">3</text><path d=\"M167.0 437.0h8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"162.0\" y=\"443.0\" font-size=\"16\" text-anchor=\"end\">−2</text><path d=\"M167.0 383.0h8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"162.0\" y=\"389.0\" font-size=\"16\" text-anchor=\"end\">−1</text><path d=\"M167.0 275.0h8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"162.0\" y=\"281.0\" font-size=\"16\" text-anchor=\"end\">1</text><path d=\"M167.0 221.0h8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"162.0\" y=\"227.0\" font-size=\"16\" text-anchor=\"end\">2</text><path d=\"M167.0 167.0h8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"162.0\" y=\"173.0\" font-size=\"16\" text-anchor=\"end\">3</text><path d=\"M167.0 113.0h8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"162.0\" y=\"119.0\" font-size=\"16\" text-anchor=\"end\">4</text><path d=\"M167.0 59.0h8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"162.0\" y=\"65.0\" font-size=\"16\" text-anchor=\"end\">5</text><g class=\"tel\" data-id=\"c_t\"><path d=\"M36.0 356.0L333.0 59.0\" stroke=\"#E65100\" stroke-width=\"3.4\" fill=\"none\"/></g><text class=\"h\" x=\"265.5\" y=\"264.2\" font-size=\"22\" font-weight=\"bold\" font-style=\"italic\" fill=\"#1565C0\">f</text><g class=\"tel\" data-id=\"c_p\"><circle cx=\"117.0\" cy=\"275.0\" r=\"7\" fill=\"#6A1B9A\" stroke=\"#fff\" stroke-width=\"2\"/><text class=\"h\" x=\"111.0\" y=\"261.0\" font-size=\"20\" font-weight=\"bold\" text-anchor=\"end\" fill=\"#6A1B9A\">P</text></g><g class=\"tel\" data-id=\"c_s\"><circle cx=\"279.0\" cy=\"113.0\" r=\"7\" fill=\"#2E7D32\" stroke=\"#fff\" stroke-width=\"2\"/><text class=\"h\" x=\"265.0\" y=\"107.0\" font-size=\"20\" font-weight=\"bold\" text-anchor=\"end\" fill=\"#2E7D32\">(2 | 4)</text></g></svg></div>", "D": "<div class=\"zeile l\" data-karte=\"1\" data-id=\"d0\" style=\"left:26px;top:16px;width:658px;height:48px;font-size:28px\"><span class=\"nw\" style=\"display:inline-block\"><span style=\"color:#2E7D32\">geg.:</span> f(x) = x³ − 5x &emsp; <span style=\"color:#B3261E\">ges.:</span> Punkte</span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"d1\" style=\"left:26px;top:77px;width:658px;height:50px;font-size:29px\"><span class=\"nw\" style=\"display:inline-block\">Tangente parallel zu g(x) = <span class=\"hm\" data-hm=\"dm1\" style=\"--hmc:#FFE0B2\">7</span>x + 3</span></div><div class=\"zeile kt\" data-karte=\"1\" data-id=\"d2\" style=\"left:26px;top:140px;width:658px;height:58px;font-size:28px;border-color:#E65100;\"><div>parallel → gleicher Anstieg: m = <span class=\"hm\" data-hm=\"dm2\" style=\"--hmc:#FFE0B2\">7</span></div></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"d3\" style=\"left:26px;top:212px;width:658px;height:50px;font-size:31px\"><span class=\"nw\" style=\"display:inline-block\">f′(x) = 3x² − 5</span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"d4\" style=\"left:26px;top:275px;width:658px;height:50px;font-size:31px\"><span class=\"nw\" style=\"display:inline-block\"><span class=\"gl\" data-g=\"a\"><i></i><b>3x² − 5</b><span>= <span class=\"hm\" data-hm=\"dm3\" style=\"--hmc:#FFE0B2\">7</span><span class=\"tz\" data-id=\"do1\" style=\"color:#6A1B9A;margin-left:.7em\">|&nbsp;+ 5</span></span></span></span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"d5\" style=\"left:26px;top:338px;width:658px;height:50px;font-size:31px\"><span class=\"nw\" style=\"display:inline-block\"><span class=\"gl\" data-g=\"a\"><i></i><b>3x²</b><span>= 12<span class=\"tz\" data-id=\"do2\" style=\"color:#6A1B9A;margin-left:.7em\">|&nbsp;: 3</span></span></span></span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"d6\" style=\"left:26px;top:401px;width:658px;height:50px;font-size:31px\"><span class=\"nw\" style=\"display:inline-block\"><span class=\"gl\" data-g=\"a\"><i></i><b>x²</b><span>= 4<span class=\"tz\" data-id=\"do3\" style=\"color:#6A1B9A;margin-left:.7em\">|&nbsp;√</span></span></span></span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"d7\" style=\"left:26px;top:464px;width:658px;height:50px;font-size:32px\"><span class=\"nw\" style=\"display:inline-block\">x<sub>1</sub> = <span style=\"color:#2E7D32\">−2</span> &emsp; x<sub>2</sub> = <span style=\"color:#2E7D32\">2</span></span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"d8\" style=\"left:26px;top:528px;width:658px;height:48px;font-size:28px\"><span class=\"nw\" style=\"display:inline-block\">f(−2) = (−2)³ − 5 · (−2) = −8 + 10 = 2</span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"d9\" style=\"left:26px;top:589px;width:658px;height:48px;font-size:28px\"><span class=\"nw\" style=\"display:inline-block\">f(2) = 2³ − 5 · 2 = 8 − 10 = −2</span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"d10\" style=\"left:26px;top:650px;width:658px;height:54px;font-size:34px\"><span class=\"nw\" style=\"display:inline-block\">P<sub>1</sub>(−2 | 2) &emsp; P<sub>2</sub>(2 | −2)</span></div><div class=\"zeile gk\" data-id=\"d\" style=\"left:698px;top:16px;width:364px;height:526px\"><svg class=\"tab gsv\" viewBox=\"0 0 348 510\" width=\"348\" height=\"510\" font-family=\"Arial\"><path d=\"M36.0 492V32M59.0 492V32M82.0 492V32M105.0 492V32M128.0 492V32M151.0 492V32M174.0 492V32M197.0 492V32M220.0 492V32M243.0 492V32M266.0 492V32M289.0 492V32M312.0 492V32M36 492.0H312M36 469.0H312M36 446.0H312M36 423.0H312M36 400.0H312M36 377.0H312M36 354.0H312M36 331.0H312M36 308.0H312M36 285.0H312M36 262.0H312M36 239.0H312M36 216.0H312M36 193.0H312M36 170.0H312M36 147.0H312M36 124.0H312M36 101.0H312M36 78.0H312M36 55.0H312M36 32.0H312\" stroke=\"#cfdbe6\" stroke-width=\"1\" fill=\"none\"/><path d=\"M36 262H326M174 492V22\" stroke=\"#000\" stroke-width=\"2\"/><path d=\"M334 262l-11 -5v10zM174 14l-5 11h10z\"/><text x=\"332\" y=\"252\" font-size=\"18\" text-anchor=\"middle\" font-style=\"italic\">x</text><text x=\"185\" y=\"22\" font-size=\"18\" font-style=\"italic\">y</text><polyline points=\"53.2,491.4 54.1,476.4 55.1,461.7 56.1,447.3 57.0,433.3 58.0,419.5 59.0,406.1 59.9,392.9 60.9,380.1 61.9,367.6 62.8,355.3 63.8,343.4 64.8,331.7 65.7,320.3 66.7,309.3 67.7,298.5 68.6,288.0 69.6,277.7 70.6,267.8 71.5,258.1 72.5,248.7 73.5,239.5 74.4,230.6 75.4,222.0 76.4,213.7 77.3,205.6 78.3,197.7 79.3,190.1 80.2,182.8 81.2,175.7 82.2,168.9 83.1,162.3 84.1,155.9 85.1,149.8 86.0,143.9 87.0,138.3 88.0,132.8 88.9,127.6 89.9,122.7 90.9,117.9 91.8,113.4 92.8,109.1 93.8,105.0 94.7,101.1 95.7,97.4 96.7,94.0 97.6,90.7 98.6,87.6 99.5,84.8 100.5,82.1 101.5,79.6 102.4,77.4 103.4,75.3 104.4,73.4 105.3,71.7 106.3,70.1 107.3,68.8 108.2,67.6 109.2,66.6 110.2,65.7 111.1,65.1 112.1,64.6 113.1,64.2 114.0,64.1 115.0,64.1 116.0,64.2 116.9,64.5 117.9,64.9 118.9,65.5 119.8,66.3 120.8,67.2 121.8,68.2 122.7,69.3 123.7,70.6 124.7,72.1 125.6,73.6 126.6,75.3 127.6,77.1 128.5,79.1 129.5,81.1 130.5,83.3 131.4,85.6 132.4,88.0 133.4,90.5 134.3,93.1 135.3,95.9 136.3,98.7 137.2,101.6 138.2,104.6 139.2,107.8 140.1,111.0 141.1,114.3 142.1,117.7 143.0,121.1 144.0,124.7 145.0,128.3 145.9,132.1 146.9,135.8 147.8,139.7 148.8,143.6 149.8,147.6 150.7,151.7 151.7,155.8 152.7,160.0 153.6,164.2 154.6,168.5 155.6,172.8 156.5,177.2 157.5,181.7 158.5,186.1 159.4,190.7 160.4,195.2 161.4,199.8 162.3,204.4 163.3,209.1 164.3,213.8 165.2,218.5 166.2,223.2 167.2,228.0 168.1,232.8 169.1,237.6 170.1,242.4 171.0,247.2 172.0,252.0 173.0,256.8 173.9,261.7 174.9,266.5 175.9,271.3 176.8,276.1 177.8,280.9 178.8,285.8 179.7,290.5 180.7,295.3 181.7,300.1 182.6,304.8 183.6,309.5 184.6,314.2 185.5,318.9 186.5,323.5 187.5,328.1 188.4,332.7 189.4,337.2 190.4,341.7 191.3,346.1 192.3,350.5 193.3,354.9 194.2,359.2 195.2,363.4 196.1,367.6 197.1,371.7 198.1,375.8 199.0,379.8 200.0,383.7 201.0,387.6 201.9,391.4 202.9,395.1 203.9,398.8 204.8,402.3 205.8,405.8 206.8,409.2 207.7,412.6 208.7,415.8 209.7,418.9 210.6,422.0 211.6,424.9 212.6,427.7 213.5,430.5 214.5,433.1 215.5,435.6 216.4,438.1 217.4,440.4 218.4,442.6 219.3,444.6 220.3,446.6 221.3,448.4 222.2,450.1 223.2,451.7 224.2,453.2 225.1,454.5 226.1,455.7 227.1,456.7 228.0,457.6 229.0,458.4 230.0,459.0 230.9,459.4 231.9,459.8 232.9,459.9 233.8,459.9 234.8,459.8 235.8,459.5 236.7,459.0 237.7,458.4 238.7,457.5 239.6,456.6 240.6,455.4 241.6,454.1 242.5,452.6 243.5,450.9 244.4,449.0 245.4,446.9 246.4,444.7 247.3,442.3 248.3,439.6 249.3,436.8 250.2,433.8 251.2,430.5 252.2,427.1 253.1,423.4 254.1,419.6 255.1,415.5 256.0,411.2 257.0,406.7 258.0,402.0 258.9,397.1 259.9,391.9 260.9,386.5 261.8,380.9 262.8,375.1 263.8,369.0 264.7,362.6 265.7,356.1 266.7,349.3 267.6,342.2 268.6,334.9 269.6,327.4 270.5,319.6 271.5,311.5 272.5,303.2 273.4,294.6 274.4,285.8 275.4,276.7 276.3,267.3 277.3,257.6 278.3,247.7 279.2,237.5 280.2,227.0 281.2,216.3 282.1,205.3 283.1,193.9 284.1,182.3 285.0,170.4 286.0,158.2 287.0,145.7 287.9,132.9 288.9,119.8 289.9,106.4 290.8,92.7 291.8,78.7 292.7,64.4 293.7,49.7 294.7,34.8 294.8,32.6\" fill=\"none\" stroke=\"#1565C0\" stroke-width=\"3.6\" stroke-linejoin=\"round\" /><path d=\"M36 258v8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"36\" y=\"283\" font-size=\"16\" text-anchor=\"middle\">−3</text><path d=\"M82 258v8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"82\" y=\"283\" font-size=\"16\" text-anchor=\"middle\">−2</text><path d=\"M128 258v8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"128\" y=\"283\" font-size=\"16\" text-anchor=\"middle\">−1</text><path d=\"M220 258v8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"220\" y=\"283\" font-size=\"16\" text-anchor=\"middle\">1</text><path d=\"M266 258v8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"266\" y=\"283\" font-size=\"16\" text-anchor=\"middle\">2</text><path d=\"M312 258v8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"312\" y=\"283\" font-size=\"16\" text-anchor=\"middle\">3</text><path d=\"M170 492h8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"165\" y=\"498\" font-size=\"16\" text-anchor=\"end\">−5</text><path d=\"M170 446h8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"165\" y=\"452\" font-size=\"16\" text-anchor=\"end\">−4</text><path d=\"M170 400h8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"165\" y=\"406\" font-size=\"16\" text-anchor=\"end\">−3</text><path d=\"M170 354h8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"165\" y=\"360\" font-size=\"16\" text-anchor=\"end\">−2</text><path d=\"M170 308h8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"165\" y=\"314\" font-size=\"16\" text-anchor=\"end\">−1</text><path d=\"M170 216h8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"165\" y=\"222\" font-size=\"16\" text-anchor=\"end\">1</text><path d=\"M170 170h8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"165\" y=\"176\" font-size=\"16\" text-anchor=\"end\">2</text><path d=\"M170 124h8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"165\" y=\"130\" font-size=\"16\" text-anchor=\"end\">3</text><path d=\"M170 78h8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"165\" y=\"84\" font-size=\"16\" text-anchor=\"end\">4</text><path d=\"M170 32h8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"165\" y=\"38\" font-size=\"16\" text-anchor=\"end\">5</text><g class=\"tel\" data-id=\"d_1\"><path d=\"M67.0 274.7L97.0 65.3\" stroke=\"#E65100\" stroke-width=\"3.4\" fill=\"none\"/></g><g class=\"tel\" data-id=\"d_2\"><path d=\"M251.0 458.7L281.0 249.3\" stroke=\"#E65100\" stroke-width=\"3.4\" fill=\"none\"/></g><text class=\"h\" x=\"128.0\" y=\"52.7\" font-size=\"22\" font-weight=\"bold\" font-style=\"italic\" fill=\"#1565C0\">f</text><g class=\"tel\" data-id=\"d_p1\"><circle cx=\"82\" cy=\"170\" r=\"7\" fill=\"#6A1B9A\" stroke=\"#fff\" stroke-width=\"2\"/><text class=\"h\" x=\"68\" y=\"174\" font-size=\"20\" font-weight=\"bold\" text-anchor=\"end\" fill=\"#6A1B9A\">P<tspan font-size=\"14\" dy=\"4\">1</tspan></text></g><g class=\"tel\" data-id=\"d_p2\"><circle cx=\"266\" cy=\"354\" r=\"7\" fill=\"#6A1B9A\" stroke=\"#fff\" stroke-width=\"2\"/><text class=\"h\" x=\"280\" y=\"362\" font-size=\"20\" font-weight=\"bold\" text-anchor=\"start\" fill=\"#6A1B9A\">P<tspan font-size=\"14\" dy=\"4\">2</tspan></text></g></svg></div>", "D2": "<div class=\"zeile l\" data-karte=\"1\" data-id=\"q0\" style=\"left:26px;top:16px;width:1010px;height:56px;font-size:34px\"><span class=\"nw\" style=\"display:inline-block\">f(x) = x³ − 5x &emsp; f′(x) = 3x² − 5</span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"q1\" style=\"left:26px;top:92px;width:1010px;height:56px;font-size:32px\"><span class=\"nw\" style=\"display:inline-block\">Gibt es einen Punkt mit Anstieg −8?</span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"q2\" style=\"left:26px;top:168px;width:1010px;height:58px;font-size:36px\"><span class=\"nw\" style=\"display:inline-block\"><span class=\"gl\" data-g=\"a\"><i></i><b>3x² − 5</b><span>= −8<span class=\"tz\" data-id=\"qo1\" style=\"color:#6A1B9A;margin-left:.7em\">|&nbsp;+ 5</span></span></span></span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"q3\" style=\"left:26px;top:246px;width:1010px;height:58px;font-size:36px\"><span class=\"nw\" style=\"display:inline-block\"><span class=\"gl\" data-g=\"a\"><i></i><b>3x²</b><span>= −3<span class=\"tz\" data-id=\"qo2\" style=\"color:#6A1B9A;margin-left:.7em\">|&nbsp;: 3</span></span></span></span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"q4\" style=\"left:26px;top:324px;width:1010px;height:58px;font-size:36px\"><span class=\"nw\" style=\"display:inline-block\"><span class=\"gl\" data-g=\"a\"><i></i><b>x²</b><span>= −1</span></span></span></div><div class=\"zeile kt\" data-karte=\"1\" data-id=\"q5\" style=\"left:26px;top:402px;width:1010px;height:66px;font-size:30px;border-color:#C62828;\"><div>Ein Quadrat ist nie negativ → keine Lösung</div></div><div class=\"zeile kt\" data-karte=\"1\" data-id=\"q6\" style=\"left:26px;top:488px;width:1010px;height:66px;font-size:30px;border-color:#C62828;\"><div>Diesen Anstieg gibt es an keiner Stelle.</div></div>", "E": "<div class=\"zeile l\" data-karte=\"1\" data-id=\"e0\" style=\"left:26px;top:16px;width:628px;height:50px;font-size:31px\"><span class=\"nw\" style=\"display:inline-block\">r(x) = 0,02x² &emsp; 0 ≤ x ≤ 8</span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"e1\" style=\"left:26px;top:77px;width:628px;height:40px;font-size:32px\"><span class=\"nw\" style=\"display:inline-block\"><span class=\"kl\">x: Strecke am Boden in m &emsp; r(x): Höhe in m</span></span></div><div class=\"zeile kt\" data-karte=\"1\" data-id=\"e2\" style=\"left:26px;top:128px;width:628px;height:56px;font-size:26px;border-color:var(--pf);\"><div>Wie steil ist die Rampe 5 m nach dem Start?</div></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"e3\" style=\"left:26px;top:195px;width:628px;height:52px;font-size:29px\"><span class=\"nw\" style=\"display:inline-block\">r′(x) = 0,04x &nbsp;→&nbsp; m = r′(5) = 0,04 · 5 = <span class=\"hm\" data-hm=\"em\" style=\"--hmc:#FFE0B2\"><span style=\"color:#E65100\">0,2</span></span></span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"e4\" style=\"left:26px;top:258px;width:628px;height:52px;font-size:30px\"><span class=\"nw\" style=\"display:inline-block\">Steigung: &nbsp;<span class=\"hm\" data-hm=\"em2\" style=\"--hmc:#FFE0B2\">0,2</span> · 100 % = 20 %</span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"e5\" style=\"left:26px;top:321px;width:628px;height:50px;font-size:30px\"><span class=\"nw\" style=\"display:inline-block\"><span class=\"gl\" data-g=\"a\"><i></i><b>tan α</b><span>= 0,2<span class=\"tz\" data-id=\"eo\" style=\"color:#6A1B9A;margin-left:.7em\">|&nbsp;tan⁻¹</span></span></span></span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"e6\" style=\"left:26px;top:381px;width:628px;height:50px;font-size:30px\"><span class=\"nw\" style=\"display:inline-block\"><span class=\"gl\" data-g=\"a\"><i></i><b>α</b><span>= tan⁻¹(0,2) ≈ 11°</span></span></span></div><div class=\"zeile kt\" data-karte=\"1\" data-id=\"e7\" style=\"left:26px;top:459px;width:628px;height:56px;font-size:26px;border-color:var(--pf);\"><div>Wo ist die Steigung genau 30 %?</div></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"e8\" style=\"left:26px;top:526px;width:628px;height:50px;font-size:30px\"><span class=\"nw\" style=\"display:inline-block\"><span class=\"gl\" data-g=\"b\"><i></i><b>0,04x</b><span>= 0,3<span class=\"tz\" data-id=\"eo2\" style=\"color:#6A1B9A;margin-left:.7em\">|&nbsp;: 0,04</span></span></span></span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"e9\" style=\"left:26px;top:587px;width:628px;height:50px;font-size:30px\"><span class=\"nw\" style=\"display:inline-block\"><span class=\"gl\" data-g=\"b\"><i></i><b>x</b><span>= 7,5</span></span></span></div><div class=\"zeile kt\" data-karte=\"1\" data-id=\"e10\" style=\"left:26px;top:648px;width:628px;height:56px;font-size:25px;border-color:#2E7D32;\"><div>7,5 m nach dem Start ist die Rampe 30 % steil.</div></div><div class=\"zeile gk\" data-id=\"e\" style=\"left:668px;top:16px;width:394px;height:138px\"><svg class=\"tab gsv\" viewBox=\"0 0 378.0 122\" width=\"378.0\" height=\"122\" font-family=\"Arial\"><path d=\"M36.0 104V32M54.0 104V32M72.0 104V32M90.0 104V32M108.0 104V32M126.0 104V32M144.0 104V32M162.0 104V32M180.0 104V32M198.0 104V32M216.0 104V32M234.0 104V32M252.0 104V32M270.0 104V32M288.0 104V32M306.0 104V32M324.0 104V32M342.0 104V32M36 104.0H342.0M36 86.0H342.0M36 68.0H342.0M36 50.0H342.0M36 32.0H342.0\" stroke=\"#cfdbe6\" stroke-width=\"1\" fill=\"none\"/><path d=\"M36 104H356.0M36 104V22\" stroke=\"#000\" stroke-width=\"2\"/><path d=\"M364.0 104l-11 -5v10zM36 14l-5 11h10z\"/><text x=\"362.0\" y=\"94\" font-size=\"18\" text-anchor=\"middle\" font-style=\"italic\">x</text><text x=\"47\" y=\"22\" font-size=\"18\" font-style=\"italic\">y</text><polyline points=\"36.0,104.0 37.0,104.0 38.0,104.0 39.0,104.0 40.0,104.0 41.0,104.0 42.0,104.0 43.1,104.0 44.1,104.0 45.1,104.0 46.1,103.9 47.1,103.9 48.1,103.9 49.1,103.9 50.1,103.9 51.1,103.9 52.1,103.9 53.1,103.8 54.1,103.8 55.2,103.8 56.2,103.8 57.2,103.8 58.2,103.7 59.2,103.7 60.2,103.7 61.2,103.6 62.2,103.6 63.2,103.6 64.2,103.6 65.2,103.5 66.2,103.5 67.2,103.5 68.3,103.4 69.3,103.4 70.3,103.3 71.3,103.3 72.3,103.3 73.3,103.2 74.3,103.2 75.3,103.1 76.3,103.1 77.3,103.1 78.3,103.0 79.3,103.0 80.4,102.9 81.4,102.9 82.4,102.8 83.4,102.8 84.4,102.7 85.4,102.6 86.4,102.6 87.4,102.5 88.4,102.5 89.4,102.4 90.4,102.4 91.4,102.3 92.4,102.2 93.5,102.2 94.5,102.1 95.5,102.0 96.5,102.0 97.5,101.9 98.5,101.8 99.5,101.8 100.5,101.7 101.5,101.6 102.5,101.5 103.5,101.5 104.5,101.4 105.6,101.3 106.6,101.2 107.6,101.2 108.6,101.1 109.6,101.0 110.6,100.9 111.6,100.8 112.6,100.7 113.6,100.7 114.6,100.6 115.6,100.5 116.6,100.4 117.6,100.3 118.7,100.2 119.7,100.1 120.7,100.0 121.7,99.9 122.7,99.8 123.7,99.7 124.7,99.6 125.7,99.5 126.7,99.4 127.7,99.3 128.7,99.2 129.7,99.1 130.8,99.0 131.8,98.9 132.8,98.8 133.8,98.7 134.8,98.6 135.8,98.5 136.8,98.4 137.8,98.2 138.8,98.1 139.8,98.0 140.8,97.9 141.8,97.8 142.8,97.7 143.9,97.5 144.9,97.4 145.9,97.3 146.9,97.2 147.9,97.0 148.9,96.9 149.9,96.8 150.9,96.7 151.9,96.5 152.9,96.4 153.9,96.3 154.9,96.1 156.0,96.0 157.0,95.9 158.0,95.7 159.0,95.6 160.0,95.5 161.0,95.3 162.0,95.2 163.0,95.0 164.0,94.9 165.0,94.8 166.0,94.6 167.0,94.5 168.0,94.3 169.1,94.2 170.1,94.0 171.1,93.9 172.1,93.7 173.1,93.6 174.1,93.4 175.1,93.3 176.1,93.1 177.1,92.9 178.1,92.8 179.1,92.6 180.1,92.5 181.2,92.3 182.2,92.1 183.2,92.0 184.2,91.8 185.2,91.6 186.2,91.5 187.2,91.3 188.2,91.1 189.2,91.0 190.2,90.8 191.2,90.6 192.2,90.4 193.2,90.3 194.3,90.1 195.3,89.9 196.3,89.7 197.3,89.5 198.3,89.4 199.3,89.2 200.3,89.0 201.3,88.8 202.3,88.6 203.3,88.4 204.3,88.3 205.3,88.1 206.4,87.9 207.4,87.7 208.4,87.5 209.4,87.3 210.4,87.1 211.4,86.9 212.4,86.7 213.4,86.5 214.4,86.3 215.4,86.1 216.4,85.9 217.4,85.7 218.4,85.5 219.5,85.3 220.5,85.1 221.5,84.9 222.5,84.7 223.5,84.5 224.5,84.3 225.5,84.0 226.5,83.8 227.5,83.6 228.5,83.4 229.5,83.2 230.5,83.0 231.6,82.8 232.6,82.5 233.6,82.3 234.6,82.1 235.6,81.9 236.6,81.6 237.6,81.4 238.6,81.2 239.6,81.0 240.6,80.7 241.6,80.5 242.6,80.3 243.6,80.0 244.7,79.8 245.7,79.6 246.7,79.3 247.7,79.1 248.7,78.9 249.7,78.6 250.7,78.4 251.7,78.1 252.7,77.9 253.7,77.7 254.7,77.4 255.7,77.2 256.8,76.9 257.8,76.7 258.8,76.4 259.8,76.2 260.8,75.9 261.8,75.7 262.8,75.4 263.8,75.2 264.8,74.9 265.8,74.7 266.8,74.4 267.8,74.1 268.8,73.9 269.9,73.6 270.9,73.4 271.9,73.1 272.9,72.8 273.9,72.6 274.9,72.3 275.9,72.0 276.9,71.8 277.9,71.5 278.9,71.2 279.9,70.9 280.9,70.7 282.0,70.4 283.0,70.1 284.0,69.8 285.0,69.6 286.0,69.3 287.0,69.0 288.0,68.7 289.0,68.4 290.0,68.2 291.0,67.9 292.0,67.6 293.0,67.3 294.0,67.0 295.1,66.7 296.1,66.4 297.1,66.1 298.1,65.8 299.1,65.5 300.1,65.3 301.1,65.0 302.1,64.7 303.1,64.4 304.1,64.1 305.1,63.8 306.1,63.5 307.2,63.2 308.2,62.8 309.2,62.5 310.2,62.2 311.2,61.9 312.2,61.6 313.2,61.3 314.2,61.0 315.2,60.7 316.2,60.4 317.2,60.1 318.2,59.7 319.2,59.4 320.3,59.1 321.3,58.8 322.3,58.5 323.3,58.2 324.0,57.9\" fill=\"none\" stroke=\"#1565C0\" stroke-width=\"3.6\" stroke-linejoin=\"round\" /><path d=\"M72 100v8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"72\" y=\"125\" font-size=\"16\" text-anchor=\"middle\">1</text><path d=\"M108 100v8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"108\" y=\"125\" font-size=\"16\" text-anchor=\"middle\">2</text><path d=\"M144 100v8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"144\" y=\"125\" font-size=\"16\" text-anchor=\"middle\">3</text><path d=\"M180 100v8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"180\" y=\"125\" font-size=\"16\" text-anchor=\"middle\">4</text><path d=\"M216 100v8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"216\" y=\"125\" font-size=\"16\" text-anchor=\"middle\">5</text><path d=\"M252 100v8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"252\" y=\"125\" font-size=\"16\" text-anchor=\"middle\">6</text><path d=\"M288 100v8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"288\" y=\"125\" font-size=\"16\" text-anchor=\"middle\">7</text><path d=\"M324 100v8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"324\" y=\"125\" font-size=\"16\" text-anchor=\"middle\">8</text><path d=\"M32 68h8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"27\" y=\"74\" font-size=\"16\" text-anchor=\"end\">1</text><path d=\"M32 32h8\" stroke=\"#000\" stroke-width=\"1.6\"/><text class=\"h zl\" x=\"27\" y=\"38\" font-size=\"16\" text-anchor=\"end\">2</text><g class=\"tel\" data-id=\"e_t\"><path d=\"M138.3 101.5L293.7 70.5\" stroke=\"#E65100\" stroke-width=\"3.4\" fill=\"none\"/></g><text class=\"h\" x=\"295.2\" y=\"44.6\" font-size=\"22\" font-weight=\"bold\" font-style=\"italic\" fill=\"#1565C0\">r</text><g class=\"tel\" data-id=\"e_p\"><circle cx=\"216\" cy=\"86.0\" r=\"7\" fill=\"#6A1B9A\" stroke=\"#fff\" stroke-width=\"2\"/><text class=\"h\" x=\"216\" y=\"72.0\" font-size=\"20\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#6A1B9A\">P</text></g></svg></div><div class=\"zeile gk\" data-id=\"e_w\" style=\"left:687px;top:174px;width:356px;height:186px\"><svg class=\"tab gsv\" viewBox=\"0 0 340 170\" width=\"340\" height=\"170\" font-family=\"Arial\"><path d=\"M30 130H300V76z\" fill=\"#FFE0B2\" stroke=\"#E65100\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M100 130A70 70 0 0 0 98.6 116.3\" fill=\"none\" stroke=\"#6A1B9A\" stroke-width=\"3\"/><circle cx=\"288\" cy=\"118\" r=\"0\"/><text x=\"165\" y=\"156\" font-size=\"20\" font-weight=\"bold\" text-anchor=\"middle\">100 m</text><text x=\"293\" y=\"66\" font-size=\"20\" font-weight=\"bold\" text-anchor=\"middle\">20 m hoch</text><text x=\"112\" y=\"126\" font-size=\"19\" font-weight=\"bold\" fill=\"#6A1B9A\">α</text></svg></div>"};
+function setzeBogen() {} function setzeRolle() {}
+
+
+
+const PFEIL = '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';
+const STIFT = '<svg viewBox="0 0 64 64"><g transform="rotate(40 32 32)"><rect x="24" y="2" width="16" height="44" rx="3" fill="#FFC400" stroke="#1d1d22" stroke-width="2.5"/><rect x="24" y="2" width="16" height="9" rx="3" fill="#e46f9e" stroke="#1d1d22" stroke-width="2.5"/><path d="M24 46 L32 62 L40 46 Z" fill="#f3d9b1" stroke="#1d1d22" stroke-width="2.5" stroke-linejoin="round"/><path d="M29.5 57 L32 62 L34.5 57 Z" fill="#1d1d22"/></g></svg>';
+
+
+const buehne = document.getElementById('buehne');
+const ablage = document.getElementById('folien');
+const fuss = document.getElementById('fuss');
+const steuer = document.getElementById('steuer');
+
+
+/* ---------- Folien bauen ---------- */
+const teilVon = f => f.teil || f.g;
+const farbeVon = f => TEIL[teilVon(f)] ? TEIL[teilVon(f)].pf : '#334';
+const HAKEN = '<svg viewBox="0 0 24 24" width="30" height="30"><circle cx="12" cy="12" r="11" fill="#2E7D32"/><path d="M6.5 12.5 l3.5 3.5 7-8" stroke="#fff" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const KAP = {"A": ["Was hat die Tangente mit f′ zu tun?", "Sie berührt den Graphen und geht genau in seine Richtung.", ""], "B": ["Wie berechne ich die Tangente?", "Dieselbe Tangente wie eben, jetzt ohne Ablesen.", ""], "C": ["Und wenn x<sub>T</sub> negativ ist?", "Dieselben vier Schritte. Pass auf die Vorzeichen auf!", ""], "D": ["Wo hat der Graph den Anstieg 7?", "Jetzt andersherum: Der Anstieg ist bekannt, die Stelle ist gesucht.", ""], "E": ["Wie steil ist die Rampe?", "Im Skatepark wird eine Auffahrt immer steiler.", ""]};
+FOLIEN.forEach(f => {
+  const el = document.createElement('section');
+  el.className = 'folie';
+  if (f.art === 'titel') {
+    el.classList.add('hell');
+    el.innerHTML = `<div class="raum karo"></div>
+      <div class="titelkarte">
+        <div class="dach">Lern-Lounge – <span style="text-transform:none">Mathematik gA</span></div>
+        <h1 style="font-size:64px!important">Tangenten <span>Schritt für Schritt</span></h1>
+        <div class="unter">Fünf kurze Teile. Tippe an, was du noch einmal sehen möchtest.</div>
+        <div class="fluss">
+          <div class="station"><div class="kachel" style="background:#fff;border:3px solid #E65100;color:#E65100;font:bold 34px Arial"><div>t(x)</div></div><b>Tangentengleichung</b><span>Teil 1 bis 3</span></div><div class="strecke"></div><div class="station"><div class="kachel" style="background:#fff;border:3px solid #C62828;color:#C62828;font:bold 30px Arial"><div>f′ = m</div></div><b>Vorgegebener Anstieg</b><span>Teil 4</span></div><div class="strecke"></div><div class="station"><div class="kachel" style="background:#fff;border:3px solid #AD1457;color:#AD1457;font:bold 34px Arial"><div>%, α</div></div><b>Sachaufgabe</b><span>Teil 5</span></div>
+        </div>
+        <div class="startwahl${TK.length > 3 ? ' viele' : ''}">
+          ${TK.map(k => `<button class="start" data-ziel="${k}" style="--c:${TEIL[k].pf}">${TEIL[k].nr} ${TEIL[k].name} ${PFEIL}</button>`).join('')}
+        </div>
+      </div>`;
+  } else if (f.art === 'kapitel') {
+    const t = TEIL[f.teil], farbe = farbeVon(f), K = KAP[f.teil];
+    el.classList.add('hell');
+    el.innerHTML = `<div class="kapitel" style="--c:${farbe};background:radial-gradient(circle at 80% 30%, rgba(255,255,255,.14), transparent 55%), ${farbe}">
+      <div class="zahl">${t.nr}</div>
+      <div class="teil">Teil ${t.nr} von ${TK.length}</div>
+      <h2>${K[0]}</h2>
+      <div class="aufg"><span>${K[1]}</span></div>
+      <div class="marke">${TK.map((_, q) => q + 1).map(n => `<i class="${n <= t.nr ? 'voll' : ''}"></i>`).join('')}</div>
+      <div class="mini">${MINI[f.teil]}<p>${K[2]}</p></div>
+    </div>`;
+  } else if (f.art === 'schritt') {
+    const t = TEIL[teilVon(f)], farbe = farbeVon(f);
+    const eigene = FOLIEN.filter(s => s.art === 'schritt' && teilVon(s) === teilVon(f));
+    f.nrImBsp = eigene.indexOf(f) + 1;
+    el.innerHTML = `
+      <div class="kopf">
+        <span class="chip" style="background:${farbe}"><span class="pkt">${t.nr}</span><span>${t.name}: ${KAP[teilVon(f)][0].replace("<br>"," ")}</span></span>
+        <span class="zaehler">Schritt <b>${f.nrImBsp}</b> von ${eigene.length}</span>
+      </div>
+      <div class="blatt karo b${f.g}" style="--c:${farbe};--pf:${farbe}">
+        ${BLATT[f.g]}
+        <div class="notiz"></div>
+        <div class="ebene" style="position:absolute;inset:0;pointer-events:none"></div>
+      </div>
+      <div class="text">
+        <div class="titelzeile"><div class="nr" style="background:${farbe}">${f.nrImBsp}</div><h3>${f.titel}</h3></div>
+        <div class="schritte">${f.schritte.map(s => `<div class="satz" style="--g:${s.t.length > 100 ? 26 : s.t.length > 55 ? 29 : 34}px"><span class="hk">${HAKEN}</span><span style="flex:1">${s.t}</span></div>`).join('')}</div>
+        <div class="legende">
+          <div><span class="lr"></span>Gelber Rahmen: das ist neu</div>
+          <div><span class="lb" style="border:0;background:linear-gradient(90deg,#FFCC99 33%,#A9D3FB 33% 66%,#B9E3B4 66%)"></span>Farbig: gehört zusammen</div>
+          <div class="weiter">${f.schritte.length > 1 ? 'Dieser Schritt hat ' + f.schritte.length + ' Teile.' : '&nbsp;'}</div>
+        </div>
+      </div>`;
+  } else if (f.art === 'schluss') {
+    const t = TEIL[f.teil];
+    el.classList.add('hell');
+    const sprung = (ziel, klein, vor) => `<button class="sprung ${klein ? 'klein' : ''}" data-ziel="${ziel}" style="--c:${TEIL[ziel].pf}"><small>${vor}</small>${TEIL[ziel].name} ${PFEIL}</button>`;
+    const liste = LISTE[f.teil];
+    const naechst = NAECHST[f.teil];
+    el.innerHTML = `<div class="schlussgrund" style="--s:${t.pf}"></div>
+      <div class="schluss">
+        <div class="karte gross" style="border-top-color:${t.pf}"><h2 style="color:${t.pf}">${t.merke}</h2></div>
+        <div class="karte" style="--c:${t.pf};grid-column:1 / -1">
+          <h3><i></i>Das musst du wissen</h3>
+          <div class="kinnen">${SMINI[f.teil]}<ol class="liste">${liste.map((z, j) => `<li><b class="n">${j + 1}</b><span>${z}</span></li>`).join('')}</ol></div>
+          <button class="nochmal-bsp" data-kap="${f.teil}" style="--c:${t.pf};width:auto;padding:14px 40px">Nochmal ansehen ${PFEIL}</button>
+        </div>
+        <div class="sprungzeile">${naechst ? sprung(naechst, false, 'Weiter geht’s mit') : sprung('A', true, 'Nochmal von vorn')}</div>
+      </div>`;
+  }
+  ablage.appendChild(el);
+  f.el = el;
+});
+
+/* Passt Gleichheitszeichen untereinander an und verkleinert zu lange Zeilen */
+(function(){document.querySelectorAll('.blatt').forEach(bl=>{
+  const gr={};bl.querySelectorAll('.gl[data-g]').forEach(g=>{(gr[g.dataset.g]=gr[g.dataset.g]||[]).push(g)});
+  const fs=e=>parseFloat(getComputedStyle(e).fontSize);
+  Object.values(gr).forEach(L=>{
+    const setz=()=>{const vor=L.some(g=>g.children[0].textContent);let m=0;
+      L.forEach(g=>{g.children[1].style.width='auto';g.children[0].style.setProperty('width','auto','important')});
+      L.forEach(g=>{m=Math.max(m,(g.children[1].offsetWidth+(g.children[0].textContent?g.children[0].offsetWidth+16:0))/fs(g))});
+      L.forEach(g=>{const f=fs(g),v=g.children[0].offsetWidth;g.children[1].style.width=(m*f-v)+'px'})};
+    setz();let k=1;L.forEach(g=>{const z=g.closest('.zeile'),i=z.firstElementChild;k=Math.min(k,(z.clientWidth-22)/i.offsetWidth)});
+    if(k<1){L.forEach(g=>{const z=g.closest('.zeile');z.style.fontSize=(fs(z)*k*.985)+'px'});setz()}
+  });
+  bl.querySelectorAll('.zeile.l,.zeile.kt').forEach(z=>{const i=z.firstElementChild,l=z.classList.contains('l');for(let n=0;n<3;n++){const k=Math.min((z.clientWidth-(l?22:20))/i.offsetWidth,l?9:(z.clientHeight-2)/i.offsetHeight);if(k<1&&!(l&&i.querySelector('.gl[data-g]')))z.style.fontSize=(fs(z)*k*.985)+'px';else break}});
+});
+document.querySelectorAll('.minih').forEach(m=>{const w=m.clientWidth-6;[...m.children].forEach(z=>{for(let n=0;n<3&&z.offsetWidth>w;n++)z.style.fontSize=(parseFloat(getComputedStyle(z).fontSize)*w/z.offsetWidth*.97)+'px'})})})();
+
+/* Fortschrittsleiste */
+const leiste = document.getElementById('fortschritt');
+FOLIEN.forEach((f, i) => {
+  const s = document.createElement('i');
+  s.addEventListener('click', e => { e.stopPropagation(); gehe(i, 0); });
+  leiste.appendChild(s);
+  f.balken = s;
+});
+
+/* ---------- Skalierung ---------- */
+let skala = 1;
+function skaliere() {
+  skala = Math.min(innerWidth / 1600, innerHeight / 900);
+  buehne.style.transform = `scale(${skala}) translate(-50%, -50%)`;
+}
+addEventListener('resize', skaliere); skaliere();
+
+/* ---------- Zustand einer Schrittfolie berechnen ---------- */
+function zustand(i, sub) {
+  const f = FOLIEN[i];
+  const sicht = new Set(), mark = new Set(); let bogen = null, roll = 0;
+  FOLIEN.forEach((g, j) => {
+    if (g.art !== 'schritt' || g.g !== f.g || j > i) return;
+    g.schritte.forEach((s, k) => {
+      if (j === i && k > sub) return;
+      (s.add || []).forEach(a => sicht.add(a));
+      (s.weg || []).forEach(a => sicht.delete(a));
+      (s.mark || []).forEach(a => mark.add(a));
+      if (s.bogen) bogen = s.bogen.bis;
+      if (s.roll !== undefined) roll = s.roll;
+    });
+  });
+  return { sicht, mark, bogen, roll, s: f.schritte[sub] };
+}
+
+/* ---------- Schritt abspielen ---------- */
+let lauf = 0;
+const warte = ms => new Promise(r => setTimeout(r, ms));
+const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function animiere(ms, id, fn) {
+  return new Promise(ok => {
+    if (ruhig) { fn(1); ok(); return; }
+    const t0 = performance.now();
+    const tick = jetzt => { if (id !== lauf) { ok(); return; } const t = Math.min(1, (jetzt - t0) / ms); fn(t); t < 1 ? requestAnimationFrame(tick) : ok(); };
+    requestAnimationFrame(tick);
+  });
+}
+
+function spiele(f, i, sub) {
+  const id = ++lauf;
+  const { sicht, mark, bogen, roll, s } = zustand(i, sub);
+  const blatt = f.el.querySelector('.blatt'), svg = blatt.querySelector('svg.tab');
+  const ebene = f.el.querySelector('.ebene'), notiz = f.el.querySelector('.notiz');
+  const teil = k => blatt.querySelector(`[data-id="${k}"]`) || blatt.querySelector(`[data-hm="${k}"]`);
+  ebene.innerHTML = '';
+  const neu = [...(s.add || [])];
+  blatt.dataset.neu = neu.join(" ");
+  blatt.querySelectorAll("[data-hm]").forEach(e => {const z=e.closest(".zeile");e.classList.toggle("hm-an", (s.mk || []).includes(e.dataset.hm) && (!z || !!z.dataset.karte || neu.includes(z.dataset.id)));});
+  blatt.querySelectorAll("[data-pfade]").forEach(e => e.classList.toggle("hm-an", (s.mk || []).some(m => e.dataset.pfade.split(" ").includes(m))));
+
+  f.el.querySelectorAll('.satz').forEach((el, j) => { el.className = 'satz ' + (j < sub - 3 ? 'fertig alt' : j < sub ? 'fertig' : j === sub ? 'jetzt' : 'spaeter'); });
+  blatt.querySelectorAll('.aufgabe .m').forEach(m => {
+    const k = m.dataset.m;
+    m.classList.toggle('mg', mark.has(k) && k[0] === 'g');
+    m.classList.toggle('ms', mark.has(k) && k[0] === 's');
+  });
+  blatt.querySelectorAll('[data-id]').forEach(el => {
+    const k = el.dataset.id; if (k === 'aufgabe' || k === 'tabelle') return;
+    el.classList.remove('zeichne', 'glimm', 'schreib', 'gefunden');
+    el.classList.toggle('sicht', sicht.has(k) && !neu.includes(k));
+  });
+
+  /* Ausgangslage am Kreis */
+  setzeBogen(svg, s.bogen ? s.bogen.von : bogen);
+  setzeRolle(svg, s.roll ? 0 : roll, 1);
+
+  blatt.querySelectorAll('[data-mit]').forEach(e => e.classList.toggle('sicht', sicht.has(e.dataset.mit)));
+  notiz.innerHTML = ''; notiz.style.opacity = 0;
+
+  const rahmen = (el, kl) => {
+    const r = el.getBoundingClientRect(), o = blatt.getBoundingClientRect();
+    const d = document.createElement('div'); d.className = kl;
+    const pad = 8;
+    Object.assign(d.style, { left: ((r.left - o.left) / skala - pad) + 'px', top: ((r.top - o.top) / skala - pad) + 'px',
+      width: (r.width / skala + 2 * pad) + 'px', height: (r.height / skala + 2 * pad) + 'px' });
+    ebene.appendChild(d);
+    requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add('an')));
+  };
+
+  const schreibe = async () => {
+    if (!neu.length) return;
+    const stift = document.createElement('div');
+    stift.className = 'stift'; stift.innerHTML = STIFT;
+    ebene.appendChild(stift);
+    const setze = (x, y) => { stift.style.transform = `translate(${x - 6}px, ${y - 64}px)`; };
+    setze(1000, 700);
+    stift.style.transition = 'opacity .3s'; stift.style.opacity = 1;
+    await warte(250);
+    for (const k of neu) {
+      if (id !== lauf) return;
+      const el = teil(k);
+      const r = el.getBoundingClientRect(), o = blatt.getBoundingClientRect();
+      const cx = (r.left - o.left + r.width / 2) / skala, cy = (r.top - o.top + r.height / 2) / skala;
+      stift.style.transition = `transform ${neu.length > 3 ? .3 : .6}s cubic-bezier(.45,.05,.2,1), opacity .3s`;
+      setze(cx - 10, cy + 6);
+      await warte(neu.length > 3 ? 330 : 620);
+      if (id !== lauf) return;
+      const svgTeil = el instanceof SVGElement;
+      el.classList.add('sicht');
+      if (el.tagName === 'path') el.classList.add('zeichne'); else if (!svgTeil) el.classList.add('schreib');
+      if (!svgTeil) rahmen(el, 'ring');
+      await warte(neu.length > 3 ? 200 : svgTeil ? 600 : 520);
+    }
+    if (id !== lauf) return;
+    stift.style.transition = 'opacity .8s'; stift.style.opacity = 0;
+  };
+
+  (async () => {
+    await warte(550);
+    if (id !== lauf) return;
+    if (s.bogen) { const { von, bis } = s.bogen; await animiere(900 + Math.abs(bis - von) * 6, id, t => { const e = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; setzeBogen(svg, von + (bis - von) * e); }); }
+    if (id !== lauf) return;
+    (s.blick || []).forEach(k => { const e = teil(k); if (e) rahmen(e, 'blick'); });
+    if (s.roll) {
+      const vorab = neu.filter(k => k === 'strahl'), rest = neu.filter(k => k !== 'strahl');
+      vorab.forEach(k => teil(k).classList.add('sicht'));
+      await warte(vorab.length ? 600 : 100);
+      if (id !== lauf) return;
+      await animiere(s.roll > 3 ? 3200 : 2200, id, t => setzeRolle(svg, s.roll, t));
+      if (id !== lauf) return;
+      neu.length = 0; rest.forEach(k => neu.push(k));
+    }
+    await schreibe();
+    if (id !== lauf) return;
+    notiz.innerHTML = s.notiz || ''; notiz.style.opacity = 1;
+  })();
+}
+
+/* ---------- Navigation ---------- */
+let akt = -1, teilNr = 0;
+function gehe(i, sub) {
+  i = Math.max(0, Math.min(FOLIEN.length - 1, i));
+  const f = FOLIEN[i];
+  if (i !== akt) {
+    if (akt >= 0) FOLIEN[akt].el.classList.remove('an');
+    void f.el.offsetWidth;
+    f.el.classList.add('an');
+    akt = i;
+  }
+  teilNr = f.art === 'schritt' ? Math.max(0, Math.min(sub, f.schritte.length - 1)) : 0;
+  if (f.art === 'schritt') spiele(f, i, teilNr); else lauf++;
+  const hell = f.el.classList.contains('hell');
+  fuss.classList.toggle('hell', hell);
+  steuer.classList.toggle('hell', hell);
+  steuer.classList.toggle('unten', f.art !== 'schritt');
+  buehne.classList.toggle('schlussan', f.art === 'schluss');
+  FOLIEN.forEach((n, j) => { n.balken.style.background = j <= i ? (n.art === 'titel' ? 'var(--schiefer)' : farbeVon(n)) : ''; });
+}
+function weiter() {
+  const f = FOLIEN[akt];
+  if (f.art === 'schluss') return;
+  if (f.art === 'schritt' && teilNr < f.schritte.length - 1) gehe(akt, teilNr + 1);
+  else gehe(akt + 1, 0);
+}
+function zurueck() {
+  const f = FOLIEN[akt];
+  if (f.art === 'schritt' && teilNr > 0) gehe(akt, teilNr - 1);
+  else { const v = FOLIEN[akt - 1]; gehe(akt - 1, v && v.art === 'schritt' ? v.schritte.length - 1 : 0); }
+}
+window.__praes = { gehe, FOLIEN, weiter };
+
+addEventListener('keydown', e => {
+  if (['ArrowRight', 'PageDown', ' ', 'Enter', 'ArrowDown'].includes(e.key)) { e.preventDefault(); weiter(); }
+  else if (['ArrowLeft', 'PageUp', 'ArrowUp', 'Backspace'].includes(e.key)) { e.preventDefault(); zurueck(); }
+  else if (e.key === 'Home') gehe(0, 0);
+});
+document.getElementById('weiterBtn').addEventListener('click', e => { e.stopPropagation(); weiter(); });
+document.getElementById('zurueckBtn').addEventListener('click', e => { e.stopPropagation(); zurueck(); });
+const kapitel = (teil, bsp) => FOLIEN.findIndex(f => f.art === 'kapitel' && (bsp ? f.bsp === bsp : f.teil === teil));
+document.querySelectorAll('.nochmal-bsp').forEach(k => k.addEventListener('click', e => { e.stopPropagation(); gehe(kapitel(k.dataset.kap, k.dataset.bsp), 0); }));
+document.querySelectorAll('[data-ziel]').forEach(k => k.addEventListener('click', e => { e.stopPropagation(); gehe(kapitel(k.dataset.ziel, 0), 0); }));
+buehne.addEventListener('click', e => {
+  if (e.target.closest('button')) return;
+  const rect = buehne.getBoundingClientRect();
+  (e.clientX - rect.left < rect.width * .25) ? zurueck() : weiter();
+});
+let tx = null;
+addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
+addEventListener('touchend', e => {
+  if (tx === null) return;
+  const dx = e.changedTouches[0].clientX - tx; tx = null;
+  if (Math.abs(dx) > 50) { dx < 0 ? weiter() : zurueck(); }
+});
+
+gehe(0, 0);
+}
+
+</script>
+<script>
+(function(){
+  function still(){try{if('speechSynthesis' in window)speechSynthesis.cancel();}catch(e){}}
+  var z=document.getElementById('ll-zurueck');if(z)z.addEventListener('click',still);
+  window.addEventListener('pagehide',still);
+})();
+</script>
+<script src="../../fortschritt.js"></script>
+</body>
+</html>
