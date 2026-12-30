@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spiele-Werkstatt</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#fff;color:#111;font:19px/1.45 Arial,Helvetica,sans-serif}
+header{background:#00756f;color:#fff;padding:16px 20px}
+header h1{margin:0;font-size:30px}
+header a{display:inline-block;color:#fff;font-weight:bold;font-size:17px;padding:6px 0}
+header p{margin:2px 0 0}
+main{max-width:900px;margin:0 auto;padding:18px 16px 30px}
+section{border:2px solid #00756f;border-radius:14px;margin-bottom:18px;overflow:hidden}
+section h2{margin:0;background:#dff5f3;padding:10px 16px;font-size:22px}
+.in{padding:14px 16px}
+.in p{margin:0 0 12px}
+button{font:bold 19px Arial,sans-serif;min-height:52px;padding:10px 18px;border-radius:12px;border:2px solid #00756f;background:#fff;color:#00625d;cursor:pointer}
+button.voll{background:#00756f;color:#fff}
+button.gross{font-size:24px;min-height:66px;width:100%}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:4px solid #f5a623;outline-offset:2px}
+.reihe{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+textarea{width:100%;height:130px;font:16px/1.35 Menlo,Consolas,monospace;border:2px solid #888;border-radius:10px;padding:10px;margin-bottom:12px}
+input[type=text]{font:19px Arial,sans-serif;border:2px solid #888;border-radius:10px;padding:10px;min-height:52px;flex:1 1 240px;min-width:0}
+#meldung{border-radius:12px;padding:12px 16px;margin-bottom:12px;background:#fff1d6;border:2px solid #c77700}
+#meldung.gut{background:#e2f6e4;border-color:#2e7d32}
+#meldung p{margin:0}
+#meldung button{margin-top:10px}
+#liste{list-style:none;margin:0;padding:0}
+#liste li{display:flex;gap:10px;align-items:center;justify-content:space-between;border-top:1px solid #ccc;padding:8px 0}
+#liste li:first-child{border-top:0}
+footer{text-align:right;font-size:14px;color:#444;max-width:900px;margin:0 auto;padding:0 16px 20px}
+#buehne{position:fixed;inset:0;background:#fff;display:flex;flex-direction:column;z-index:9}
+#leiste{display:flex;gap:10px;align-items:center;padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top));background:#00756f}
+#leiste button{min-height:46px;padding:6px 14px}
+#fehler{background:#fff1d6;border-bottom:2px solid #c77700;padding:10px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#rahmen{flex:1;min-height:0}
+#rahmen iframe{width:100%;height:100%;border:0;display:block;background:#fff}
+</style>
+</head>
+<body>
+<header><a href="../">← Lern-Lounge</a><h1>🦊 Spiele-Werkstatt</h1><p>Hier wird aus dem Code dein Spiel.</p></header>
+<main>
+<section><h2>1 · Code einfügen und spielen</h2><div class="in">
+<p>Kopiere den Code aus AIS.chat. Tippe dann auf „Einfügen“.</p>
+<div class="reihe"><button id="bEin" class="voll">📋 Einfügen</button><button id="bLeer">Feld leeren</button><button id="bBsp">🦊 Beispiel-Spiel</button></div>
+<textarea id="code" aria-label="Code vom Spiel" placeholder="Hier kommt der Code hinein." autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+<div id="meldung" role="status" hidden></div>
+<button id="bPlay" class="voll gross">▶ Spielen</button>
+</div></section>
+<section><h2>2 · Spiel verändern</h2><div class="in">
+<p>Der Chat ist weg? Kopiere dein Spiel und füge es in AIS.chat ein.</p>
+<button id="bKI">📋 Mein Spiel für die KI kopieren</button>
+</div></section>
+<section><h2>3 · Spiel speichern und weitergeben</h2><div class="in">
+<div class="reihe"><input type="text" id="name" maxlength="40" aria-label="Name vom Spiel" placeholder="Wie heißt dein Spiel?"><button id="bSave" class="voll">💾 Speichern</button></div>
+<p>Du hast ein Spiel von anderen bekommen? Öffne es hier:</p>
+<button id="bOpen">📂 Spiel öffnen</button><input type="file" id="datei" accept=".html,.htm,.txt,text/html,text/plain" hidden>
+</div></section>
+<section id="sAlt" hidden><h2>Meine letzten Fassungen</h2><div class="in">
+<p>Etwas ist kaputt? Hol eine ältere Fassung zurück.</p><ul id="liste"></ul>
+</div></section>
+</main>
+<footer>Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</footer>
+<div id="buehne" hidden>
+<div id="leiste"><button id="bZu">✕ Zurück</button><button id="bNeu">↻ Neu starten</button></div>
+<div id="fehler" role="alert" hidden><span>Ups, im Code steckt ein Fehler. Die KI kann ihn reparieren.</span><button id="bFehler">📋 Fehler für die KI kopieren</button></div>
+<div id="rahmen"></div>
+</div>
+<script>
+const $=i=>document.getElementById(i);
+const KEY="spielewerkstatt1";
+let st={code:"",name:"",alt:[]}, lauf="", fehlerText="";
+try{st=Object.assign(st,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
+function merke(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+$("code").value=st.code;$("name").value=st.name;
+
+// Holt das Spiel aus dem kopierten Text heraus (auch wenn Sätze der KI mitkopiert wurden)
+function hole(t){
+  const starts=[...t.matchAll(/<!doctype html|<html[\s>]/gi)].map(m=>m.index);
+  if(!starts.length)return{f:"kein"};
+  const ende=t.toLowerCase().lastIndexOf("</html>");
+  let s=-1;
+  // letztes vollständiges Spiel nehmen
+  const docs=[...t.matchAll(/<!doctype html/gi)].map(m=>m.index);
+  const kand=docs.length?docs:starts;
+  const letzter=kand[kand.length-1];
+  if(ende<letzter)return{f:"ab"};
+  s=letzter;
+  return{c:t.slice(s,ende+7)};
+}
+function sag(text,gut,knopf,kopie){
+  const m=$("meldung");m.hidden=false;m.className=gut?"gut":"";m.textContent="";
+  const p=document.createElement("p");p.textContent=text;m.append(p);
+  if(knopf){const b=document.createElement("button");b.textContent=knopf;b.onclick=()=>kopiere(kopie,"Kopiert! Füge es jetzt in AIS.chat ein.");m.append(b)}
+  m.scrollIntoView({block:"nearest"});
+}
+async function kopiere(t,ok){
+  let g=false;
+  try{await navigator.clipboard.writeText(t);g=true}catch(e){
+    const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;top:0;opacity:0";document.body.append(a);a.select();
+    try{g=document.execCommand("copy")}catch(_){}a.remove();
+  }
+  sag(g?ok:"Das Kopieren hat nicht geklappt. Versuche es noch einmal.",g);return g;
+}
+function pruefe(){
+  const t=$("code").value;
+  if(!t.trim()){sag("Das Feld ist noch leer. Füge zuerst den Code ein.");return null}
+  const r=hole(t);
+  if(r.f=="kein"){sag("Ich finde kein Spiel in diesem Text. Kopiere den ganzen Code, von <!DOCTYPE html> bis </html>.");return null}
+  if(r.f=="ab"){sag("Der Code hört zu früh auf. Das Ende fehlt. Hast du alles kopiert? Wenn ja, sag es der KI.",false,"📋 Satz für die KI kopieren","Der Code war abgeschnitten, das Ende fehlt. Schreibe das ganze Spiel noch einmal, aber kürzer. Es muss mit </html> enden.");return null}
+  return r.c;
+}
+const HILFE=`<script>(function(){
+function mk(){var d={};return{getItem:function(k){return k in d?d[k]:null},setItem:function(k,v){d[k]=String(v)},removeItem:function(k){delete d[k]},clear:function(){d={}},key:function(i){return Object.keys(d)[i]||null},get length(){return Object.keys(d).length}}}
+["localStorage","sessionStorage"].forEach(function(n){try{Object.defineProperty(window,n,{value:mk(),configurable:true})}catch(e){}});
+function m(t){parent.postMessage({spielfehler:String(t).slice(0,400)},"*")}
+window.addEventListener("error",function(e){if(e.message)m(e.message+(e.lineno?" (Zeile "+e.lineno+")":""))});
+window.addEventListener("unhandledrejection",function(e){m(e.reason&&e.reason.message||e.reason)});
+})();<\/script>`.replace(/\n/g,"");
+function starte(c){
+  lauf=c;fehlerText="";$("fehler").hidden=true;$("rahmen").textContent="";
+  const f=document.createElement("iframe");f.title="Dein Spiel";
+  f.setAttribute("sandbox","allow-scripts allow-modals allow-pointer-lock");f.allow="autoplay";
+  const h=c.match(/<head[^>]*>/i)||c.match(/<html[^>]*>/i)||c.match(/<!doctype html[^>]*>/i);
+  const i=h?h.index+h[0].length:0;
+  f.srcdoc=c.slice(0,i)+HILFE+c.slice(i);
+  f.onload=()=>f.focus();
+  $("rahmen").append(f);$("buehne").hidden=false;document.body.style.overflow="hidden";
+}
+addEventListener("message",e=>{
+  const f=$("rahmen").firstChild;
+  if(f&&e.source===f.contentWindow&&e.data&&e.data.spielfehler&&!fehlerText){fehlerText=e.data.spielfehler;$("fehler").hidden=false}
+});
+function sichere(c){
+  if(st.alt[0]&&st.alt[0].c===c)return;
+  st.alt=st.alt.filter(a=>a.c!==c);
+  const titel=(c.match(/<title>([^<]*)/i)||[])[1]||"Spiel";
+  st.alt.unshift({c,t:Date.now(),n:titel.trim().slice(0,40)});st.alt.length=Math.min(st.alt.length,10);
+  if(!st.name){st.name=titel.trim().slice(0,40);$("name").value=st.name}
+  merke();zeige();
+}
+function zeige(){
+  $("sAlt").hidden=!st.alt.length;$("liste").textContent="";
+  st.alt.forEach(a=>{
+    const li=document.createElement("li"),s=document.createElement("span"),b=document.createElement("button");
+    s.textContent=a.n+" · "+new Date(a.t).toLocaleString("de-DE",{weekday:"short",hour:"2-digit",minute:"2-digit"})+" Uhr";
+    b.textContent="Zurückholen";
+    b.onclick=()=>{$("code").value=st.code=a.c;merke();sag("Die ältere Fassung ist wieder da. Tippe auf „Spielen“.",true)};
+    li.append(s,b);$("liste").append(li);
+  });
+}
+zeige();
+$("code").oninput=()=>{st.code=$("code").value;merke()};
+$("name").oninput=()=>{st.name=$("name").value;merke()};
+$("bEin").onclick=async()=>{
+  try{const t=await navigator.clipboard.readText();if(!t.trim())throw 0;
+    $("code").value=st.code=t;merke();const c=pruefe();if(c)sag("Super, das Spiel ist da! Tippe auf „Spielen“.",true)}
+  catch(e){$("code").focus();$("code").select();sag("Tippe lange in das Feld und wähle „Einsetzen“.")}
+};
+$("bLeer").onclick=()=>{$("code").value=st.code="";merke();$("meldung").hidden=true};
+$("bPlay").onclick=()=>{const c=pruefe();if(c){$("meldung").hidden=true;sichere(c);starte(c)}};
+$("bZu").onclick=()=>{$("rahmen").textContent="";$("buehne").hidden=true;document.body.style.overflow=""};
+$("bNeu").onclick=()=>starte(lauf);
+$("bFehler").onclick=async()=>{
+  const g=await kopiere("In meinem Spiel ist ein Fehler. Bitte repariere ihn und gib mir den ganzen Code neu.\nFehlermeldung: "+fehlerText,"Kopiert! Füge es jetzt in AIS.chat ein.");
+  $("bFehler").textContent=g?"✓ Kopiert! Jetzt in AIS.chat einfügen":"Bitte noch einmal tippen";
+  setTimeout(()=>$("bFehler").textContent="📋 Fehler für die KI kopieren",4000);
+};
+$("bKI").onclick=()=>{const c=pruefe();if(c)kopiere("Das ist mein Spiel. Wir wollen daran weiterarbeiten. Frage uns, was wir ändern möchten.\n\n"+c,"Kopiert! Füge es jetzt in AIS.chat ein.")};
+$("bSave").onclick=async()=>{
+  const c=pruefe();if(!c)return;sichere(c);
+  const n=($("name").value.trim()||"Mein Spiel").replace(/[^\p{L}\p{N} _-]/gu,"").trim().replace(/ +/g,"-")||"Mein-Spiel";
+  const d=new File([c],n+".html",{type:"text/html"});
+  if(matchMedia("(pointer:coarse)").matches&&navigator.canShare&&navigator.canShare({files:[d]})){
+    try{await navigator.share({files:[d]});return}catch(e){if(e.name=="AbortError")return}
+  }
+  const a=document.createElement("a");a.href=URL.createObjectURL(d);a.download=d.name;document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),20000);sag("Gespeichert als "+d.name,true);
+};
+$("bOpen").onclick=()=>$("datei").click();
+$("datei").onchange=async e=>{
+  const d=e.target.files[0];e.target.value="";if(!d)return;
+  const r=hole(await d.text());
+  if(r.c)starte(r.c);else sag("In dieser Datei ist kein vollständiges Spiel.");
+};
+const BEISPIEL=`<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fuchs fängt Beeren</title>
+<style>
+body{margin:0;overflow:hidden;font-family:Arial;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{display:block}
+#start{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#dff5f3;text-align:center;font-size:22px}
+button{font-size:28px;padding:16px 36px;border:0;border-radius:16px;background:#00756f;color:#fff}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="start"><h1 id="titel">🦊 Fuchs fängt Beeren</h1><p id="text">Ziehe den Fuchs mit dem Finger.<br>Fange 🍓 und weiche 🌵 aus.</p><button id="los">Los!</button></div>
+<script>
+// Diese Werte kann man leicht verändern
+const FIGUR="🦊", GUT="🍓", BOESE="🌵", TEMPO=4, LEBEN=3, ZIEL=15;
+const c=document.getElementById("c"),x=c.getContext("2d");
+let px=0,dinge=[],punkte=0,leben=LEBEN,an=false,zaehler=0,alt=0;
+function gross(){c.width=innerWidth;c.height=innerHeight;px=Math.min(px||c.width/2,c.width)}
+addEventListener("resize",gross);gross();
+addEventListener("pointermove",e=>px=e.clientX);
+addEventListener("pointerdown",e=>px=e.clientX);
+addEventListener("keydown",e=>{if(e.key=="ArrowLeft")px-=40;if(e.key=="ArrowRight")px+=40;px=Math.max(30,Math.min(c.width-30,px))});
+document.getElementById("los").onclick=()=>{punkte=0;leben=LEBEN;dinge=[];zaehler=0;an=true;alt=performance.now();document.getElementById("start").style.display="none";requestAnimationFrame(bild)};
+function ende(t){an=false;document.getElementById("titel").textContent=t;document.getElementById("text").textContent="Punkte: "+punkte;document.getElementById("los").textContent="Noch einmal";document.getElementById("start").style.display="flex"}
+function bild(jetzt){
+  if(!an)return;
+  const dt=Math.max(0,Math.min(3,(jetzt-alt)/16.7));alt=jetzt;
+  x.fillStyle="#bfe9ff";x.fillRect(0,0,c.width,c.height);
+  x.fillStyle="#7cc576";x.fillRect(0,c.height-50,c.width,50);
+  zaehler+=dt;
+  if(zaehler>40){zaehler=0;dinge.push({x:30+Math.random()*(c.width-60),y:-30,gut:Math.random()<.65})}
+  x.textAlign="center";x.font="60px Arial";x.fillText(FIGUR,px,c.height-30);
+  x.font="44px Arial";
+  const fy=c.height-50;
+  dinge=dinge.filter(d=>{
+    d.y+=TEMPO*dt;x.fillText(d.gut?GUT:BOESE,d.x,d.y);
+    if(Math.abs(d.x-px)<45&&Math.abs(d.y-fy)<35){d.gut?punkte++:leben--;return false}
+    return d.y<c.height+40});
+  x.fillStyle="#111";x.font="bold 26px Arial";x.textAlign="left";
+  x.fillText("Punkte: "+punkte+" von "+ZIEL+"   "+"❤️".repeat(leben),16,36);
+  if(punkte>=ZIEL)return ende("🎉 Gewonnen!");
+  if(leben<=0)return ende("Oh nein, verloren!");
+  requestAnimationFrame(bild);
+}
+<\/script>
+</body>
+</html>`;
+$("bBsp").onclick=()=>starte(BEISPIEL);
+</script>
+</body>
+</html>
