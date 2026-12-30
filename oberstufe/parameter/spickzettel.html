@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spickzettel · Funktionen mit Parameter</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#000;font:17px/1.4 Arial,Helvetica,sans-serif;padding:16px}
+.wrap{max-width:1000px;margin:0 auto}
+.kopf{background:#B3261E;color:#fff;text-align:center;padding:10px 12px 12px;border-radius:4px}
+.kopf small{display:block;font-size:13px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;opacity:.92}
+.kopf h1{margin:2px 0 0;font-size:28px}
+.spalten{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+@media(max-width:700px){.spalten{grid-template-columns:1fr}}
+.box{border:2px solid #B3261E;border-radius:4px;break-inside:avoid}
+.box h2{margin:0;background:#FBE3E1;font-size:17px;padding:6px 10px;border-bottom:2px solid #B3261E}
+.in{padding:8px 10px}
+.in p{margin:.3em 0}
+.pille{display:inline-block;border-radius:999px;padding:3px 12px;font-weight:700;border:2px solid currentColor;margin:2px 0}
+.pf{color:#E65100}.pw{color:#6A1B9A}.pp{color:#000}
+.pfeil{font-weight:700;margin:0 .3em}
+.merk.xy .pf,.merk.xy .pw{font-weight:700}
+.spw{display:flex;justify-content:center;align-items:flex-start;gap:4px;flex-wrap:wrap}
+.sp1{display:inline-flex;flex-direction:column;align-items:center}
+.lab{font-size:14px;font-weight:700;line-height:1.15;margin-top:2px;text-align:center}
+.punkt{font-size:19px;padding:4px 16px 4px}
+.kk{display:inline-flex;flex-direction:column;align-items:center;vertical-align:top}
+.kk b{font-size:19px}
+.kk .lab{font-size:12.5px;white-space:nowrap}
+.spw .pfeil{margin-top:6px}
+
+.graue{background:#F2F2F2;border-radius:6px;padding:6px 10px;font-weight:700;text-align:center;margin:.4em 0}
+.merk{border:2px dashed #555;border-radius:6px;padding:5px 10px;margin:.5em 0}
+table{border-collapse:collapse;width:100%;font-size:16px}
+td,th{border:1.5px solid #000;padding:4px 6px;text-align:left;vertical-align:middle}
+th{background:#F2F2F2}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.1;margin:0 .1em;font-size:.95em}
+.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .12em}
+sup.x{font-size:.7em;vertical-align:.8em;display:inline-block;line-height:1}
+sup.x .fr{font-size:.95em}
+.f{color:#1565C0;font-weight:700}.d{color:#C62828;font-weight:700}
+.kette{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:16px}
+.kette span.k{border:1.5px solid #000;border-radius:6px;padding:3px 8px;background:#fff}
+.falle{margin-top:14px;border:2px dashed #B3261E;background:#fff8f7;border-radius:4px;padding:8px 12px}
+.falle h2{margin:0 0 4px;font-size:17px;color:#B3261E}
+.falle ul{margin:0;padding-left:1.2em}
+.svg{display:block;margin:4px auto;max-width:100%}
+.fuss{text-align:right;font-style:italic;color:#666;font-size:13px;margin-top:10px}
+.rot{color:#C62828;font-weight:700}.gr{color:#2E7D32;font-weight:700}.pk{color:#AD1457;font-weight:700}
+.bed{font-size:20px;text-align:center;margin:.3em 0}.bed b{color:#C62828}
+.kern{border:2px solid #00838F;background:#E6F4F5;border-radius:6px;padding:6px 10px;margin:.4em 0;font-size:17px}
+.ast{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;font-size:15px;margin:.4em 0}
+.ast div{border:1.5px solid #000;border-radius:6px;padding:4px}
+.ast .e{font-weight:700;margin-top:3px}
+ol.schema{margin:.2em 0 .4em;padding-left:1.3em}ol.schema li{margin:.15em 0}
+.bsp{font-size:15px;background:#F7F7F7;border-radius:6px;padding:6px 10px;line-height:1.5}
+.cas{font:15px "Courier New",monospace;background:#F2F4F7;border:1px solid #999;border-radius:4px;padding:2px 6px}
+.vzt{width:auto;margin:.4em 0;font-size:15px}.vzt td,.vzt th{text-align:center;padding:3px 8px}.vzt th{text-align:left}
+.ue td{font-size:15px}.ue td:first-child{white-space:nowrap}
+.ast .e{border:none;padding:0}
+.t{color:#E65100;font-weight:700}.v{color:#6A1B9A;font-weight:700}
+.kl{background:#E3F2FD;color:#0D47A1;font-weight:700;padding:0 5px;border-radius:4px}.kr{background:#FFE7CC;color:#BF360C;font-weight:700;padding:0 5px;border-radius:4px}.vg td,.vg th{text-align:center;font-size:15px}
+</style>
+<style>
+.u{background:#B2EBF2;color:#006064;font-weight:700;padding:0 4px;border-radius:4px}.vv{background:#FFE0B2;color:#BF360C;font-weight:700;padding:0 4px;border-radius:4px}
+.inn{background:#DCEDC8;color:#33691E;font-weight:700;padding:0 4px;border-radius:4px}.aus{background:#E3F2FD;color:#0D47A1;font-weight:700;padding:0 4px;border-radius:4px}
+.formel{font-size:20px;text-align:center;margin:.3em 0;font-weight:700;color:#00838F}
+.blk{font-weight:700;color:#00838F;border-bottom:2px solid #00838F;margin-top:.4em}
+.vier{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:14px;font-weight:700}.vier svg{width:100%;border:1px solid #bbb;border-radius:6px}
+.pa{color:#00838F;font-weight:700}.vier svg{display:block}
+</style></head>
+<body>
+<div class="wrap">
+<div class="kopf"><small>Spickzettel · Differentialrechnung</small><h1>Funktionen mit Parameter</h1></div>
+
+<div class="spalten">
+<div>
+  <section class="box"><h2>Wo steht das <span class="pa">a</span>?</h2><div class="in">
+    <div class="vier" id="vier"></div>
+    <table class="ue" style="margin-top:6px"><tr><td>dahinter: f(x) + <span class="pa">a</span></td><td><b>verschiebt in y-Richtung</b></td></tr>
+      <tr><td>davor: <span class="pa">a</span> · f(x)</td><td><b>streckt oder staucht</b><br><span class="pa">a</span> &lt; 0: spiegelt an der x-Achse</td></tr>
+      <tr><td>an der Klammer: (x − <span class="pa">a</span>)</td><td><b>verschiebt in x-Richtung</b><br><span class="pa">a</span> &gt; 0: nach rechts</td></tr>
+      <tr><td>mittendrin: x³ − <span class="pa">a</span> · x</td><td><b>verändert die Form</b></td></tr></table>
+  </div></section>
+
+  <section class="box" style="margin-top:14px"><h2>Fallunterscheidung: f<sub class="pa">a</sub>(x) = x³ − <span class="pa">a</span> · x</h2><div class="in">
+    <p>f<sub class="pa">a</sub>′(x) = 3x² − <span class="pa">a</span> = 0 → x² = <span class="fr"><span><span class="pa">a</span></span><span>3</span></span></p>
+    <div class="ast"><div><span class="pa">a</span> &gt; 0<div class="e">Hoch- und Tiefpunkt</div></div><div><span class="pa">a</span> = 0<div class="e">Sattelpunkt</div></div><div><span class="pa">a</span> &lt; 0<div class="e">kein Extrempunkt</div></div></div>
+  </div></section>
+
+  <section class="box" style="margin-top:14px"><h2>Mit dem CAS</h2><div class="in">
+    <p><b>Nach x lösen:</b> <span class="cas">solve(3x^2−6·a·x=0, x)</span></p>
+    <p><b>Nach a lösen:</b> <span class="cas">solve(27−18·a=0, a)</span></p>
+    <p><b>Schieberegler:</b> Grafik &amp; Tabelle ▸ Dynam.Grafik</p>
+    <p style="font-size:15px"><b class="rot">Malzeichen tippen:</b> a·x, nicht ax</p>
+  </div></section>
+</div>
+
+<div>
+  <section class="box"><h2>Rechnen mit <span class="pa">a</span>: f<sub class="pa">a</sub>(x) = x³ − 3<span class="pa">a</span>x², <span class="pa">a</span> &gt; 0</h2><div class="in">
+    <div class="kern" style="text-align:center"><b>x ist die Variable, <span class="pa">a</span> behandeln wir wie eine Zahl.</b></div>
+    <svg class="svg" id="g1" width="250"></svg>
+    <div class="bsp">f<sub class="pa">a</sub>′(x) = 3x² − 6<span class="pa">a</span>x &emsp; f<sub class="pa">a</sub>″(x) = 6x − 6<span class="pa">a</span><br>
+      3x · (x − 2<span class="pa">a</span>) = 0 → x₁ = 0 &emsp; x₂ = 2<span class="pa">a</span><br>
+      f<sub class="pa">a</sub>″(0) = −6<span class="pa">a</span> &lt; 0 → <b class="v">H(0 | 0)</b><br>f<sub class="pa">a</sub>″(2<span class="pa">a</span>) = 6<span class="pa">a</span> &gt; 0 → <b class="v">T(2<span class="pa">a</span> | −4<span class="pa">a</span>³)</b><br>
+      6x − 6<span class="pa">a</span> = 0 → <b class="v">W(<span class="pa">a</span> | −2<span class="pa">a</span>³)</b><br>
+      (−∞; 0): <b class="gr">sms</b> &emsp; (0; 2<span class="pa">a</span>): <b class="pk">smf</b> &emsp; (2<span class="pa">a</span>; ∞): <b class="gr">sms</b></div>
+    <p style="font-size:15px"><b class="gr">Kontrolle:</b> <span class="pa">a</span> = 1 einsetzen → T(2 | −4), W(1 | −2)</p>
+  </div></section>
+
+  <section class="box" style="margin-top:14px"><h2>Welches <span class="pa">a</span> passt? Eigenschaft → Gleichung</h2><div class="in">
+    <table class="ue"><tr><th>Eigenschaft</th><th>Gleichung</th></tr>
+      <tr><td>P(1 | −5) auf dem Graphen</td><td><b class="f">f<sub class="pa">a</sub>(1) = −5</b></td></tr>
+      <tr><td>Nullstelle bei x = 3</td><td><b class="f">f<sub class="pa">a</sub>(3) = 0</b></td></tr>
+      <tr><td>Extremstelle bei x = 3</td><td><b class="d">f<sub class="pa">a</sub>′(3) = 0</b></td></tr>
+      <tr><td>Anstieg 9 bei x = 1</td><td><b class="d">f<sub class="pa">a</sub>′(1) = 9</b></td></tr>
+      <tr><td>Wendestelle bei x = 2</td><td><b class="gr">f<sub class="pa">a</sub>″(2) = 0</b></td></tr></table>
+    <div class="bsp" style="margin-top:6px">Extremstelle bei 3: f<sub class="pa">a</sub>′(3) = 27 − 18<span class="pa">a</span> = 0 → <b><span class="pa">a</span> = 1,5</b></div>
+  </div></section>
+</div>
+</div>
+
+<div class="falle"><h2>Achtung, Falle:</h2><ul>
+  <li><b>(<span class="pa">a</span>³)′ = 0</b>, nicht 3<span class="pa">a</span>². Wir leiten nach x ab, <span class="pa">a</span>³ ist nur eine Zahl.</li>
+  <li><b>Vorzeichen:</b> 6<span class="pa">a</span> ist nur für <span class="pa">a</span> &gt; 0 positiv. Für <span class="pa">a</span> &lt; 0 tauschen Hoch- und Tiefpunkt die Plätze.</li>
+  <li><b>Extremstelle ist keine Nullstelle:</b> f<sub class="pa">a</sub>′(3) = 0, nicht f<sub class="pa">a</sub>(3) = 0.</li>
+</ul></div>
+
+<p class="fuss">Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</p>
+</div>
+<script>
+{
+function sys(id,x0,x1,y0,y1,u,teile){const W=(x1-x0)*u+40,H=(y1-y0)*u+36,X=x=>20+(x-x0)*u,Y=y=>18+(y1-y)*u;const el=document.getElementById(id);el.setAttribute("viewBox","0 0 "+W+" "+H);
+  let s="";for(let x=x0;x<=x1;x+=0.5)s+=`<line x1="${X(x)}" y1="${Y(y1)}" x2="${X(x)}" y2="${Y(y0)}" stroke="#e4e4e4"/>`;for(let y=y0;y<=y1;y+=0.5)s+=`<line x1="${X(x0)}" y1="${Y(y)}" x2="${X(x1)}" y2="${Y(y)}" stroke="#e4e4e4"/>`;
+  s+=`<line x1="${X(x0)}" y1="${Y(0)}" x2="${X(x1)+10}" y2="${Y(0)}" stroke="#000" stroke-width="1.4"/><path d="M${X(x1)+14} ${Y(0)} l-8 -4 v8z"/><line x1="${X(0)}" y1="${Y(y0)}" x2="${X(0)}" y2="${Y(y1)-10}" stroke="#000" stroke-width="1.4"/><path d="M${X(0)} ${Y(y1)-14} l-4 8 h8z"/>`;
+  s+=`<clipPath id="c${id}"><rect x="${X(x0)}" y="${Y(y1)}" width="${(x1-x0)*u}" height="${(y1-y0)*u}"/></clipPath>`;
+  const kurve=(f,c,w=3)=>{let d="";for(let k=0;k<=240;k++){const x=x0+(x1-x0)*k/240;d+=(d?"L":"M")+X(x).toFixed(1)+" "+Y(Math.max(y0-2,Math.min(y1+2,f(x)))).toFixed(1);}return `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" clip-path="url(#c${id})"/>`;};
+  const st='stroke="#fff" stroke-width="4" paint-order="stroke"';let L="";for(let x=x0;x<=x1;x++)if(x)L+=`<text x="${X(x)}" y="${Y(0)+15}" font-size="11" text-anchor="middle" ${st}>${String(x).replace("-","−")}</text>`;
+  for(let y=y0;y<=y1;y++)if(y&&y%teile===0)L+=`<text x="${X(0)-5}" y="${Y(y)+4}" font-size="11" text-anchor="end" ${st}>${String(y).replace("-","−")}</text>`;
+  return{X,Y,kurve,setz:t=>el.innerHTML=s+t+L};}
+const f=x=>x**3-3*x*x;
+const A=sys("g1",-2,4,-5,2,38,1);const pt=(x,y,t,dx,dy,c)=>`<circle cx="${A.X(x)}" cy="${A.Y(y)}" r="5" fill="${c||"#6A1B9A"}"/><text x="${A.X(x)+dx}" y="${A.Y(y)+dy}" font-size="15" font-weight="bold" fill="${c||"#6A1B9A"}" stroke="#fff" stroke-width="4" paint-order="stroke">${t}</text>`;
+A.setz(A.kurve(f,"#1565C0")+pt(0,0,"H",-5,-10)+pt(2,-4,"T",-5,22)+pt(1,-2,"W",10,2)+`<text x="${A.X(2.2)}" y="${A.Y(1.4)}" font-size="14" font-weight="bold" fill="#00838F">a = 1</text>`);
+const g=x=>x**3-3*x;
+document.getElementById("vier").innerHTML=[["dahinter",x=>g(x)+2],["davor",x=>2*g(x)],["Klammer",x=>g(x-1)],["mittendrin",x=>x**3+x]].map(([t,h],n)=>{const P=(k,c,w)=>{let d="";for(let i=0;i<=100;i++){const x=-2.9+5.8*i/100;d+=(d?"L":"M")+(35+x*11).toFixed(1)+" "+(35-Math.max(-9,Math.min(9,k(x)))*6).toFixed(1);}return `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" clip-path="url(#vc${n})"/>`;};
+  return `<div><svg viewBox="0 0 70 70"><clipPath id="vc${n}"><rect x="3" y="3" width="64" height="64"/></clipPath><path d="M4 35H66M35 4V66" stroke="#999"/>${P(g,"#c4c4c4",2.2)}${P(h,"#1565C0",2.6)}</svg>${t}</div>`;}).join("");
+}
+</script>
+<script src="../../fortschritt.js"></script>
+</body>
+</html>
