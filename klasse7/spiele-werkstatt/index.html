@@ -44,8 +44,8 @@ footer{text-align:right;font-size:14px;color:#444;max-width:900px;margin:0 auto;
 <header><a href="../">← Lern-Lounge</a><h1>🦊 Spiele-Werkstatt</h1><p>Hier wird aus dem Code dein Spiel.</p></header>
 <main>
 <section><h2>1 · Code einfügen und spielen</h2><div class="in">
-<p>Kopiere den Code aus AIS.chat. Tippe dann auf „Einfügen“.</p>
-<div class="reihe"><button id="bEin" class="voll">📋 Einfügen</button><button id="bLeer">Feld leeren</button><button id="bBsp">🦊 Beispiel-Spiel</button></div>
+<p>Kopiere den Code aus AIS.chat. Tippe dann auf „Einfügen“.<br>Kopieren klappt nicht? Speichere die Datei in AIS.chat. Tippe dann auf „Datei öffnen“.</p>
+<div class="reihe"><button id="bEin" class="voll">📋 Einfügen</button><button id="bDatei" class="voll">📂 Datei öffnen</button><input type="file" id="eigene" hidden><button id="bLeer">Feld leeren</button><button id="bBsp">🦊 Beispiel-Spiel</button></div>
 <textarea id="code" aria-label="Code vom Spiel" placeholder="Hier kommt der Code hinein." autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
 <div id="meldung" role="status" hidden></div>
 <button id="bPlay" class="voll gross">▶ Spielen</button>
@@ -57,7 +57,7 @@ footer{text-align:right;font-size:14px;color:#444;max-width:900px;margin:0 auto;
 <section><h2>3 · Spiel speichern und weitergeben</h2><div class="in">
 <div class="reihe"><input type="text" id="name" maxlength="40" aria-label="Name vom Spiel" placeholder="Wie heißt dein Spiel?"><button id="bSave" class="voll">💾 Speichern</button></div>
 <p>Du hast ein Spiel von anderen bekommen? Öffne es hier:</p>
-<button id="bOpen">📂 Spiel öffnen</button><input type="file" id="datei" accept=".html,.htm,.txt,text/html,text/plain" hidden>
+<button id="bOpen">📂 Spiel von anderen öffnen</button><input type="file" id="datei" hidden>
 </div></section>
 <section id="sAlt" hidden><h2>Meine letzten Fassungen</h2><div class="in">
 <p>Etwas ist kaputt? Hol eine ältere Fassung zurück.</p><ul id="liste"></ul>
@@ -103,7 +103,9 @@ async function kopiere(t,ok){
     const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;top:0;opacity:0";document.body.append(a);a.select();
     try{g=document.execCommand("copy")}catch(_){}a.remove();
   }
-  sag(g?ok:"Das Kopieren hat nicht geklappt. Versuche es noch einmal.",g);return g;
+  sag(g?ok:"Das Kopieren hat nicht geklappt. Tippe lange in das Feld hier unten. Wähle „Alles auswählen“ und dann „Kopieren“.",g);
+  if(!g){const f=document.createElement("textarea");f.value=t;f.readOnly=true;f.setAttribute("aria-label","Text zum Kopieren");f.style.margin="10px 0 0";$("meldung").append(f)}
+  return g;
 }
 function pruefe(){
   const t=$("code").value;
@@ -185,6 +187,13 @@ $("datei").onchange=async e=>{
   const d=e.target.files[0];e.target.value="";if(!d)return;
   const r=hole(await d.text());
   if(r.c)starte(r.c);else sag("In dieser Datei ist kein vollständiges Spiel.");
+};
+$("bDatei").onclick=()=>$("eigene").click();
+$("eigene").onchange=async e=>{
+  const d=e.target.files[0];e.target.value="";if(!d)return;
+  const alt=hole($("code").value);if(alt.c)sichere(alt.c);
+  $("code").value=st.code=await d.text();merke();
+  const c=pruefe();if(c){sichere(c);sag("Super, das Spiel ist da! Tippe auf „Spielen“.",true)}
 };
 const BEISPIEL=`<!DOCTYPE html>
 <html lang="de">
