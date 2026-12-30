@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spickzettel · Von der Änderung zum Bestand</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#000;font:17px/1.4 Arial,Helvetica,sans-serif;padding:16px}
+.wrap{max-width:1000px;margin:0 auto}
+.kopf{background:#B3261E;color:#fff;text-align:center;padding:10px 12px 12px;border-radius:4px}
+.kopf small{display:block;font-size:13px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;opacity:.92}
+.kopf h1{margin:2px 0 0;font-size:28px}
+.spalten{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+@media(max-width:700px){.spalten{grid-template-columns:1fr}}
+.box{border:2px solid #B3261E;border-radius:4px;break-inside:avoid}
+.box h2{margin:0;background:#FBE3E1;font-size:17px;padding:6px 10px;border-bottom:2px solid #B3261E}
+.in{padding:8px 10px}
+.in p{margin:.3em 0}
+.pille{display:inline-block;border-radius:999px;padding:3px 12px;font-weight:700;border:2px solid currentColor;margin:2px 0}
+.pf{color:#E65100}.pw{color:#6A1B9A}.pp{color:#000}
+.pfeil{font-weight:700;margin:0 .3em}
+.merk.xy .pf,.merk.xy .pw{font-weight:700}
+.spw{display:flex;justify-content:center;align-items:flex-start;gap:4px;flex-wrap:wrap}
+.sp1{display:inline-flex;flex-direction:column;align-items:center}
+.lab{font-size:14px;font-weight:700;line-height:1.15;margin-top:2px;text-align:center}
+.punkt{font-size:19px;padding:4px 16px 4px}
+.kk{display:inline-flex;flex-direction:column;align-items:center;vertical-align:top}
+.kk b{font-size:19px}
+.kk .lab{font-size:12.5px;white-space:nowrap}
+.spw .pfeil{margin-top:6px}
+
+.graue{background:#F2F2F2;border-radius:6px;padding:6px 10px;font-weight:700;text-align:center;margin:.4em 0}
+.merk{border:2px dashed #555;border-radius:6px;padding:5px 10px;margin:.5em 0}
+table{border-collapse:collapse;width:100%;font-size:16px}
+td,th{border:1.5px solid #000;padding:4px 6px;text-align:left;vertical-align:middle}
+th{background:#F2F2F2}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.1;margin:0 .1em;font-size:.95em}
+.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .12em}
+sup.x{font-size:.7em;vertical-align:.8em;display:inline-block;line-height:1}
+sup.x .fr{font-size:.95em}
+.f{color:#1565C0;font-weight:700}.d{color:#C62828;font-weight:700}
+.kette{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:16px}
+.kette span.k{border:1.5px solid #000;border-radius:6px;padding:3px 8px;background:#fff}
+.falle{margin-top:14px;border:2px dashed #B3261E;background:#fff8f7;border-radius:4px;padding:8px 12px}
+.falle h2{margin:0 0 4px;font-size:17px;color:#B3261E}
+.falle ul{margin:0;padding-left:1.2em}
+.svg{display:block;margin:4px auto;max-width:100%}
+.fuss{text-align:right;font-style:italic;color:#666;font-size:13px;margin-top:10px}
+.rot{color:#C62828;font-weight:700}.gr{color:#2E7D32;font-weight:700}.pk{color:#AD1457;font-weight:700}
+.bed{font-size:20px;text-align:center;margin:.3em 0}.bed b{color:#C62828}
+.kern{border:2px solid #00838F;background:#E6F4F5;border-radius:6px;padding:6px 10px;margin:.4em 0;font-size:17px}
+.ast{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;font-size:15px;margin:.4em 0}
+.ast div{border:1.5px solid #000;border-radius:6px;padding:4px}
+.ast .e{font-weight:700;margin-top:3px}
+ol.schema{margin:.2em 0 .4em;padding-left:1.3em}ol.schema li{margin:.15em 0}
+.bsp{font-size:15px;background:#F7F7F7;border-radius:6px;padding:6px 10px;line-height:1.5}
+.cas{font:15px "Courier New",monospace;background:#F2F4F7;border:1px solid #999;border-radius:4px;padding:2px 6px}
+.vzt{width:auto;margin:.4em 0;font-size:15px}.vzt td,.vzt th{text-align:center;padding:3px 8px}.vzt th{text-align:left}
+.ue td{font-size:15px}.ue td:first-child{white-space:nowrap}
+.ast .e{border:none;padding:0}
+.t{color:#E65100;font-weight:700}.v{color:#6A1B9A;font-weight:700}
+.kl{background:#E3F2FD;color:#0D47A1;font-weight:700;padding:0 5px;border-radius:4px}.kr{background:#FFE7CC;color:#BF360C;font-weight:700;padding:0 5px;border-radius:4px}.vg td,.vg th{text-align:center;font-size:15px}
+</style>
+<style>
+.u{background:#B2EBF2;color:#006064;font-weight:700;padding:0 4px;border-radius:4px}.vv{background:#FFE0B2;color:#BF360C;font-weight:700;padding:0 4px;border-radius:4px}
+.inn{background:#DCEDC8;color:#33691E;font-weight:700;padding:0 4px;border-radius:4px}.aus{background:#E3F2FD;color:#0D47A1;font-weight:700;padding:0 4px;border-radius:4px}
+.formel{font-size:20px;text-align:center;margin:.3em 0;font-weight:700;color:#00838F}
+.blk{font-weight:700;color:#00838F;border-bottom:2px solid #00838F;margin-top:.4em}
+.vier{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:14px;font-weight:700}.vier svg{width:100%;border:1px solid #bbb;border-radius:6px}
+.pa{color:#00838F;font-weight:700}.vier svg{display:block}
+</style></head>
+<body>
+<div class="wrap">
+<div class="kopf"><small>Spickzettel · Integralrechnung</small><h1>Von der Änderung zum Bestand</h1></div>
+<div class="spalten">
+<div>
+  <section class="box"><h2>Zwei Größen</h2><div class="in">
+    <table class="ue"><tr><td><b class="d">Änderungsrate r(t)</b></td><td>Wie viel kommt pro Zeiteinheit dazu?<br><small>z. B. in Personen/min</small></td></tr>
+    <tr><td><b class="f">Bestand B(t)</b></td><td>Wie viel ist gerade da?<br><small>z. B. in Personen</small></td></tr></table>
+    <div class="ast"><div><b class="d">r &gt; 0</b><div class="e gr">B nimmt zu</div></div><div><b class="d">r = 0</b><div class="e">B bleibt in diesem Moment gleich</div></div><div><b class="d">r &lt; 0</b><div class="e pf">B nimmt ab</div></div></div>
+  </div></section>
+  <section class="box" style="margin-top:14px"><h2>Fläche = Gesamtänderung</h2><div class="in">
+    <div class="drei" id="drei"></div>
+    <div class="kern" style="text-align:center"><b>Einheiten-Check:</b> min · <span class="fr"><span>Personen</span><span>min</span></span> = Personen</div>
+    <div class="bsp">Rate steigt in 10 min von 20 auf 60 Personen/min:<br>A = <span class="fr"><span>1</span><span>2</span></span> · (20 Personen/min + 60 Personen/min) · 10 min<br>&nbsp;&nbsp;&nbsp;= <b class="gr">400 Personen</b></div>
+  </div></section>
+</div>
+<div>
+  <section class="box"><h2>Über und unter der Achse</h2><div class="in">
+    <p style="text-align:center"><b class="d">r(t) = 40 − 8t</b>, 0 ≤ t ≤ 8, <b class="f">B(0) = 50 Personen</b></p>
+    <div id="gr"></div><div id="gb"></div>
+    <div class="graue">Neuer Bestand = Anfang <span class="gr">+ Zunahme</span> <span class="pf">− Abnahme</span></div>
+    <ol class="schema"><li><b>Nullstelle:</b> 40 − 8t = 0 → t = 5</li>
+    <li><b>Zunahme:</b> <span class="fr"><span>1</span><span>2</span></span> · 5 min · 40 Personen/min = <b class="gr">100 Personen</b></li>
+    <li><b>Abnahme:</b> r(8) = −24 → <span class="fr"><span>1</span><span>2</span></span> · 3 min · 24 Personen/min = <b class="pf">36 Personen</b></li>
+    <li><b>Neuer Bestand:</b> B(8) = 50 + 100 − 36 = <b>114 Personen</b></li>
+    <li><b>Größter Bestand:</b> B(5) = 50 + 100 = <b>150 Personen</b></li></ol>
+    <table class="ue"><tr><td>r wechselt von <b>+ nach −</b></td><td>Bestand am <b>größten</b></td></tr><tr><td>r wechselt von <b>− nach +</b></td><td>Bestand am <b>kleinsten</b></td></tr></table>
+  </div></section>
+</div>
+</div>
+<div class="falle"><h2>Achtung, Falle:</h2><ul>
+  <li><b>Die Rate fällt, ist aber noch positiv?</b> Dann steigt der Bestand weiter, nur langsamer.</li>
+  <li><b>Der Graph der Rate zeigt nie den Anfangsbestand.</b> B(0) muss gegeben sein.</li>
+  <li><b>Beim Dreieck <span class="fr"><span>1</span><span>2</span></span> nicht vergessen.</b></li>
+</ul></div>
+<p class="fuss">Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</p>
+</div>
+<style>.drei{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;font-size:15px}.drei>div{border:1.5px solid #000;border-radius:6px;padding:4px}.drei svg{width:100%}.ue small{color:#555}.pf{font-weight:700}</style>
+<script>
+{
+/* ─── Helfer: Änderungsrate r und Bestand B ─── */
+const RG={r:"#C62828",b:"#1565C0",p:"#2E7D32",m:"#E65100",v:"#6A1B9A"};
+const rgz=x=>String(Math.round(x*100)/100).replace(".",",").replace("-","−");
+const rgB=(pc,B0,t)=>{let B=B0;for(const [a,b,u,v] of pc){if(t<=a)break;const e=Math.min(t,b);B+=u*(e-a)+(v-u)/(b-a)*(e-a)**2/2;}return B;};
+/* o: w=[t0,t1,y0,y1], ls=[sx,sy], ax=[waagerecht, senkrecht], W,H,max · pc=[[von,bis,r1,r2]] · fill=[[von,bis]] · al=[[t,y,Text,Farbe]] · fn=[[f,a,b,Farbe,Strich]] · pts=[[t,y,Text,dx,dy,Farbe]] · g=[Gitter x, y] · ids */
+function rateSvg(o){const W=o.W||440,H=o.H||250,L=14,T=12,[x0,x1,y0,y1]=o.w,X=x=>L+(x-x0)/(x1-x0)*(W-2*L),Y=y=>T+(y1-y)/(y1-y0)*(H-2*T),n=v=>v.toFixed(1),fs=o.fs||13;
+  const G=(k,t)=>o.ids&&o.ids[k]?'<g class="tel" data-id="'+o.ids[k]+'">'+t+'</g>':t;
+  const halo='stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round"',[sx,sy]=o.ls,[gx,gy]=o.g||[sx/2,sy/2];
+  let s='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" '+(o.cls?'class="'+o.cls+'" ':'')+(o.plain?'':'style="width:100%;max-width:'+(o.max||W)+'px;height:auto;display:block;margin:auto;font-family:Arial,sans-serif;background:#fff" ')+'font-family="Arial">';
+  s+='<path d="';
+  for(let x=Math.ceil(x0/gx)*gx;x<=x1+1e-9;x+=gx)s+='M'+n(X(x))+' '+n(Y(y1))+'V'+n(Y(y0));for(let y=Math.ceil(y0/gy)*gy;y<=y1+1e-9;y+=gy)s+='M'+n(X(x0))+' '+n(Y(y))+'H'+n(X(x1));
+  s+='" stroke="#dde3ea" fill="none"/>';
+  const fl=(a,b)=>{let t="";for(const [p,q,u,v] of o.pc){const A=Math.max(a,p),E=Math.min(b,q);if(E<=A)continue;const f=x=>u+(v-u)*(x-p)/(q-p),cut=[A];if(f(A)*f(E)<-1e-9)cut.push(p-u*(q-p)/(v-u));cut.push(E);
+    for(let i=0;i<cut.length-1;i++){const c=cut[i],d=cut[i+1],neg=f((c+d)/2)<0;t+='<path d="M'+n(X(c))+' '+n(Y(0))+'L'+n(X(c))+' '+n(Y(f(c)))+'L'+n(X(d))+' '+n(Y(f(d)))+'L'+n(X(d))+' '+n(Y(0))+'z" fill="'+(neg?'#FBE3D6':'#C5DFC7')+'"/>';if(neg){let q="";const a=X(c),e=X(d),yv=x=>Y(f(c+(x-a)/(e-a)*(d-c))),A0=Y(0);for(let k=a-H;k<e+H;k+=8){let p=null;for(let i=0;i<=H;i+=1.5){const x=k+i,y=A0+H-i;if(x>=a&&x<=e&&y>=A0&&y<=yv(x))(p=p||[x,y,x,y]).splice(2,2,x,y);}if(p)q+='M'+n(p[0])+' '+n(p[1])+'L'+n(p[2])+' '+n(p[3]);}t+='<path d="'+q+'" stroke="#E65100" stroke-width="1.7" fill="none"/>';}}}return t;};
+  (o.fill||[]).forEach(([a,b],i)=>s+=G("fill"+i,fl(a,b)));
+  s+='<path d="M'+n(X(x0))+' '+n(Y(0))+'H'+n(X(x1))+'M'+n(X(0))+' '+n(Y(y0))+'V'+n(Y(y1))+'" stroke="#000" stroke-width="1.6"/><path d="M'+n(X(x1)+6)+' '+n(Y(0))+'l-10 -4.5v9zM'+n(X(0))+' '+n(Y(y1)-7)+'l-4.5 10h9z"/>';
+  (o.vl||[]).forEach(x=>s+='<path d="M'+n(X(x))+' '+n(Y(y0))+'V'+n(Y(y1))+'" stroke="#888" stroke-dasharray="5 4"/>');
+  if(o.zahlen!==false){for(let x=sx;x<x1-sx*.3;x+=sx)s+='<path d="M'+n(X(x))+' '+n(Y(0)-3.5)+'v7" stroke="#000"/><text x="'+n(X(x))+'" y="'+n(Y(0)+fs+4)+'" font-size="'+fs+'" text-anchor="middle" '+halo+'>'+rgz(x)+'</text>';
+    for(let y=Math.ceil(y0/sy)*sy;y<y1-sy*.35;y+=sy)if(Math.abs(y)>1e-9)s+='<path d="M'+n(X(0)-3.5)+' '+n(Y(y))+'h7" stroke="#000"/><text x="'+n(X(0)-6)+'" y="'+n(Y(y)+fs*.35)+'" font-size="'+fs+'" text-anchor="end" '+halo+'>'+rgz(y)+'</text>';}
+  if(o.pc&&o.rate!==false)s+=G("rate",o.pc.map(([a,b,u,v],i)=>{const q=o.pc[i+1];return '<path d="M'+n(X(a))+' '+n(Y(u))+'L'+n(X(b))+' '+n(Y(v))+'" stroke="'+RG.r+'" stroke-width="3.6" stroke-linecap="round"/>'+(q&&q[2]!==v?'<path d="M'+n(X(b))+' '+n(Y(v))+'V'+n(Y(q[2]))+'" stroke="'+RG.r+'" stroke-width="1.5" stroke-dasharray="5 4"/>':'');}).join(""));
+  (o.fn||[]).forEach(([f,a,b,c,d],i)=>{let p="";for(let k=0;k<=80;k++){const x=a+(b-a)*k/80;p+=(k?"L":"M")+n(X(x))+" "+n(Y(f(x)));}s+=G("fn"+i,'<path d="'+p+'" fill="none" stroke="'+c+'" stroke-width="3.6" stroke-linecap="round"'+(d?' stroke-dasharray="'+d+'"':'')+'/>');});
+  s+='<text x="'+n(X(x1)-4)+'" y="'+n(Y(0)-8)+'" font-size="'+(fs+1)+'" font-weight="bold" text-anchor="end" '+halo+'>'+o.ax[0]+'</text><text x="'+n(X(0)+9)+'" y="'+n(Y(y1)+fs-3)+'" font-size="'+(fs+1)+'" font-weight="bold" '+halo+'>'+o.ax[1]+'</text>';
+  (o.al||[]).forEach(([t,y,x,c],i)=>s+=G("al"+i,'<text x="'+n(X(t))+'" y="'+n(Y(y)+6)+'" font-size="'+(fs+4)+'" font-weight="bold" text-anchor="middle" fill="'+c+'" '+halo+'>'+x+'</text>'));
+  (o.pts||[]).forEach(([t,y,x,dx,dy,c],i)=>s+=G("pt"+i,'<circle cx="'+n(X(t))+'" cy="'+n(Y(y))+'" r="5.5" fill="'+(c||RG.v)+'"/>'+(x?'<text x="'+n(X(t)+dx)+'" y="'+n(Y(y)+dy)+'" font-size="'+(fs+2)+'" font-weight="bold" text-anchor="middle" fill="'+(c||RG.v)+'" '+halo+'>'+x+'</text>':'')));
+  return s+(o.extra?o.extra(X,Y):'')+'</svg>';}
+
+const D=(n,p,f)=>`<div><b>${n}</b><svg viewBox="0 0 100 64"><path d="${p}" fill="#C5DFC7"/><path d="M10 4V56H96" fill="none" stroke="#000" stroke-width="1.6"/><path d="${f}" fill="none" stroke="#C62828" stroke-width="3"/></svg>`;
+const h='<span class="fr"><span>1</span><span>2</span></span>';
+document.getElementById("drei").innerHTML=D("Rechteck","M10 20H84V56H10z","M10 20H84")+"A = a · b</div>"+D("Dreieck","M10 14L84 56H10z","M10 14L84 56")+"A = "+h+" · g · h</div>"+D("Trapez","M10 42L84 14V56H10z","M10 42L84 14")+"A = "+h+" · (a + c) · h</div>";
+const pc=[[0,5,40,0],[5,8,0,-24]];
+document.getElementById("gr").innerHTML=rateSvg({w:[-0.7,9.6,-34,54],ls:[1,20],g:[.5,10],ax:["t in min","r in Personen/min"],pc,fill:[[0,8]],al:[[1.7,11,"+100",RG.p],[6.1,-22,"−36",RG.m]],pts:[[5,0,"t = 5",26,-10]],W:420,H:200});
+document.getElementById("gb").innerHTML=rateSvg({w:[-0.7,9.6,-14,200],ls:[1,50],ax:["t in min","B in Personen"],pc:[],fn:[[t=>rgB(pc,50,t),0,8,RG.b]],pts:[[5,150,"150",0,-12],[8,114,"114",22,14]],W:420,H:170});
+}
+</script>
+<script src="../../fortschritt.js"></script>
+</body>
+</html>
