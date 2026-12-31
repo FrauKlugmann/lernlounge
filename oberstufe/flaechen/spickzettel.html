@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spickzettel · Flächen zwischen Graph und x-Achse</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#000;font:17px/1.4 Arial,Helvetica,sans-serif;padding:16px}
+.wrap{max-width:1000px;margin:0 auto}
+.kopf{background:#B3261E;color:#fff;text-align:center;padding:10px 12px 12px;border-radius:4px}
+.kopf small{display:block;font-size:13px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;opacity:.92}
+.kopf h1{margin:2px 0 0;font-size:28px}
+.spalten{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+@media(max-width:700px){.spalten{grid-template-columns:1fr}}
+.box{border:2px solid #B3261E;border-radius:4px;break-inside:avoid}
+.box h2{margin:0;background:#FBE3E1;font-size:17px;padding:6px 10px;border-bottom:2px solid #B3261E}
+.in{padding:8px 10px}
+.in p{margin:.3em 0}
+.pille{display:inline-block;border-radius:999px;padding:3px 12px;font-weight:700;border:2px solid currentColor;margin:2px 0}
+.pf{color:#E65100}.pw{color:#6A1B9A}.pp{color:#000}
+.pfeil{font-weight:700;margin:0 .3em}
+.merk.xy .pf,.merk.xy .pw{font-weight:700}
+.spw{display:flex;justify-content:center;align-items:flex-start;gap:4px;flex-wrap:wrap}
+.sp1{display:inline-flex;flex-direction:column;align-items:center}
+.lab{font-size:14px;font-weight:700;line-height:1.15;margin-top:2px;text-align:center}
+.punkt{font-size:19px;padding:4px 16px 4px}
+.kk{display:inline-flex;flex-direction:column;align-items:center;vertical-align:top}
+.kk b{font-size:19px}
+.kk .lab{font-size:12.5px;white-space:nowrap}
+.spw .pfeil{margin-top:6px}
+
+.graue{background:#F2F2F2;border-radius:6px;padding:6px 10px;font-weight:700;text-align:center;margin:.4em 0}
+.merk{border:2px dashed #555;border-radius:6px;padding:5px 10px;margin:.5em 0}
+table{border-collapse:collapse;width:100%;font-size:16px}
+td,th{border:1.5px solid #000;padding:4px 6px;text-align:left;vertical-align:middle}
+th{background:#F2F2F2}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.1;margin:0 .1em;font-size:.95em}
+.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .12em}
+sup.x{font-size:.7em;vertical-align:.8em;display:inline-block;line-height:1}
+sup.x .fr{font-size:.95em}
+.f{color:#1565C0;font-weight:700}.d{color:#C62828;font-weight:700}
+.kette{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:16px}
+.kette span.k{border:1.5px solid #000;border-radius:6px;padding:3px 8px;background:#fff}
+.falle{margin-top:14px;border:2px dashed #B3261E;background:#fff8f7;border-radius:4px;padding:8px 12px}
+.falle h2{margin:0 0 4px;font-size:17px;color:#B3261E}
+.falle ul{margin:0;padding-left:1.2em}
+.svg{display:block;margin:4px auto;max-width:100%}
+.fuss{text-align:right;font-style:italic;color:#666;font-size:13px;margin-top:10px}
+.rot{color:#C62828;font-weight:700}.gr{color:#2E7D32;font-weight:700}.pk{color:#AD1457;font-weight:700}
+.bed{font-size:20px;text-align:center;margin:.3em 0}.bed b{color:#C62828}
+.kern{border:2px solid #00838F;background:#E6F4F5;border-radius:6px;padding:6px 10px;margin:.4em 0;font-size:17px}
+.ast{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;font-size:15px;margin:.4em 0}
+.ast div{border:1.5px solid #000;border-radius:6px;padding:4px}
+.ast .e{font-weight:700;margin-top:3px}
+ol.schema{margin:.2em 0 .4em;padding-left:1.3em}ol.schema li{margin:.15em 0}
+.bsp{font-size:15px;background:#F7F7F7;border-radius:6px;padding:6px 10px;line-height:1.5}
+.cas{font:15px "Courier New",monospace;background:#F2F4F7;border:1px solid #999;border-radius:4px;padding:2px 6px}
+.vzt{width:auto;margin:.4em 0;font-size:15px}.vzt td,.vzt th{text-align:center;padding:3px 8px}.vzt th{text-align:left}
+.ue td{font-size:15px}.ue td:first-child{white-space:nowrap}
+.ast .e{border:none;padding:0}
+.t{color:#E65100;font-weight:700}.v{color:#6A1B9A;font-weight:700}
+.kl{background:#E3F2FD;color:#0D47A1;font-weight:700;padding:0 5px;border-radius:4px}.kr{background:#FFE7CC;color:#BF360C;font-weight:700;padding:0 5px;border-radius:4px}.vg td,.vg th{text-align:center;font-size:15px}
+.betr{display:inline-flex;align-items:center;vertical-align:middle;border-left:2px solid currentColor;border-right:2px solid currentColor;padding:.1em .3em;margin:0 .15em;white-space:nowrap}sub{line-height:0;font-size:.7em}</style>
+<style>
+.u{background:#B2EBF2;color:#006064;font-weight:700;padding:0 4px;border-radius:4px}.vv{background:#FFE0B2;color:#BF360C;font-weight:700;padding:0 4px;border-radius:4px}
+.inn{background:#DCEDC8;color:#33691E;font-weight:700;padding:0 4px;border-radius:4px}.aus{background:#E3F2FD;color:#0D47A1;font-weight:700;padding:0 4px;border-radius:4px}
+.formel{font-size:20px;text-align:center;margin:.3em 0;font-weight:700;color:#00838F}
+.blk{font-weight:700;color:#00838F;border-bottom:2px solid #00838F;margin-top:.4em}
+.vier{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:14px;font-weight:700}.vier svg{width:100%;border:1px solid #bbb;border-radius:6px}
+.pa{color:#00838F;font-weight:700}.vier svg{display:block}
+.ek{display:inline-flex;align-items:stretch;vertical-align:middle;white-space:nowrap}.ek .kb{border-left:2px solid currentColor;border-right:2px solid currentColor;padding:4px 7px;position:relative;display:inline-flex;align-items:center}
+.ek .kb::before,.ek .kb::after{content:"";position:absolute;top:0;bottom:0;width:6px;border-top:2px solid currentColor;border-bottom:2px solid currentColor}.ek .kb::before{left:0}.ek .kb::after{right:0}
+.ek .kg{display:inline-flex;flex-direction:column;justify-content:space-between;font-size:.7em;line-height:1.05;margin-left:4px}.bsp{line-height:1.9!important;font-size:16px!important}
+</style></head>
+<body>
+<div class="wrap">
+<div class="kopf"><small>Spickzettel · Integralrechnung</small><h1>Flächen zwischen Graph und x-Achse</h1></div>
+<div class="spalten"><div><section class="box"><h2>Integral oder Flächeninhalt?</h2><div class="in"><div id="bA"></div><table class="ue"><tr><th></th><th>Integral</th><th>Flächeninhalt</th></tr><tr><td>über der x-Achse</td><td class="gr">plus</td><td class="gr">plus</td></tr><tr><td>unter der x-Achse</td><td class="t">minus</td><td class="gr">plus</td></tr><tr><td>Wert</td><td>positiv, negativ oder 0</td><td>nie negativ</td></tr><tr><td>Einheit</td><td>keine</td><td>FE</td></tr></table><div class="kern" style="text-align:center;font-size:18px;line-height:1.9"><b>Integral: A<sub>1</sub> − A<sub>2</sub> &emsp; Fläche: A = A<sub>1</sub> + A<sub>2</sub></b></div></div></section><section class="box" style="margin-top:14px"><h2>Mit dem ClassPad</h2><div class="in"><p>Betragsstriche um f(x) setzen, dann kommt sofort der Flächeninhalt heraus:</p><div class="bsp" style="text-align:center"><span class="int" style="display:inline-flex;align-items:center;white-space:nowrap;vertical-align:middle;line-height:1.05"><span style="font:400 2.1em/1 Times New Roman,serif">∫</span><span style="display:inline-flex;flex-direction:column;justify-content:space-between;height:2.8em;font-size:.68em;margin:0 .45em 0 .3em"><span>3</span><span style="margin-left:-.35em">1</span></span><span><span class="betr">2x − x²</span> dx</span></span> = 2</div><p><span class="rot">Ohne Betragsstriche</span> liefert das CAS nur das Integral.</p></div></section><section class="box" style="margin-top:14px"><h2>Im Sachzusammenhang</h2><div class="in"><table class="ue"><tr><th>Bewegung v(t)</th><th>Querschnitt</th></tr><tr><td style="white-space:normal">Integral → Abstand vom Start<br>Flächeninhalt → gefahrene Strecke</td><td>Flächeninhalt A in m²<br><b>V = A · l</b> in m³</td></tr></table></div></section></div><div><section class="box"><h2>So gehst du vor</h2><div class="in"><ol class="schema"><li><b>Nullstellen</b> berechnen</li><li><b>Grenzen</b> festlegen: Welche Nullstellen liegen im Intervall?</li><li><b>Skizze</b></li><li>Jede <b>Teilfläche einzeln</b> integrieren</li><li><b>Beträge addieren</b></li><li>Mit dem CAS kontrollieren</li></ol></div></section><section class="box" style="margin-top:14px"><h2>Zwei Aufgabentypen</h2><div class="in"><div class="zwei"><div><b>eingeschlossene Fläche</b><div id="bB"></div>Grenzen: <b>die äußeren Nullstellen</b></div><div><b>Fläche von 1 bis 3</b><div id="bC"></div>Grenzen: <b>gegeben</b>, teilen bei 2</div></div></div></section><section class="box" style="margin-top:14px"><h2>Beispiel: f(x) = 2x − x² von 1 bis 3</h2><div class="in"><div class="bsp">x · (2 − x) = 0 → x<sub>1</sub> = 0, x<sub>2</sub> = 2 &ensp;(nur 2 zählt)<br><b class="pa">F(x) = x² − <span class="fr"><span>1</span><span>3</span></span> · x³</b><br>A<sub>1</sub> = <span class="betr">F(2) − F(1)</span> FE = <span class="betr"><span class="fr"><span>4</span><span>3</span></span> − <span class="fr"><span>2</span><span>3</span></span></span> FE = <span class="fr"><span>2</span><span>3</span></span> FE<br>A<sub>2</sub> = <span class="betr">F(3) − F(2)</span> FE = <span class="betr">0 − <span class="fr"><span>4</span><span>3</span></span></span> FE = <span class="fr"><span>4</span><span>3</span></span> FE<br><b>A = <span class="fr"><span>2</span><span>3</span></span> FE + <span class="fr"><span>4</span><span>3</span></span> FE = 2 FE</b></div><p><b>Abkürzung:</b> Ist der Graph symmetrisch zur y-Achse, reicht eine Hälfte. Dann verdoppeln.</p></div></section></div></div><div class="falle"><h2>Achtung, Falle:</h2><ul><li><b>Nicht über eine Nullstelle hinweg integrieren</b>, sonst heben sich plus und minus auf.</li><li><b>Kein negativer Flächeninhalt</b>: Betrag nehmen.</li><li><b>Nullstellen außerhalb des Intervalls</b> nicht benutzen.</li><li><b>x ausklammern, nie durch x dividieren</b>. Sonst fehlt die Nullstelle 0.</li></ul></div>
+<p class="fuss">Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</p>
+</div>
+<style>.um{display:flex;align-items:center;justify-content:center;gap:12px;margin:4px 0 8px}.um .k{border:2px solid #000;border-radius:8px;padding:6px 16px;font-size:22px}.pf2{display:flex;flex-direction:column;font-weight:700;font-size:15px}.rg td{padding:6px 8px;font-size:17px!important}.rg td:first-child{text-align:center;width:28%}.zwei{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center;font-size:15px}.drei{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;font-size:15px}.drei>div{border:1.5px solid #000;border-radius:6px;padding:4px}.drei svg{width:100%}.ue small{color:#555}.pf{font-weight:700}</style>
+<script>
+{
+/* ─── Helfer: Änderungsrate r und Bestand B ─── */
+const RG={r:"#C62828",b:"#1565C0",p:"#2E7D32",m:"#E65100",v:"#6A1B9A"};
+const rgz=x=>String(Math.round(x*100)/100).replace(".",",").replace("-","−");
+const rgB=(pc,B0,t)=>{let B=B0;for(const [a,b,u,v] of pc){if(t<=a)break;const e=Math.min(t,b);B+=u*(e-a)+(v-u)/(b-a)*(e-a)**2/2;}return B;};
+/* ─── Woche 2: Rechtecke und Integral ─── */
+/* Streifen [von, bis, Höhe]; art "u" Untersumme, "o" Obersumme, "l" linker Rand; ext = Stellen mit Extremwert */
+const STR=(f,a,b,n,art,ext)=>Array.from({length:n},(_,i)=>{const h=(b-a)/n,p=a+i*h,q=p+h,v=[f(p),f(q),...(ext||[]).filter(e=>e>p&&e<q).map(f)];return [p,q,art==="l"?f(p):art==="u"?Math.min(...v):Math.max(...v)];});
+const SUM=L=>Math.round(L.reduce((s,[p,q,y])=>s+(q-p)*y,0)*1e6)/1e6;
+/* Integral: untere Grenze, obere Grenze, Term, Variable */
+const INT=(a,b,f,v)=>'<span class="int" style="display:inline-flex;align-items:center;white-space:nowrap;vertical-align:middle;line-height:1.05"><span style="font:400 2.1em/1 Times New Roman,serif">∫</span><span style="display:inline-flex;flex-direction:column;justify-content:space-between;height:2.8em;font-size:.68em;margin:0 .45em 0 .3em"><span>'+b+'</span><span style="margin-left:-.35em">'+a+'</span></span><span>'+f+' d'+(v||"x")+'</span></span>';
+/* o: w=[t0,t1,y0,y1], ls=[sx,sy], ax=[waagerecht, senkrecht], W,H,max · pc=[[von,bis,r1,r2]] · fill=[[von,bis]] · al=[[t,y,Text,Farbe]] · fn=[[f,a,b,Farbe,Strich]] · pts=[[t,y,Text,dx,dy,Farbe]] · g=[Gitter x, y] · ids */
+function rateSvg(o){const W=o.W||440,H=o.H||250,L=14,T=12,[x0,x1,y0,y1]=o.w,X=x=>L+(x-x0)/(x1-x0)*(W-2*L),Y=y=>T+(y1-y)/(y1-y0)*(H-2*T),n=v=>v.toFixed(1),fs=o.fs||13;
+  const G=(k,t)=>o.ids&&o.ids[k]?'<g class="tel" data-id="'+o.ids[k]+'">'+t+'</g>':t;
+  const halo='stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round"',[sx,sy]=o.ls,[gx,gy]=o.g||[sx/2,sy/2];
+  let s='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" '+(o.cls?'class="'+o.cls+'" ':'')+(o.plain?'':'style="width:100%;max-width:'+(o.max||W)+'px;height:auto;display:block;margin:auto;font-family:Arial,sans-serif;background:#fff" ')+'font-family="Arial">';
+  s+='<path d="';
+  for(let x=Math.ceil(x0/gx)*gx;x<=x1+1e-9;x+=gx)s+='M'+n(X(x))+' '+n(Y(y1))+'V'+n(Y(y0));for(let y=Math.ceil(y0/gy)*gy;y<=y1+1e-9;y+=gy)s+='M'+n(X(x0))+' '+n(Y(y))+'H'+n(X(x1));
+  s+='" stroke="#dde3ea" fill="none"/>';
+  const fl=(a,b)=>{let t="";for(const [p,q,u,v] of o.pc){const A=Math.max(a,p),E=Math.min(b,q);if(E<=A)continue;const f=x=>u+(v-u)*(x-p)/(q-p),cut=[A];if(f(A)*f(E)<-1e-9)cut.push(p-u*(q-p)/(v-u));cut.push(E);
+    for(let i=0;i<cut.length-1;i++){const c=cut[i],d=cut[i+1],neg=f((c+d)/2)<0;t+='<path d="M'+n(X(c))+' '+n(Y(0))+'L'+n(X(c))+' '+n(Y(f(c)))+'L'+n(X(d))+' '+n(Y(f(d)))+'L'+n(X(d))+' '+n(Y(0))+'z" fill="'+(neg?'#FBE3D6':'#C5DFC7')+'"/>';if(neg){let q="";const a=X(c),e=X(d),yv=x=>Y(f(c+(x-a)/(e-a)*(d-c))),A0=Y(0);for(let k=a-H;k<e+H;k+=8){let p=null;for(let i=0;i<=H;i+=1.5){const x=k+i,y=A0+H-i;if(x>=a&&x<=e&&y>=A0&&y<=yv(x))(p=p||[x,y,x,y]).splice(2,2,x,y);}if(p)q+='M'+n(p[0])+' '+n(p[1])+'L'+n(p[2])+' '+n(p[3]);}t+='<path d="'+q+'" stroke="#E65100" stroke-width="1.7" fill="none"/>';}}}return t;};
+  (o.fill||[]).forEach(([a,b],i)=>s+=G("fill"+i,fl(a,b)));
+  /* flf = [[f, a, b, Farbe]] Fläche unter einer Kurve · re = [[Streifen, "u"|"o", Höhen anschreiben]] */
+  (o.flf||[]).forEach(([f,a,b,c],i)=>{let p='M'+n(X(a))+' '+n(Y(0));for(let k=0;k<=60;k++){const x=a+(b-a)*k/60;p+='L'+n(X(x))+' '+n(Y(f(x)));}s+=G("flf"+i,'<path d="'+p+'L'+n(X(b))+' '+n(Y(0))+'z" fill="'+(c||"#BFE3E6")+'"/>');});
+  (o.re||[]).forEach(([L,art,v],i)=>{const ob=art==="o",col=ob?RG.m:RG.p;let t="",z="";L.forEach(([p,q,y])=>{const x=X(p),w=X(q)-x,yy=Y(Math.max(y,0)),h=Y(0)-yy;if(h<.4)return;t+='<rect x="'+n(x)+'" y="'+n(yy)+'" width="'+n(w)+'" height="'+n(h)+'" fill="'+(ob?"#FBE3D6":"#B4D6B7")+'" stroke="'+(w>5?col:"none")+'" stroke-width="'+(w>14?1.8:.8)+'"/>';
+    if(ob){let d="";for(let k=Math.ceil((x-h)/8)*8;k<x+w;k+=8){const A=Math.max(k,x),E=Math.min(k+h,x+w);if(E>A)d+='M'+n(A)+' '+n(yy+h-(A-k))+'L'+n(E)+' '+n(yy+h-(E-k));}t+='<path d="'+d+'" stroke="'+col+'" stroke-width="1.1" fill="none"/>';}
+    if(v)z+='<text x="'+n(x+w/2)+'" y="'+n(ob?yy-5:yy+15)+'" font-size="'+fs+'" font-weight="bold" text-anchor="middle" fill="'+(ob?"#BF360C":"#1B5E20")+'" '+halo+'>'+rgz(y)+'</text>';});s+=G("re"+i,t+z);});
+  s+='<path d="M'+n(X(x0))+' '+n(Y(0))+'H'+n(X(x1))+'M'+n(X(0))+' '+n(Y(y0))+'V'+n(Y(y1))+'" stroke="#000" stroke-width="1.6"/><path d="M'+n(X(x1)+6)+' '+n(Y(0))+'l-10 -4.5v9zM'+n(X(0))+' '+n(Y(y1)-7)+'l-4.5 10h9z"/>';
+  (o.vl||[]).forEach(x=>s+='<path d="M'+n(X(x))+' '+n(Y(y0))+'V'+n(Y(y1))+'" stroke="#888" stroke-dasharray="5 4"/>');
+  if(o.zahlen!==false){for(let x=sx;x<x1-sx*.3;x+=sx)s+='<path d="M'+n(X(x))+' '+n(Y(0)-3.5)+'v7" stroke="#000"/><text x="'+n(X(x))+'" y="'+n(Y(0)+fs+4)+'" font-size="'+fs+'" text-anchor="middle" '+halo+'>'+rgz(x)+'</text>';
+    for(let y=Math.ceil(y0/sy)*sy;y<y1-sy*.35;y+=sy)if(Math.abs(y)>1e-9)s+='<path d="M'+n(X(0)-3.5)+' '+n(Y(y))+'h7" stroke="#000"/><text x="'+n(X(0)-6)+'" y="'+n(Y(y)+fs*.35)+'" font-size="'+fs+'" text-anchor="end" '+halo+'>'+rgz(y)+'</text>';}
+  if(o.pc&&o.rate!==false)s+=G("rate",o.pc.map(([a,b,u,v],i)=>{const q=o.pc[i+1];return '<path d="M'+n(X(a))+' '+n(Y(u))+'L'+n(X(b))+' '+n(Y(v))+'" stroke="'+RG.r+'" stroke-width="3.6" stroke-linecap="round"/>'+(q&&q[2]!==v?'<path d="M'+n(X(b))+' '+n(Y(v))+'V'+n(Y(q[2]))+'" stroke="'+RG.r+'" stroke-width="1.5" stroke-dasharray="5 4"/>':'');}).join(""));
+  (o.fn||[]).forEach(([f,a,b,c,d],i)=>{let p="",auf=true;for(let k=0;k<=400;k++){const x=a+(b-a)*k/400,y=f(x);if(!(y>=y0&&y<=y1)){auf=true;continue;}p+=(auf?"M":"L")+n(X(x))+" "+n(Y(y));auf=false;}s+=G("fn"+i,'<path d="'+p+'" fill="none" stroke="'+c+'" stroke-width="3.6" stroke-linecap="round"'+(d?' stroke-dasharray="'+d+'"':'')+'/>');});
+  s+='<text x="'+n(X(x1)-4)+'" y="'+n(Y(0)-8)+'" font-size="'+(fs+1)+'" font-weight="bold" text-anchor="end" '+halo+'>'+o.ax[0]+'</text><text x="'+n(X(0)+9)+'" y="'+n(Y(y1)+fs-3)+'" font-size="'+(fs+1)+'" font-weight="bold" '+halo+'>'+o.ax[1]+'</text>';
+  (o.al||[]).forEach(([t,y,x,c],i)=>s+=G("al"+i,'<text x="'+n(X(t))+'" y="'+n(Y(y)+6)+'" font-size="'+(fs+4)+'" font-weight="bold" text-anchor="middle" fill="'+c+'" '+halo+'>'+x+'</text>'));
+  (o.pts||[]).forEach(([t,y,x,dx,dy,c],i)=>s+=G("pt"+i,'<circle cx="'+n(X(t))+'" cy="'+n(Y(y))+'" r="5.5" fill="'+(c||RG.v)+'"/>'+(x?'<text x="'+n(X(t)+dx)+'" y="'+n(Y(y)+dy)+'" font-size="'+(fs+2)+'" font-weight="bold" text-anchor="middle" fill="'+(c||RG.v)+'" '+halo+'>'+x+'</text>':'')));
+  return s+(o.extra?o.extra(X,Y):'')+'</svg>';}
+
+/* ─── Woche 6: Flächen über (türkis) und unter der Achse (orange, schraffiert), quadratische Kästchen ─── */
+/* o: f, w, ls, g=[Kästchen x,y], teile=[[a,b]], nz=[Nullstellen], fc Farbe, von, bis, Hm größte Höhe; sonst wie rateSvg */
+let FGn=0;
+function FG(o){const hid='hp'+(o.hid||'')+(++FGn);let [x0,x1,y0,y1]=o.w;const W=o.W||440,[gx,gy]=o.g||[.5,.5],ny=(y1-y0)/gy;let c=(W-28)/((x1-x0)/gx);const Hm=o.Hm||430;
+  if(c*ny+24>Hm){c=(Hm-24)/ny;const e=((W-28)/c*gx-(x1-x0));if(o.rechts)x1+=e;else{x0-=e/2;x1+=e/2;}}
+  const flf=[];(o.teile||[]).forEach(([a,b])=>{let s=a,v=0;const N=600;for(let i=0;i<=N;i++){const m=a+(b-a)*(i-.5)/N,z=i===N?0:Math.sign(o.f(a+(b-a)*(i+.5)/N));if(v&&z!==v){const q=a+(b-a)*i/N;flf.push([o.f,s,q,v>0?"#BFE3E6":"url(#"+hid+")"]);s=q;}v=z;}});
+  return rateSvg({...o,w:[x0,x1,y0,y1],W,H:Math.round(c*ny+24),g:[gx,gy],ax:o.ax||["x","y"],pc:[],flf,fn:[[o.f,o.von??x0,o.bis??x1,o.fc||RG.b],...(o.fn||[])],pts:[...(o.nz||[]).map(x=>[x,0,"",0,0]),...(o.pts||[])],
+    extra:(X,Y)=>{let s='<defs><pattern id="'+hid+'" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#FBE3D6"/><path d="M0 0V8" stroke="#E65100" stroke-width="2.6"/></pattern></defs>';
+      for(let x=-o.ls[0];x>x0+o.ls[0]*.25;x-=o.ls[0])s+='<path d="M'+X(x).toFixed(1)+' '+(Y(0)-3.5).toFixed(1)+'v7" stroke="#000"/><text x="'+(X(x)-4).toFixed(1)+'" y="'+(Y(0)+(o.fs||13)+4).toFixed(1)+'" font-size="'+(o.fs||13)+'" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">'+rgz(x)+'</text>';
+      return s+(o.extra2?o.extra2(X,Y):"");}});}
+/* glatter Graph mit vorgegebenen Flächeninhalten: Vorzeichen = über/unter der Achse */
+function welle(L,s,x0){const c=Math.PI/(2*s*s),B=[];let x=x0;L.forEach(A=>{const w=Math.sqrt(Math.abs(A))*s;B.push([x,w,Math.sign(A)*c*w]);x+=w;});
+  return {f:t=>{const b=B.find(q=>t<=q[0]+q[1]+1e-9)||B[B.length-1];return b[2]*Math.sin(Math.PI*(t-b[0])/b[1]);},a:x0,b:x,B,N:[x0,...B.map(q=>q[0]+q[1])]};}
+{
+const TK="#00838F";
+const W3=welle([5,-3],1.05,.8);
+document.getElementById("bA").innerHTML=FG({f:W3.f,von:W3.a,bis:W3.b,w:[-.6,5.6,-3,3.5],ls:[1,1],teile:[[W3.a,W3.b]],nz:W3.N,al:[[2,1.4,"A₁",TK],[4.05,-1.1,"A₂",RG.m]],W:330,fs:12});
+document.getElementById("bB").innerHTML=FG({f:x=>2*x-x*x,w:[-1.1,3.1,-1.6,1.6],ls:[1,1],teile:[[0,2]],nz:[0,2],W:210,fs:11});
+document.getElementById("bC").innerHTML=FG({f:x=>2*x-x*x,w:[-1.1,3.6,-2.6,1.6],ls:[1,1],teile:[[1,3]],nz:[2],vl:[1,3],W:210,fs:11});
+}
+}
+</script>
+<script src="../../fortschritt.js"></script>
+</body>
+</html>
