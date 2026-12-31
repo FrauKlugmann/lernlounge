@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spickzettel · Wachstum und Zerfall</title>
+<meta name="claude:search" content="Spickzettel zu Wachstum und Zerfall, Mathematik 11 gA: natürlicher Logarithmus, Modell aufstellen, Wachstumsgeschwindigkeit, Verdopplungs- und Halbwertszeit und typische Fallen auf einer Seite.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#000;font:17px/1.4 Arial,Helvetica,sans-serif;padding:16px}
+.wrap{max-width:1000px;margin:0 auto}
+.kopf{background:#B3261E;color:#fff;text-align:center;padding:10px 12px 12px;border-radius:4px}
+.kopf small{display:block;font-size:13px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;opacity:.92}
+.kopf h1{margin:2px 0 0;font-size:28px}
+.spalten{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+@media(max-width:700px){.spalten{grid-template-columns:1fr}}
+.box{border:2px solid #B3261E;border-radius:4px;break-inside:avoid}
+.box h2{margin:0;background:#FBE3E1;font-size:17px;padding:6px 10px;border-bottom:2px solid #B3261E}
+.in{padding:8px 10px}
+.in p{margin:.3em 0}
+.pille{display:inline-block;border-radius:999px;padding:3px 12px;font-weight:700;border:2px solid currentColor;margin:2px 0}
+.pf{color:#E65100}.pw{color:#6A1B9A}.pp{color:#000}
+.pfeil{font-weight:700;margin:0 .3em}
+.merk.xy .pf,.merk.xy .pw{font-weight:700}
+.spw{display:flex;justify-content:center;align-items:flex-start;gap:4px;flex-wrap:wrap}
+.sp1{display:inline-flex;flex-direction:column;align-items:center}
+.lab{font-size:14px;font-weight:700;line-height:1.15;margin-top:2px;text-align:center}
+.punkt{font-size:19px;padding:4px 16px 4px}
+.kk{display:inline-flex;flex-direction:column;align-items:center;vertical-align:top}
+.kk b{font-size:19px}
+.kk .lab{font-size:12.5px;white-space:nowrap}
+.spw .pfeil{margin-top:6px}
+
+.graue{background:#F2F2F2;border-radius:6px;padding:6px 10px;font-weight:700;text-align:center;margin:.4em 0}
+.merk{border:2px dashed #555;border-radius:6px;padding:5px 10px;margin:.5em 0}
+table{border-collapse:collapse;width:100%;font-size:16px}
+td,th{border:1.5px solid #000;padding:4px 6px;text-align:left;vertical-align:middle}
+th{background:#F2F2F2}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.1;margin:0 .1em;font-size:.95em}
+.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .12em}
+sup.x{font-size:.7em;vertical-align:.8em;display:inline-block;line-height:1}
+sup.x .fr{font-size:.95em}
+.f{color:#1565C0;font-weight:700}.d{color:#C62828;font-weight:700}
+.kette{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:16px}
+.kette span.k{border:1.5px solid #000;border-radius:6px;padding:3px 8px;background:#fff}
+.falle{margin-top:14px;border:2px dashed #B3261E;background:#fff8f7;border-radius:4px;padding:8px 12px}
+.falle h2{margin:0 0 4px;font-size:17px;color:#B3261E}
+.falle ul{margin:0;padding-left:1.2em}
+.svg{display:block;margin:4px auto;max-width:100%}
+.fuss{text-align:right;font-style:italic;color:#666;font-size:13px;margin-top:10px}
+.rot{color:#C62828;font-weight:700}.gr{color:#2E7D32;font-weight:700}.pk{color:#AD1457;font-weight:700}
+.bed{font-size:20px;text-align:center;margin:.3em 0}.bed b{color:#C62828}
+.kern{border:2px solid #00838F;background:#E6F4F5;border-radius:6px;padding:6px 10px;margin:.4em 0;font-size:17px}
+.ast{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;font-size:15px;margin:.4em 0}
+.ast div{border:1.5px solid #000;border-radius:6px;padding:4px}
+.ast .e{font-weight:700;margin-top:3px}
+ol.schema{margin:.2em 0 .4em;padding-left:1.3em}ol.schema li{margin:.15em 0}
+.bsp{font-size:15px;background:#F7F7F7;border-radius:6px;padding:6px 10px;line-height:1.5}
+.cas{font:15px "Courier New",monospace;background:#F2F4F7;border:1px solid #999;border-radius:4px;padding:2px 6px}
+.vzt{width:auto;margin:.4em 0;font-size:15px}.vzt td,.vzt th{text-align:center;padding:3px 8px}.vzt th{text-align:left}
+.ue td{font-size:15px}.ue td:first-child{white-space:nowrap}
+.ast .e{border:none;padding:0}
+.t{color:#E65100;font-weight:700}.v{color:#6A1B9A;font-weight:700}
+.kl{background:#E3F2FD;color:#0D47A1;font-weight:700;padding:0 5px;border-radius:4px}.kr{background:#FFE7CC;color:#BF360C;font-weight:700;padding:0 5px;border-radius:4px}.vg td,.vg th{text-align:center;font-size:15px}
+</style>
+<style>
+.u{background:#B2EBF2;color:#006064;font-weight:700;padding:0 4px;border-radius:4px}.vv{background:#FFE0B2;color:#BF360C;font-weight:700;padding:0 4px;border-radius:4px}
+.inn{background:#DCEDC8;color:#33691E;font-weight:700;padding:0 4px;border-radius:4px}.aus{background:#E3F2FD;color:#0D47A1;font-weight:700;padding:0 4px;border-radius:4px}
+.formel{font-size:20px;text-align:center;margin:.3em 0;font-weight:700;color:#00838F}
+.blk{font-weight:700;color:#00838F;border-bottom:2px solid #00838F;margin-top:.4em}
+.vier{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:14px;font-weight:700}.vier svg{width:100%;border:1px solid #bbb;border-radius:6px}
+.pa{color:#00838F;font-weight:700}.vier svg{display:block}
+.gls{display:grid;grid-template-columns:max-content max-content;column-gap:5px}.gls span:not(.pa){text-align:right}.gls i{font-style:normal}.ue td:last-child{text-align:center}.ue td:nth-child(2){white-space:nowrap}
+.lim{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin-right:4px}.lim small{font-size:.68em}sub{font-size:.7em;line-height:0}sub.hz{vertical-align:-.55em;line-height:1;font-size:.55em}sup{line-height:0;font-size:.72em}.bsp .fr{margin:.1em}.info{background:#FFF8D6;border-left:5px solid #E0A100;padding:6px 10px;font-size:15px;margin-top:14px}
+</style></head>
+<body>
+<div class="wrap">
+<div class="kopf"><small>Spickzettel · Differentialrechnung</small><h1>Wachstum und Zerfall</h1></div>
+
+<div class="spalten">
+<div>
+  <section class="box"><h2>Der natürliche Logarithmus ln</h2><div class="in">
+    <div class="kern" style="text-align:center;font-size:20px">e<sup>x</sup> = b &emsp;→&emsp; x = <b>ln(b)</b> &emsp;<span style="font-size:16px">(b &gt; 0)</span><br><b class="rot" style="font-size:17px">„e hoch wie viel ergibt b?“</b></div>
+    <p>ln(b) ist der Logarithmus von b zur <b>Basis e</b>.</p>
+    <div class="graue">ln(e<sup>x</sup>) = x &emsp;&emsp; e<sup>ln(b)</sup> = b</div>
+    <p style="text-align:center">ln(1) = 0 &emsp; ln(e) = 1 &emsp; ln(e²) = 2</p>
+    <svg class="svg" viewBox="0 0 330 190" width="300" style="font-family:Arial"><path d="M10 160H318M110 185V8" stroke="#000" stroke-width="1.5"/><path d="M324 160l-9 -4v8zM110 2l-4 9h8z"/><path id="k1" fill="none" stroke="#1565C0" stroke-width="3.5"/><path id="l1" fill="none" stroke="#E65100" stroke-width="2.5" stroke-dasharray="6 5"/><circle id="p1" r="6" fill="#E65100"/><g font-size="15" font-weight="bold"><text x="100" y="40" text-anchor="end" fill="#E65100" id="t1">5</text><text id="t2" y="178" text-anchor="middle" fill="#E65100">ln(5) ≈ 1,61</text><text x="262" y="24" fill="#1565C0">y = eˣ</text></g></svg>
+  </div></section>
+
+  <section class="box" style="margin-top:14px"><h2>Gleichung lösen</h2><div class="in"><div class="bsp">
+    <div class="gls" style="grid-template-columns:max-content max-content max-content;column-gap:10px;font-size:17px"><span>4 · e<sup>0,5x</sup></span><i>= 20</i><i>| : 4</i><span>e<sup>0,5x</sup></span><i>= 5</i><i>| ln</i><span>0,5x</span><i>= ln(5)</i><i>| · 2</i><span>x</span><i>= 2 · ln(5) ≈ 3,22</i><i></i></div></div>
+    <p><b class="rot">Erst dividieren, dann ln!</b></p>
+  </div></section>
+
+  <section class="box" style="margin-top:14px"><h2>Mit dem CAS</h2><div class="in">
+    <p><span class="cas">solve(300·e^(2·k)=480,k)</span></p><p><span class="cas">Define f(t)=300·e^(0.235·t)</span></p>
+    <p><span class="cas">diff(f(t),t)|t=2</span> <span class="cas">solve(f(t)=600,t)</span></p>
+  </div></section>
+
+  <section class="box" style="margin-top:14px"><h2>Passt das Modell?</h2><div class="in">
+    <ol class="schema"><li>Für welchen <b>Zeitraum</b> gelten die Messwerte?</li><li>Gibt es eine <b>Obergrenze</b>?</li><li>Nähert sich der Wert der <b>0</b> oder einem anderen Wert?</li></ol>
+    <div class="merk">Exponentielles Wachstum passt meist nur für eine <b class="rot">begrenzte Zeit</b>.</div>
+  </div></section>
+</div>
+
+<div>
+  <section class="box"><h2>Wachstum und Zerfall</h2><div class="in">
+    <p class="formel" style="font-size:24px;color:#000">f(t) = <span class="v">a</span> · e<sup><span class="pa">k</span> · t</sup></p>
+    <p style="text-align:center"><b class="v">a</b>: Anfangswert f(0) &emsp; <b class="pa">k</b>: Wachstumskonstante</p>
+    <div class="ast" style="grid-template-columns:1fr 1fr"><div><svg viewBox="0 0 120 70" width="120"><path d="M12 60H112M12 60V6" stroke="#000" stroke-width="1.5"/><path d="M12 50Q70 44 104 8" fill="none" stroke="#1565C0" stroke-width="3.5"/></svg><div class="e"><span class="pa">k &gt; 0</span>: Wachstum</div></div><div><svg viewBox="0 0 120 70" width="120"><path d="M12 60H112M12 60V6" stroke="#000" stroke-width="1.5"/><path d="M12 10Q30 48 108 54" fill="none" stroke="#1565C0" stroke-width="3.5"/></svg><div class="e"><span class="pa">k &lt; 0</span>: Zerfall</div></div></div>
+    <div class="graue">Aus Klasse 10: f(t) = a · b<sup>t</sup> → <span class="pa">k = ln(b)</span></div>
+  </div></section>
+
+  <section class="box" style="margin-top:14px"><h2>Modell aufstellen: erst 300, nach 2 h schon 480</h2><div class="in">
+    <div class="bsp"><b>1</b> t: Zeit in h, f(t): Anzahl<br><b>2</b> <b class="v">a = 300</b><br><b>3</b> 300 · e<sup>2k</sup> = 480<br><b>4</b> e<sup>2k</sup> = 1,6 → 2k = ln(1,6) → <b class="pa">k ≈ 0,2350</b><br><b>5</b> <b class="f">f(t) = 300 · e<sup>0,2350t</sup></b> &emsp; Probe: f(2) ≈ 480 ✓</div>
+  </div></section>
+
+  <section class="box" style="margin-top:14px"><h2>Wie schnell wächst es?</h2><div class="in">
+    <p class="formel"><span class="d">f′(t)</span> = <span class="pa">k</span> · <span class="f">f(t)</span></p>
+    <p style="text-align:center"><b>Je größer der Bestand, desto schneller wächst er.</b></p>
+    <table class="ue"><tr><th>in diesem Moment</th><td><b class="t">f′(t)</b></td><td>Anstieg der Tangente</td></tr><tr><th>im Durchschnitt</th><td><b class="gr"><span class="fr"><span>f(b) − f(a)</span><span>b − a</span></span></b></td><td>mittlere Änderungsrate</td></tr></table>
+  </div></section>
+
+  <section class="box" style="margin-top:14px"><h2>Verdoppeln und halbieren</h2><div class="in">
+    <div class="ast" style="grid-template-columns:1fr 1fr;font-size:20px"><div><b>T<sub>2</sub> = <span class="fr"><span>ln(2)</span><span>k</span></span></b><div class="e" style="font-size:15px">Verdopplungszeit</div></div><div><b>T<sub class="hz"><span class="fr"><span>1</span><span>2</span></span></sub> = −<span class="fr"><span>ln(2)</span><span>k</span></span></b><div class="e" style="font-size:15px">Halbwertszeit (k &lt; 0)</div></div></div>
+    <p>Beide Zeiten sind <b>immer gleich lang</b>, egal wann man anfängt zu messen.</p>
+  </div></section>
+</div>
+</div>
+
+<div class="falle"><h2>Achtung, Falle:</h2><ul>
+  <li><b>k ist nicht der Prozentsatz:</b> 10 % Wachstum → k = ln(1,1) ≈ 0,0953, nicht 0,1</li>
+  <li><b>Zu früh gerundet:</b> k immer mit vier Nachkommastellen angeben.</li>
+  <li><b>Minus vergessen:</b> Beim Zerfall ist k negativ.</li>
+  <li><b>Kein ln für 0 und negative Zahlen:</b> e<sup>x</sup> = −3 hat keine Lösung.</li>
+</ul></div>
+<div class="info"><b>Schon gewusst?</b> Schon 1668 schrieb der Mathematiker Nikolaus Mercator vom „logarithmus naturalis“. Daher kommt die Abkürzung ln.</div>
+
+<p class="fuss">Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</p>
+</div>
+<script>
+{const X=x=>110+x*62,Y=y=>160-y*25,L=Math.log(5);let d="";for(let x=-1.6;x<=1.81;x+=.03)d+=(d?"L":"M")+X(x).toFixed(1)+" "+Y(Math.exp(x)).toFixed(1);const g=i=>document.getElementById(i);g("k1").setAttribute("d",d);g("l1").setAttribute("d","M110 "+Y(5)+"H"+X(L)+"V160");g("p1").setAttribute("cx",X(L));g("p1").setAttribute("cy",Y(5));g("t2").setAttribute("x",X(L));}
+</script>
+<script src="../../fortschritt.js"></script>
+</body>
+</html>
