@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nochmal erklärt – Das bestimmte Integral</title><meta name="claude:search" content="Nochmal erklärt, Oberstufe Integralrechnung Woche 2: Untersumme und Obersumme, schmalere Rechtecke, das bestimmte Integral aufschreiben und mit dem CAS berechnen.">
+<style>
+  :root {
+    --tinte: #1d1d22; --grau: #5b5f6b; --papier: #f6f1e8;
+    --schiefer: #2c303a; --schiefer2: #4a4f5c;
+    --t1: #0E8A8A; --t2: #5A3E9E; --prop: #1565C0; --rot: #B3261E;
+    --ring: #FFC400; --karo: #d6e4f0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { font-family: Arial, Helvetica, sans-serif; color: var(--tinte); background: #1b2a2e; overflow: hidden; -webkit-font-smoothing: antialiased; }
+  .hinten { position: fixed; inset: 0; background: radial-gradient(circle at 30% 20%, #2f5458, #142024 70%); }
+
+  /* Bühne 1600 × 900, wird passend skaliert */
+  #buehne { position: absolute; left: 50%; top: 50%; width: 1600px; height: 900px; transform-origin: 0 0; overflow: hidden;
+    background: var(--papier); box-shadow: 0 0 60px rgba(0,0,0,.5); user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+  .folie { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity .55s ease, visibility 0s linear .55s; }
+  .folie.an { opacity: 1; visibility: visible; transition: opacity .55s ease, visibility 0s; z-index: 2; }
+
+  /* Karopapier */
+  .karo { background-color: #fff;
+    background-image: linear-gradient(var(--karo) 1.5px, transparent 1.5px), linear-gradient(90deg, var(--karo) 1.5px, transparent 1.5px);
+    background-size: 32px 32px; background-position: -1px -1px; }
+
+  /* ---------- Titelfolie ---------- */
+  .raum { position: absolute; inset: 0; overflow: hidden; transform: scale(1.06); transition: transform 9s ease-out; }
+  .folie.an .raum { transform: scale(1); }
+  .raum::after { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, rgba(14,138,138,.55), rgba(20,30,40,.55)); }
+  .raum svg.deko { position: absolute; width: 1400px; left: 120px; top: 90px; opacity: .55; transform: rotate(-6deg); }
+  .titelkarte { position: absolute; left: 50%; top: 50%; width: 1080px; transform: translate(-50%, -46%); opacity: 0; z-index: 2;
+    background: rgba(255,255,255,.95); border-radius: 34px; padding: 50px 64px 44px; box-shadow: 0 30px 80px rgba(0,0,0,.35);
+    border-top: 12px solid var(--t1); text-align: center; }
+  .folie.an .titelkarte { animation: hoch .9s .15s cubic-bezier(.2,.8,.2,1) forwards; }
+  @keyframes hoch { from { opacity: 0; transform: translate(-50%, -40%); } to { opacity: 1; transform: translate(-50%, -50%); } }
+  .dach { font-size: 18px; letter-spacing: .16em; text-transform: uppercase; color: #6b6f7a; font-weight: bold; }
+  .titelkarte h1 { font-size: 86px; line-height: 1.02; margin: 16px 0 14px; letter-spacing: -.02em; }
+  .titelkarte h1 span { color: var(--t1); display: block; font-size: 64px; margin-top: 6px; }
+  .titelkarte .unter { font-size: 28px; color: #444; line-height: 1.35; }
+  .fluss { display: flex; align-items: center; justify-content: center; margin: 38px 0 30px; }
+  .station { width: 220px; display: flex; flex-direction: column; align-items: center; gap: 12px; opacity: 0; }
+  .folie.an .station { animation: auf .6s cubic-bezier(.2,.9,.3,1.3) forwards; }
+  .folie.an .station:nth-child(1) { animation-delay: .7s; }
+  .folie.an .station:nth-child(3) { animation-delay: 1.3s; }
+  .folie.an .station:nth-child(5) { animation-delay: 1.9s; }
+  @keyframes auf { from { opacity: 0; transform: translateY(18px) scale(.85); } to { opacity: 1; transform: none; } }
+  .kachel { width: 116px; height: 116px; border-radius: 28px; display: grid; place-items: center; box-shadow: 0 10px 24px rgba(0,0,0,.18); }
+  .kachel svg { width: 70px; height: 70px; }
+  .station b { font-size: 23px; }
+  .station span { font-size: 17px; color: #666; margin-top: -6px; }
+  .strecke { width: 110px; height: 6px; border-radius: 3px; background: repeating-linear-gradient(90deg, #c9c3b8 0 12px, transparent 12px 22px); position: relative; margin-bottom: 70px; opacity: 0; }
+  .folie.an .strecke { animation: auf .4s forwards; }
+  .folie.an .strecke:nth-child(2) { animation-delay: 1.1s; }
+  .folie.an .strecke:nth-child(4) { animation-delay: 1.7s; }
+  .strecke::after { content: ""; position: absolute; top: -7px; left: 0; width: 20px; height: 20px; border-radius: 50%; background: var(--ring);
+    box-shadow: 0 0 0 5px rgba(255,196,0,.3); animation: fahrt 2.2s 2.4s infinite ease-in-out; opacity: 0; }
+  @keyframes fahrt { 0% { left: -6px; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { left: 96px; opacity: 0; } }
+  .tipp { font-size: 19px; color: #777; }
+
+  /* ---------- Kapitelfolien ---------- */
+  .kapitel { position: absolute; inset: 0; color: #fff; display: flex; flex-direction: column; justify-content: center; padding: 0 150px; overflow: hidden; }
+  .kapitel .zahl { position: absolute; right: 70px; top: 50%; transform: translateY(-50%); font-size: 640px; font-weight: bold; line-height: 1; opacity: .1; }
+  .folie.an .kapitel .zahl { animation: zahl 1.4s cubic-bezier(.2,.8,.2,1); }
+  @keyframes zahl { from { transform: translate(120px, -50%); opacity: 0; } }
+  .kapitel .teil { font-size: 26px; letter-spacing: .2em; text-transform: uppercase; font-weight: bold; opacity: .8; }
+  .kapitel h2 { font-size: 84px; line-height: 1.04; margin: 18px 0 30px; max-width: 780px; letter-spacing: -.015em; }
+  .kapitel .aufg { display: flex; align-items: center; gap: 18px; max-width: 780px; font-size: 34px; line-height: 1.35; background: rgba(255,255,255,.14);
+    border-left: 8px solid #fff; border-radius: 0 18px 18px 0; padding: 18px 24px; }
+  .kapitel > *:not(.zahl):not(.mini) { opacity: 0; }
+  .folie.an .kapitel > .teil { animation: rein .7s .1s forwards; }
+  .folie.an .kapitel > h2 { animation: rein .7s .25s forwards; }
+  .folie.an .kapitel > .aufg { animation: rein .7s .45s forwards; }
+  .folie.an .kapitel > .marke { animation: rein .7s .65s forwards; }
+  @keyframes rein { from { opacity: 0; transform: translateX(-40px); } to { opacity: 1; transform: none; } }
+  .kapitel .marke { position: absolute; left: 150px; bottom: 110px; display: flex; gap: 14px; }
+  .kapitel .marke i { width: 54px; height: 10px; border-radius: 5px; background: rgba(255,255,255,.35); }
+  .kapitel .marke i.voll { background: #fff; }
+  .mini { position: absolute; right: 80px; top: 50%; width: 460px; transform: translateY(-50%); background: #fff; color: var(--tinte); border-radius: 28px;
+    padding: 26px 28px 24px; box-shadow: 0 24px 60px rgba(0,0,0,.3); opacity: 0; }
+  .folie.an .mini { animation: miniauf .8s .8s cubic-bezier(.2,.9,.3,1.2) forwards; }
+  @keyframes miniauf { from { opacity: 0; transform: translateY(-40%) scale(.9) rotate(3deg); } to { opacity: 1; transform: translateY(-50%); } }
+  .mini svg { width: 100%; display: block; }
+  .mini p { font-size: 23px; line-height: 1.3; margin-top: 12px; text-align: center; font-weight: bold; }
+
+  /* ---------- Schrittfolien ---------- */
+  .kopf { position: absolute; left: 44px; right: 44px; top: 30px; height: 52px; display: flex; align-items: center; gap: 18px; }
+  .chip { display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 20px 0 14px; border-radius: 999px; color: #fff; font-weight: bold; font-size: 19px; }
+  .chip .pkt { width: 24px; height: 24px; border-radius: 50%; background: rgba(255,255,255,.3); display: grid; place-items: center; font-size: 14px; }
+  .kopf .zaehler { margin-left: auto; font-size: 19px; color: var(--grau); font-weight: bold; letter-spacing: .03em; }
+  .kopf .zaehler b { color: var(--tinte); font-size: 24px; }
+
+  .blatt { position: absolute; left: 44px; top: 104px; width: 1080px; height: 724px; border-radius: 18px; overflow: hidden;
+    box-shadow: 0 18px 50px rgba(40,30,10,.18), 0 2px 6px rgba(40,30,10,.08); }
+  .folie .blatt { opacity: 0; transform: translateY(16px) scale(.985); transition: opacity .6s .1s, transform .7s .1s cubic-bezier(.2,.8,.2,1); }
+  .folie.an .blatt { opacity: 1; transform: none; }
+  .blatt::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 10px; background: var(--c); }
+  .aufgabe { position: absolute; left: 44px; right: 40px; top: 30px; font-size: 34px; line-height: 1.3; background: #fff; padding: 12px 18px;
+    border: 3px solid var(--c); border-radius: 14px; display: flex; gap: 14px; align-items: baseline; }
+  .aufgabe .lab { font-weight: bold; color: var(--c); flex: none; }
+  .aufgabe .m { border-radius: 6px; transition: background .4s, box-shadow .4s, color .4s; }
+  .aufgabe .m.mg { background: #b8f0c4; box-shadow: 0 0 0 4px #b8f0c4; }
+  .aufgabe .m.ms { color: var(--rot); font-weight: bold; background: #ffc9d9; box-shadow: 0 0 0 4px #ffc9d9; }
+
+  svg.tab { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .tel { opacity: 0; transition: opacity .3s; }
+  .tel.sicht { opacity: 1; }
+  path.tel.zeichne { stroke-dasharray: 160; stroke-dashoffset: 160; animation: zieh .8s ease-out forwards; filter: drop-shadow(0 0 6px rgba(255,196,0,.95)); }
+  path.tel.glimm { filter: drop-shadow(0 0 6px rgba(255,196,0,.95)); }
+  @keyframes zieh { to { stroke-dashoffset: 0; } }
+  .zelle, .op { position: absolute; display: grid; place-items: center; opacity: 0; }
+  .zelle.sicht, .op.sicht { opacity: 1; }
+  .zelle { font-size: 48px; font-weight: bold; }
+  .zelle.kz { font-size: 25px; }
+  .zelle.x { background: #ffc9d9; }
+  .op { width: 110px; height: 52px; font-size: 34px; font-weight: bold; color: var(--pf); white-space: nowrap; }
+  .schreib { animation: schreib .55s steps(12, end) both; }
+  @keyframes schreib { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+  .gefunden { animation: gefunden .9s cubic-bezier(.2,.9,.3,1.4) both; }
+  @keyframes gefunden { 0% { transform: scale(.3); opacity: 0; } 60% { transform: scale(1.25); opacity: 1; } 100% { transform: none; } }
+
+  .notiz { position: absolute; left: 44px; right: 40px; top: 486px; bottom: 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
+  .notiz.mitte { top: 150px; }
+  .notiz > * { animation: notizrein .55s .15s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes notizrein { from { opacity: 0; transform: translateY(14px); } }
+  .rechnung { font-size: 44px; font-weight: bold; background: #fff; border: 3px solid var(--tinte); border-radius: 14px; padding: 8px 30px; white-space: nowrap;
+    box-shadow: 0 8px 0 rgba(0,0,0,.08); }
+  .rechnung b { color: var(--pf); }
+  .kasten { font-size: 36px; background: #fff; border: 3px solid var(--pf); border-radius: 16px; padding: 14px 28px; text-align: center; line-height: 1.3; }
+  .kasten b { color: var(--pf); }
+  .kasten .luecke { display: inline-block; min-width: 150px; border-bottom: 4px solid var(--pf); }
+  .notiz.mitte .kasten { font-size: 44px; }
+  .pille { display: inline-block; background: var(--pf); color: #fff; font-weight: bold; font-size: 32px; padding: 10px 30px; border-radius: 999px;
+    box-shadow: 0 6px 16px rgba(0,0,0,.2); }
+  .antwort { font-size: 40px; background: #fff; border: 3px solid var(--c); border-radius: 16px; padding: 16px 32px; box-shadow: 0 10px 24px rgba(0,0,0,.1); }
+  .antwort b { color: var(--c); }
+  .chips { display: flex; gap: 40px; font-size: 32px; }
+  .chips span { display: flex; align-items: center; gap: 14px; }
+  .chips i { font-style: normal; font-weight: bold; font-size: 24px; padding: 6px 16px; border-radius: 10px; }
+  .chips .g { background: #b8f0c4; }
+  .chips .s { color: var(--rot); background: #ffc9d9; }
+  .groessen { display: flex; align-items: center; gap: 28px; }
+  .gr { background: #fff; border: 3px solid var(--tinte); border-radius: 18px; padding: 14px 30px 16px; text-align: center; box-shadow: 0 8px 0 rgba(0,0,0,.08); }
+  .gr small { display: block; font-size: 22px; color: var(--grau); font-weight: bold; margin-bottom: 4px; }
+  .gr b { font-size: 42px; }
+  .gpf { font-size: 64px; font-weight: bold; color: var(--pf); }
+  .tipp2 { font-size: 28px; color: var(--grau); }
+
+  .ring { position: absolute; border-radius: 14px; border: 5px solid var(--ring); opacity: 0; transform: scale(1.5); pointer-events: none;
+    box-shadow: 0 0 0 4px rgba(255,255,255,.85), 0 0 26px 6px rgba(255,196,0,.75); }
+  .ring.an { animation: ringan .45s cubic-bezier(.2,.9,.3,1.4) forwards, puls 1.6s .45s infinite ease-in-out; }
+  @keyframes ringan { to { opacity: 1; transform: scale(1); } }
+  @keyframes puls { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 1; transform: scale(1.06); box-shadow: 0 0 0 4px rgba(255,255,255,.85), 0 0 40px 14px rgba(255,196,0,.95); } }
+  .blick { position: absolute; border-radius: 14px; border: 4px dashed var(--ring); opacity: 0; transform: scale(1.04); transition: opacity .5s, transform .5s;
+    box-shadow: 0 0 22px rgba(255,196,0,.45); pointer-events: none; }
+  .blick.an { opacity: 1; transform: none; }
+  .stift { position: absolute; left: 0; top: 0; width: 70px; height: 70px; opacity: 0; pointer-events: none; z-index: 5; filter: drop-shadow(0 6px 6px rgba(0,0,0,.35)); }
+
+  .text { position: absolute; left: 1164px; top: 104px; width: 392px; height: 660px; display: flex; flex-direction: column; }
+  .titelzeile { display: flex; align-items: center; gap: 18px; }
+  .nr { flex: none; width: 92px; height: 92px; border-radius: 26px; color: #fff; display: grid; place-items: center; font-size: 46px; font-weight: bold;
+    box-shadow: 0 10px 24px rgba(0,0,0,.18); transform: scale(.6) rotate(-8deg); opacity: 0; transition: transform .6s .15s cubic-bezier(.2,.9,.3,1.4), opacity .4s .15s; }
+  .folie.an .nr { transform: none; opacity: 1; }
+  .titelzeile h3 { font-size: 27px; line-height: 1.15; }
+  .schritte { margin-top: 30px; display: flex; flex-direction: column; gap: 20px; }
+  .satz { font-size: 21px; line-height: 1.32; color: #8a8a8a; display: flex; gap: 14px; transition: all .45s; }
+  .satz .hk { flex: none; width: 28px; height: 28px; border-radius: 50%; border: 3px solid #cfc8bb; margin-top: 3px; display: grid; place-items: center; transition: all .35s; }
+  .satz .hk svg { width: 16px; height: 16px; opacity: 0; }
+  .satz.fertig .hk { background: #2E9E4F; border-color: #2E9E4F; }
+  .satz.fertig .hk svg { opacity: 1; }
+  .satz.jetzt { font-size: var(--g); line-height: 1.24; color: var(--tinte); font-weight: bold; animation: satzrein .55s cubic-bezier(.2,.8,.2,1); }
+  .satz.jetzt .hk { width: 34px; height: 34px; margin-top: 5px; border-color: var(--ring); background: #fff8dc; animation: hkpuls 1.4s infinite; }
+  @keyframes hkpuls { 50% { box-shadow: 0 0 0 7px rgba(255,196,0,.28); } }
+  @keyframes satzrein { from { opacity: 0; transform: translateX(26px); } }
+  .satz.spaeter, .satz.alt { display: none; }
+  .satz.fertig { font-size: 18px; line-height: 1.25; }
+  .satz .laut { display: none; }
+  .satz.jetzt .laut { display: grid; }
+  .legende { margin-top: auto; display: flex; flex-direction: column; gap: 10px; font-size: 17px; color: var(--grau); }
+  .legende div { display: flex; align-items: center; gap: 12px; }
+  .legende .lr { width: 30px; height: 22px; border-radius: 6px; border: 4px solid var(--ring); box-shadow: 0 0 10px rgba(255,196,0,.7); }
+  .legende .lb { width: 30px; height: 22px; border-radius: 6px; border: 3px dashed var(--ring); }
+  .legende .weiter { font-size: 16px; color: #9a958c; }
+
+  /* Vorlese-Knopf */
+  .laut { flex: none; width: 54px; height: 54px; border-radius: 50%; border: 3px solid var(--t1); background: #fff; color: var(--t1); cursor: pointer;
+    display: grid; place-items: center; box-shadow: 0 4px 0 #0a6666; align-self: flex-start; }
+  .laut svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+  .laut.an { background: var(--t1); color: #fff; }
+  .laut.an .w { animation: wel 1s infinite; }
+  @keyframes wel { 50% { opacity: .15; } }
+  .kapitel .laut { border-color: #fff; color: var(--c); box-shadow: 0 4px 0 rgba(0,0,0,.25); align-self: center; }
+
+  /* ---------- Schlussfolie ---------- */
+  .schlussgrund { position: absolute; inset: 0; background: radial-gradient(circle at 80% 20%, rgba(255,255,255,.16), transparent 55%), linear-gradient(150deg, var(--s), #1b2a33); }
+  .schluss { position: absolute; left: 50%; top: 50%; width: 1360px; transform: translate(-50%, -46%); opacity: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .folie.an .schluss { animation: hoch .9s .15s cubic-bezier(.2,.8,.2,1) forwards; }
+  .karte { background: rgba(255,255,255,.97); border-radius: 28px; padding: 34px 36px 40px; box-shadow: 0 24px 60px rgba(0,0,0,.35); }
+  .karte.gross { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 22px; border-top: 12px solid; padding: 26px 40px; }
+  .karte.gross h2 { font-size: 40px; color: var(--prop); letter-spacing: -.01em; }
+  .karte h3 { font-size: 30px; margin-bottom: 14px; display: flex; align-items: center; gap: 12px; }
+  .karte h3 i { width: 14px; height: 32px; border-radius: 4px; background: var(--c); }
+  .karte h3 .laut { margin-left: auto; width: 48px; height: 48px; }
+  .kinnen { display: grid; grid-template-columns: 250px 1fr; gap: 24px; align-items: center; }
+  .liste { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+  .liste li { font-size: 23px; line-height: 1.3; display: flex; gap: 12px; align-items: center; }
+  .liste li b.n { flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--ring); color: var(--tinte); display: grid; place-items: center; font-size: 19px; }
+  .startwahl { display: flex; justify-content: center; gap: 22px; }
+  .startwahl.viele { gap: 12px; flex-wrap: nowrap; }
+  .startwahl.viele .start { font-size: 20px; padding: 12px 18px 12px 22px; gap: 6px; white-space: nowrap; }
+  .startwahl.viele .start svg { width: 20px; height: 20px; }
+  .start { display: flex; align-items: center; gap: 12px; font: bold 28px Arial; color: #fff; background: var(--c); border: none; border-radius: 999px;
+    padding: 16px 34px 16px 40px; cursor: pointer; box-shadow: 0 6px 0 rgba(0,0,0,.25); }
+  .start svg, .sprung svg { width: 28px; height: 28px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .start:active, .sprung:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,.25); }
+  .sprungzeile { grid-column: 1 / -1; display: flex; justify-content: center; }
+  .sprung { display: flex; align-items: center; gap: 16px; font: bold 34px Arial; color: #fff; border: 4px solid #fff; border-radius: 999px; cursor: pointer;
+    padding: 14px 34px 14px 44px; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 80%, #fff), var(--c)); box-shadow: 0 8px 0 rgba(0,0,0,.3), 0 0 0 0 rgba(255,255,255,.6);
+    animation: lockt 2.2s 1.2s infinite; }
+  .sprung small { font-size: 20px; font-weight: bold; opacity: .9; display: block; text-align: left; margin-right: 6px; }
+  .sprung.klein { font-size: 26px; padding: 10px 28px 10px 34px; animation: none; }
+  @keyframes lockt { 0%, 60%, 100% { box-shadow: 0 8px 0 rgba(0,0,0,.3), 0 0 0 0 rgba(255,255,255,.55); } 30% { box-shadow: 0 8px 0 rgba(0,0,0,.3), 0 0 0 16px rgba(255,255,255,0); } }
+  .nochmal-bsp { margin-top: 22px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; font: bold 23px Arial; color: #fff;
+    background: var(--c); border: none; border-radius: 999px; padding: 14px 24px; cursor: pointer; box-shadow: 0 5px 0 rgba(0,0,0,.25); }
+  .nochmal-bsp svg { width: 24px; height: 24px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .nochmal-bsp:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,.25); }
+  .nochmal { grid-column: 1 / -1; justify-self: center; font: bold 22px Arial; color: #fff; border: 3px solid #fff; border-radius: 999px; padding: 12px 34px; cursor: pointer;
+    background: rgba(255,255,255,.12); }
+
+  /* ---------- Leisten ---------- */
+  .fuss { position: absolute; right: 44px; bottom: 14px; font-size: 15px; color: #6b6f7a; text-align: right; z-index: 20; font-style: italic; }
+  .fuss.hell { color: #fff; text-shadow: 0 0 4px #000, 0 1px 3px #000; }
+  #fortschritt { position: absolute; left: 0; right: 0; top: 0; height: 8px; display: flex; gap: 3px; z-index: 30; padding: 0 3px; }
+  #fortschritt i { flex: 1; background: rgba(0,0,0,.12); border-radius: 0 0 4px 4px; transition: background .4s; cursor: pointer; }
+  #steuer { position: absolute; left: 1164px; bottom: 44px; display: flex; gap: 14px; z-index: 30; align-items: center; }
+  #steuer button { width: 64px; height: 64px; border-radius: 50%; border: none; cursor: pointer; color: #fff;
+    background: linear-gradient(180deg, var(--schiefer2), var(--schiefer)); box-shadow: 0 4px 0 #15171c; display: grid; place-items: center; }
+  #steuer button.vor { width: auto; padding: 0 30px 0 34px; border-radius: 999px; font: bold 24px Arial; gap: 10px; display: flex;
+    background: linear-gradient(180deg, #ffd54a, #f5b800); color: var(--tinte); box-shadow: 0 4px 0 #b58800; }
+  #steuer button svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  #steuer button:active { transform: translateY(3px); box-shadow: 0 1px 0 #15171c; }
+  #steuer.hell button:not(.vor) { background: rgba(255,255,255,.2); box-shadow: 0 4px 0 rgba(0,0,0,.25); }
+  #steuer.unten { left: 50%; transform: translateX(-50%); bottom: 50px; }
+  #buehne.schlussan #steuer { display: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  }
+  
+  /* ---------- Zusätze Bogenmaß ---------- */
+  .gd { color: #1565C0; } .bm { color: #C2410C; } .rd { color: #1d1d22; }
+  .br { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.08; margin: 0 5px; }
+  .br > span:first-child { padding: 0 8px 3px; }
+  .br > span:last-child { border-top: .09em solid currentColor; padding: 3px 8px 0; align-self: stretch; text-align: center; }
+  .br .br { font-size: .72em; margin: 0 2px; }
+  .ek { display: inline-block; border: 3px dashed #1d1d22; border-radius: 50%; padding: 2px 14px; line-height: 1.15; }
+  .aufgabe { align-items: center; }
+  .aufgabe .br { font-size: .74em; }
+  .kapitel .aufg .br { font-size: .78em; }
+  .titelkarte h1 { font-size: 92px; }
+  .kachel svg { width: 84px; height: 84px; }
+  .mini svg { max-height: 300px; }
+
+  svg.tab .tel { transition: opacity .35s; }
+  .zelle { transition: opacity .3s; }
+  .zelle.kz { font-size: 24px; }
+  .zelle .br { font-size: .68em; }
+  .zelle.gx span { background: #ffc9d9; color: var(--rot); padding: 0 26px; border-radius: 10px; }
+  .op.gleich { height: 80px; font-size: 66px; color: var(--tinte); text-shadow: 0 0 5px #fff, 0 0 5px #fff, 0 0 9px #fff, 0 0 12px #fff; }
+  .bruch { position: absolute; width: 180px; display: flex; flex-direction: column; align-items: stretch; opacity: 0; transition: opacity .3s; }
+  .bruch.sicht { opacity: 1; }
+  .bruch .bz { height: 84px; display: grid; place-items: center; font-size: 48px; font-weight: bold; }
+  .bruch .bz .br { font-size: .68em; }
+  .bruch i { height: 6px; background: #000; border-radius: 3px; margin: 2px 6px; }
+  .xf { background: #ffc9d9; color: var(--rot); padding: 0 26px; border-radius: 10px; }
+  .kreis { position: absolute; border: 4px dashed #1d1d22; border-radius: 50%; opacity: 0; transition: opacity .3s; pointer-events: none; }
+  .kreis.sicht { opacity: 1; }
+  path.tel.zeichne { stroke-dasharray: var(--l, 160); stroke-dashoffset: var(--l, 160); }
+
+  .rechnung .br { font-size: .9em; }
+  .rechnung b { color: inherit; }
+  .antwort { font-size: 40px; white-space: nowrap; }
+  .antwort .br { font-size: .8em; }
+  .tipp2 { font-weight: bold; }
+  .merke { font-size: 32px; font-weight: bold; color: var(--pf); background: #fff; border: 3px dashed var(--pf); border-radius: 14px; padding: 14px 26px; text-align: center; line-height: 1.3; }
+  .reihe { display: flex; gap: 30px; align-items: center; }
+  .lcd { background: #c9d7bb; border: 6px solid #2c303a; border-radius: 14px; padding: 6px 18px 8px; min-width: 300px; text-align: right;
+    font-family: Arial, sans-serif; box-shadow: inset 0 3px 8px rgba(0,0,0,.18); }
+  .lcd small { display: block; text-align: left; font-size: 23px; font-weight: bold; white-space: nowrap; }
+  .lcd b { font-size: 46px; }
+  .reihe .rechnung { font-size: 38px; padding: 8px 20px; }
+
+  /* Blatt A: Kreis links, Notiz rechts daneben */
+  .bA .notiz { left: 440px; right: 36px; top: 150px; bottom: 250px; }
+  /* Blatt B: Kreis links, Tabelle rechts, Notiz unter dem Kreis */
+  .bB .notiz { left: 40px; right: auto; width: 420px; top: 560px; bottom: 30px; }
+  .bB .pille { font-size: 28px; }
+  .thead, .trow { position: absolute; display: flex; align-items: center; font-weight: bold; }
+  .thead > span, .trow > span { text-align: center; display: block; }
+  .thead { font-size: 25px; }
+  .trow { font-size: 40px; opacity: 0; transition: opacity .3s; }
+  .trow.sicht { opacity: 1; }
+  .trow .br { font-size: .66em; }
+  .trow .rd { font-size: 32px; color: #444; }
+  /* Blatt C: Rechenzeilen */
+  .bC1 .notiz { top: 500px; }
+  .bC2 .notiz { top: 566px; }
+  .zeile, .zeilebox { position: absolute; height: 110px; display: flex; align-items: center; justify-content: center; font-size: 46px; font-weight: bold; white-space: nowrap; gap: .26em; }
+  .zt { gap: .26em; }
+  .zeile { opacity: 0; transition: opacity .3s; }
+  .zeile.sicht { opacity: 1; }
+  .zeile.klein { font-size: 32px; color: #5b5f6b; }
+  .zeile .br, .zeilebox .br { font-size: .82em; }
+  .zt { opacity: 0; transition: opacity .3s; display: inline-flex; align-items: center; height: 100%; }
+  .zt.sicht { opacity: 1; }
+  .kernbox { background: #fff; border: 3px dashed var(--pf); border-radius: 14px; padding: 6px 28px; font-size: 40px; }
+  .minih span { display: inline-flex; align-items: center; gap: .26em; }
+  .minih .br span { display: block; }
+  .minih { font-size: 34px; font-weight: bold; display: flex; flex-direction: column; gap: 18px; align-items: center; padding: 14px 0 6px; white-space: nowrap; }
+  .minih .br { font-size: .85em; }
+  .formeln { display: flex; flex-direction: column; gap: 14px; align-items: flex-start; margin-bottom: 18px; }
+  .karte .rechnung b, .karte .rechnung { font-weight: bold; }
+
+  /* Schlussfolien */
+  .karte.gross h2 { text-align: center; }
+  .karte .rechnung { font-size: 31px; padding: 8px 20px; display: inline-block; }
+  .karte .klein { font-size: 24px; line-height: 1.35; }
+  .liste.eng { gap: 8px; }
+  .liste.eng li { font-size: 22px; }
+  table.quer { width: 100%; border-collapse: collapse; margin: 6px 0 4px; }
+  table.quer th, table.quer td { border: 3px solid #000; text-align: center; font-weight: bold; padding: 8px 6px; height: 76px; }
+  table.quer th { background: #F2F2F2; font-size: 24px; width: 170px; }
+  table.quer td { font-size: 36px; }
+  table.quer td .br { font-size: .7em; }
+  table.quer td.rd { font-size: 28px; color: #444; }
+
+  .zeile[data-id="kern"], .zeile[data-id="kopf"] { height: 70px; }
+.mk1,.mk2{border-radius:8px;padding:0 4px;transition:background .4s}.blatt[data-neu~="a01"] .bA .mk1,.blatt[data-neu~="a01"] .mk1,.blatt[data-neu~="b01"] .mk1{background:#BBDEFB}.blatt[data-neu~="a01"] .mk2,.blatt[data-neu~="b01"] .mk2{background:#FFE0B2}
+.lgs{display:inline-flex;flex-direction:column;vertical-align:middle;border-bottom:3px solid currentColor;padding:2px 10px 4px 2px;line-height:1.3;white-space:nowrap}.lgs b{display:inline-block;width:1.8em}
+</style>
+<style>
+/* Lern-Lounge: Zurück-Knopf */
+.ll-oben{max-width:1080px;margin:0 auto;padding:10px 16px 0;box-sizing:border-box}
+.ll-leiste{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 4px}
+.ll-zurueck{font:700 16px/1.2 Arial,Helvetica,sans-serif;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:8px 16px;border-radius:999px;cursor:pointer;text-decoration:none;box-sizing:border-box;background:#fff;color:#1b1f20;border:2px solid #5a4a8a}
+.ll-zurueck:hover{background:#f1edfb}.ll-zurueck:focus-visible{outline:3px solid #1b1f20;outline-offset:2px}
+.ll-oben.ll-fix{position:fixed;left:12px;bottom:12px;z-index:2147483000;padding:0;margin:0;max-width:none;width:auto}.ll-fix .ll-leiste{margin:0}.ll-fix .ll-zurueck{box-shadow:0 3px 12px rgba(0,0,0,.3)}
+@media print{.ll-oben{display:none!important}}
+</style>
+<style>
+.ostr{display:inline-flex;gap:8px}.ostr .oz{display:inline-flex;align-items:center;justify-content:center;width:var(--oz);height:var(--oz);border:3px solid #1565C0;border-radius:10px;color:#1565C0;background:#fff;font-weight:bold;font-size:calc(var(--oz)*.55)}
+.ostr .oz.e{background:#C2410C;border-color:#C2410C;color:#fff}.ostr .oz.g{background:#9e9e9e;border-color:#555;color:#fff}
+.bed{display:inline-block;background:#fff;border:3px solid var(--pf);border-radius:16px;padding:10px 20px;font-size:32px;line-height:1.25;text-align:center;white-space:normal}
+.minih .ostr{gap:5px}
+.bA .notiz,.bB .notiz,.bC .notiz{top:480px!important;left:44px!important;right:40px!important;bottom:26px!important;width:auto!important}
+.kinnen .minih{font-size:22px;white-space:normal;gap:10px}
+.bA .zeile,.bB .zeile,.bC .zeile{justify-content:flex-start}.klein2{font-size:.6em;color:#5b5f6b;margin-left:.6em}.minih svg{max-width:100%}
+.ptm{opacity:0;transition:opacity .4s}.ptm.hm-an{opacity:1}.hm{border-radius:6px;padding:0 4px;transition:background .5s,box-shadow .5s}.hm.hm-an{background:var(--hmc);box-shadow:0 0 0 2px rgba(0,0,0,.12)}.tz{opacity:0;transition:opacity .3s}.tz.sicht{opacity:1}svg.bogen{opacity:0;transition:opacity .5s}svg.bogen.sicht{opacity:1}
+</style><style id="wurzel-style">.wz{display:inline-block;white-space:nowrap;line-height:1.2}.wz .rz{font-size:1.12em;margin-right:-.03em}.wz .ra{display:inline-block;border-top:.07em solid currentColor;padding:.06em .15em 0 .08em;line-height:1.15}.wz .ix{font-size:.6em;margin-right:-.32em;vertical-align:1.05em;line-height:0;font-weight:bold}.wz .br{font-size:.8em}.zeile.l{justify-content:flex-start;padding-left:20px}.satz span{overflow-wrap:anywhere;hyphens:auto}.ov{text-decoration:overline}</style><style>.zeile .vt{white-space:nowrap}.titelkarte h1{font-size:78px!important}.startwahl.viele .start{font-size:18px}.zeile{justify-content:flex-start}.zeile .br{font-size:.8em;margin:0 4px}
+svg .kg,svg .bk{transition:opacity .4s}svg:has(.kg.hm-an) .kg:not(.hm-an){opacity:.22}svg .kg.hm-an circle{stroke:#000;stroke-width:3}svg:has(.bk.hm-an) .bk:not(.hm-an){opacity:.35}
+svg .pf line,svg .pf .kn{transition:stroke .4s,stroke-width .4s}svg .pf.hm-an line{stroke:#C62828;stroke-width:5}svg .pf.hm-an .kn{stroke:#C62828;stroke-width:3.5}svg .ast.hm-an .hr{fill:#FFE082}
+.hm{display:inline-block}td.hm{display:table-cell}</style><style>.bk{display:inline-flex;align-items:center;vertical-align:middle}.bk::before,.bk::after{content:"(";font-size:2.15em;line-height:1;font-weight:300}.bk::after{content:")"}.bk>span{display:inline-flex;flex-direction:column;align-items:center;line-height:1.12}.bk i{font-style:normal;display:block}
+.nw{white-space:nowrap}sup{font-size:.68em;line-height:0}.sig{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin:0 .15em}.sig b{font-size:1.45em;line-height:.95;font-weight:400}.sig small{font-size:.6em;white-space:nowrap}
+.nk{width:100%;height:100%;background:#fff;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-sizing:border-box;padding:6px;box-shadow:0 0 0 1.5px #d5dde6;white-space:normal;font-weight:bold;text-align:center}
+.ntab{border-collapse:collapse}.ntab th,.ntab td{border:1.6px solid #000;padding:5px 9px;text-align:center;background:#fff}.ntab th{background:#F2F2F2}.ntab .br{font-size:.8em}
+svg .ze rect,svg .ze circle{transition:fill .4s}svg .ze.hm-an rect,svg .ze.hm-an circle{fill:#FFE082}svg .sa rect{transition:fill .4s}svg .sa.hm-an rect{fill:#FFB74D;stroke:#C2410C}
+.zeile .bk .nw{display:inline}.titelkarte{padding:36px 64px 32px!important}.titelkarte h1{font-size:56px!important;margin:10px 0 8px!important}.titelkarte h1 span{font-size:44px!important}.titelkarte .fluss{margin:22px 0 14px!important}.ntab td,.ntab th{white-space:nowrap}.liste li .bk{margin:0 .1em}.karte.gross h2 .bk{vertical-align:middle}</style><style id="pot-style">sup{font-size:.72em;line-height:0;vertical-align:.5em}sup.hx{line-height:1.05;vertical-align:.45em}sup:has(.frac),sup:has(.bru){display:inline-block!important;overflow:hidden!important;font-size:.64em!important;line-height:1.1!important;vertical-align:.62em!important;padding:.05em .04em 0!important;white-space:nowrap}sup .frac{font-size:1em!important;margin:0 .06em!important}.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 .12em;font-size:.88em}.fz{border-bottom:1.6px solid currentColor;padding:0 .15em}.fn{padding:.05em .15em 0}.wz{white-space:nowrap;display:inline-block;vertical-align:middle}.wi{font-size:.68em;vertical-align:.75em;margin-right:-.4em;position:relative;z-index:1}.wq{display:inline-block;position:relative;padding-left:.68em}.wq>svg{position:absolute;left:0;top:0;width:.72em;height:100%;overflow:visible}.wq>svg path{fill:none;stroke:currentColor;stroke-width:1.6px}.wr{display:inline-block;border-top:1.6px solid currentColor;padding:.08em .14em 0 .12em;line-height:1.25}.gkl{display:inline-flex;align-items:center;vertical-align:middle}.gkl>i{font-style:normal;font-size:1.8em;line-height:1}sup .frac{font-size:1em!important;margin:0 .06em!important}.rk{font-size:22px;line-height:1.75}.rk b{font-weight:bold}.minih{gap:10px!important}.minih span{display:inline-block!important}.minih .frac,.minih .wq,.minih .wz,.minih .wr,.minih .wi{display:inline-block!important}.minih .frac{display:inline-flex!important}.minih .fz,.minih .fn{display:block!important}.liste li>span{display:block}</style><style>.lim{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin:0 .2em}.lim i{font-style:normal}.lim small{font-size:.6em;white-space:nowrap}.fq{display:inline-block;line-height:1;border-top:.07em solid currentColor}.wt td,.wt th{font-size:22px;padding:7px 8px!important;min-width:58px}.nk{padding:4px!important}.minih .lim{display:inline-flex!important}.minih{white-space:nowrap!important}.vk{border-collapse:collapse;font-size:17px;line-height:1.2}.vk td,.vk th{border:1.5px solid #000;padding:5px;text-align:center;font-weight:normal}.vk th{background:#F2F2F2;font-weight:bold}.kapitel .mini p:empty{display:none}.titelkarte .dach{white-space:nowrap}.station{width:230px!important}</style><style id="ga-style">.gl{display:inline-flex;align-items:center;white-space:nowrap}.gl i{font-style:normal;width:76px;flex:none;color:#1d1d22}.gl b{text-align:right;padding-right:.28em;flex:none;font-weight:bold}
+.hm{padding:0 2px!important}.wq{display:inline-block;position:relative;vertical-align:middle;margin-left:.08em;padding-left:.6em}.wq svg{position:absolute;left:0;top:0;width:.62em;height:100%;overflow:visible}.wq>span{display:block;border-top:2.6px solid currentColor;padding:.1em .18em .04em .1em;white-space:nowrap}
+.kl{font-size:.72em;color:#5b5f6b}.ans{color:#C62828;background:#F2F2F2;border-radius:10px;padding:8px 22px}
+.zeile.kt{background:#fff;border:3px solid;border-radius:14px;justify-content:center;text-align:center;line-height:1.3;white-space:nowrap;padding:0 8px;box-sizing:border-box}.zeile.kt small{font-size:.72em;color:#5b5f6b}
+.zeile.gk{display:block;background:#fff;border-radius:12px;padding:8px;box-sizing:border-box;box-shadow:0 0 0 1.5px #d5dde6}.zeile.gk svg.gsv{position:static;width:100%;height:100%;overflow:visible}.gsv .h{paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round}
+.zeile.cas{display:block;background:#2c303a;border-radius:18px;padding:12px;box-sizing:border-box}.scr{background:#dfe7d3;border-radius:8px;height:100%;padding:8px 14px;box-sizing:border-box;font-size:29px;line-height:1.25;color:#111}.scr .au{text-align:right;font-size:27px;line-height:1.28;margin-top:4px}.au .tz{display:inline-block;text-align:left}
+sub{font-size:.62em;line-height:0;vertical-align:-.3em}.startwahl.viele{flex-wrap:wrap!important;gap:14px!important}.startwahl.viele .start{font-size:20px!important;width:290px;justify-content:space-between}
+.titelkarte h1{font-size:66px!important}.station{width:240px!important}.station span{font-size:18px!important;margin:0!important}
+.kinnen{grid-template-columns:330px 1fr!important}.kinnen .minih{font-size:31px!important;gap:12px!important}.mini .minih{font-size:36px}.schluss .karte.gross h2{font-size:35px}.liste li{font-size:24px!important}.kapitel h2{font-size:72px}.tz{display:inline-block}.satz span{hyphens:manual}</style><style id="ga2">.hb{display:inline-flex;flex-direction:column;align-items:center;font-size:.47em;line-height:1.02;vertical-align:1.95em;margin:0 .1em}.hn{font-size:.47em;line-height:0;vertical-align:1.42em}.gl:has(.hb){align-items:baseline!important}.zeile sup .hm{display:inline!important}.hb>span:last-child{border-top:.1em solid currentColor;padding:0 .12em}
+.zeile sup{font-size:.64em;line-height:0;vertical-align:.52em}.satz sup{font-size:.7em;line-height:0}.kapitel sup,.karte sup,.minih sup{font-size:.62em;line-height:0;vertical-align:.5em}.gl b{width:auto}.gl i:empty{width:0!important}
+.lim{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1;margin-right:.2em}.lim small{font-size:.5em}.ntab{font-size:1em}.ntab td,.ntab th{padding:7px 13px}.scr{height:100%}.minih{line-height:1.3}
+.unt{text-decoration:underline;text-underline-offset:5px}.gsv sub{font-size:14px}.minih .br{display:inline-flex!important;flex-direction:column!important;gap:0!important;margin:0 .12em}.minih .br>span{display:block!important}.minih .wq,.minih .wq>span{display:inline-block!important}.minih .hb{display:inline-flex!important;flex-direction:column!important;gap:0!important}.minih>span{white-space:nowrap}.minih{align-items:center}</style><style>.minih .int,.minih .int>span:nth-child(2){display:inline-flex!important}.minih .int>span:nth-child(2){flex-direction:column;justify-content:space-between;height:2.8em}</style></head>
+<body><div class="ll-oben ll-fix"><div class="ll-leiste"><a class="ll-zurueck" id="ll-zurueck" href="../">← Lern-Lounge</a></div></div>
+
+<div class="hinten"></div>
+<div id="buehne">
+  <div id="fortschritt"></div>
+  <div id="folien"></div>
+  <div class="fuss" id="fuss">Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</div>
+  <div id="steuer">
+    <button id="zurueckBtn" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button id="weiterBtn" class="vor" aria-label="Weiter">Weiter <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+</div>
+<script>
+{
+/* ---------- Farben: Ergebnisse blau, Wahrscheinlichkeiten grün ---------- */
+const LILA = '#6A1B9A', GRUEN = '#2E7D32', BLAU = '#1565C0', ROT = '#B3261E';
+const gr = t => `<span style="color:${GRUEN}">${t}</span>`;
+const br = (a, b) => `<span class="br"><span>${a}</span><span>${b}</span></span>`;
+const TEIL = {"A":{"nr":1,"name":"Rechtecke","pf":"#1565C0","merke":"Merke: Untersumme ≤ Flächeninhalt ≤ Obersumme"},"B":{"nr":2,"name":"Der Graph fällt","pf":"#C2410C","merke":"Merke: Fällt der Graph, liefert der rechte Rand die Untersumme."},"C":{"nr":3,"name":"Das Integral","pf":"#00838F","merke":"Merke: Untersumme und Obersumme nähern sich dem bestimmten Integral."},"D":{"nr":4,"name":"Mit dem CAS","pf":"#6A1B9A","merke":"Merke: Neuer Bestand = Anfangsbestand + Integral der Änderungsrate"}};
+const FOLIEN = [{"art":"titel"},{"art":"kapitel","teil":"A","ziel":"A"},{"art":"schritt","g":"A","teil":"A","titel":"Rechtecke vorbereiten","schritte":[{"t":"Der Graph ist krumm. Dreieck und Trapez passen nicht.","add":["a0","g"]},{"t":"Wir teilen die Strecke von 0 bis 3 in gleich breite Streifen.","add":["a1","g_v"]},{"t":"Die Funktionswerte an den Rändern sind die möglichen Höhen.","add":["a2"],"mk":["m0","m1","m2","m3"]}]},{"art":"schritt","g":"A","teil":"A","titel":"Untersumme","schritte":[{"t":"Alle Rechtecke bleiben unter dem Graphen.","add":["a3","g_u"]},{"t":"Breite mal Höhe, Rechteck für Rechteck.","add":["a4"],"mk":["m0","m1","m2"]},{"t":"Das ist etwas zu klein.","add":["a5"]}]},{"art":"schritt","g":"A","teil":"A","titel":"Obersumme","schritte":[{"t":"Jetzt ragen alle Rechtecke über den Graphen.","add":["a6","h","h_o"]},{"t":"Dieselbe Breite, aber die Höhe vom rechten Rand.","add":["a7"],"mk":["m1","m2","m3"]},{"t":"Das ist etwas zu groß.","add":["a8"]},{"t":"Der gesuchte Flächeninhalt liegt dazwischen.","add":["a9"]}]},{"art":"schluss","teil":"A"},{"art":"kapitel","teil":"B","ziel":"B"},{"art":"schritt","g":"B","teil":"B","titel":"Untersumme","schritte":[{"t":"Dieser Graph fällt.","add":["b0","gb"]},{"t":"Wieder zuerst die Funktionswerte.","add":["b1"],"mk":["n0","n1","n2"]},{"t":"Unter dem Graphen bleiben wir nur mit dem rechten Rand.","add":["b2","gb_u"]},{"t":"Einsetzen.","add":["b3"],"mk":["n1","n2"]},{"t":"Ausrechnen.","add":["b4"]}]},{"art":"schritt","g":"B","teil":"B","titel":"Obersumme","schritte":[{"t":"Der linke Rand ist jetzt der höhere.","add":["b5","hb","hb_o"]},{"t":"Einsetzen.","add":["b6"],"mk":["n0","n1"]},{"t":"Ausrechnen.","add":["b7"]},{"t":"Schau also immer zuerst, ob der Graph steigt oder fällt.","add":["b8"]}]},{"art":"schluss","teil":"B"},{"art":"kapitel","teil":"C","ziel":"C"},{"art":"schritt","g":"C","teil":"C","titel":"Schmalere Rechtecke","schritte":[{"t":"Bei Breite 1 war der Unterschied noch groß.","add":["c0","c1","c2","gc"]},{"t":"Mit halber Breite passen die Rechtecke besser.","add":["c3","gc_o","gc_u"]},{"t":"Noch schmaler: Die Untersumme wächst, die Obersumme schrumpft.","add":["c4"]},{"t":"Bei Breite 0,01 sind sie fast gleich.","add":["c5"]},{"t":"Diesen gemeinsamen Wert suchen wir.","add":["c6","hc","hc_f"]}]},{"art":"schritt","g":"C","teil":"C","titel":"Die Schreibweise","schritte":[{"t":"So schreibt man den gemeinsamen Wert auf.","add":["c7"]},{"t":"Die Grenzen sagen, von wo bis wo die Fläche reicht.","add":["c8"],"mk":["k1"]},{"t":"Der Term gibt die Höhe an.","add":["c9"],"mk":["k2"]},{"t":"dx erinnert an die Breite.","add":["c10"],"mk":["k3"]}]},{"art":"schluss","teil":"C"},{"art":"kapitel","teil":"D","ziel":"D"},{"art":"schritt","g":"D","teil":"D","titel":"Integral aufschreiben","schritte":[{"t":"r ist die Änderungsrate einer Regentonne.","add":["d0","d1","d2","gd"]},{"t":"Wir betrachten die ersten 10 min","add":["d3"],"mk":["p1"]},{"t":"Die Grenzen kommen ans Integralzeichen, der Term dahinter.","add":["d4","gd_f"],"mk":["p1"]}]},{"art":"schritt","g":"D","teil":"D","titel":"Berechnen und deuten","schritte":[{"t":"Das CAS liefert nur eine Zahl.","add":["d5"]},{"t":"Der Check zeigt: Es sind Liter.","add":["d6","gd_z"]},{"t":"Am Anfang waren schon 20 l in der Tonne.","add":["hd","hd_a"]},{"t":"Anfangsbestand und Gesamtänderung addieren.","add":["d7","hd_k"],"mk":["p2","p3"]},{"t":"Ausrechnen.","add":["d8","hd_e"]},{"t":"Antwortsatz.","add":["d9"]}]},{"art":"schluss","teil":"D"}];
+const TK = ["A","B","C","D"];
+const LISTE = {"A":["In gleich breite Streifen teilen","Funktionswerte an den Rändern berechnen","Untersumme: alle Rechtecke unter dem Graphen","Obersumme: alle Rechtecke über dem Graphen","Der Flächeninhalt liegt dazwischen"],"B":["Zuerst schauen: Steigt oder fällt der Graph?","Steigt er: links Untersumme, rechts Obersumme","Fällt er: rechts Untersumme, links Obersumme","Kontrolle: Die Untersumme ist die kleinere Zahl"],"C":["Schmalere Rechtecke: bessere Näherung","Beide Summen nähern sich demselben Wert","Dieser Wert heißt bestimmtes Integral","Die Grenzen sind Stellen auf der x-Achse","f(x) ist die Höhe, dx die Breite"],"D":["Grenzen festlegen","Integral aufschreiben","Mit dem CAS berechnen","Einheiten-Check","Anfangsbestand addieren","Antwortsatz mit Einheit"]};
+const NAECHST = {"A":"B","B":"C","C":"D","D":null};
+const MINI = {"A":"<div class=\"minih\"><span><span style=\"color:#1565C0\">f(x) = 0,5x² + 1</span></span><span>von 0 bis 3</span></div>","B":"<div class=\"minih\"><span><span style=\"color:#1565C0\">f(x) = 7 − x²</span></span><span>von 0 bis 2</span></div>","C":"<div class=\"minih\"><span><span class=\"int\" style=\"display:inline-flex;align-items:center;white-space:nowrap;vertical-align:middle;line-height:1.05\"><span style=\"font:400 2.1em/1 Times New Roman,serif\">∫</span><span style=\"display:inline-flex;flex-direction:column;justify-content:space-between;height:2.8em;font-size:.68em;margin:0 .45em 0 .3em\"><span>3</span><span style=\"margin-left:-.35em\">0</span></span><span>(0,5x² + 1) dx</span></span></span></div>","D":"<div class=\"minih\"><span><span style=\"color:#C62828\">r(t) = 12 − 0,12t²</span></span><span><span style=\"color:#1565C0\">B(0) = 20 l</span></span></div>"};
+const SMINI = {"A":"<div class=\"minih\"><span><span style=\"color:#2E7D32\">5,5</span> und <span style=\"color:#E65100\">10</span></span></div>","B":"<div class=\"minih\"><span><span style=\"color:#2E7D32\">9</span> und <span style=\"color:#E65100\">13</span></span></div>","C":"<div class=\"minih\"><span><span class=\"int\" style=\"display:inline-flex;align-items:center;white-space:nowrap;vertical-align:middle;line-height:1.05\"><span style=\"font:400 2.1em/1 Times New Roman,serif\">∫</span><span style=\"display:inline-flex;flex-direction:column;justify-content:space-between;height:2.8em;font-size:.68em;margin:0 .45em 0 .3em\"><span>b</span><span style=\"margin-left:-.35em\">a</span></span><span>f(x) dx</span></span></span></div>","D":"<div class=\"minih\"><span>20 l + 80 l</span><span>= 100 l</span></div>"};
+const BLATT = {"A":"<div class=\"zeile l\" data-karte=\"1\" data-id=\"a0\" style=\"left:26px;top:16px;width:610px;height:56px;font-size:30px\"><span class=\"nw\" style=\"display:inline-block\"><span style=\"color:#1565C0\">f(x) = 0,5x² + 1</span> &nbsp;von 0 bis 3</span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"a1\" style=\"left:26px;top:78px;width:610px;height:52px;font-size:28px\"><span class=\"nw\" style=\"display:inline-block\">Breite 1 &nbsp;→&nbsp; 3 Rechtecke</span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"a2\" style=\"left:26px;top:134px;width:610px;height:52px;font-size:27px\"><span class=\"nw\" style=\"display:inline-block\">f(0) = <span class=\"hm\" data-hm=\"m0\" style=\"--hmc:#A9D3FB\">1</span> &nbsp; f(1) = <span class=\"hm\" data-hm=\"m1\" style=\"--hmc:#FFCC99\">1,5</span> &nbsp; f(2) = <span class=\"hm\" data-hm=\"m2\" style=\"--hmc:#B9E3B4\">3</span> &nbsp; f(3) = <span class=\"hm\" data-hm=\"m3\" style=\"--hmc:#E1BEE7\">5,5</span></span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"a3\" style=\"left:26px;top:204px;width:610px;height:50px;font-size:28px\"><span class=\"nw\" style=\"display:inline-block\"><span style=\"color:#2E7D32\"><b style=\"width:auto\">Untersumme:</b></span> &nbsp;Höhe am <b style=\"width:auto\">linken</b> Rand</span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"a4\" style=\"left:26px;top:256px;width:610px;height:52px;font-size:30px\"><span class=\"nw\" style=\"display:inline-block\"><span class=\"gl\" data-g=\"u\"><i></i><b></b><span>= 1 · <span class=\"hm\" data-hm=\"m0\" style=\"--hmc:#A9D3FB\">1</span> + 1 · <span class=\"hm\" data-hm=\"m1\" style=\"--hmc:#FFCC99\">1,5</span> + 1 · <span class=\"hm\" data-hm=\"m2\" style=\"--hmc:#B9E3B4\">3</span></span></span></span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"a5\" style=\"left:26px;top:310px;width:610px;height:48px;font-size:30px\"><span class=\"nw\" style=\"display:inline-block\"><span class=\"gl\" data-g=\"u\"><i></i><b></b><span>= <span style=\"color:#2E7D32\">5,5</span></span></span></span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"a6\" style=\"left:26px;top:382px;width:610px;height:50px;font-size:28px\"><span class=\"nw\" style=\"display:inline-block\"><span style=\"color:#E65100\"><b style=\"width:auto\">Obersumme:</b></span> &nbsp;Höhe am <b style=\"width:auto\">rechten</b> Rand</span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"a7\" style=\"left:26px;top:434px;width:610px;height:52px;font-size:30px\"><span class=\"nw\" style=\"display:inline-block\"><span class=\"gl\" data-g=\"u\"><i></i><b></b><span>= 1 · <span class=\"hm\" data-hm=\"m1\" style=\"--hmc:#FFCC99\">1,5</span> + 1 · <span class=\"hm\" data-hm=\"m2\" style=\"--hmc:#B9E3B4\">3</span> + 1 · <span class=\"hm\" data-hm=\"m3\" style=\"--hmc:#E1BEE7\">5,5</span></span></span></span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"a8\" style=\"left:26px;top:488px;width:610px;height:48px;font-size:30px\"><span class=\"nw\" style=\"display:inline-block\"><span class=\"gl\" data-g=\"u\"><i></i><b></b><span>= <span style=\"color:#E65100\">10</span></span></span></span></div><div class=\"zeile kt\" data-karte=\"1\" data-id=\"a9\" style=\"left:26px;top:572px;width:610px;height:104px;font-size:29px;border-color:#1565C0\"><div>Der Flächeninhalt liegt<br>zwischen 5,5 und 10</div></div><div class=\"zeile gk\" data-id=\"g\" style=\"left:650px;top:16px;width:412px;height:320px\"><svg viewBox=\"0 0 396 304\" width=\"396\" height=\"304\" class=\"tab gsv\" font-family=\"Arial\"><path d=\"M14.0 12.0V292.0M56.8 12.0V292.0M99.6 12.0V292.0M142.4 12.0V292.0M185.2 12.0V292.0M228.0 12.0V292.0M270.7 12.0V292.0M313.5 12.0V292.0M356.3 12.0V292.0M14.0 284.3H382.0M14.0 265.2H382.0M14.0 246.0H382.0M14.0 226.8H382.0M14.0 207.6H382.0M14.0 188.4H382.0M14.0 169.3H382.0M14.0 150.1H382.0M14.0 130.9H382.0M14.0 111.7H382.0M14.0 92.5H382.0M14.0 73.4H382.0M14.0 54.2H382.0M14.0 35.0H382.0M14.0 15.8H382.0\" stroke=\"#dde3ea\" fill=\"none\"/><g class=\"tel\" data-id=\"g_u\"><rect x=\"56.8\" y=\"226.8\" width=\"85.6\" height=\"38.4\" fill=\"#B4D6B7\" stroke=\"#2E7D32\" stroke-width=\"1.8\"/><rect x=\"142.4\" y=\"207.6\" width=\"85.6\" height=\"57.5\" fill=\"#B4D6B7\" stroke=\"#2E7D32\" stroke-width=\"1.8\"/><rect x=\"228.0\" y=\"150.1\" width=\"85.6\" height=\"115.1\" fill=\"#B4D6B7\" stroke=\"#2E7D32\" stroke-width=\"1.8\"/><text x=\"99.6\" y=\"241.8\" font-size=\"15\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1B5E20\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">1</text><text x=\"185.2\" y=\"222.6\" font-size=\"15\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1B5E20\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">1,5</text><text x=\"270.7\" y=\"165.1\" font-size=\"15\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1B5E20\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">3</text></g><path d=\"M14.0 265.2H382.0M56.8 292.0V12.0\" stroke=\"#000\" stroke-width=\"1.6\"/><path d=\"M388.0 265.2l-10 -4.5v9zM56.8 5.0l-4.5 10h9z\"/><path d=\"M142.4 261.7v7\" stroke=\"#000\"/><text x=\"142.4\" y=\"284.2\" font-size=\"15\" text-anchor=\"middle\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">1</text><path d=\"M228.0 261.7v7\" stroke=\"#000\"/><text x=\"228.0\" y=\"284.2\" font-size=\"15\" text-anchor=\"middle\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">2</text><path d=\"M313.5 261.7v7\" stroke=\"#000\"/><text x=\"313.5\" y=\"284.2\" font-size=\"15\" text-anchor=\"middle\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">3</text><path d=\"M53.3 226.8h7\" stroke=\"#000\"/><text x=\"50.8\" y=\"232.0\" font-size=\"15\" text-anchor=\"end\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">1</text><path d=\"M53.3 188.4h7\" stroke=\"#000\"/><text x=\"50.8\" y=\"193.7\" font-size=\"15\" text-anchor=\"end\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">2</text><path d=\"M53.3 150.1h7\" stroke=\"#000\"/><text x=\"50.8\" y=\"155.3\" font-size=\"15\" text-anchor=\"end\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">3</text><path d=\"M53.3 111.7h7\" stroke=\"#000\"/><text x=\"50.8\" y=\"117.0\" font-size=\"15\" text-anchor=\"end\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">4</text><path d=\"M53.3 73.4h7\" stroke=\"#000\"/><text x=\"50.8\" y=\"78.6\" font-size=\"15\" text-anchor=\"end\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">5</text><path d=\"M53.3 35.0h7\" stroke=\"#000\"/><text x=\"50.8\" y=\"40.3\" font-size=\"15\" text-anchor=\"end\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">6</text><path d=\"M56.8 226.8L60.0 226.8L63.2 226.7L66.4 226.6L69.6 226.4L72.8 226.1L76.0 225.8L79.3 225.5L82.5 225.1L85.7 224.6L88.9 224.1L92.1 223.5L95.3 222.9L98.5 222.2L101.7 221.5L104.9 220.7L108.1 219.9L111.3 219.0L114.6 218.1L117.8 217.1L121.0 216.0L124.2 214.9L127.4 213.7L130.6 212.5L133.8 211.3L137.0 209.9L140.2 208.6L143.4 207.1L146.7 205.7L149.9 204.1L153.1 202.5L156.3 200.9L159.5 199.2L162.7 197.4L165.9 195.6L169.1 193.8L172.3 191.8L175.5 189.9L178.7 187.9L182.0 185.8L185.2 183.6L188.4 181.5L191.6 179.2L194.8 176.9L198.0 174.6L201.2 172.2L204.4 169.7L207.6 167.2L210.8 164.7L214.0 162.0L217.3 159.4L220.5 156.6L223.7 153.9L226.9 151.0L230.1 148.2L233.3 145.2L236.5 142.2L239.7 139.2L242.9 136.1L246.1 132.9L249.3 129.7L252.6 126.4L255.8 123.1L259.0 119.8L262.2 116.3L265.4 112.8L268.6 109.3L271.8 105.7L275.0 102.1L278.2 98.4L281.4 94.6L284.7 90.8L287.9 87.0L291.1 83.1L294.3 79.1L297.5 75.1L300.7 71.0L303.9 66.9L307.1 62.7L310.3 58.5L313.5 54.2\" fill=\"none\" stroke=\"#1565C0\" stroke-width=\"3.6\" stroke-linecap=\"round\"/><text x=\"378.0\" y=\"257.2\" font-size=\"16\" font-weight=\"bold\" text-anchor=\"end\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">x</text><text x=\"65.8\" y=\"24.0\" font-size=\"16\" font-weight=\"bold\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">y</text><g class=\"tel\" data-id=\"g_v\"><path d=\"M142.37209302325581 265.1506849315068V207.6164383561644\" stroke=\"#6A1B9A\" stroke-width=\"2.5\" stroke-dasharray=\"6 4\"/><path d=\"M227.95348837209303 265.1506849315068V150.08219178082192\" stroke=\"#6A1B9A\" stroke-width=\"2.5\" stroke-dasharray=\"6 4\"/><path d=\"M313.5348837209302 265.1506849315068V54.191780821917796\" stroke=\"#6A1B9A\" stroke-width=\"2.5\" stroke-dasharray=\"6 4\"/></g></svg></div><div class=\"zeile gk\" data-id=\"h\" style=\"left:650px;top:352px;width:412px;height:320px\"><svg viewBox=\"0 0 396 304\" width=\"396\" height=\"304\" class=\"tab gsv\" font-family=\"Arial\"><path d=\"M14.0 12.0V292.0M56.8 12.0V292.0M99.6 12.0V292.0M142.4 12.0V292.0M185.2 12.0V292.0M228.0 12.0V292.0M270.7 12.0V292.0M313.5 12.0V292.0M356.3 12.0V292.0M14.0 284.3H382.0M14.0 265.2H382.0M14.0 246.0H382.0M14.0 226.8H382.0M14.0 207.6H382.0M14.0 188.4H382.0M14.0 169.3H382.0M14.0 150.1H382.0M14.0 130.9H382.0M14.0 111.7H382.0M14.0 92.5H382.0M14.0 73.4H382.0M14.0 54.2H382.0M14.0 35.0H382.0M14.0 15.8H382.0\" stroke=\"#dde3ea\" fill=\"none\"/><g class=\"tel\" data-id=\"h_o\"><rect x=\"56.8\" y=\"207.6\" width=\"85.6\" height=\"57.5\" fill=\"#FBE3D6\" stroke=\"#E65100\" stroke-width=\"1.8\"/><path d=\"M56.8 208.4L57.5 207.6M56.8 216.4L65.5 207.6M56.8 224.4L73.5 207.6M56.8 232.4L81.5 207.6M56.8 240.4L89.5 207.6M56.8 248.4L97.5 207.6M56.8 256.4L105.5 207.6M56.8 264.4L113.5 207.6M64.0 265.2L121.5 207.6M72.0 265.2L129.5 207.6M80.0 265.2L137.5 207.6M88.0 265.2L142.4 210.8M96.0 265.2L142.4 218.8M104.0 265.2L142.4 226.8M112.0 265.2L142.4 234.8M120.0 265.2L142.4 242.8M128.0 265.2L142.4 250.8M136.0 265.2L142.4 258.8\" stroke=\"#E65100\" stroke-width=\"1.1\" fill=\"none\"/><rect x=\"142.4\" y=\"150.1\" width=\"85.6\" height=\"115.1\" fill=\"#FBE3D6\" stroke=\"#E65100\" stroke-width=\"1.8\"/><path d=\"M142.4 154.8L147.1 150.1M142.4 162.8L155.1 150.1M142.4 170.8L163.1 150.1M142.4 178.8L171.1 150.1M142.4 186.8L179.1 150.1M142.4 194.8L187.1 150.1M142.4 202.8L195.1 150.1M142.4 210.8L203.1 150.1M142.4 218.8L211.1 150.1M142.4 226.8L219.1 150.1M142.4 234.8L227.1 150.1M142.4 242.8L228.0 157.2M142.4 250.8L228.0 165.2M142.4 258.8L228.0 173.2M144.0 265.2L228.0 181.2M152.0 265.2L228.0 189.2M160.0 265.2L228.0 197.2M168.0 265.2L228.0 205.2M176.0 265.2L228.0 213.2M184.0 265.2L228.0 221.2M192.0 265.2L228.0 229.2M200.0 265.2L228.0 237.2M208.0 265.2L228.0 245.2M216.0 265.2L228.0 253.2M224.0 265.2L228.0 261.2\" stroke=\"#E65100\" stroke-width=\"1.1\" fill=\"none\"/><rect x=\"228.0\" y=\"54.2\" width=\"85.6\" height=\"211.0\" fill=\"#FBE3D6\" stroke=\"#E65100\" stroke-width=\"1.8\"/><path d=\"M228.0 61.2L235.0 54.2M228.0 69.2L243.0 54.2M228.0 77.2L251.0 54.2M228.0 85.2L259.0 54.2M228.0 93.2L267.0 54.2M228.0 101.2L275.0 54.2M228.0 109.2L283.0 54.2M228.0 117.2L291.0 54.2M228.0 125.2L299.0 54.2M228.0 133.2L307.0 54.2M228.0 141.2L313.5 55.6M228.0 149.2L313.5 63.6M228.0 157.2L313.5 71.6M228.0 165.2L313.5 79.6M228.0 173.2L313.5 87.6M228.0 181.2L313.5 95.6M228.0 189.2L313.5 103.6M228.0 197.2L313.5 111.6M228.0 205.2L313.5 119.6M228.0 213.2L313.5 127.6M228.0 221.2L313.5 135.6M228.0 229.2L313.5 143.6M228.0 237.2L313.5 151.6M228.0 245.2L313.5 159.6M228.0 253.2L313.5 167.6M228.0 261.2L313.5 175.6M232.0 265.2L313.5 183.6M240.0 265.2L313.5 191.6M248.0 265.2L313.5 199.6M256.0 265.2L313.5 207.6M264.0 265.2L313.5 215.6M272.0 265.2L313.5 223.6M280.0 265.2L313.5 231.6M288.0 265.2L313.5 239.6M296.0 265.2L313.5 247.6M304.0 265.2L313.5 255.6M312.0 265.2L313.5 263.6\" stroke=\"#E65100\" stroke-width=\"1.1\" fill=\"none\"/><text x=\"99.6\" y=\"202.6\" font-size=\"15\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#BF360C\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">1,5</text><text x=\"185.2\" y=\"145.1\" font-size=\"15\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#BF360C\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">3</text><text x=\"270.7\" y=\"49.2\" font-size=\"15\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#BF360C\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">5,5</text></g><path d=\"M14.0 265.2H382.0M56.8 292.0V12.0\" stroke=\"#000\" stroke-width=\"1.6\"/><path d=\"M388.0 265.2l-10 -4.5v9zM56.8 5.0l-4.5 10h9z\"/><path d=\"M142.4 261.7v7\" stroke=\"#000\"/><text x=\"142.4\" y=\"284.2\" font-size=\"15\" text-anchor=\"middle\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">1</text><path d=\"M228.0 261.7v7\" stroke=\"#000\"/><text x=\"228.0\" y=\"284.2\" font-size=\"15\" text-anchor=\"middle\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">2</text><path d=\"M313.5 261.7v7\" stroke=\"#000\"/><text x=\"313.5\" y=\"284.2\" font-size=\"15\" text-anchor=\"middle\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">3</text><path d=\"M53.3 226.8h7\" stroke=\"#000\"/><text x=\"50.8\" y=\"232.0\" font-size=\"15\" text-anchor=\"end\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">1</text><path d=\"M53.3 188.4h7\" stroke=\"#000\"/><text x=\"50.8\" y=\"193.7\" font-size=\"15\" text-anchor=\"end\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">2</text><path d=\"M53.3 150.1h7\" stroke=\"#000\"/><text x=\"50.8\" y=\"155.3\" font-size=\"15\" text-anchor=\"end\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">3</text><path d=\"M53.3 111.7h7\" stroke=\"#000\"/><text x=\"50.8\" y=\"117.0\" font-size=\"15\" text-anchor=\"end\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">4</text><path d=\"M53.3 73.4h7\" stroke=\"#000\"/><text x=\"50.8\" y=\"78.6\" font-size=\"15\" text-anchor=\"end\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">5</text><path d=\"M53.3 35.0h7\" stroke=\"#000\"/><text x=\"50.8\" y=\"40.3\" font-size=\"15\" text-anchor=\"end\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">6</text><path d=\"M56.8 226.8L60.0 226.8L63.2 226.7L66.4 226.6L69.6 226.4L72.8 226.1L76.0 225.8L79.3 225.5L82.5 225.1L85.7 224.6L88.9 224.1L92.1 223.5L95.3 222.9L98.5 222.2L101.7 221.5L104.9 220.7L108.1 219.9L111.3 219.0L114.6 218.1L117.8 217.1L121.0 216.0L124.2 214.9L127.4 213.7L130.6 212.5L133.8 211.3L137.0 209.9L140.2 208.6L143.4 207.1L146.7 205.7L149.9 204.1L153.1 202.5L156.3 200.9L159.5 199.2L162.7 197.4L165.9 195.6L169.1 193.8L172.3 191.8L175.5 189.9L178.7 187.9L182.0 185.8L185.2 183.6L188.4 181.5L191.6 179.2L194.8 176.9L198.0 174.6L201.2 172.2L204.4 169.7L207.6 167.2L210.8 164.7L214.0 162.0L217.3 159.4L220.5 156.6L223.7 153.9L226.9 151.0L230.1 148.2L233.3 145.2L236.5 142.2L239.7 139.2L242.9 136.1L246.1 132.9L249.3 129.7L252.6 126.4L255.8 123.1L259.0 119.8L262.2 116.3L265.4 112.8L268.6 109.3L271.8 105.7L275.0 102.1L278.2 98.4L281.4 94.6L284.7 90.8L287.9 87.0L291.1 83.1L294.3 79.1L297.5 75.1L300.7 71.0L303.9 66.9L307.1 62.7L310.3 58.5L313.5 54.2\" fill=\"none\" stroke=\"#1565C0\" stroke-width=\"3.6\" stroke-linecap=\"round\"/><text x=\"378.0\" y=\"257.2\" font-size=\"16\" font-weight=\"bold\" text-anchor=\"end\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">x</text><text x=\"65.8\" y=\"24.0\" font-size=\"16\" font-weight=\"bold\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">y</text></svg></div>","B":"<div class=\"zeile l\" data-karte=\"1\" data-id=\"b0\" style=\"left:26px;top:16px;width:610px;height:56px;font-size:30px\"><span class=\"nw\" style=\"display:inline-block\"><span style=\"color:#1565C0\">f(x) = 7 − x²</span> &nbsp;von 0 bis 2, Breite 1</span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"b1\" style=\"left:26px;top:80px;width:610px;height:52px;font-size:28px\"><span class=\"nw\" style=\"display:inline-block\">f(0) = <span class=\"hm\" data-hm=\"n0\" style=\"--hmc:#A9D3FB\">7</span> &nbsp; f(1) = <span class=\"hm\" data-hm=\"n1\" style=\"--hmc:#FFCC99\">6</span> &nbsp; f(2) = <span class=\"hm\" data-hm=\"n2\" style=\"--hmc:#B9E3B4\">3</span></span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"b2\" style=\"left:26px;top:160px;width:610px;height:50px;font-size:28px\"><span class=\"nw\" style=\"display:inline-block\"><span style=\"color:#2E7D32\"><b style=\"width:auto\">Untersumme:</b></span> &nbsp;Höhe am <b style=\"width:auto\">rechten</b> Rand</span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"b3\" style=\"left:26px;top:214px;width:610px;height:52px;font-size:31px\"><span class=\"nw\" style=\"display:inline-block\"><span class=\"gl\" data-g=\"v\"><i></i><b></b><span>= 1 · <span class=\"hm\" data-hm=\"n1\" style=\"--hmc:#FFCC99\">6</span> + 1 · <span class=\"hm\" data-hm=\"n2\" style=\"--hmc:#B9E3B4\">3</span></span></span></span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"b4\" style=\"left:26px;top:268px;width:610px;height:48px;font-size:31px\"><span class=\"nw\" style=\"display:inline-block\"><span class=\"gl\" data-g=\"v\"><i></i><b></b><span>= <span style=\"color:#2E7D32\">9</span></span></span></span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"b5\" style=\"left:26px;top:350px;width:610px;height:50px;font-size:28px\"><span class=\"nw\" style=\"display:inline-block\"><span style=\"color:#E65100\"><b style=\"width:auto\">Obersumme:</b></span> &nbsp;Höhe am <b style=\"width:auto\">linken</b> Rand</span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"b6\" style=\"left:26px;top:404px;width:610px;height:52px;font-size:31px\"><span class=\"nw\" style=\"display:inline-block\"><span class=\"gl\" data-g=\"v\"><i></i><b></b><span>= 1 · <span class=\"hm\" data-hm=\"n0\" style=\"--hmc:#A9D3FB\">7</span> + 1 · <span class=\"hm\" data-hm=\"n1\" style=\"--hmc:#FFCC99\">6</span></span></span></span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"b7\" style=\"left:26px;top:458px;width:610px;height:48px;font-size:31px\"><span class=\"nw\" style=\"display:inline-block\"><span class=\"gl\" data-g=\"v\"><i></i><b></b><span>= <span style=\"color:#E65100\">13</span></span></span></span></div><div class=\"zeile kt\" data-karte=\"1\" data-id=\"b8\" style=\"left:26px;top:540px;width:610px;height:136px;font-size:26px;border-color:#C62828\"><div><b style=\"width:auto\">Graph steigt:</b> links ist unten<br><b style=\"width:auto\">Graph fällt:</b> rechts ist unten</div></div><div class=\"zeile gk\" data-id=\"gb\" style=\"left:650px;top:16px;width:412px;height:320px\"><svg viewBox=\"0 0 396 304\" width=\"396\" height=\"304\" class=\"tab gsv\" font-family=\"Arial\"><path d=\"M56.2 12.0V292.0M116.6 12.0V292.0M176.9 12.0V292.0M237.2 12.0V292.0M297.5 12.0V292.0M357.9 12.0V292.0M14.0 280.2H382.0M14.0 265.5H382.0M14.0 250.7H382.0M14.0 236.0H382.0M14.0 221.3H382.0M14.0 206.5H382.0M14.0 191.8H382.0M14.0 177.1H382.0M14.0 162.3H382.0M14.0 147.6H382.0M14.0 132.8H382.0M14.0 118.1H382.0M14.0 103.4H382.0M14.0 88.6H382.0M14.0 73.9H382.0M14.0 59.2H382.0M14.0 44.4H382.0M14.0 29.7H382.0M14.0 14.9H382.0\" stroke=\"#dde3ea\" fill=\"none\"/><g class=\"tel\" data-id=\"gb_u\"><rect x=\"56.2\" y=\"88.6\" width=\"120.7\" height=\"176.8\" fill=\"#B4D6B7\" stroke=\"#2E7D32\" stroke-width=\"1.8\"/><rect x=\"176.9\" y=\"177.1\" width=\"120.7\" height=\"88.4\" fill=\"#B4D6B7\" stroke=\"#2E7D32\" stroke-width=\"1.8\"/><text x=\"116.6\" y=\"103.6\" font-size=\"15\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1B5E20\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">6</text><text x=\"237.2\" y=\"192.1\" font-size=\"15\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1B5E20\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">3</text></g><path d=\"M14.0 265.5H382.0M56.2 292.0V12.0\" stroke=\"#000\" stroke-width=\"1.6\"/><path d=\"M388.0 265.5l-10 -4.5v9zM56.2 5.0l-4.5 10h9z\"/><path d=\"M176.9 262.0v7\" stroke=\"#000\"/><text x=\"176.9\" y=\"284.5\" font-size=\"15\" text-anchor=\"middle\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">1</text><path d=\"M297.5 262.0v7\" stroke=\"#000\"/><text x=\"297.5\" y=\"284.5\" font-size=\"15\" text-anchor=\"middle\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">2</text><path d=\"M52.7 236.0h7\" stroke=\"#000\"/><text x=\"50.2\" y=\"241.2\" font-size=\"15\" text-anchor=\"end\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">1</text><path d=\"M52.7 206.5h7\" stroke=\"#000\"/><text x=\"50.2\" y=\"211.8\" font-size=\"15\" text-anchor=\"end\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">2</text><path d=\"M52.7 177.1h7\" stroke=\"#000\"/><text x=\"50.2\" y=\"182.3\" font-size=\"15\" text-anchor=\"end\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">3</text><path d=\"M52.7 147.6h7\" stroke=\"#000\"/><text x=\"50.2\" y=\"152.8\" font-size=\"15\" text-anchor=\"end\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">4</text><path d=\"M52.7 118.1h7\" stroke=\"#000\"/><text x=\"50.2\" y=\"123.4\" font-size=\"15\" text-anchor=\"end\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">5</text><path d=\"M52.7 88.6h7\" stroke=\"#000\"/><text x=\"50.2\" y=\"93.9\" font-size=\"15\" text-anchor=\"end\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">6</text><path d=\"M52.7 59.2h7\" stroke=\"#000\"/><text x=\"50.2\" y=\"64.4\" font-size=\"15\" text-anchor=\"end\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">7</text><path d=\"M52.7 29.7h7\" stroke=\"#000\"/><text x=\"50.2\" y=\"34.9\" font-size=\"15\" text-anchor=\"end\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">8</text><path d=\"M56.2 59.2L59.2 59.2L62.3 59.2L65.3 59.3L68.3 59.5L71.3 59.6L74.3 59.8L77.3 60.1L80.4 60.3L83.4 60.6L86.4 61.0L89.4 61.4L92.4 61.8L95.4 62.3L98.5 62.8L101.5 63.3L104.5 63.9L107.5 64.5L110.5 65.1L113.5 65.8L116.6 66.5L119.6 67.3L122.6 68.1L125.6 68.9L128.6 69.8L131.6 70.7L134.7 71.6L137.7 72.6L140.7 73.6L143.7 74.6L146.7 75.7L149.7 76.9L152.8 78.0L155.8 79.2L158.8 80.5L161.8 81.7L164.8 83.0L167.8 84.4L170.9 85.8L173.9 87.2L176.9 88.6L179.9 90.1L182.9 91.7L185.9 93.2L189.0 94.8L192.0 96.5L195.0 98.1L198.0 99.8L201.0 101.6L204.0 103.4L207.0 105.2L210.1 107.1L213.1 109.0L216.1 110.9L219.1 112.9L222.1 114.9L225.1 116.9L228.2 119.0L231.2 121.1L234.2 123.3L237.2 125.5L240.2 127.7L243.2 130.0L246.3 132.3L249.3 134.6L252.3 137.0L255.3 139.4L258.3 141.8L261.3 144.3L264.4 146.9L267.4 149.4L270.4 152.0L273.4 154.7L276.4 157.3L279.4 160.0L282.5 162.8L285.5 165.6L288.5 168.4L291.5 171.2L294.5 174.1L297.5 177.1\" fill=\"none\" stroke=\"#1565C0\" stroke-width=\"3.6\" stroke-linecap=\"round\"/><text x=\"378.0\" y=\"257.5\" font-size=\"16\" font-weight=\"bold\" text-anchor=\"end\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">x</text><text x=\"65.2\" y=\"24.0\" font-size=\"16\" font-weight=\"bold\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">y</text></svg></div><div class=\"zeile gk\" data-id=\"hb\" style=\"left:650px;top:352px;width:412px;height:320px\"><svg viewBox=\"0 0 396 304\" width=\"396\" height=\"304\" class=\"tab gsv\" font-family=\"Arial\"><path d=\"M56.2 12.0V292.0M116.6 12.0V292.0M176.9 12.0V292.0M237.2 12.0V292.0M297.5 12.0V292.0M357.9 12.0V292.0M14.0 280.2H382.0M14.0 265.5H382.0M14.0 250.7H382.0M14.0 236.0H382.0M14.0 221.3H382.0M14.0 206.5H382.0M14.0 191.8H382.0M14.0 177.1H382.0M14.0 162.3H382.0M14.0 147.6H382.0M14.0 132.8H382.0M14.0 118.1H382.0M14.0 103.4H382.0M14.0 88.6H382.0M14.0 73.9H382.0M14.0 59.2H382.0M14.0 44.4H382.0M14.0 29.7H382.0M14.0 14.9H382.0\" stroke=\"#dde3ea\" fill=\"none\"/><g class=\"tel\" data-id=\"hb_o\"><rect x=\"56.2\" y=\"59.2\" width=\"120.7\" height=\"206.3\" fill=\"#FBE3D6\" stroke=\"#E65100\" stroke-width=\"1.8\"/><path d=\"M56.2 65.2L62.3 59.2M56.2 73.2L70.3 59.2M56.2 81.2L78.3 59.2M56.2 89.2L86.3 59.2M56.2 97.2L94.3 59.2M56.2 105.2L102.3 59.2M56.2 113.2L110.3 59.2M56.2 121.2L118.3 59.2M56.2 129.2L126.3 59.2M56.2 137.2L134.3 59.2M56.2 145.2L142.3 59.2M56.2 153.2L150.3 59.2M56.2 161.2L158.3 59.2M56.2 169.2L166.3 59.2M56.2 177.2L174.3 59.2M56.2 185.2L176.9 64.6M56.2 193.2L176.9 72.6M56.2 201.2L176.9 80.6M56.2 209.2L176.9 88.6M56.2 217.2L176.9 96.6M56.2 225.2L176.9 104.6M56.2 233.2L176.9 112.6M56.2 241.2L176.9 120.6M56.2 249.2L176.9 128.6M56.2 257.2L176.9 136.6M56.2 265.2L176.9 144.6M64.0 265.5L176.9 152.6M72.0 265.5L176.9 160.6M80.0 265.5L176.9 168.6M88.0 265.5L176.9 176.6M96.0 265.5L176.9 184.6M104.0 265.5L176.9 192.6M112.0 265.5L176.9 200.6M120.0 265.5L176.9 208.6M128.0 265.5L176.9 216.6M136.0 265.5L176.9 224.6M144.0 265.5L176.9 232.6M152.0 265.5L176.9 240.6M160.0 265.5L176.9 248.6M168.0 265.5L176.9 256.6M176.0 265.5L176.9 264.6\" stroke=\"#E65100\" stroke-width=\"1.1\" fill=\"none\"/><rect x=\"176.9\" y=\"88.6\" width=\"120.7\" height=\"176.8\" fill=\"#FBE3D6\" stroke=\"#E65100\" stroke-width=\"1.8\"/><path d=\"M176.9 96.6L184.8 88.6M176.9 104.6L192.8 88.6M176.9 112.6L200.8 88.6M176.9 120.6L208.8 88.6M176.9 128.6L216.8 88.6M176.9 136.6L224.8 88.6M176.9 144.6L232.8 88.6M176.9 152.6L240.8 88.6M176.9 160.6L248.8 88.6M176.9 168.6L256.8 88.6M176.9 176.6L264.8 88.6M176.9 184.6L272.8 88.6M176.9 192.6L280.8 88.6M176.9 200.6L288.8 88.6M176.9 208.6L296.8 88.6M176.9 216.6L297.5 95.9M176.9 224.6L297.5 103.9M176.9 232.6L297.5 111.9M176.9 240.6L297.5 119.9M176.9 248.6L297.5 127.9M176.9 256.6L297.5 135.9M176.9 264.6L297.5 143.9M184.0 265.5L297.5 151.9M192.0 265.5L297.5 159.9M200.0 265.5L297.5 167.9M208.0 265.5L297.5 175.9M216.0 265.5L297.5 183.9M224.0 265.5L297.5 191.9M232.0 265.5L297.5 199.9M240.0 265.5L297.5 207.9M248.0 265.5L297.5 215.9M256.0 265.5L297.5 223.9M264.0 265.5L297.5 231.9M272.0 265.5L297.5 239.9M280.0 265.5L297.5 247.9M288.0 265.5L297.5 255.9M296.0 265.5L297.5 263.9\" stroke=\"#E65100\" stroke-width=\"1.1\" fill=\"none\"/><text x=\"116.6\" y=\"54.2\" font-size=\"15\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#BF360C\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">7</text><text x=\"237.2\" y=\"83.6\" font-size=\"15\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#BF360C\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">6</text></g><path d=\"M14.0 265.5H382.0M56.2 292.0V12.0\" stroke=\"#000\" stroke-width=\"1.6\"/><path d=\"M388.0 265.5l-10 -4.5v9zM56.2 5.0l-4.5 10h9z\"/><path d=\"M176.9 262.0v7\" stroke=\"#000\"/><text x=\"176.9\" y=\"284.5\" font-size=\"15\" text-anchor=\"middle\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">1</text><path d=\"M297.5 262.0v7\" stroke=\"#000\"/><text x=\"297.5\" y=\"284.5\" font-size=\"15\" text-anchor=\"middle\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">2</text><path d=\"M52.7 236.0h7\" stroke=\"#000\"/><text x=\"50.2\" y=\"241.2\" font-size=\"15\" text-anchor=\"end\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">1</text><path d=\"M52.7 206.5h7\" stroke=\"#000\"/><text x=\"50.2\" y=\"211.8\" font-size=\"15\" text-anchor=\"end\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">2</text><path d=\"M52.7 177.1h7\" stroke=\"#000\"/><text x=\"50.2\" y=\"182.3\" font-size=\"15\" text-anchor=\"end\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">3</text><path d=\"M52.7 147.6h7\" stroke=\"#000\"/><text x=\"50.2\" y=\"152.8\" font-size=\"15\" text-anchor=\"end\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">4</text><path d=\"M52.7 118.1h7\" stroke=\"#000\"/><text x=\"50.2\" y=\"123.4\" font-size=\"15\" text-anchor=\"end\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">5</text><path d=\"M52.7 88.6h7\" stroke=\"#000\"/><text x=\"50.2\" y=\"93.9\" font-size=\"15\" text-anchor=\"end\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">6</text><path d=\"M52.7 59.2h7\" stroke=\"#000\"/><text x=\"50.2\" y=\"64.4\" font-size=\"15\" text-anchor=\"end\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">7</text><path d=\"M52.7 29.7h7\" stroke=\"#000\"/><text x=\"50.2\" y=\"34.9\" font-size=\"15\" text-anchor=\"end\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">8</text><path d=\"M56.2 59.2L59.2 59.2L62.3 59.2L65.3 59.3L68.3 59.5L71.3 59.6L74.3 59.8L77.3 60.1L80.4 60.3L83.4 60.6L86.4 61.0L89.4 61.4L92.4 61.8L95.4 62.3L98.5 62.8L101.5 63.3L104.5 63.9L107.5 64.5L110.5 65.1L113.5 65.8L116.6 66.5L119.6 67.3L122.6 68.1L125.6 68.9L128.6 69.8L131.6 70.7L134.7 71.6L137.7 72.6L140.7 73.6L143.7 74.6L146.7 75.7L149.7 76.9L152.8 78.0L155.8 79.2L158.8 80.5L161.8 81.7L164.8 83.0L167.8 84.4L170.9 85.8L173.9 87.2L176.9 88.6L179.9 90.1L182.9 91.7L185.9 93.2L189.0 94.8L192.0 96.5L195.0 98.1L198.0 99.8L201.0 101.6L204.0 103.4L207.0 105.2L210.1 107.1L213.1 109.0L216.1 110.9L219.1 112.9L222.1 114.9L225.1 116.9L228.2 119.0L231.2 121.1L234.2 123.3L237.2 125.5L240.2 127.7L243.2 130.0L246.3 132.3L249.3 134.6L252.3 137.0L255.3 139.4L258.3 141.8L261.3 144.3L264.4 146.9L267.4 149.4L270.4 152.0L273.4 154.7L276.4 157.3L279.4 160.0L282.5 162.8L285.5 165.6L288.5 168.4L291.5 171.2L294.5 174.1L297.5 177.1\" fill=\"none\" stroke=\"#1565C0\" stroke-width=\"3.6\" stroke-linecap=\"round\"/><text x=\"378.0\" y=\"257.5\" font-size=\"16\" font-weight=\"bold\" text-anchor=\"end\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">x</text><text x=\"65.2\" y=\"24.0\" font-size=\"16\" font-weight=\"bold\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">y</text></svg></div>","C":"<div class=\"zeile l\" data-karte=\"1\" data-id=\"c0\" style=\"left:26px;top:16px;width:610px;height:56px;font-size:29px\"><span class=\"nw\" style=\"display:inline-block\">Wieder <span style=\"color:#1565C0\">f(x) = 0,5x² + 1</span> von 0 bis 3</span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"c1\" style=\"left:26px;top:84px;width:610px;height:50px;font-size:28px\"><span class=\"nw\" style=\"display:inline-block\"><span style=\"width:130px;text-align:center;display:inline-block;color:#1d1d22\">Breite</span><span style=\"width:215px;text-align:center;display:inline-block;color:#2E7D32\">Untersumme</span><span style=\"width:215px;text-align:center;display:inline-block;color:#E65100\">Obersumme</span></span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"c2\" style=\"left:26px;top:136px;width:610px;height:50px;font-size:28px\"><span class=\"nw\" style=\"display:inline-block\"><span style=\"width:130px;text-align:center;display:inline-block;color:#1d1d22\">1</span><span style=\"width:215px;text-align:center;display:inline-block;color:#2E7D32\">5,5</span><span style=\"width:215px;text-align:center;display:inline-block;color:#E65100\">10</span></span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"c3\" style=\"left:26px;top:188px;width:610px;height:50px;font-size:28px\"><span class=\"nw\" style=\"display:inline-block\"><span style=\"width:130px;text-align:center;display:inline-block;color:#1d1d22\">0,5</span><span style=\"width:215px;text-align:center;display:inline-block;color:#2E7D32\">6,438</span><span style=\"width:215px;text-align:center;display:inline-block;color:#E65100\">8,688</span></span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"c4\" style=\"left:26px;top:240px;width:610px;height:50px;font-size:28px\"><span class=\"nw\" style=\"display:inline-block\"><span style=\"width:130px;text-align:center;display:inline-block;color:#1d1d22\">0,1</span><span style=\"width:215px;text-align:center;display:inline-block;color:#2E7D32\">7,278</span><span style=\"width:215px;text-align:center;display:inline-block;color:#E65100\">7,728</span></span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"c5\" style=\"left:26px;top:292px;width:610px;height:50px;font-size:28px\"><span class=\"nw\" style=\"display:inline-block\"><span style=\"width:130px;text-align:center;display:inline-block;color:#1d1d22\">0,01</span><span style=\"width:215px;text-align:center;display:inline-block;color:#2E7D32\">7,478</span><span style=\"width:215px;text-align:center;display:inline-block;color:#E65100\">7,523</span></span></div><div class=\"zeile kt\" data-karte=\"1\" data-id=\"c6\" style=\"left:26px;top:362px;width:610px;height:60px;font-size:29px;border-color:#00838F\"><div>Beide nähern sich <b style=\"width:auto\">7,5</b></div></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"c7\" style=\"left:26px;top:440px;width:610px;height:96px;font-size:34px\"><span class=\"nw\" style=\"display:inline-block\"><span class=\"int\" style=\"display:inline-flex;align-items:center;white-space:nowrap;vertical-align:middle;line-height:1.05\"><span style=\"font:400 2.1em/1 Times New Roman,serif\">∫</span><span style=\"display:inline-flex;flex-direction:column;justify-content:space-between;height:2.8em;font-size:.68em;margin:0 .45em 0 .3em\"><span><span class=\"hm\" data-hm=\"k1\" style=\"--hmc:#A9D3FB\">3</span></span><span style=\"margin-left:-.35em\"><span class=\"hm\" data-hm=\"k1\" style=\"--hmc:#A9D3FB\">0</span></span></span><span><span class=\"hm\" data-hm=\"k2\" style=\"--hmc:#FFCC99\">(0,5x² + 1)</span>  d<span class=\"hm\" data-hm=\"k3\" style=\"--hmc:#B9E3B4\">x</span></span></span> &nbsp;= 7,5</span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"c8\" style=\"left:26px;top:546px;width:610px;height:46px;font-size:25px\"><span class=\"nw\" style=\"display:inline-block\">0 und 3: Grenzen auf der x-Achse</span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"c9\" style=\"left:26px;top:592px;width:610px;height:46px;font-size:25px\"><span class=\"nw\" style=\"display:inline-block\">0,5x² + 1: Höhe der Rechtecke</span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"c10\" style=\"left:26px;top:638px;width:610px;height:46px;font-size:25px\"><span class=\"nw\" style=\"display:inline-block\">dx: Breite der sehr schmalen Rechtecke</span></div><div class=\"zeile gk\" data-id=\"gc\" style=\"left:650px;top:16px;width:412px;height:320px\"><svg viewBox=\"0 0 396 304\" width=\"396\" height=\"304\" class=\"tab gsv\" font-family=\"Arial\"><path d=\"M14.0 12.0V292.0M56.8 12.0V292.0M99.6 12.0V292.0M142.4 12.0V292.0M185.2 12.0V292.0M228.0 12.0V292.0M270.7 12.0V292.0M313.5 12.0V292.0M356.3 12.0V292.0M14.0 284.3H382.0M14.0 265.2H382.0M14.0 246.0H382.0M14.0 226.8H382.0M14.0 207.6H382.0M14.0 188.4H382.0M14.0 169.3H382.0M14.0 150.1H382.0M14.0 130.9H382.0M14.0 111.7H382.0M14.0 92.5H382.0M14.0 73.4H382.0M14.0 54.2H382.0M14.0 35.0H382.0M14.0 15.8H382.0\" stroke=\"#dde3ea\" fill=\"none\"/><g class=\"tel\" data-id=\"gc_o\"><rect x=\"56.8\" y=\"222.0\" width=\"42.8\" height=\"43.2\" fill=\"#FBE3D6\" stroke=\"#E65100\" stroke-width=\"1.8\"/><path d=\"M56.8 224.4L59.2 222.0M56.8 232.4L67.2 222.0M56.8 240.4L75.2 222.0M56.8 248.4L83.2 222.0M56.8 256.4L91.2 222.0M56.8 264.4L99.2 222.0M64.0 265.2L99.6 229.6M72.0 265.2L99.6 237.6M80.0 265.2L99.6 245.6M88.0 265.2L99.6 253.6M96.0 265.2L99.6 261.6\" stroke=\"#E65100\" stroke-width=\"1.1\" fill=\"none\"/><rect x=\"99.6\" y=\"207.6\" width=\"42.8\" height=\"57.5\" fill=\"#FBE3D6\" stroke=\"#E65100\" stroke-width=\"1.8\"/><path d=\"M99.6 213.6L105.5 207.6M99.6 221.6L113.5 207.6M99.6 229.6L121.5 207.6M99.6 237.6L129.5 207.6M99.6 245.6L137.5 207.6M99.6 253.6L142.4 210.8M99.6 261.6L142.4 218.8M104.0 265.2L142.4 226.8M112.0 265.2L142.4 234.8M120.0 265.2L142.4 242.8M128.0 265.2L142.4 250.8M136.0 265.2L142.4 258.8\" stroke=\"#E65100\" stroke-width=\"1.1\" fill=\"none\"/><rect x=\"142.4\" y=\"183.6\" width=\"42.8\" height=\"81.5\" fill=\"#FBE3D6\" stroke=\"#E65100\" stroke-width=\"1.8\"/><path d=\"M142.4 186.8L145.5 183.6M142.4 194.8L153.5 183.6M142.4 202.8L161.5 183.6M142.4 210.8L169.5 183.6M142.4 218.8L177.5 183.6M142.4 226.8L185.2 184.0M142.4 234.8L185.2 192.0M142.4 242.8L185.2 200.0M142.4 250.8L185.2 208.0M142.4 258.8L185.2 216.0M144.0 265.2L185.2 224.0M152.0 265.2L185.2 232.0M160.0 265.2L185.2 240.0M168.0 265.2L185.2 248.0M176.0 265.2L185.2 256.0M184.0 265.2L185.2 264.0\" stroke=\"#E65100\" stroke-width=\"1.1\" fill=\"none\"/><rect x=\"185.2\" y=\"150.1\" width=\"42.8\" height=\"115.1\" fill=\"#FBE3D6\" stroke=\"#E65100\" stroke-width=\"1.8\"/><path d=\"M185.2 152.0L187.1 150.1M185.2 160.0L195.1 150.1M185.2 168.0L203.1 150.1M185.2 176.0L211.1 150.1M185.2 184.0L219.1 150.1M185.2 192.0L227.1 150.1M185.2 200.0L228.0 157.2M185.2 208.0L228.0 165.2M185.2 216.0L228.0 173.2M185.2 224.0L228.0 181.2M185.2 232.0L228.0 189.2M185.2 240.0L228.0 197.2M185.2 248.0L228.0 205.2M185.2 256.0L228.0 213.2M185.2 264.0L228.0 221.2M192.0 265.2L228.0 229.2M200.0 265.2L228.0 237.2M208.0 265.2L228.0 245.2M216.0 265.2L228.0 253.2M224.0 265.2L228.0 261.2\" stroke=\"#E65100\" stroke-width=\"1.1\" fill=\"none\"/><rect x=\"228.0\" y=\"106.9\" width=\"42.8\" height=\"158.2\" fill=\"#FBE3D6\" stroke=\"#E65100\" stroke-width=\"1.8\"/><path d=\"M228.0 109.2L230.2 106.9M228.0 117.2L238.2 106.9M228.0 125.2L246.2 106.9M228.0 133.2L254.2 106.9M228.0 141.2L262.2 106.9M228.0 149.2L270.2 106.9M228.0 157.2L270.7 114.4M228.0 165.2L270.7 122.4M228.0 173.2L270.7 130.4M228.0 181.2L270.7 138.4M228.0 189.2L270.7 146.4M228.0 197.2L270.7 154.4M228.0 205.2L270.7 162.4M228.0 213.2L270.7 170.4M228.0 221.2L270.7 178.4M228.0 229.2L270.7 186.4M228.0 237.2L270.7 194.4M228.0 245.2L270.7 202.4M228.0 253.2L270.7 210.4M228.0 261.2L270.7 218.4M232.0 265.2L270.7 226.4M240.0 265.2L270.7 234.4M248.0 265.2L270.7 242.4M256.0 265.2L270.7 250.4M264.0 265.2L270.7 258.4\" stroke=\"#E65100\" stroke-width=\"1.1\" fill=\"none\"/><rect x=\"270.7\" y=\"54.2\" width=\"42.8\" height=\"211.0\" fill=\"#FBE3D6\" stroke=\"#E65100\" stroke-width=\"1.8\"/><path d=\"M270.7 58.4L275.0 54.2M270.7 66.4L283.0 54.2M270.7 74.4L291.0 54.2M270.7 82.4L299.0 54.2M270.7 90.4L307.0 54.2M270.7 98.4L313.5 55.6M270.7 106.4L313.5 63.6M270.7 114.4L313.5 71.6M270.7 122.4L313.5 79.6M270.7 130.4L313.5 87.6M270.7 138.4L313.5 95.6M270.7 146.4L313.5 103.6M270.7 154.4L313.5 111.6M270.7 162.4L313.5 119.6M270.7 170.4L313.5 127.6M270.7 178.4L313.5 135.6M270.7 186.4L313.5 143.6M270.7 194.4L313.5 151.6M270.7 202.4L313.5 159.6M270.7 210.4L313.5 167.6M270.7 218.4L313.5 175.6M270.7 226.4L313.5 183.6M270.7 234.4L313.5 191.6M270.7 242.4L313.5 199.6M270.7 250.4L313.5 207.6M270.7 258.4L313.5 215.6M272.0 265.2L313.5 223.6M280.0 265.2L313.5 231.6M288.0 265.2L313.5 239.6M296.0 265.2L313.5 247.6M304.0 265.2L313.5 255.6M312.0 265.2L313.5 263.6\" stroke=\"#E65100\" stroke-width=\"1.1\" fill=\"none\"/></g><g class=\"tel\" data-id=\"gc_u\"><rect x=\"56.8\" y=\"226.8\" width=\"42.8\" height=\"38.4\" fill=\"#B4D6B7\" stroke=\"#2E7D32\" stroke-width=\"1.8\"/><rect x=\"99.6\" y=\"222.0\" width=\"42.8\" height=\"43.2\" fill=\"#B4D6B7\" stroke=\"#2E7D32\" stroke-width=\"1.8\"/><rect x=\"142.4\" y=\"207.6\" width=\"42.8\" height=\"57.5\" fill=\"#B4D6B7\" stroke=\"#2E7D32\" stroke-width=\"1.8\"/><rect x=\"185.2\" y=\"183.6\" width=\"42.8\" height=\"81.5\" fill=\"#B4D6B7\" stroke=\"#2E7D32\" stroke-width=\"1.8\"/><rect x=\"228.0\" y=\"150.1\" width=\"42.8\" height=\"115.1\" fill=\"#B4D6B7\" stroke=\"#2E7D32\" stroke-width=\"1.8\"/><rect x=\"270.7\" y=\"106.9\" width=\"42.8\" height=\"158.2\" fill=\"#B4D6B7\" stroke=\"#2E7D32\" stroke-width=\"1.8\"/></g><path d=\"M14.0 265.2H382.0M56.8 292.0V12.0\" stroke=\"#000\" stroke-width=\"1.6\"/><path d=\"M388.0 265.2l-10 -4.5v9zM56.8 5.0l-4.5 10h9z\"/><path d=\"M142.4 261.7v7\" stroke=\"#000\"/><text x=\"142.4\" y=\"284.2\" font-size=\"15\" text-anchor=\"middle\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">1</text><path d=\"M228.0 261.7v7\" stroke=\"#000\"/><text x=\"228.0\" y=\"284.2\" font-size=\"15\" text-anchor=\"middle\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">2</text><path d=\"M313.5 261.7v7\" stroke=\"#000\"/><text x=\"313.5\" y=\"284.2\" font-size=\"15\" text-anchor=\"middle\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">3</text><path d=\"M53.3 226.8h7\" stroke=\"#000\"/><text x=\"50.8\" y=\"232.0\" font-size=\"15\" text-anchor=\"end\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">1</text><path d=\"M53.3 188.4h7\" stroke=\"#000\"/><text x=\"50.8\" y=\"193.7\" font-size=\"15\" text-anchor=\"end\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">2</text><path d=\"M53.3 150.1h7\" stroke=\"#000\"/><text x=\"50.8\" y=\"155.3\" font-size=\"15\" text-anchor=\"end\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">3</text><path d=\"M53.3 111.7h7\" stroke=\"#000\"/><text x=\"50.8\" y=\"117.0\" font-size=\"15\" text-anchor=\"end\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">4</text><path d=\"M53.3 73.4h7\" stroke=\"#000\"/><text x=\"50.8\" y=\"78.6\" font-size=\"15\" text-anchor=\"end\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">5</text><path d=\"M53.3 35.0h7\" stroke=\"#000\"/><text x=\"50.8\" y=\"40.3\" font-size=\"15\" text-anchor=\"end\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">6</text><path d=\"M56.8 226.8L60.0 226.8L63.2 226.7L66.4 226.6L69.6 226.4L72.8 226.1L76.0 225.8L79.3 225.5L82.5 225.1L85.7 224.6L88.9 224.1L92.1 223.5L95.3 222.9L98.5 222.2L101.7 221.5L104.9 220.7L108.1 219.9L111.3 219.0L114.6 218.1L117.8 217.1L121.0 216.0L124.2 214.9L127.4 213.7L130.6 212.5L133.8 211.3L137.0 209.9L140.2 208.6L143.4 207.1L146.7 205.7L149.9 204.1L153.1 202.5L156.3 200.9L159.5 199.2L162.7 197.4L165.9 195.6L169.1 193.8L172.3 191.8L175.5 189.9L178.7 187.9L182.0 185.8L185.2 183.6L188.4 181.5L191.6 179.2L194.8 176.9L198.0 174.6L201.2 172.2L204.4 169.7L207.6 167.2L210.8 164.7L214.0 162.0L217.3 159.4L220.5 156.6L223.7 153.9L226.9 151.0L230.1 148.2L233.3 145.2L236.5 142.2L239.7 139.2L242.9 136.1L246.1 132.9L249.3 129.7L252.6 126.4L255.8 123.1L259.0 119.8L262.2 116.3L265.4 112.8L268.6 109.3L271.8 105.7L275.0 102.1L278.2 98.4L281.4 94.6L284.7 90.8L287.9 87.0L291.1 83.1L294.3 79.1L297.5 75.1L300.7 71.0L303.9 66.9L307.1 62.7L310.3 58.5L313.5 54.2\" fill=\"none\" stroke=\"#1565C0\" stroke-width=\"3.6\" stroke-linecap=\"round\"/><text x=\"378.0\" y=\"257.2\" font-size=\"16\" font-weight=\"bold\" text-anchor=\"end\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">x</text><text x=\"65.8\" y=\"24.0\" font-size=\"16\" font-weight=\"bold\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">y</text></svg></div><div class=\"zeile gk\" data-id=\"hc\" style=\"left:650px;top:352px;width:412px;height:320px\"><svg viewBox=\"0 0 396 304\" width=\"396\" height=\"304\" class=\"tab gsv\" font-family=\"Arial\"><path d=\"M14.0 12.0V292.0M56.8 12.0V292.0M99.6 12.0V292.0M142.4 12.0V292.0M185.2 12.0V292.0M228.0 12.0V292.0M270.7 12.0V292.0M313.5 12.0V292.0M356.3 12.0V292.0M14.0 284.3H382.0M14.0 265.2H382.0M14.0 246.0H382.0M14.0 226.8H382.0M14.0 207.6H382.0M14.0 188.4H382.0M14.0 169.3H382.0M14.0 150.1H382.0M14.0 130.9H382.0M14.0 111.7H382.0M14.0 92.5H382.0M14.0 73.4H382.0M14.0 54.2H382.0M14.0 35.0H382.0M14.0 15.8H382.0\" stroke=\"#dde3ea\" fill=\"none\"/><g class=\"tel\" data-id=\"hc_f\"><path d=\"M56.8 265.2L56.8 226.8L61.1 226.7L65.3 226.6L69.6 226.4L73.9 226.0L78.2 225.6L82.5 225.1L86.7 224.4L91.0 223.7L95.3 222.9L99.6 222.0L103.9 221.0L108.1 219.9L112.4 218.7L116.7 217.4L121.0 216.0L125.3 214.5L129.5 212.9L133.8 211.3L138.1 209.5L142.4 207.6L146.7 205.7L150.9 203.6L155.2 201.4L159.5 199.2L163.8 196.8L168.0 194.4L172.3 191.8L176.6 189.2L180.9 186.5L185.2 183.6L189.4 180.7L193.7 177.7L198.0 174.6L202.3 171.4L206.6 168.1L210.8 164.7L215.1 161.2L219.4 157.6L223.7 153.9L228.0 150.1L232.2 146.2L236.5 142.2L240.8 138.1L245.1 134.0L249.3 129.7L253.6 125.3L257.9 120.9L262.2 116.3L266.5 111.7L270.7 106.9L275.0 102.1L279.3 97.2L283.6 92.1L287.9 87.0L292.1 81.8L296.4 76.4L300.7 71.0L305.0 65.5L309.3 59.9L313.5 54.2L313.5 265.2z\" fill=\"#BFE3E6\"/></g><path d=\"M14.0 265.2H382.0M56.8 292.0V12.0\" stroke=\"#000\" stroke-width=\"1.6\"/><path d=\"M388.0 265.2l-10 -4.5v9zM56.8 5.0l-4.5 10h9z\"/><path d=\"M142.4 261.7v7\" stroke=\"#000\"/><text x=\"142.4\" y=\"284.2\" font-size=\"15\" text-anchor=\"middle\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">1</text><path d=\"M228.0 261.7v7\" stroke=\"#000\"/><text x=\"228.0\" y=\"284.2\" font-size=\"15\" text-anchor=\"middle\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">2</text><path d=\"M313.5 261.7v7\" stroke=\"#000\"/><text x=\"313.5\" y=\"284.2\" font-size=\"15\" text-anchor=\"middle\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">3</text><path d=\"M53.3 226.8h7\" stroke=\"#000\"/><text x=\"50.8\" y=\"232.0\" font-size=\"15\" text-anchor=\"end\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">1</text><path d=\"M53.3 188.4h7\" stroke=\"#000\"/><text x=\"50.8\" y=\"193.7\" font-size=\"15\" text-anchor=\"end\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">2</text><path d=\"M53.3 150.1h7\" stroke=\"#000\"/><text x=\"50.8\" y=\"155.3\" font-size=\"15\" text-anchor=\"end\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">3</text><path d=\"M53.3 111.7h7\" stroke=\"#000\"/><text x=\"50.8\" y=\"117.0\" font-size=\"15\" text-anchor=\"end\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">4</text><path d=\"M53.3 73.4h7\" stroke=\"#000\"/><text x=\"50.8\" y=\"78.6\" font-size=\"15\" text-anchor=\"end\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">5</text><path d=\"M53.3 35.0h7\" stroke=\"#000\"/><text x=\"50.8\" y=\"40.3\" font-size=\"15\" text-anchor=\"end\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">6</text><path d=\"M56.8 226.8L60.0 226.8L63.2 226.7L66.4 226.6L69.6 226.4L72.8 226.1L76.0 225.8L79.3 225.5L82.5 225.1L85.7 224.6L88.9 224.1L92.1 223.5L95.3 222.9L98.5 222.2L101.7 221.5L104.9 220.7L108.1 219.9L111.3 219.0L114.6 218.1L117.8 217.1L121.0 216.0L124.2 214.9L127.4 213.7L130.6 212.5L133.8 211.3L137.0 209.9L140.2 208.6L143.4 207.1L146.7 205.7L149.9 204.1L153.1 202.5L156.3 200.9L159.5 199.2L162.7 197.4L165.9 195.6L169.1 193.8L172.3 191.8L175.5 189.9L178.7 187.9L182.0 185.8L185.2 183.6L188.4 181.5L191.6 179.2L194.8 176.9L198.0 174.6L201.2 172.2L204.4 169.7L207.6 167.2L210.8 164.7L214.0 162.0L217.3 159.4L220.5 156.6L223.7 153.9L226.9 151.0L230.1 148.2L233.3 145.2L236.5 142.2L239.7 139.2L242.9 136.1L246.1 132.9L249.3 129.7L252.6 126.4L255.8 123.1L259.0 119.8L262.2 116.3L265.4 112.8L268.6 109.3L271.8 105.7L275.0 102.1L278.2 98.4L281.4 94.6L284.7 90.8L287.9 87.0L291.1 83.1L294.3 79.1L297.5 75.1L300.7 71.0L303.9 66.9L307.1 62.7L310.3 58.5L313.5 54.2\" fill=\"none\" stroke=\"#1565C0\" stroke-width=\"3.6\" stroke-linecap=\"round\"/><text x=\"378.0\" y=\"257.2\" font-size=\"16\" font-weight=\"bold\" text-anchor=\"end\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">x</text><text x=\"65.8\" y=\"24.0\" font-size=\"16\" font-weight=\"bold\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">y</text></svg></div>","D":"<div class=\"zeile l\" data-karte=\"1\" data-id=\"d0\" style=\"left:26px;top:16px;width:610px;height:54px;font-size:27px\"><span class=\"nw\" style=\"display:inline-block\"><span style=\"color:#2E7D32\">geg.:</span> &nbsp;<span style=\"color:#C62828\">r(t) = 12 − 0,12t²</span> &nbsp;(t in min, r in l/min)</span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"d1\" style=\"left:26px;top:70px;width:610px;height:48px;font-size:27px\"><span class=\"nw\" style=\"display:inline-block\">&emsp;&emsp;&ensp; 0 ≤ t ≤ 10 &nbsp; <span style=\"color:#1565C0\">B(0) = 20 l</span></span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"d2\" style=\"left:26px;top:120px;width:610px;height:48px;font-size:27px\"><span class=\"nw\" style=\"display:inline-block\"><span style=\"color:#C62828\">ges.:</span> &nbsp;B(10) in l</span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"d3\" style=\"left:26px;top:178px;width:610px;height:50px;font-size:27px\"><span class=\"nw\" style=\"display:inline-block\"><b style=\"width:auto\">1. Grenzen:</b> &nbsp;<span class=\"hm\" data-hm=\"p1\" style=\"--hmc:#A9D3FB\">0</span> und <span class=\"hm\" data-hm=\"p1\" style=\"--hmc:#A9D3FB\">10</span></span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"d4\" style=\"left:26px;top:232px;width:610px;height:84px;font-size:30px\"><span class=\"nw\" style=\"display:inline-block\"><b style=\"width:auto\">2. Integral:</b> &nbsp;<span class=\"int\" style=\"display:inline-flex;align-items:center;white-space:nowrap;vertical-align:middle;line-height:1.05\"><span style=\"font:400 2.1em/1 Times New Roman,serif\">∫</span><span style=\"display:inline-flex;flex-direction:column;justify-content:space-between;height:2.8em;font-size:.68em;margin:0 .45em 0 .3em\"><span><span class=\"hm\" data-hm=\"p1\" style=\"--hmc:#A9D3FB\">10</span></span><span style=\"margin-left:-.35em\"><span class=\"hm\" data-hm=\"p1\" style=\"--hmc:#A9D3FB\">0</span></span></span><span>(12 − 0,12t²) dt</span></span></span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"d5\" style=\"left:26px;top:322px;width:610px;height:50px;font-size:27px\"><span class=\"nw\" style=\"display:inline-block\"><b style=\"width:auto\">3. CAS (Main):</b> &nbsp;80</span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"d6\" style=\"left:26px;top:376px;width:610px;height:76px;font-size:27px\"><span class=\"nw\" style=\"display:inline-block\"><b style=\"width:auto\">4. Einheiten-Check:</b> &nbsp;min · <span class=\"br\"><span>l</span><span>min</span></span> = l</span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"d7\" style=\"left:26px;top:462px;width:610px;height:52px;font-size:29px\"><span class=\"nw\" style=\"display:inline-block\"><span class=\"gl\" data-g=\"w\"><i></i><b><span style=\"white-space:nowrap\">B(10)</span></b><span>= <span class=\"hm\" data-hm=\"p2\" style=\"--hmc:#FFCC99\">20 l</span> + <span class=\"hm\" data-hm=\"p3\" style=\"--hmc:#B9E3B4\">80 l</span></span></span></span></div><div class=\"zeile l\" data-karte=\"1\" data-id=\"d8\" style=\"left:26px;top:516px;width:610px;height:48px;font-size:29px\"><span class=\"nw\" style=\"display:inline-block\"><span class=\"gl\" data-g=\"w\"><i></i><b></b><span>= <span style=\"color:#1565C0\">100 l</span></span></span></span></div><div class=\"zeile kt\" data-karte=\"1\" data-id=\"d9\" style=\"left:26px;top:592px;width:610px;height:84px;font-size:28px;border-color:#6A1B9A\"><div>Nach 10 min sind 100 l in der Tonne.</div></div><div class=\"zeile gk\" data-id=\"gd\" style=\"left:650px;top:16px;width:412px;height:320px\"><svg viewBox=\"0 0 396 304\" width=\"396\" height=\"304\" class=\"tab gsv\" font-family=\"Arial\"><path d=\"M14.0 12.0V292.0M41.5 12.0V292.0M68.9 12.0V292.0M96.4 12.0V292.0M123.9 12.0V292.0M151.3 12.0V292.0M178.8 12.0V292.0M206.2 12.0V292.0M233.7 12.0V292.0M261.2 12.0V292.0M288.6 12.0V292.0M316.1 12.0V292.0M343.6 12.0V292.0M371.0 12.0V292.0M14.0 282.2H382.0M14.0 265.8H382.0M14.0 249.4H382.0M14.0 233.1H382.0M14.0 216.7H382.0M14.0 200.3H382.0M14.0 183.9H382.0M14.0 167.6H382.0M14.0 151.2H382.0M14.0 134.8H382.0M14.0 118.4H382.0M14.0 102.1H382.0M14.0 85.7H382.0M14.0 69.3H382.0M14.0 52.9H382.0M14.0 36.6H382.0M14.0 20.2H382.0\" stroke=\"#dde3ea\" fill=\"none\"/><g class=\"tel\" data-id=\"gd_f\"><path d=\"M41.5 265.8L41.5 69.3L46.0 69.4L50.6 69.5L55.2 69.8L59.8 70.2L64.3 70.7L68.9 71.3L73.5 72.0L78.1 72.8L82.7 73.7L87.2 74.8L91.8 75.9L96.4 77.2L101.0 78.5L105.5 80.0L110.1 81.6L114.7 83.3L119.3 85.1L123.9 87.0L128.4 89.0L133.0 91.1L137.6 93.4L142.2 95.7L146.7 98.2L151.3 100.7L155.9 103.4L160.5 106.2L165.0 109.1L169.6 112.1L174.2 115.2L178.8 118.4L183.4 121.8L187.9 125.2L192.5 128.7L197.1 132.4L201.7 136.2L206.2 140.0L210.8 144.0L215.4 148.1L220.0 152.3L224.5 156.6L229.1 161.1L233.7 165.6L238.3 170.2L242.9 175.0L247.4 179.8L252.0 184.8L256.6 189.9L261.2 195.1L265.7 200.4L270.3 205.8L274.9 211.3L279.5 216.9L284.0 222.6L288.6 228.5L293.2 234.4L297.8 240.5L302.4 246.6L306.9 252.9L311.5 259.3L316.1 265.8L316.1 265.8z\" fill=\"#BFE3E6\"/></g><path d=\"M14.0 265.8H382.0M41.5 292.0V12.0\" stroke=\"#000\" stroke-width=\"1.6\"/><path d=\"M388.0 265.8l-10 -4.5v9zM41.5 5.0l-4.5 10h9z\"/><path d=\"M96.4 262.3v7\" stroke=\"#000\"/><text x=\"96.4\" y=\"284.8\" font-size=\"15\" text-anchor=\"middle\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">2</text><path d=\"M151.3 262.3v7\" stroke=\"#000\"/><text x=\"151.3\" y=\"284.8\" font-size=\"15\" text-anchor=\"middle\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">4</text><path d=\"M206.2 262.3v7\" stroke=\"#000\"/><text x=\"206.2\" y=\"284.8\" font-size=\"15\" text-anchor=\"middle\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">6</text><path d=\"M261.2 262.3v7\" stroke=\"#000\"/><text x=\"261.2\" y=\"284.8\" font-size=\"15\" text-anchor=\"middle\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">8</text><path d=\"M316.1 262.3v7\" stroke=\"#000\"/><text x=\"316.1\" y=\"284.8\" font-size=\"15\" text-anchor=\"middle\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">10</text><path d=\"M38.0 233.1h7\" stroke=\"#000\"/><text x=\"35.5\" y=\"238.3\" font-size=\"15\" text-anchor=\"end\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">2</text><path d=\"M38.0 200.3h7\" stroke=\"#000\"/><text x=\"35.5\" y=\"205.6\" font-size=\"15\" text-anchor=\"end\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">4</text><path d=\"M38.0 167.6h7\" stroke=\"#000\"/><text x=\"35.5\" y=\"172.8\" font-size=\"15\" text-anchor=\"end\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">6</text><path d=\"M38.0 134.8h7\" stroke=\"#000\"/><text x=\"35.5\" y=\"140.1\" font-size=\"15\" text-anchor=\"end\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">8</text><path d=\"M38.0 102.1h7\" stroke=\"#000\"/><text x=\"35.5\" y=\"107.3\" font-size=\"15\" text-anchor=\"end\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">10</text><path d=\"M38.0 69.3h7\" stroke=\"#000\"/><text x=\"35.5\" y=\"74.6\" font-size=\"15\" text-anchor=\"end\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">12</text><path d=\"M38.0 36.6h7\" stroke=\"#000\"/><text x=\"35.5\" y=\"41.8\" font-size=\"15\" text-anchor=\"end\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">14</text><path d=\"M41.5 69.3L44.9 69.3L48.3 69.4L51.8 69.6L55.2 69.8L58.6 70.1L62.1 70.4L65.5 70.8L68.9 71.3L72.4 71.8L75.8 72.4L79.2 73.0L82.7 73.7L86.1 74.5L89.5 75.3L93.0 76.2L96.4 77.2L99.8 78.2L103.3 79.3L106.7 80.4L110.1 81.6L113.6 82.8L117.0 84.2L120.4 85.6L123.9 87.0L127.3 88.5L130.7 90.1L134.1 91.7L137.6 93.4L141.0 95.1L144.4 96.9L147.9 98.8L151.3 100.7L154.7 102.7L158.2 104.8L161.6 106.9L165.0 109.1L168.5 111.3L171.9 113.6L175.3 116.0L178.8 118.4L182.2 120.9L185.6 123.5L189.1 126.1L192.5 128.7L195.9 131.5L199.4 134.3L202.8 137.1L206.2 140.0L209.7 143.0L213.1 146.1L216.5 149.2L220.0 152.3L223.4 155.6L226.8 158.8L230.3 162.2L233.7 165.6L237.1 169.1L240.6 172.6L244.0 176.2L247.4 179.8L250.9 183.6L254.3 187.3L257.7 191.2L261.2 195.1L264.6 199.0L268.0 203.0L271.5 207.1L274.9 211.3L278.3 215.5L281.8 219.7L285.2 224.1L288.6 228.5L292.1 232.9L295.5 237.4L298.9 242.0L302.4 246.6L305.8 251.3L309.2 256.1L312.7 260.9L316.1 265.8\" fill=\"none\" stroke=\"#C62828\" stroke-width=\"3.6\" stroke-linecap=\"round\"/><text x=\"378.0\" y=\"257.8\" font-size=\"16\" font-weight=\"bold\" text-anchor=\"end\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">t in min</text><text x=\"50.5\" y=\"24.0\" font-size=\"16\" font-weight=\"bold\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">r in l/min</text><g class=\"tel\" data-id=\"gd_z\"><text x=\"151.3\" y=\"189.9\" font-size=\"19\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#2E7D32\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">+80 l</text></g></svg></div><div class=\"zeile gk\" data-id=\"hd\" style=\"left:650px;top:352px;width:412px;height:320px\"><svg viewBox=\"0 0 396 304\" width=\"396\" height=\"304\" class=\"tab gsv\" font-family=\"Arial\"><path d=\"M14.0 12.0V292.0M41.5 12.0V292.0M68.9 12.0V292.0M96.4 12.0V292.0M123.9 12.0V292.0M151.3 12.0V292.0M178.8 12.0V292.0M206.2 12.0V292.0M233.7 12.0V292.0M261.2 12.0V292.0M288.6 12.0V292.0M316.1 12.0V292.0M343.6 12.0V292.0M371.0 12.0V292.0M14.0 283.8H382.0M14.0 263.2H382.0M14.0 242.6H382.0M14.0 222.0H382.0M14.0 201.4H382.0M14.0 180.8H382.0M14.0 160.2H382.0M14.0 139.6H382.0M14.0 119.1H382.0M14.0 98.5H382.0M14.0 77.9H382.0M14.0 57.3H382.0M14.0 36.7H382.0M14.0 16.1H382.0\" stroke=\"#dde3ea\" fill=\"none\"/><path d=\"M14.0 263.2H382.0M41.5 292.0V12.0\" stroke=\"#000\" stroke-width=\"1.6\"/><path d=\"M388.0 263.2l-10 -4.5v9zM41.5 5.0l-4.5 10h9z\"/><path d=\"M96.4 259.7v7\" stroke=\"#000\"/><text x=\"96.4\" y=\"282.2\" font-size=\"15\" text-anchor=\"middle\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">2</text><path d=\"M151.3 259.7v7\" stroke=\"#000\"/><text x=\"151.3\" y=\"282.2\" font-size=\"15\" text-anchor=\"middle\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">4</text><path d=\"M206.2 259.7v7\" stroke=\"#000\"/><text x=\"206.2\" y=\"282.2\" font-size=\"15\" text-anchor=\"middle\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">6</text><path d=\"M261.2 259.7v7\" stroke=\"#000\"/><text x=\"261.2\" y=\"282.2\" font-size=\"15\" text-anchor=\"middle\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">8</text><path d=\"M316.1 259.7v7\" stroke=\"#000\"/><text x=\"316.1\" y=\"282.2\" font-size=\"15\" text-anchor=\"middle\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">10</text><path d=\"M38.0 222.0h7\" stroke=\"#000\"/><text x=\"35.5\" y=\"227.3\" font-size=\"15\" text-anchor=\"end\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">20</text><path d=\"M38.0 180.8h7\" stroke=\"#000\"/><text x=\"35.5\" y=\"186.1\" font-size=\"15\" text-anchor=\"end\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">40</text><path d=\"M38.0 139.6h7\" stroke=\"#000\"/><text x=\"35.5\" y=\"144.9\" font-size=\"15\" text-anchor=\"end\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">60</text><path d=\"M38.0 98.5h7\" stroke=\"#000\"/><text x=\"35.5\" y=\"103.7\" font-size=\"15\" text-anchor=\"end\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">80</text><path d=\"M38.0 57.3h7\" stroke=\"#000\"/><text x=\"35.5\" y=\"62.5\" font-size=\"15\" text-anchor=\"end\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">100</text><g class=\"tel\" data-id=\"hd_k\"><path d=\"M41.5 222.0L44.9 218.9L48.3 215.8L51.8 212.7L55.2 209.7L58.6 206.6L62.1 203.5L65.5 200.4L68.9 197.4L72.4 194.3L75.8 191.3L79.2 188.2L82.7 185.2L86.1 182.2L89.5 179.2L93.0 176.2L96.4 173.2L99.8 170.3L103.3 167.3L106.7 164.4L110.1 161.5L113.6 158.6L117.0 155.8L120.4 152.9L123.9 150.1L127.3 147.3L130.7 144.5L134.1 141.8L137.6 139.1L141.0 136.4L144.4 133.7L147.9 131.1L151.3 128.4L154.7 125.9L158.2 123.3L161.6 120.8L165.0 118.3L168.5 115.9L171.9 113.5L175.3 111.1L178.8 108.8L182.2 106.5L185.6 104.2L189.1 102.0L192.5 99.8L195.9 97.7L199.4 95.6L202.8 93.6L206.2 91.6L209.7 89.6L213.1 87.7L216.5 85.8L220.0 84.0L223.4 82.3L226.8 80.6L230.3 78.9L233.7 77.3L237.1 75.8L240.6 74.3L244.0 72.8L247.4 71.4L250.9 70.1L254.3 68.9L257.7 67.7L261.2 66.5L264.6 65.4L268.0 64.4L271.5 63.5L274.9 62.6L278.3 61.8L281.8 61.0L285.2 60.3L288.6 59.7L292.1 59.1L295.5 58.6L298.9 58.2L302.4 57.9L305.8 57.6L309.2 57.4L312.7 57.3L316.1 57.3\" fill=\"none\" stroke=\"#1565C0\" stroke-width=\"3.6\" stroke-linecap=\"round\"/></g><text x=\"378.0\" y=\"255.2\" font-size=\"16\" font-weight=\"bold\" text-anchor=\"end\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">t in min</text><text x=\"50.5\" y=\"24.0\" font-size=\"16\" font-weight=\"bold\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">B in l</text><g class=\"tel\" data-id=\"hd_a\"><circle cx=\"41.5\" cy=\"222.0\" r=\"5.5\" fill=\"#1565C0\"/><text x=\"59.5\" y=\"240.0\" font-size=\"17\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1565C0\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">20</text></g><g class=\"tel\" data-id=\"hd_e\"><circle cx=\"316.1\" cy=\"57.3\" r=\"5.5\" fill=\"#1565C0\"/><text x=\"316.1\" y=\"45.3\" font-size=\"17\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1565C0\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">100</text></g></svg></div>"};
+function setzeBogen() {} function setzeRolle() {}
+
+
+
+const PFEIL = '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';
+const STIFT = '<svg viewBox="0 0 64 64"><g transform="rotate(40 32 32)"><rect x="24" y="2" width="16" height="44" rx="3" fill="#FFC400" stroke="#1d1d22" stroke-width="2.5"/><rect x="24" y="2" width="16" height="9" rx="3" fill="#e46f9e" stroke="#1d1d22" stroke-width="2.5"/><path d="M24 46 L32 62 L40 46 Z" fill="#f3d9b1" stroke="#1d1d22" stroke-width="2.5" stroke-linejoin="round"/><path d="M29.5 57 L32 62 L34.5 57 Z" fill="#1d1d22"/></g></svg>';
+
+
+const buehne = document.getElementById('buehne');
+const ablage = document.getElementById('folien');
+const fuss = document.getElementById('fuss');
+const steuer = document.getElementById('steuer');
+
+
+/* ---------- Folien bauen ---------- */
+const teilVon = f => f.teil || f.g;
+const farbeVon = f => TEIL[teilVon(f)] ? TEIL[teilVon(f)].pf : '#334';
+const HAKEN = '<svg viewBox="0 0 24 24" width="30" height="30"><circle cx="12" cy="12" r="11" fill="#2E7D32"/><path d="M6.5 12.5 l3.5 3.5 7-8" stroke="#fff" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const KAP = {"A":["Wie groß ist die Fläche?","Unter einem krummen Graphen helfen Rechtecke.",""],"B":["Und wenn der Graph fällt?","Jetzt tauschen linker und rechter Rand die Rollen.",""],"C":["Immer schmaler","Aus vielen schmalen Rechtecken wird das bestimmte Integral.",""],"D":["Wie voll ist die Regentonne?","Es regnet, aber immer schwächer. Das CAS rechnet, wir deuten.",""]};
+FOLIEN.forEach(f => {
+  const el = document.createElement('section');
+  el.className = 'folie';
+  if (f.art === 'titel') {
+    el.classList.add('hell');
+    el.innerHTML = `<div class="raum karo"></div>
+      <div class="titelkarte">
+        <div class="dach">Lern-Lounge – <span style="text-transform:none">Mathematik gA</span></div>
+        <h1 style="font-size:50px!important">Das bestimmte Integral <span>Schritt für Schritt</span></h1>
+        <div class="unter">Vier kurze Teile: von den Rechtecken bis zur Regentonne.</div>
+        <div class="fluss">
+          <div class="station"><div class="kachel" style="background:#fff;border:3px solid #1565C0;color:#1565C0;font:bold 38px Arial"><div><svg viewBox="0 0 60 50" style="width:64px"><rect x="6" y="34" width="16" height="12" fill="#B4D6B7" stroke="#2E7D32" stroke-width="2"/><rect x="22" y="24" width="16" height="22" fill="#B4D6B7" stroke="#2E7D32" stroke-width="2"/><rect x="38" y="8" width="16" height="38" fill="#B4D6B7" stroke="#2E7D32" stroke-width="2"/></svg></div></div><b>Rechtecke</b><span>Teil 1 und 2</span></div><div class="strecke"></div><div class="station"><div class="kachel" style="background:#fff;border:3px solid #00838F;color:#00838F;font:bold 38px Arial"><div>∫</div></div><b>Integral</b><span>Teil 3</span></div><div class="strecke"></div><div class="station"><div class="kachel" style="background:#fff;border:3px solid #6A1B9A;color:#6A1B9A;font:bold 38px Arial"><div>CAS</div></div><b>Berechnen</b><span>Teil 4</span></div>
+        </div>
+        <div class="startwahl${TK.length > 3 ? ' viele' : ''}">
+          ${TK.map(k => `<button class="start" data-ziel="${k}" style="--c:${TEIL[k].pf}">${TEIL[k].nr} ${TEIL[k].name} ${PFEIL}</button>`).join('')}
+        </div>
+      </div>`;
+  } else if (f.art === 'kapitel') {
+    const t = TEIL[f.teil], farbe = farbeVon(f), K = KAP[f.teil];
+    el.classList.add('hell');
+    el.innerHTML = `<div class="kapitel" style="--c:${farbe};background:radial-gradient(circle at 80% 30%, rgba(255,255,255,.14), transparent 55%), ${farbe}">
+      <div class="zahl">${t.nr}</div>
+      <div class="teil">Teil ${t.nr} von ${TK.length}</div>
+      <h2>${K[0]}</h2>
+      <div class="aufg"><span>${K[1]}</span></div>
+      <div class="marke">${TK.map((_, q) => q + 1).map(n => `<i class="${n <= t.nr ? 'voll' : ''}"></i>`).join('')}</div>
+      <div class="mini">${MINI[f.teil]}<p>${K[2]}</p></div>
+    </div>`;
+  } else if (f.art === 'schritt') {
+    const t = TEIL[teilVon(f)], farbe = farbeVon(f);
+    const eigene = FOLIEN.filter(s => s.art === 'schritt' && teilVon(s) === teilVon(f));
+    f.nrImBsp = eigene.indexOf(f) + 1;
+    el.innerHTML = `
+      <div class="kopf">
+        <span class="chip" style="background:${farbe}"><span class="pkt">${t.nr}</span><span>${t.name}: ${KAP[teilVon(f)][0].replace("<br>"," ")}</span></span>
+        <span class="zaehler">Schritt <b>${f.nrImBsp}</b> von ${eigene.length}</span>
+      </div>
+      <div class="blatt karo b${f.g}" style="--c:${farbe};--pf:${farbe}">
+        ${BLATT[f.g]}
+        <div class="notiz"></div>
+        <div class="ebene" style="position:absolute;inset:0;pointer-events:none"></div>
+      </div>
+      <div class="text">
+        <div class="titelzeile"><div class="nr" style="background:${farbe}">${f.nrImBsp}</div><h3>${f.titel}</h3></div>
+        <div class="schritte">${f.schritte.map(s => `<div class="satz" style="--g:${s.t.length > 100 ? 26 : s.t.length > 55 ? 29 : 34}px"><span class="hk">${HAKEN}</span><span style="flex:1">${s.t}</span></div>`).join('')}</div>
+        <div class="legende">
+          <div><span class="lr"></span>Gelber Rahmen: das ist neu</div>
+          <div><span class="lb" style="border:0;background:linear-gradient(90deg,#FFCC99 33%,#A9D3FB 33% 66%,#B9E3B4 66%)"></span>Farbig: gehört zusammen</div>
+          <div class="weiter">${f.schritte.length > 1 ? 'Dieser Schritt hat ' + f.schritte.length + ' Teile.' : '&nbsp;'}</div>
+        </div>
+      </div>`;
+  } else if (f.art === 'schluss') {
+    const t = TEIL[f.teil];
+    el.classList.add('hell');
+    const sprung = (ziel, klein, vor) => `<button class="sprung ${klein ? 'klein' : ''}" data-ziel="${ziel}" style="--c:${TEIL[ziel].pf}"><small>${vor}</small>${TEIL[ziel].name} ${PFEIL}</button>`;
+    const liste = LISTE[f.teil];
+    const naechst = NAECHST[f.teil];
+    el.innerHTML = `<div class="schlussgrund" style="--s:${t.pf}"></div>
+      <div class="schluss">
+        <div class="karte gross" style="border-top-color:${t.pf}"><h2 style="color:${t.pf}">${t.merke}</h2></div>
+        <div class="karte" style="--c:${t.pf};grid-column:1 / -1">
+          <h3><i></i>Das musst du wissen</h3>
+          <div class="kinnen">${SMINI[f.teil]}<ol class="liste">${liste.map((z, j) => `<li><b class="n">${j + 1}</b><span>${z}</span></li>`).join('')}</ol></div>
+          <button class="nochmal-bsp" data-kap="${f.teil}" style="--c:${t.pf};width:auto;padding:14px 40px">Nochmal ansehen ${PFEIL}</button>
+        </div>
+        <div class="sprungzeile">${naechst ? sprung(naechst, false, 'Weiter geht’s mit') : sprung('A', true, 'Nochmal von vorn')}</div>
+      </div>`;
+  }
+  ablage.appendChild(el);
+  f.el = el;
+});
+
+/* Passt Gleichheitszeichen untereinander an und verkleinert zu lange Zeilen */
+(function(){document.querySelectorAll('.blatt').forEach(bl=>{
+  const gr={};bl.querySelectorAll('.gl[data-g]').forEach(g=>{(gr[g.dataset.g]=gr[g.dataset.g]||[]).push(g)});
+  const fs=e=>parseFloat(getComputedStyle(e).fontSize);
+  Object.values(gr).forEach(L=>{
+    const setz=()=>{const vor=L.some(g=>g.children[0].textContent);let m=0;
+      L.forEach(g=>{g.children[1].style.width='auto';g.children[0].style.setProperty('width','auto','important')});
+      L.forEach(g=>{m=Math.max(m,(g.children[1].offsetWidth+(g.children[0].textContent?g.children[0].offsetWidth+16:0))/fs(g))});
+      L.forEach(g=>{const f=fs(g),v=g.children[0].offsetWidth;g.children[1].style.width=(m*f-v)+'px'})};
+    setz();let k=1;L.forEach(g=>{const z=g.closest('.zeile'),i=z.firstElementChild;k=Math.min(k,(z.clientWidth-22)/i.offsetWidth)});
+    if(k<1){L.forEach(g=>{const z=g.closest('.zeile');z.style.fontSize=(fs(z)*k*.985)+'px'});setz()}
+  });
+  bl.querySelectorAll('.zeile.l,.zeile.kt').forEach(z=>{const i=z.firstElementChild,l=z.classList.contains('l');for(let n=0;n<3;n++){const k=Math.min((z.clientWidth-(l?22:20))/i.offsetWidth,l?9:(z.clientHeight-2)/i.offsetHeight);if(k<1&&!(l&&i.querySelector('.gl[data-g]')))z.style.fontSize=(fs(z)*k*.985)+'px';else break}});
+});
+document.querySelectorAll('.minih').forEach(m=>{const w=m.clientWidth-6;[...m.children].forEach(z=>{for(let n=0;n<3&&z.offsetWidth>w;n++)z.style.fontSize=(parseFloat(getComputedStyle(z).fontSize)*w/z.offsetWidth*.97)+'px'})})})();
+
+/* Fortschrittsleiste */
+const leiste = document.getElementById('fortschritt');
+FOLIEN.forEach((f, i) => {
+  const s = document.createElement('i');
+  s.addEventListener('click', e => { e.stopPropagation(); gehe(i, 0); });
+  leiste.appendChild(s);
+  f.balken = s;
+});
+
+/* ---------- Skalierung ---------- */
+let skala = 1;
+function skaliere() {
+  skala = Math.min(innerWidth / 1600, innerHeight / 900);
+  buehne.style.transform = `scale(${skala}) translate(-50%, -50%)`;
+}
+addEventListener('resize', skaliere); skaliere();
+
+/* ---------- Zustand einer Schrittfolie berechnen ---------- */
+function zustand(i, sub) {
+  const f = FOLIEN[i];
+  const sicht = new Set(), mark = new Set(); let bogen = null, roll = 0;
+  FOLIEN.forEach((g, j) => {
+    if (g.art !== 'schritt' || g.g !== f.g || j > i) return;
+    g.schritte.forEach((s, k) => {
+      if (j === i && k > sub) return;
+      (s.add || []).forEach(a => sicht.add(a));
+      (s.weg || []).forEach(a => sicht.delete(a));
+      (s.mark || []).forEach(a => mark.add(a));
+      if (s.bogen) bogen = s.bogen.bis;
+      if (s.roll !== undefined) roll = s.roll;
+    });
+  });
+  return { sicht, mark, bogen, roll, s: f.schritte[sub] };
+}
+
+/* ---------- Schritt abspielen ---------- */
+let lauf = 0;
+const warte = ms => new Promise(r => setTimeout(r, ms));
+const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function animiere(ms, id, fn) {
+  return new Promise(ok => {
+    if (ruhig) { fn(1); ok(); return; }
+    const t0 = performance.now();
+    const tick = jetzt => { if (id !== lauf) { ok(); return; } const t = Math.min(1, (jetzt - t0) / ms); fn(t); t < 1 ? requestAnimationFrame(tick) : ok(); };
+    requestAnimationFrame(tick);
+  });
+}
+
+function spiele(f, i, sub) {
+  const id = ++lauf;
+  const { sicht, mark, bogen, roll, s } = zustand(i, sub);
+  const blatt = f.el.querySelector('.blatt'), svg = blatt.querySelector('svg.tab');
+  const ebene = f.el.querySelector('.ebene'), notiz = f.el.querySelector('.notiz');
+  const teil = k => blatt.querySelector(`[data-id="${k}"]`) || blatt.querySelector(`[data-hm="${k}"]`);
+  ebene.innerHTML = '';
+  const neu = [...(s.add || [])];
+  blatt.dataset.neu = neu.join(" ");
+  blatt.querySelectorAll("[data-hm]").forEach(e => {const z=e.closest(".zeile");e.classList.toggle("hm-an", (s.mk || []).includes(e.dataset.hm) && (!z || !!z.dataset.karte || neu.includes(z.dataset.id)));});
+  blatt.querySelectorAll("[data-pfade]").forEach(e => e.classList.toggle("hm-an", (s.mk || []).some(m => e.dataset.pfade.split(" ").includes(m))));
+
+  f.el.querySelectorAll('.satz').forEach((el, j) => { el.className = 'satz ' + (j < sub - 3 ? 'fertig alt' : j < sub ? 'fertig' : j === sub ? 'jetzt' : 'spaeter'); });
+  blatt.querySelectorAll('.aufgabe .m').forEach(m => {
+    const k = m.dataset.m;
+    m.classList.toggle('mg', mark.has(k) && k[0] === 'g');
+    m.classList.toggle('ms', mark.has(k) && k[0] === 's');
+  });
+  blatt.querySelectorAll('[data-id]').forEach(el => {
+    const k = el.dataset.id; if (k === 'aufgabe' || k === 'tabelle') return;
+    el.classList.remove('zeichne', 'glimm', 'schreib', 'gefunden');
+    el.classList.toggle('sicht', sicht.has(k) && !neu.includes(k));
+  });
+
+  /* Ausgangslage am Kreis */
+  setzeBogen(svg, s.bogen ? s.bogen.von : bogen);
+  setzeRolle(svg, s.roll ? 0 : roll, 1);
+
+  blatt.querySelectorAll('[data-mit]').forEach(e => e.classList.toggle('sicht', sicht.has(e.dataset.mit)));
+  notiz.innerHTML = ''; notiz.style.opacity = 0;
+
+  const rahmen = (el, kl) => {
+    const r = el.getBoundingClientRect(), o = blatt.getBoundingClientRect();
+    const d = document.createElement('div'); d.className = kl;
+    const pad = 8;
+    Object.assign(d.style, { left: ((r.left - o.left) / skala - pad) + 'px', top: ((r.top - o.top) / skala - pad) + 'px',
+      width: (r.width / skala + 2 * pad) + 'px', height: (r.height / skala + 2 * pad) + 'px' });
+    ebene.appendChild(d);
+    requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add('an')));
+  };
+
+  const schreibe = async () => {
+    if (!neu.length) return;
+    const stift = document.createElement('div');
+    stift.className = 'stift'; stift.innerHTML = STIFT;
+    ebene.appendChild(stift);
+    const setze = (x, y) => { stift.style.transform = `translate(${x - 6}px, ${y - 64}px)`; };
+    setze(1000, 700);
+    stift.style.transition = 'opacity .3s'; stift.style.opacity = 1;
+    await warte(250);
+    for (const k of neu) {
+      if (id !== lauf) return;
+      const el = teil(k);
+      const r = el.getBoundingClientRect(), o = blatt.getBoundingClientRect();
+      const cx = (r.left - o.left + r.width / 2) / skala, cy = (r.top - o.top + r.height / 2) / skala;
+      stift.style.transition = `transform ${neu.length > 3 ? .3 : .6}s cubic-bezier(.45,.05,.2,1), opacity .3s`;
+      setze(cx - 10, cy + 6);
+      await warte(neu.length > 3 ? 330 : 620);
+      if (id !== lauf) return;
+      const svgTeil = el instanceof SVGElement;
+      el.classList.add('sicht');
+      if (el.tagName === 'path') el.classList.add('zeichne'); else if (!svgTeil) el.classList.add('schreib');
+      if (!svgTeil) rahmen(el, 'ring');
+      await warte(neu.length > 3 ? 200 : svgTeil ? 600 : 520);
+    }
+    if (id !== lauf) return;
+    stift.style.transition = 'opacity .8s'; stift.style.opacity = 0;
+  };
+
+  (async () => {
+    await warte(550);
+    if (id !== lauf) return;
+    if (s.bogen) { const { von, bis } = s.bogen; await animiere(900 + Math.abs(bis - von) * 6, id, t => { const e = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; setzeBogen(svg, von + (bis - von) * e); }); }
+    if (id !== lauf) return;
+    (s.blick || []).forEach(k => { const e = teil(k); if (e) rahmen(e, 'blick'); });
+    if (s.roll) {
+      const vorab = neu.filter(k => k === 'strahl'), rest = neu.filter(k => k !== 'strahl');
+      vorab.forEach(k => teil(k).classList.add('sicht'));
+      await warte(vorab.length ? 600 : 100);
+      if (id !== lauf) return;
+      await animiere(s.roll > 3 ? 3200 : 2200, id, t => setzeRolle(svg, s.roll, t));
+      if (id !== lauf) return;
+      neu.length = 0; rest.forEach(k => neu.push(k));
+    }
+    await schreibe();
+    if (id !== lauf) return;
+    notiz.innerHTML = s.notiz || ''; notiz.style.opacity = 1;
+  })();
+}
+
+/* ---------- Navigation ---------- */
+let akt = -1, teilNr = 0;
+function gehe(i, sub) {
+  i = Math.max(0, Math.min(FOLIEN.length - 1, i));
+  const f = FOLIEN[i];
+  if (i !== akt) {
+    if (akt >= 0) FOLIEN[akt].el.classList.remove('an');
+    void f.el.offsetWidth;
+    f.el.classList.add('an');
+    akt = i;
+  }
+  teilNr = f.art === 'schritt' ? Math.max(0, Math.min(sub, f.schritte.length - 1)) : 0;
+  if (f.art === 'schritt') spiele(f, i, teilNr); else lauf++;
+  const hell = f.el.classList.contains('hell');
+  fuss.classList.toggle('hell', hell);
+  steuer.classList.toggle('hell', hell);
+  steuer.classList.toggle('unten', f.art !== 'schritt');
+  buehne.classList.toggle('schlussan', f.art === 'schluss');
+  FOLIEN.forEach((n, j) => { n.balken.style.background = j <= i ? (n.art === 'titel' ? 'var(--schiefer)' : farbeVon(n)) : ''; });
+}
+function weiter() {
+  const f = FOLIEN[akt];
+  if (f.art === 'schluss') return;
+  if (f.art === 'schritt' && teilNr < f.schritte.length - 1) gehe(akt, teilNr + 1);
+  else gehe(akt + 1, 0);
+}
+function zurueck() {
+  const f = FOLIEN[akt];
+  if (f.art === 'schritt' && teilNr > 0) gehe(akt, teilNr - 1);
+  else { const v = FOLIEN[akt - 1]; gehe(akt - 1, v && v.art === 'schritt' ? v.schritte.length - 1 : 0); }
+}
+window.__praes = { gehe, FOLIEN, weiter };
+
+addEventListener('keydown', e => {
+  if (['ArrowRight', 'PageDown', ' ', 'Enter', 'ArrowDown'].includes(e.key)) { e.preventDefault(); weiter(); }
+  else if (['ArrowLeft', 'PageUp', 'ArrowUp', 'Backspace'].includes(e.key)) { e.preventDefault(); zurueck(); }
+  else if (e.key === 'Home') gehe(0, 0);
+});
+document.getElementById('weiterBtn').addEventListener('click', e => { e.stopPropagation(); weiter(); });
+document.getElementById('zurueckBtn').addEventListener('click', e => { e.stopPropagation(); zurueck(); });
+const kapitel = (teil, bsp) => FOLIEN.findIndex(f => f.art === 'kapitel' && (bsp ? f.bsp === bsp : f.teil === teil));
+document.querySelectorAll('.nochmal-bsp').forEach(k => k.addEventListener('click', e => { e.stopPropagation(); gehe(kapitel(k.dataset.kap, k.dataset.bsp), 0); }));
+document.querySelectorAll('[data-ziel]').forEach(k => k.addEventListener('click', e => { e.stopPropagation(); gehe(kapitel(k.dataset.ziel, 0), 0); }));
+buehne.addEventListener('click', e => {
+  if (e.target.closest('button')) return;
+  const rect = buehne.getBoundingClientRect();
+  (e.clientX - rect.left < rect.width * .25) ? zurueck() : weiter();
+});
+let tx = null;
+addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
+addEventListener('touchend', e => {
+  if (tx === null) return;
+  const dx = e.changedTouches[0].clientX - tx; tx = null;
+  if (Math.abs(dx) > 50) { dx < 0 ? weiter() : zurueck(); }
+});
+
+gehe(0, 0);
+}
+
+</script>
+<script>
+(function(){
+  function still(){try{if('speechSynthesis' in window)speechSynthesis.cancel();}catch(e){}}
+  var z=document.getElementById('ll-zurueck');if(z)z.addEventListener('click',still);
+  window.addEventListener('pagehide',still);
+})();
+</script>
+<script src="../../fortschritt.js"></script>
+</body>
+</html>
