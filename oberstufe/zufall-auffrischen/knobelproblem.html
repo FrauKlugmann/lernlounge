@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Knobelproblem · Das abgebrochene Spiel</title>
+<style>
+:root{color-scheme:light;--t:#0A7F8C;--td:#075E68;--tl:#DFF5F6;--gold:#E0A100;--ok:#2E7D32;--rot:#C62828}
+*{box-sizing:border-box}
+html{background:#fff}
+body{margin:0;background:#fff;color:#000;font-family:Arial,"Liberation Sans",Helvetica,sans-serif;font-size:18px;line-height:1.45;padding:14px 16px 28px}
+[hidden]{display:none!important}
+.wrap{max-width:900px;margin:0 auto}
+.oben{display:flex;justify-content:space-between;align-items:center;gap:.6em;flex-wrap:wrap;font-size:.8em;color:#5a5a5a;margin-bottom:.4em}
+.oben a{color:var(--td);font-weight:700;text-decoration:none;border:1.5px solid var(--t);border-radius:999px;padding:.25em .8em;background:var(--tl)}
+.kopf{background:var(--t);color:#fff;text-align:center;padding:.5em .6em .6em;border-radius:10px 10px 0 0}
+.kopf small{display:block;letter-spacing:.08em;text-transform:uppercase;font-size:.7em;font-weight:700;opacity:.95}
+.kopf h1{margin:.1em 0 0;font-size:1.55em}
+.karte{border:2px solid var(--t);border-top:none;padding:.8em .9em 1em}
+.karte+.karte,.block{margin-top:.9em}
+.block{border:2px solid var(--t);border-radius:10px;overflow:hidden}
+.block>h2{margin:0;font-size:1em;background:var(--tl);border-bottom:2px solid var(--t);padding:.35em .8em;display:flex;justify-content:space-between;align-items:center;gap:.6em}
+.block>div{padding:.7em .9em .9em}
+.story{display:grid;grid-template-columns:auto 1fr;gap:.9em;align-items:start}
+.story svg.fuchs{width:92px;height:auto}
+.story p{margin:.25em 0}
+.sprech{font:inherit;font-size:.9em;border:1.5px solid var(--t);background:#fff;color:var(--td);border-radius:999px;padding:.2em .8em;cursor:pointer;font-weight:700}
+.f{font-style:italic}.handys{display:flex;gap:1.2em;flex-wrap:wrap;justify-content:center;margin:.9em 0 .3em}
+.handy{width:230px;border:3px solid #222;border-radius:22px;padding:.7em .8em .9em;background:#fff}
+.handy .uhr{font-weight:700;font-size:1.25em;text-align:center}
+.handy .spiel{text-align:center;font-size:.8em;color:#444;margin:.1em 0 .5em}
+.balken{height:22px;border:2px solid var(--td);border-radius:999px;overflow:hidden;background:#fff}
+.balken i{display:block;height:100%;width:0;background:var(--t);transition:width 1.6s ease}
+.handy .proz{text-align:center;font-weight:700;font-size:1.3em;margin-top:.25em}
+.plus{text-align:center;font-weight:700;color:var(--td);margin:.2em 0 0}
+.frage{font-weight:700;font-size:1.1em;background:#FFF6D6;border-left:6px solid var(--gold);padding:.45em .7em;margin:.8em 0 0}
+.zeile{display:flex;align-items:center;gap:.5em;flex-wrap:wrap;margin:.55em 0}
+.zeile label{flex:1 1 15em}
+.ein{font:inherit;height:1.9em;width:5.2em;text-align:center;border:1.5px solid #000;border-radius:0;background:#fff;color:#000;padding:0 .2em}
+.ein.kurz{width:3em}
+.ein.satz{width:100%;text-align:left;padding:0 .5em}
+.ein:focus{outline:none;background:#FFF3B0}
+.ok{border-color:var(--ok)!important;background:#E5F4E6!important;border-width:2.5px!important}
+.gelb{border-color:#B58900!important;background:#FFF3B0!important;border-width:2.5px!important}
+.rot{border-color:var(--rot)!important;background:#FDE7E7!important;border-width:2.5px!important}
+.wahl button{font:inherit;min-width:4.5em;height:1.9em;border:1.5px solid #000;background:#fff;cursor:pointer;margin-right:.4em}
+.wahl button.an{background:var(--tl);border-color:var(--t);border-width:2.5px;font-weight:700}
+.knopf{font:inherit;font-weight:700;border:none;border-radius:8px;padding:.5em 1.1em;cursor:pointer;background:var(--t);color:#fff}
+.knopf.hell{background:#fff;color:var(--td);border:2px solid var(--t)}
+.knopf.klein{font-size:.8em;padding:.3em .8em}
+.knopf:disabled{opacity:.45;cursor:default}
+.meld{font-weight:700;margin:.5em 0 0;min-height:1.4em}
+.tipp{border:1.5px dashed var(--t);border-radius:8px;padding:.45em .7em;margin:.5em 0;background:#fff}
+.tipp b{color:var(--td)}
+.pokalinfo{font-size:.85em;font-weight:400;color:#333}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .2em;line-height:1.15}
+.frac span:first-child{border-bottom:2px solid currentColor;padding:0 .25em .1em}
+.frac span:last-child{padding-top:.1em}
+.sieg{text-align:center;position:relative;overflow:hidden}
+.sieg svg{width:110px;height:auto}
+.sieg h3{margin:.2em 0;font-size:1.35em}
+.sieg p{margin:.3em 0}
+.konf{position:absolute;top:-12px;width:9px;height:14px;opacity:0}
+@media (prefers-reduced-motion:no-preference){
+  .konf{animation:fall 2.6s ease-in forwards}
+  .sieg svg{animation:hops .7s ease-out 2}
+}
+@keyframes fall{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(330px) rotate(540deg)}}
+@keyframes hops{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.lsg{color:var(--rot)}
+.lsg h3{margin:.7em 0 .2em;font-size:1em;color:#000}
+.lsg p{margin:.3em 0}
+.lsg .abk{color:var(--td);border:1.5px dashed var(--t);border-radius:8px;padding:.4em .7em;margin-top:.7em}
+.unten{display:flex;justify-content:space-between;align-items:center;gap:.6em;flex-wrap:wrap;margin-top:1em}
+.fuss{text-align:right;font-size:.75em;color:#444;margin-top:1.2em}
+.bild{margin:.9em 0 .3em;text-align:center}.bild svg{max-width:100%;height:auto}
+.bild text{font-family:Arial,Helvetica,sans-serif}
+.zettel{display:flex;gap:.8em;flex-wrap:wrap;justify-content:center}
+.zettel>div{border:2px solid #222;border-radius:10px;padding:.5em .8em;min-width:8.5em;background:#fff;text-align:center}
+.zettel b{display:block}.zettel .w{font-size:1.3em;font-weight:700}
+.zettel small{display:block;color:#444}
+.tab{border-collapse:collapse;margin:0 auto}.tab th,.tab td{border:1.5px solid #000;padding:.3em .8em;text-align:center}.tab th{background:#E6E6E6}
+.wahl{display:inline-flex;flex-wrap:wrap;gap:.3em}.wahl button{margin-right:0;padding:0 .7em}
+@media (max-width:560px){.story{grid-template-columns:1fr}.story svg.fuchs{width:70px}}
+@media print{.knopf,.sprech,.oben a,.unten{display:none!important}}
+.hist{background:#FFF9DB;border-left:6px solid #E0A100;padding:.5em .8em;margin:.7em 0;border-radius:4px}
+.kl{display:inline-flex;align-items:stretch;vertical-align:middle;white-space:nowrap}.kb{display:inline-flex;align-items:center;position:relative;border-left:2.5px solid;border-right:2.5px solid;padding:.2em .45em}.kb::before,.kb::after{content:"";position:absolute;top:0;bottom:0;width:7px;border-top:2.5px solid;border-bottom:2.5px solid}.kb::before{left:0}.kb::after{right:0}.kg{display:inline-flex;flex-direction:column;justify-content:space-between;font-size:.7em;line-height:1;margin-left:.3em}sup{line-height:0}
+</style>
+<style>.frz{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.15;margin:0 .12em}.frz>span:first-child{border-bottom:1.8px solid currentColor;padding:0 .2em}</style></head>
+<body>
+<div class="wrap">
+
+<div class="oben">
+  <a href="../index.html">← Lern-Lounge</a>
+  <span>Emil-Petri-Schule Arnstadt</span>
+</div>
+
+<div class="kopf">
+  <small>Knobelproblem der Woche · Mathematik <span style="text-transform:none">gA</span> · Stochastik · Zufall auffrischen</small>
+  <h1>Das abgebrochene Spiel</h1>
+</div>
+
+<div class="karte">
+  <div class="story">
+    <svg viewBox="0 0 120 120" width="110" aria-hidden="true"><rect x="8" y="16" width="104" height="70" rx="8" fill="#222"/><rect x="15" y="23" width="90" height="56" rx="3" fill="#37474F"/><path d="M66 27L44 55h14l-6 21 24-30H62z" fill="#FFC400"/><path d="M50 86h20l4 16H46z" fill="#555"/><rect x="34" y="102" width="52" height="7" rx="3" fill="#777"/></svg>
+    <div>
+      <p>E-Sport-Finale an der Schule: <b>Lea gegen Tim</b>. Wer zuerst <b>6 Runden</b> gewinnt, bekommt alle <b>64 Sammelkarten</b>. Beide sind genau gleich stark, jede Runde hat einen Sieger.</p>
+      <p>Beim Stand von <b>5 : 3 für Lea</b> fällt der Strom aus. 🦊 Der Fuchs ist über das Kabel gestolpert.</p>
+      <p>„Kein Problem“, sagt der Fuchs, „wir teilen die Karten nach gewonnenen Runden, also im Verhältnis 5 : 3“. Lea ist empört: „Mir hat doch nur noch eine einzige Runde gefehlt!“</p>
+    </div>
+  </div>
+  <div class="bild" id="bild"></div>
+  <p class="frage">Wie werden die 64 Karten wirklich gerecht geteilt?</p>
+</div>
+<div class="block">
+  <h2><span>Deine Ergebnisse</span><span class="pokalinfo" id="pokalinfo"></span></h2>
+  <div id="haupt">
+    <div class="zeile"><label for="za">So viele Karten bekäme Lea nach dem Vorschlag des Fuchses:</label><span><input class="ein" id="za" inputmode="text" autocomplete="off"> Karten</span></div><div class="zeile"><label for="zb">So viele Runden wären höchstens noch nötig gewesen:</label><span><input class="ein" id="zb" inputmode="text" autocomplete="off"> Runden</span></div><div class="zeile"><label for="zc">Mit dieser Wahrscheinlichkeit hätte Tim noch gewonnen (Bruch oder Dezimalzahl):</label><span><input class="ein" id="zc" inputmode="text" autocomplete="off"> </span></div><div class="zeile"><label>Wonach sollte man die Karten gerecht teilen?</label><span class="wahl" id="wd" style="flex:1 1 20em"><button type="button" data-v="1" style="height:auto;padding:.25em .7em;text-align:left">nach den gewonnenen Runden</button><button type="button" data-v="2" style="height:auto;padding:.25em .7em;text-align:left">nach den Gewinnchancen</button><button type="button" data-v="3" style="height:auto;padding:.25em .7em;text-align:left">halbe-halbe, denn beide sind gleich stark</button></span></div><div class="zeile"><label for="ze">Dann bekommt Lea:</label><span><input class="ein" id="ze" inputmode="text" autocomplete="off"> Karten</span></div><div class="zeile"><label for="zf">Und wenn der Strom schon beim Stand von 4 : 3 für Lea ausgefallen wäre? Dann bekäme sie:</label><span><input class="ein" id="zf" inputmode="text" autocomplete="off"> Karten</span></div>
+    <div class="zeile"><input class="ein satz" id="satz" placeholder="Antwortsatz" autocomplete="off" aria-label="Antwortsatz"></div>
+    <button class="knopf" id="pruef" type="button">Prüfen</button>
+    <p class="meld" id="meld" aria-live="polite"></p>
+  </div>
+</div>
+
+<div class="block">
+  <h2><span>Tipps vom Fuchs</span><button class="knopf klein" id="tippbtn" type="button">Tipp 1 zeigen (gratis)</button></h2>
+  <div id="tipps">
+    <p id="tipphinweis">Erst selbst knobeln! Der erste Tipp ist gratis. Auch mit ihm gibt es noch den Pokal in Gold.</p>
+    <div class="tipp" hidden><b>Tipp 1 (gratis):</b> Stell dir vor, der Strom kommt zurück und die beiden spielen weiter. Was müsste passieren, damit Tim noch gewinnt?</div>
+    <div class="tipp" hidden><b>Tipp 2:</b> Lea fehlt 1 Runde, Tim fehlen 3. Zeichne ein Baumdiagramm. Sobald jemand 6 Runden hat, ist Schluss.</div>
+    <div class="tipp" hidden><b>Tipp 3:</b> Tim müsste jede einzelne der nächsten Runden gewinnen. Jede gewinnt er mit der Wahrscheinlichkeit 0,5</div>
+    <div class="tipp" hidden><b>Tipp 4:</b> Die Karten werden so geteilt, wie die Gewinnchancen stehen. Wer mit 100 % gewinnt, bekommt alle 64</div>
+    <div class="tipp" hidden><b>Tipp 5:</b> Beim Stand von 4 : 3 fehlen Lea 2 und Tim 3 Runden. Rechne so, als würden auf jeden Fall noch 4 Runden gespielt. Lea braucht dann mindestens 2 Siege.</div>
+  </div>
+</div>
+
+<div class="block" id="siegblock" hidden>
+  <h2><span>Geschafft!</span></h2>
+  <div class="sieg" id="sieg">
+    <svg viewBox="0 0 120 120" width="110" aria-hidden="true"><path id="pk1" d="M35 20h50v25a25 25 0 0 1-50 0z" fill="#E0A100"/><path id="pk2" d="M35 28H20a14 14 0 0 0 15 20M85 28h15a14 14 0 0 1-15 20" fill="none" stroke="#E0A100" stroke-width="6"/><rect id="pk3" x="48" y="72" width="24" height="26" fill="#E0A100"/><rect x="36" y="98" width="48" height="10" rx="3" fill="#555"/></svg>
+    <h3 id="siegtitel"></h3>
+    <p id="siegtext"></p>
+    <p><b>Fuchs:</b> „Gut, 56 Karten für Lea. Und ich lege ab jetzt die Kabel ordentlich hin.“</p>
+  </div>
+</div>
+
+<div class="block" id="bonusblock" hidden>
+  <h2><span>Zugabe für Unermüdliche ★★</span></h2>
+  <div>
+    <p>Lea und Tim sind diesmal nicht gleich stark. Lea gewinnt jede Runde mit der Wahrscheinlichkeit p. Beim Stand von 5 : 3 für Lea stehen die Chancen trotzdem genau 50 : 50.</p><div class="zeile"><label for="zk">Dann ist p rund (in Prozent, auf eine Nachkommastelle):</label><span><input class="ein" id="zk" inputmode="text" autocomplete="off"> %</span></div>
+    <button class="knopf" id="pruef2" type="button">Prüfen</button>
+    <p class="meld" id="meld2" aria-live="polite"></p>
+  </div>
+</div>
+
+<div class="block" id="lsgblock" hidden>
+  <h2><span>Lösung mit Rechenweg</span><button class="knopf klein hell" id="lsgbtn" type="button">Lösung zeigen</button></h2>
+  <div class="lsg" id="lsg" hidden>
+    <div class="bild" id="bildl"></div>
+    <h3>1. Der Vorschlag des Fuchses</h3>
+    <p>Es sind 8 Runden gespielt. 64 : 8 = 8 Karten pro Runde. Lea: 5 · 8 = 40 Karten, Tim: 3 · 8 = 24 Karten.</p>
+    <h3>2. Wie ginge es weiter?</h3>
+    <p>Lea fehlt 1 Runde, Tim fehlen 3. Nach höchstens 3 weiteren Runden steht der Sieger fest.</p>
+    <h3>3. Tims Chance</h3>
+    <p>Tim müsste alle drei Runden gewinnen: P(Tim gewinnt) = <span class="frz"><span>1</span><span>2</span></span> · <span class="frz"><span>1</span><span>2</span></span> · <span class="frz"><span>1</span><span>2</span></span> = <span class="frz"><span>1</span><span>8</span></span>. Lea gewinnt mit <span class="frz"><span>7</span><span>8</span></span>.</p>
+    <h3>4. Gerecht teilen</h3>
+    <p>Nach den Gewinnchancen: Lea bekommt <span class="frz"><span>7</span><span>8</span></span> · 64 = 56 Karten, Tim <span class="frz"><span>1</span><span>8</span></span> · 64 = 8 Karten.</p>
+    <h3>5. Beim Stand von 4 : 3</h3>
+    <p>Lea fehlen 2 Runden, Tim fehlen 3. Nach höchstens 4 Runden ist Schluss. Wir tun so, als würden immer alle 4 gespielt, das ändert den Sieger nicht. Es gibt 2<sup>4</sup> = 16 gleich wahrscheinliche Verläufe.</p>
+    <p>Tim gewinnt nur, wenn Lea höchstens eine der 4 Runden holt: 1 Verlauf ohne Leas Sieg und 4 Verläufe mit genau einem. P(Tim gewinnt) = <span class="frz"><span>5</span><span>16</span></span>, P(Lea gewinnt) = <span class="frz"><span>11</span><span>16</span></span></p>
+    <p>Lea bekommt <span class="frz"><span>11</span><span>16</span></span> · 64 = 44 Karten, Tim 20 Karten.</p>
+    <h3>Antwort</h3>
+    <p>Gerecht ist die Teilung nach den Gewinnchancen: beim Stand von 5 : 3 im Verhältnis 7 : 1, also 56 Karten für Lea und 8 für Tim.</p>
+    <div class="hist" style="color:#000"><b>Geschichte:</b> Genau dieses Problem lösten Blaise Pascal und Pierre de Fermat 1654 in Briefen. Damals ging es um den Einsatz eines abgebrochenen Glücksspiels. Mit diesen Briefen begann die Wahrscheinlichkeitsrechnung.</div>
+    <div id="lsgbonus" hidden>
+      <h3>Zugabe</h3>
+      <p>Tim muss drei Runden nacheinander gewinnen: P(Tim gewinnt) = (1 − p)<sup>3</sup></p>
+      <p>(1 − p)<sup>3</sup> = 0,5 → 1 − p ≈ 0,794 → p ≈ 0,206</p>
+      <p>Lea dürfte also nur rund 20,6 % der Runden gewinnen. Ihr Vorsprung ist wirklich viel wert!</p>
+    </div>
+  </div>
+</div>
+<div class="unten">
+  <button class="knopf klein hell" id="neu" type="button">Neu beginnen</button>
+  <span>
+    <input class="ein" id="code" style="width:7em" placeholder="Code" autocomplete="off" aria-label="Lehrer-Code" hidden>
+    <button class="knopf klein hell" id="lehrer" type="button">Lehrer</button>
+  </span>
+</div>
+
+<p class="fuss">Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</p>
+</div>
+
+<script>
+{
+const kr=(x,y,c,an)=>'<circle cx="'+x+'" cy="'+y+'" r="15" fill="'+(an?c:"#fff")+'" stroke="'+c+'" stroke-width="2.5"'+(an?'':' stroke-dasharray="4 3"')+'/>'+(an?'<path d="M'+(x-6)+' '+y+'l4 5 8 -10" fill="none" stroke="#fff" stroke-width="3"/>':'');
+let s='<svg viewBox="0 0 430 120" width="430" height="120"><text x="10" y="42" font-size="18" font-weight="bold">Lea</text><text x="10" y="92" font-size="18" font-weight="bold">Tim</text>';
+for(let i=0;i<6;i++)s+=kr(80+i*46,36,"#00838F",i<5)+kr(80+i*46,86,"#C2410C",i<3);
+document.getElementById("bild").innerHTML=s+'<text x="350" y="42" font-size="17" font-weight="bold" fill="#00838F">5 Siege</text><text x="350" y="92" font-size="17" font-weight="bold" fill="#C2410C">3 Siege</text></svg>';
+const kn=(x,y,t,c,w)=>'<rect x="'+(x-w/2)+'" y="'+(y-17)+'" width="'+w+'" height="34" rx="17" fill="#fff" stroke="'+c+'" stroke-width="2.5"/><text x="'+x+'" y="'+(y+6)+'" font-size="16" font-weight="bold" text-anchor="middle" fill="'+c+'">'+t+'</text>',as=(a,b,c,d,h)=>'<path d="M'+a+' '+b+'L'+c+' '+d+'" stroke="'+(h?"#C2410C":"#333")+'" stroke-width="'+(h?4:2)+'"/><rect x="'+((a+c)/2-16)+'" y="'+((b+d)/2-11)+'" width="32" height="22" fill="#fff"/><text x="'+(a+c)/2+'" y="'+((b+d)/2+6)+'" font-size="16" font-weight="bold" text-anchor="middle" fill="#2E7D32">0,5</text>';
+document.getElementById("bildl").innerHTML='<svg viewBox="0 0 640 250" width="640" height="250">'+as(60,150,205,40)+as(60,150,205,200,1)+as(205,200,375,90)+as(205,200,375,215,1)+as(375,215,540,140)+as(375,215,540,225,1)+kn(46,150,"5 : 3","#000",66)+kn(235,40,"6 : 3 Lea","#00838F",112)+kn(215,200,"5 : 4","#000",66)+kn(400,90,"6 : 4 Lea","#00838F",112)+kn(380,215,"5 : 5","#000",66)+kn(570,140,"6 : 5 Lea","#00838F",112)+kn(570,225,"5 : 6 Tim","#C2410C",112)+'</svg>';
+}
+</script>
+<script>
+(function(){
+"use strict";
+var KEY="knobel-ga-abgebrochenes-spiel";
+var SOLL={"za":{"t":"z","s":40},"zb":{"t":"z","s":3},"zc":{"t":"z","s":0.125},"wd":{"t":"w","s":"2"},"ze":{"t":"z","s":56},"zf":{"t":"z","s":44}}, SOLL2={"zk":{"t":"z","s":20.6,"tol":0.051}}, TMAX=5;
+var S={v:{},n:{},g:{},tipps:0,checks:0,fertig:false,pokal:null,bonus:false,frei:false,lsg:false};
+var $=function(id){return document.getElementById(id);};
+try{var a=JSON.parse(localStorage.getItem(KEY)||"null");if(a&&a.v){S=a;S.g=S.g||{};}}catch(e){}
+function merk(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function zahl(t){t=String(t||"").trim().replace(/\s/g,"").replace(/[−–]/g,"-").replace(/,/g,".");var b=t.match(/^(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/);if(b&&+b[2])return b[1]/b[2];if(t===""||isNaN(t))return null;return Number(t);}
+
+/* Balken füllen */
+setTimeout(function(){[].forEach.call(document.querySelectorAll(".balken i"),function(b){b.style.width=b.dataset.w+"%";});},250);
+
+/* Stern wird Malpunkt */
+$("satz").addEventListener("input",function(){if(this.value.indexOf("*")>=0)this.value=this.value.replace(/\*/g,"·");S.v.satz=this.value;merk();});
+
+/* Auswahl */
+[].forEach.call(document.querySelectorAll(".wahl"),function(w){[].forEach.call(w.children,function(b){b.addEventListener("click",function(){
+  if(w.dataset.fest)return;S.v[w.id]=b.dataset.v;zeigWahl();merk();});});});
+function zeigWahl(){[].forEach.call(document.querySelectorAll(".wahl"),function(w){[].forEach.call(w.children,function(b){b.classList.toggle("an",S.v[w.id]===b.dataset.v);});});}
+
+function pokalName(t){return t<=1?"Gold":(t<=3?"Silber":"Bronze");}
+function zeigPokalinfo(){
+  $("pokalinfo").textContent=S.fertig?("Pokal: "+S.pokal):("Möglicher Pokal: "+pokalName(S.tipps));
+}
+
+/* Tipps */
+function zeigTipps(){
+  var t=document.querySelectorAll("#tipps .tipp");
+  for(var i=0;i<t.length;i++)t[i].hidden=i>=S.tipps;
+  $("tipphinweis").hidden=S.tipps>0;
+  var b=$("tippbtn");
+  if(S.tipps>=TMAX){b.disabled=true;b.textContent="Alle Tipps offen";}
+  else{b.disabled=false;b.textContent="Tipp "+(S.tipps+1)+" zeigen"+(S.tipps===0?" (gratis)":"");}
+  zeigPokalinfo();zeigLsgBlock();
+}
+$("tippbtn").addEventListener("click",function(){if(S.tipps<TMAX){S.tipps++;merk();zeigTipps();}});
+
+/* Prüfen */
+function pruefe(soll,meldId){
+  var alle=true,leer=false,gelb=false;
+  Object.keys(soll).forEach(function(id){
+    var el=$(id),ok,so=soll[id];
+    if(so.t==="w"){
+      if(el.dataset.fest)return;
+      if(!S.v[id]){leer=true;alle=false;return;}
+      ok=S.v[id]===so.s;
+      [].forEach.call(el.children,function(b){b.classList.remove("ok","gelb","rot");
+        if(b.dataset.v===S.v[id])b.classList.add(ok?"ok":((S.n[id]||0)===0?"gelb":"rot"));});
+      if(ok){el.dataset.fest="1";}else{if((S.n[id]||0)===0)gelb=true;S.n[id]=(S.n[id]||0)+1;alle=false;}
+      return;
+    }
+    if(el.disabled)return;
+    S.v[id]=el.value;
+    var z=zahl(el.value);
+    el.classList.remove("ok","gelb","rot");
+    if(z===null){leer=true;alle=false;return;}
+    ok=Math.abs(z-so.s)<=(so.tol||0)+1e-9;
+    if(ok){el.classList.add("ok");el.disabled=true;S.g[id]=1;}
+    else{if((S.n[id]||0)===0){el.classList.add("gelb");gelb=true;}else el.classList.add("rot");S.n[id]=(S.n[id]||0)+1;alle=false;}
+  });
+  var m=$(meldId);
+  if(alle){m.textContent="";}
+  else if(leer){m.textContent="Fülle alle Felder aus. Grüne Felder stimmen schon.";}
+  else if(gelb){m.textContent="Prüfe noch einmal.";}
+  else{m.textContent="Noch nicht richtig. Knoble weiter oder hole dir einen Tipp.";}
+  return alle;
+}
+$("pruef").addEventListener("click",function(){
+  S.checks++;
+  if(pruefe(SOLL,"meld")&&!S.fertig){S.fertig=true;S.pokal=pokalName(S.tipps);S.bonus=true;sieg(true);}
+  merk();zeigLsgBlock();
+});
+$("pruef2").addEventListener("click",function(){
+  if(pruefe(SOLL2,"meld2")){$("meld2").textContent="Stark! Auch die Zugabe ist geknackt.";S.bonusfertig=true;$("lsgbonus").hidden=false;}
+  merk();
+});
+
+function sieg(neu){
+  var farbe={Gold:"#E0A100",Silber:"#9AA3AD",Bronze:"#B5702C"}[S.pokal];
+  ["pk1","pk3"].forEach(function(i){$(i).setAttribute("fill",farbe);});$("pk2").setAttribute("stroke",farbe);
+  $("siegtitel").textContent="Knobel-Pokal in "+S.pokal;
+  $("siegtext").textContent=S.tipps===0?"Ganz ohne Tipp gelöst. Das schaffen nur echte Profis!":S.tipps===1?"Nur mit dem Gratis-Tipp gelöst. Stark!":("Gelöst mit "+S.tipps+(S.tipps===1?" Tipp.":" Tipps."));
+  $("siegblock").hidden=false;$("bonusblock").hidden=false;
+  $("tippbtn").disabled=true;zeigPokalinfo();
+  if(neu){
+    var f=["#0A7F8C","#E0A100","#E8701A","#2E7D32","#C62828"],s=$("sieg");
+    for(var i=0;i<40;i++){var k=document.createElement("i");k.className="konf";k.style.left=(Math.random()*100)+"%";k.style.background=f[i%5];k.style.animationDelay=(Math.random()*0.8)+"s";s.appendChild(k);}
+    $("siegblock").scrollIntoView({behavior:"smooth",block:"center"});
+  }
+}
+
+/* Lösung */
+function zeigLsgBlock(){
+  var darf=S.fertig||S.frei||(S.tipps>=TMAX&&S.checks>=3);
+  $("lsgblock").hidden=!darf;
+  $("lsg").hidden=!S.lsg;
+  $("lsgbtn").textContent=S.lsg?"Lösung ausblenden":"Lösung zeigen";
+  $("lsgbonus").hidden=!(S.frei||S.bonusfertig);
+}
+$("lsgbtn").addEventListener("click",function(){S.lsg=!S.lsg;merk();zeigLsgBlock();});
+
+/* Lehrer-Code */
+$("lehrer").addEventListener("click",function(){
+  var c=$("code");
+  if(c.hidden){c.hidden=false;c.focus();return;}
+  if(c.value.trim().toUpperCase()==="EPS2026"){S.frei=true;S.lsg=true;c.value="";c.hidden=true;$("bonusblock").hidden=false;merk();zeigLsgBlock();$("lsgblock").scrollIntoView({behavior:"smooth"});}
+  else{c.classList.add("rot");}
+});
+$("code").addEventListener("input",function(){this.classList.remove("rot");});
+$("code").addEventListener("keydown",function(e){if(e.key==="Enter")$("lehrer").click();});
+
+/* Neu beginnen (zweimal tippen) */
+var neuT=null;
+$("neu").addEventListener("click",function(){
+  if(!neuT){this.textContent="Wirklich? Noch einmal tippen";var b=this;neuT=setTimeout(function(){neuT=null;b.textContent="Neu beginnen";},3000);return;}
+  try{localStorage.removeItem(KEY);}catch(e){}
+  location.reload();
+});
+
+/* Enter springt weiter */
+var felder=Object.keys(SOLL).filter(function(i){return SOLL[i].t!=="w";}).concat(["satz"]);
+felder.forEach(function(id,i){$(id).addEventListener("keydown",function(e){if(e.key==="Enter"){var n=$(felder[i+1]);if(n&&!n.disabled)n.focus();else $("pruef").focus();}});});
+
+/* Stand wiederherstellen */
+[SOLL,SOLL2].forEach(function(so){Object.keys(so).forEach(function(id){
+  var el=$(id);
+  if(so[id].t==="w"){if(S.v[id]===so[id].s&&(S.n[id]!=null||S.fertig)&&(so===SOLL?S.fertig||S.checks>0:S.bonusfertig)){el.dataset.fest="1";[].forEach.call(el.children,function(b){if(b.dataset.v===so[id].s)b.classList.add("ok");});}return;}
+  if(S.v[id]!=null)el.value=S.v[id];
+  if(S.g[id]){el.classList.add("ok");el.disabled=true;}
+});});
+if(S.v.satz!=null)$("satz").value=S.v.satz;
+zeigWahl();
+if(S.fertig){[].forEach.call(document.querySelectorAll("#haupt .wahl"),function(w){w.dataset.fest="1";[].forEach.call(w.children,function(b){if(b.dataset.v===SOLL[w.id].s)b.classList.add("ok");});});sieg(false);}
+if(S.frei)$("bonusblock").hidden=false;
+if(S.bonusfertig)$("meld2").textContent="Stark! Auch die Zugabe ist geknackt.";
+zeigTipps();
+})();
+</script>
+</body>
+</html>
