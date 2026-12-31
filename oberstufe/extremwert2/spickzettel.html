@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spickzettel · Extremwertprobleme II</title>
+<meta name="claude:search" content="Spickzettel zu Extremwertproblemen II, Mathematik 11 gA: Dose und Kiste, offener Definitionsbereich mit lim, Gewinn, Abstand, CAS-Befehle und Ergebnis prüfen auf einer Seite.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#000;font:17px/1.4 Arial,Helvetica,sans-serif;padding:16px}
+.wrap{max-width:1000px;margin:0 auto}
+.kopf{background:#B3261E;color:#fff;text-align:center;padding:10px 12px 12px;border-radius:4px}
+.kopf small{display:block;font-size:13px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;opacity:.92}
+.kopf h1{margin:2px 0 0;font-size:28px}
+.spalten{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+@media(max-width:700px){.spalten{grid-template-columns:1fr}}
+.box{border:2px solid #B3261E;border-radius:4px;break-inside:avoid}
+.box h2{margin:0;background:#FBE3E1;font-size:17px;padding:6px 10px;border-bottom:2px solid #B3261E}
+.in{padding:8px 10px}
+.in p{margin:.3em 0}
+.pille{display:inline-block;border-radius:999px;padding:3px 12px;font-weight:700;border:2px solid currentColor;margin:2px 0}
+.pf{color:#E65100}.pw{color:#6A1B9A}.pp{color:#000}
+.pfeil{font-weight:700;margin:0 .3em}
+.merk.xy .pf,.merk.xy .pw{font-weight:700}
+.spw{display:flex;justify-content:center;align-items:flex-start;gap:4px;flex-wrap:wrap}
+.sp1{display:inline-flex;flex-direction:column;align-items:center}
+.lab{font-size:14px;font-weight:700;line-height:1.15;margin-top:2px;text-align:center}
+.punkt{font-size:19px;padding:4px 16px 4px}
+.kk{display:inline-flex;flex-direction:column;align-items:center;vertical-align:top}
+.kk b{font-size:19px}
+.kk .lab{font-size:12.5px;white-space:nowrap}
+.spw .pfeil{margin-top:6px}
+
+.graue{background:#F2F2F2;border-radius:6px;padding:6px 10px;font-weight:700;text-align:center;margin:.4em 0}
+.merk{border:2px dashed #555;border-radius:6px;padding:5px 10px;margin:.5em 0}
+table{border-collapse:collapse;width:100%;font-size:16px}
+td,th{border:1.5px solid #000;padding:4px 6px;text-align:left;vertical-align:middle}
+th{background:#F2F2F2}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.1;margin:0 .1em;font-size:.95em}
+.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .12em}
+sup.x{font-size:.7em;vertical-align:.8em;display:inline-block;line-height:1}
+sup.x .fr{font-size:.95em}
+.f{color:#1565C0;font-weight:700}.d{color:#C62828;font-weight:700}
+.kette{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:16px}
+.kette span.k{border:1.5px solid #000;border-radius:6px;padding:3px 8px;background:#fff}
+.falle{margin-top:14px;border:2px dashed #B3261E;background:#fff8f7;border-radius:4px;padding:8px 12px}
+.falle h2{margin:0 0 4px;font-size:17px;color:#B3261E}
+.falle ul{margin:0;padding-left:1.2em}
+.svg{display:block;margin:4px auto;max-width:100%}
+.fuss{text-align:right;font-style:italic;color:#666;font-size:13px;margin-top:10px}
+.rot{color:#C62828;font-weight:700}.gr{color:#2E7D32;font-weight:700}.pk{color:#AD1457;font-weight:700}
+.bed{font-size:20px;text-align:center;margin:.3em 0}.bed b{color:#C62828}
+.kern{border:2px solid #00838F;background:#E6F4F5;border-radius:6px;padding:6px 10px;margin:.4em 0;font-size:17px}
+.ast{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;font-size:15px;margin:.4em 0}
+.ast div{border:1.5px solid #000;border-radius:6px;padding:4px}
+.ast .e{font-weight:700;margin-top:3px}
+ol.schema{margin:.2em 0 .4em;padding-left:1.3em}ol.schema li{margin:.15em 0}
+.bsp{font-size:15px;background:#F7F7F7;border-radius:6px;padding:6px 10px;line-height:1.5}
+.cas{font:15px "Courier New",monospace;background:#F2F4F7;border:1px solid #999;border-radius:4px;padding:2px 6px}
+.vzt{width:auto;margin:.4em 0;font-size:15px}.vzt td,.vzt th{text-align:center;padding:3px 8px}.vzt th{text-align:left}
+.ue td{font-size:15px}.ue td:first-child{white-space:nowrap}
+.ast .e{border:none;padding:0}
+.t{color:#E65100;font-weight:700}.v{color:#6A1B9A;font-weight:700}
+.kl{background:#E3F2FD;color:#0D47A1;font-weight:700;padding:0 5px;border-radius:4px}.kr{background:#FFE7CC;color:#BF360C;font-weight:700;padding:0 5px;border-radius:4px}.vg td,.vg th{text-align:center;font-size:15px}
+</style>
+<style>
+.u{background:#B2EBF2;color:#006064;font-weight:700;padding:0 4px;border-radius:4px}.vv{background:#FFE0B2;color:#BF360C;font-weight:700;padding:0 4px;border-radius:4px}
+.inn{background:#DCEDC8;color:#33691E;font-weight:700;padding:0 4px;border-radius:4px}.aus{background:#E3F2FD;color:#0D47A1;font-weight:700;padding:0 4px;border-radius:4px}
+.formel{font-size:20px;text-align:center;margin:.3em 0;font-weight:700;color:#00838F}
+.blk{font-weight:700;color:#00838F;border-bottom:2px solid #00838F;margin-top:.4em}
+.vier{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:14px;font-weight:700}.vier svg{width:100%;border:1px solid #bbb;border-radius:6px}
+.pa{color:#00838F;font-weight:700}.vier svg{display:block}
+.gls{display:grid;grid-template-columns:max-content max-content;column-gap:5px}.gls span:not(.pa){text-align:right}.gls i{font-style:normal}.ue td:last-child{text-align:center}.ue td:nth-child(2){white-space:nowrap}
+.lim{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin-right:4px}.lim small{font-size:.68em}sub{font-size:.7em;line-height:0}.bsp .fr{margin:.1em}.info{background:#FFF8D6;border-left:5px solid #E0A100;padding:6px 10px;font-size:15px;margin-top:14px}
+</style></head>
+<body>
+<div class="wrap">
+<div class="kopf"><small>Spickzettel · Differentialrechnung</small><h1>Extremwertprobleme: Anwendungen</h1></div>
+
+<div class="spalten">
+<div>
+  <section class="box"><h2>Wie viel Material braucht die Verpackung?</h2><div class="in">
+    <table class="ue"><tr><th>Verpackung</th><th>HB (Material)</th><th>NB (Inhalt)</th></tr>
+      <tr><td>Dose mit Deckel</td><td><b class="v">A = 2π · r² + 2π · r · h</b></td><td><b class="t">π · r² · h = V</b></td></tr>
+      <tr><td>Becher ohne Deckel</td><td><b class="v">A = π · r² + 2π · r · h</b></td><td><b class="t">π · r² · h = V</b></td></tr>
+      <tr><td>Kiste mit Deckel</td><td><b class="v">A = 2a² + 4 · a · h</b></td><td><b class="t">a² · h = V</b></td></tr>
+      <tr><td>Kiste ohne Deckel</td><td><b class="v">A = a² + 4 · a · h</b></td><td><b class="t">a² · h = V</b></td></tr></table>
+    <div class="graue">1 ml = 1 cm³ &emsp; 1 Liter = 1000 cm³ = 1 dm³</div>
+  </div></section>
+
+  <section class="box" style="margin-top:14px"><h2>Kein fester Rand: D = (0; ∞)</h2><div class="in">
+    <svg class="svg" viewBox="0 0 330 170" width="310" style="font-family:Arial"><path d="M30 145H318M40 155V8" stroke="#000" stroke-width="1.5"/><path d="M324 145l-9 -4v8zM40 2l-4 9h8z"/><path id="kurve" fill="none" stroke="#1565C0" stroke-width="3.5"/><path d="M40 145H308" stroke="#2E7D32" stroke-width="5"/><circle id="tp" r="6" fill="#6A1B9A"/><g font-size="14" font-weight="bold"><text x="150" y="112" fill="#6A1B9A" text-anchor="middle">Tiefpunkt</text><text x="96" y="22" fill="#2E7D32">→ ∞</text><text x="262" y="30" fill="#2E7D32">→ ∞</text><text x="318" y="164" text-anchor="end">r</text><text x="48" y="14">A(r)</text></g></svg>
+    <p style="text-align:center"><span class="lim"><span>lim</span><small>r → 0</small></span>A(r) = ∞ &emsp; <span class="lim"><span>lim</span><small>r → ∞</small></span>A(r) = ∞</p>
+    <div class="kern">Geht die Zielfunktion an beiden Rändern gegen ∞, ist der einzige <b class="v">Tiefpunkt</b> auch der <b>kleinste Wert</b>.</div>
+  </div></section>
+
+  <section class="box" style="margin-top:14px"><h2>Kürzester Abstand</h2><div class="in">
+    <p>P(a | 0) und Q(x | y) auf dem Graphen von f:</p>
+    <p class="formel">d = √((x − a)² + y²) mit y = f(x)</p>
+    <p><b>★★ Trick ohne CAS:</b> Die Wurzel ist dort am kleinsten, wo der Term unter der Wurzel am kleinsten ist.</p>
+  </div></section>
+
+  <section class="box" style="margin-top:14px"><h2>Ergebnis prüfen</h2><div class="in">
+    <ol class="schema"><li>Passt die <b>Größenordnung</b>? (Dose mit 37 cm Radius?)</li><li>Passen <b>Einheit und Zahl</b>? (halbe Powerbanks?)</li><li>Liegt der Wert in <b class="gr">D</b>?</li><li>Was hat das <b>Modell</b> weggelassen?</li></ol>
+  </div></section>
+</div>
+
+<div>
+  <section class="box"><h2>In 7 Schritten: Dose mit 330 ml, möglichst wenig Blech</h2><div class="in">
+    <div class="blk">A Aufstellen</div>
+    <div class="bsp"><b>1</b> r: Radius in cm, h: Höhe in cm<br><b>2</b> <b class="v">A = 2π · r² + 2π · r · h</b><br><b>3</b> <b class="t">π · r² · h = 330</b> → h = <span class="fr"><span>330</span><span>π · r²</span></span></div>
+    <div class="blk">B Zielfunktion</div>
+    <div class="bsp"><b>4</b> <b class="f">A(r) = 2π · r² + <span class="fr"><span>660</span><span>r</span></span></b> &emsp; <b class="gr">D = (0; ∞)</b></div>
+    <div class="blk">C Optimum</div>
+    <div class="bsp"><b>5</b> A′(r) = 4π · r − <span class="fr"><span>660</span><span>r²</span></span> = 0 → (CAS) r<sub>E</sub> ≈ 3,74<br>A″(3,74) ≈ 37,8 &gt; 0 → Tiefpunkt</div>
+    <div class="bsp" style="margin-top:4px"><b>6</b> <b class="gr">Ränder:</b> A(r) → ∞ auf beiden Seiten</div>
+    <div class="bsp" style="margin-top:4px"><b>7</b> h = <span class="fr"><span>330 cm³</span><span>π · (3,74 cm)²</span></span> ≈ 7,5 cm<br>Radius 3,7 cm, Höhe 7,5 cm, 264 cm² Blech</div>
+  </div></section>
+
+  <section class="box" style="margin-top:14px"><h2>Bruch ableiten</h2><div class="in">
+    <p class="formel"><span class="fr"><span>660</span><span>r</span></span> = 660 · r<sup>−1</sup> &emsp;→&emsp; −660 · r<sup>−2</sup> = −<span class="fr"><span>660</span><span>r²</span></span></p>
+  </div></section>
+
+  <section class="box" style="margin-top:14px"><h2>Größter Gewinn</h2><div class="in">
+    <p class="formel">Gewinn = Umsatz − Kosten<br>G(x) = U(x) − K(x)</p>
+    <div class="bsp">U(x) = 20x &emsp; K(x) = x² + 4x + 15 &emsp; D = [0; 10]<br>G(x) = 20x − <span class="rot">(</span>x² + 4x + 15<span class="rot">)</span> = −x² + 16x − 15<br>G′(x) = −2x + 16 = 0 → x<sub>E</sub> = 8 → Hochpunkt
+      <table class="vg" style="margin:4px 0;background:#fff"><tr><th>x</th><td>0</td><td><b>8</b></td><td>10</td></tr><tr><th>G(x)</th><td>−15</td><td style="background:#C8E6C9"><b>49</b></td><td>45</td></tr></table></div>
+  </div></section>
+
+  <section class="box" style="margin-top:14px"><h2>Mit dem CAS</h2><div class="in">
+    <p><span class="cas">Define a(r)=2·π·r^2+660/r</span></p><p><span class="cas">solve(diff(a(r),r)=0,r)</span></p>
+    <p><span class="cas">diff(a(r),r,2)|r=3.74</span> <span class="cas">a(3.74)</span></p>
+    <p style="font-size:15px">Kontrolle: Grafik ▸ Analyse ▸ Grafische Lösung ▸ Minimum</p>
+  </div></section>
+</div>
+</div>
+
+<div class="falle"><h2>Achtung, Falle:</h2><ul>
+  <li><b>Einheiten:</b> 330 ml = 330 cm³, 4 Liter = 4000 cm³</li>
+  <li><b>Deckel:</b> Ist die Verpackung offen, fällt eine Fläche weg.</li>
+  <li><b>Klammer:</b> Bei U(x) − K(x) gilt das Minus für alle Teile der Kosten.</li>
+  <li><b>Wurzel vergessen:</b> Beim Trick mit dem Abstand am Ende die Wurzel ziehen.</li>
+</ul></div>
+
+<p class="fuss">Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</p>
+</div>
+<script>
+{const f=r=>2*Math.PI*r*r+660/r,X=r=>40+r*36,Y=a=>145-a*.24;let d="";for(let r=1.25;r<=7.3;r+=.05)d+=(d?"L":"M")+X(r).toFixed(1)+" "+Y(f(r)).toFixed(1);document.getElementById("kurve").setAttribute("d",d);const t=document.getElementById("tp");t.setAttribute("cx",X(3.745));t.setAttribute("cy",Y(f(3.745)));}
+</script>
+<script src="../../fortschritt.js"></script>
+</body>
+</html>
