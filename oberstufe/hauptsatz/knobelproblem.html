@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Knobelproblem · Das Streckenradar</title>
+<style>
+:root{color-scheme:light;--t:#0A7F8C;--td:#075E68;--tl:#DFF5F6;--gold:#E0A100;--ok:#2E7D32;--rot:#C62828}
+*{box-sizing:border-box}
+html{background:#fff}
+body{margin:0;background:#fff;color:#000;font-family:Arial,"Liberation Sans",Helvetica,sans-serif;font-size:18px;line-height:1.45;padding:14px 16px 28px}
+[hidden]{display:none!important}
+.wrap{max-width:900px;margin:0 auto}
+.oben{display:flex;justify-content:space-between;align-items:center;gap:.6em;flex-wrap:wrap;font-size:.8em;color:#5a5a5a;margin-bottom:.4em}
+.oben a{color:var(--td);font-weight:700;text-decoration:none;border:1.5px solid var(--t);border-radius:999px;padding:.25em .8em;background:var(--tl)}
+.kopf{background:var(--t);color:#fff;text-align:center;padding:.5em .6em .6em;border-radius:10px 10px 0 0}
+.kopf small{display:block;letter-spacing:.08em;text-transform:uppercase;font-size:.7em;font-weight:700;opacity:.95}
+.kopf h1{margin:.1em 0 0;font-size:1.55em}
+.karte{border:2px solid var(--t);border-top:none;padding:.8em .9em 1em}
+.karte+.karte,.block{margin-top:.9em}
+.block{border:2px solid var(--t);border-radius:10px;overflow:hidden}
+.block>h2{margin:0;font-size:1em;background:var(--tl);border-bottom:2px solid var(--t);padding:.35em .8em;display:flex;justify-content:space-between;align-items:center;gap:.6em}
+.block>div{padding:.7em .9em .9em}
+.story{display:grid;grid-template-columns:auto 1fr;gap:.9em;align-items:start}
+.story svg.fuchs{width:92px;height:auto}
+.story p{margin:.25em 0}
+.sprech{font:inherit;font-size:.9em;border:1.5px solid var(--t);background:#fff;color:var(--td);border-radius:999px;padding:.2em .8em;cursor:pointer;font-weight:700}
+.f{font-style:italic}.handys{display:flex;gap:1.2em;flex-wrap:wrap;justify-content:center;margin:.9em 0 .3em}
+.handy{width:230px;border:3px solid #222;border-radius:22px;padding:.7em .8em .9em;background:#fff}
+.handy .uhr{font-weight:700;font-size:1.25em;text-align:center}
+.handy .spiel{text-align:center;font-size:.8em;color:#444;margin:.1em 0 .5em}
+.balken{height:22px;border:2px solid var(--td);border-radius:999px;overflow:hidden;background:#fff}
+.balken i{display:block;height:100%;width:0;background:var(--t);transition:width 1.6s ease}
+.handy .proz{text-align:center;font-weight:700;font-size:1.3em;margin-top:.25em}
+.plus{text-align:center;font-weight:700;color:var(--td);margin:.2em 0 0}
+.frage{font-weight:700;font-size:1.1em;background:#FFF6D6;border-left:6px solid var(--gold);padding:.45em .7em;margin:.8em 0 0}
+.zeile{display:flex;align-items:center;gap:.5em;flex-wrap:wrap;margin:.55em 0}
+.zeile label{flex:1 1 15em}
+.ein{font:inherit;height:1.9em;width:5.2em;text-align:center;border:1.5px solid #000;border-radius:0;background:#fff;color:#000;padding:0 .2em}
+.ein.kurz{width:3em}
+.ein.satz{width:100%;text-align:left;padding:0 .5em}
+.ein:focus{outline:none;background:#FFF3B0}
+.ok{border-color:var(--ok)!important;background:#E5F4E6!important;border-width:2.5px!important}
+.gelb{border-color:#B58900!important;background:#FFF3B0!important;border-width:2.5px!important}
+.rot{border-color:var(--rot)!important;background:#FDE7E7!important;border-width:2.5px!important}
+.wahl button{font:inherit;min-width:4.5em;height:1.9em;border:1.5px solid #000;background:#fff;cursor:pointer;margin-right:.4em}
+.wahl button.an{background:var(--tl);border-color:var(--t);border-width:2.5px;font-weight:700}
+.knopf{font:inherit;font-weight:700;border:none;border-radius:8px;padding:.5em 1.1em;cursor:pointer;background:var(--t);color:#fff}
+.knopf.hell{background:#fff;color:var(--td);border:2px solid var(--t)}
+.knopf.klein{font-size:.8em;padding:.3em .8em}
+.knopf:disabled{opacity:.45;cursor:default}
+.meld{font-weight:700;margin:.5em 0 0;min-height:1.4em}
+.tipp{border:1.5px dashed var(--t);border-radius:8px;padding:.45em .7em;margin:.5em 0;background:#fff}
+.tipp b{color:var(--td)}
+.pokalinfo{font-size:.85em;font-weight:400;color:#333}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .2em;line-height:1.15}
+.frac span:first-child{border-bottom:2px solid currentColor;padding:0 .25em .1em}
+.frac span:last-child{padding-top:.1em}
+.sieg{text-align:center;position:relative;overflow:hidden}
+.sieg svg{width:110px;height:auto}
+.sieg h3{margin:.2em 0;font-size:1.35em}
+.sieg p{margin:.3em 0}
+.konf{position:absolute;top:-12px;width:9px;height:14px;opacity:0}
+@media (prefers-reduced-motion:no-preference){
+  .konf{animation:fall 2.6s ease-in forwards}
+  .sieg svg{animation:hops .7s ease-out 2}
+}
+@keyframes fall{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(330px) rotate(540deg)}}
+@keyframes hops{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.lsg{color:var(--rot)}
+.lsg h3{margin:.7em 0 .2em;font-size:1em;color:#000}
+.lsg p{margin:.3em 0}
+.lsg .abk{color:var(--td);border:1.5px dashed var(--t);border-radius:8px;padding:.4em .7em;margin-top:.7em}
+.unten{display:flex;justify-content:space-between;align-items:center;gap:.6em;flex-wrap:wrap;margin-top:1em}
+.fuss{text-align:right;font-size:.75em;color:#444;margin-top:1.2em}
+.bild{margin:.9em 0 .3em;text-align:center}.bild svg{max-width:100%;height:auto}
+.bild text{font-family:Arial,Helvetica,sans-serif}
+.zettel{display:flex;gap:.8em;flex-wrap:wrap;justify-content:center}
+.zettel>div{border:2px solid #222;border-radius:10px;padding:.5em .8em;min-width:8.5em;background:#fff;text-align:center}
+.zettel b{display:block}.zettel .w{font-size:1.3em;font-weight:700}
+.zettel small{display:block;color:#444}
+.tab{border-collapse:collapse;margin:0 auto}.tab th,.tab td{border:1.5px solid #000;padding:.3em .8em;text-align:center}.tab th{background:#E6E6E6}
+.wahl{display:inline-flex;flex-wrap:wrap;gap:.3em}.wahl button{margin-right:0;padding:0 .7em}
+@media (max-width:560px){.story{grid-template-columns:1fr}.story svg.fuchs{width:70px}}
+@media print{.knopf,.sprech,.oben a,.unten{display:none!important}}
+.hist{background:#FFF9DB;border-left:6px solid #E0A100;padding:.5em .8em;margin:.7em 0;border-radius:4px}
+.kl{display:inline-flex;align-items:stretch;vertical-align:middle;white-space:nowrap}.kb{display:inline-flex;align-items:center;position:relative;border-left:2.5px solid;border-right:2.5px solid;padding:.2em .45em}.kb::before,.kb::after{content:"";position:absolute;top:0;bottom:0;width:7px;border-top:2.5px solid;border-bottom:2.5px solid}.kb::before{left:0}.kb::after{right:0}.kg{display:inline-flex;flex-direction:column;justify-content:space-between;font-size:.7em;line-height:1;margin-left:.3em}sup{line-height:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="oben">
+  <a href="../index.html">← Lern-Lounge</a>
+  <span>Emil-Petri-Schule Arnstadt</span>
+</div>
+
+<div class="kopf">
+  <small>Knobelproblem der Woche · Mathematik <span style="text-transform:none">gA</span> · Integralrechnung · Der Hauptsatz</small>
+  <h1>Das Streckenradar</h1>
+</div>
+
+<div class="karte">
+  <div class="story">
+    <svg viewBox="0 0 120 120" width="110" aria-hidden="true"><circle cx="60" cy="60" r="50" fill="#fff" stroke="#C62828" stroke-width="13"/><text x="60" y="74" font-size="40" font-weight="bold" text-anchor="middle" font-family="Arial">100</text></svg>
+    <div>
+      <p>🦊 Der Fuchs sitzt heute in der Verkehrsleitstelle. Auf der Landstraße stehen zwei Kameras, genau <b>3 km</b> voneinander entfernt. Sie blitzen nicht einzeln, sondern messen die Zeit dazwischen. Im <b>Durchschnitt</b> sind höchstens <b>100 km/h</b> erlaubt.</p>
+      <p>Ein rotes Auto braucht für die Strecke <b>100 s</b>. Seine Geschwindigkeit ist <span style="white-space:nowrap"><b>v(t) = 0,006t² − 0,6t + 40</b></span> (t in s, v in m/s), 0 ≤ t ≤ 100.</p>
+      <p>„Ich habe doch extra gebremst!“, sagt die Fahrerin.</p>
+    </div>
+  </div>
+  <div class="hist"><b>Geschichte:</b> Isaac Newton und Gottfried Wilhelm Leibniz entdeckten im 17. Jahrhundert unabhängig voneinander, dass Ableiten und Integrieren zusammengehören. Danach wurde jahrelang gestritten, wer der Erste war. Das Zeichen ∫ stammt von Leibniz.</div>
+  <div class="bild" id="bild"></div>
+  <p class="frage">Bekommt die Fahrerin Post von der Polizei? (Rechne ohne Toleranz.)</p>
+</div>
+
+<div class="block">
+  <h2><span>Deine Ergebnisse</span><span class="pokalinfo" id="pokalinfo"></span></h2>
+  <div id="haupt">
+    <div class="zeile"><label for="za">So schnell ist das Auto an beiden Kameras:</label><span><input class="ein" id="za" inputmode="text" autocomplete="off"> km/h</span></div>
+    <div class="zeile"><label for="zb">Am langsamsten ist es nach:</label><span><input class="ein" id="zb" inputmode="text" autocomplete="off"> s</span></div>
+    <div class="zeile"><label for="zc">Dort fährt es nur noch:</label><span><input class="ein" id="zc" inputmode="text" autocomplete="off"> km/h</span></div>
+    <div class="zeile"><label>So prüfst du, dass die Strecke 3 km lang ist:</label><span class="wahl" id="wv"><button type="button" data-v="a">v(100) − v(0)</button><button type="button" data-v="b">Integral von v von 0 bis 100</button><button type="button" data-v="c">v′(100) − v′(0)</button></span></div>
+    <div class="zeile"><label for="zd">Durchschnittsgeschwindigkeit:</label><span><input class="ein" id="zd" inputmode="text" autocomplete="off"> km/h</span></div>
+    <div class="zeile"><label>Der Beifahrer rechnet „(144 + 90) : 2 = 117“. Was ist daran falsch?</label><span class="wahl" id="wd" style="flex:1 1 20em"><button type="button" data-v="1" style="height:auto;padding:.25em .7em;text-align:left">Er hat falsch umgerechnet.</button><button type="button" data-v="2" style="height:auto;padding:.25em .7em;text-align:left">Er muss durch 100 statt durch 2 teilen.</button><button type="button" data-v="3" style="height:auto;padding:.25em .7em;text-align:left">Das Auto fährt nicht jede Geschwindigkeit gleich lange.</button></span></div>
+    <div class="zeile"><input class="ein satz" id="satz" placeholder="Antwortsatz" autocomplete="off" aria-label="Antwortsatz"></div>
+    <button class="knopf" id="pruef" type="button">Prüfen</button>
+    <p class="meld" id="meld" aria-live="polite"></p>
+  </div>
+</div>
+
+<div class="block">
+  <h2><span>Tipps vom Fuchs</span><button class="knopf klein" id="tippbtn" type="button">Tipp 1 zeigen (gratis)</button></h2>
+  <div id="tipps">
+    <p id="tipphinweis">Erst selbst knobeln! Der erste Tipp ist gratis. Auch mit ihm gibt es noch den Pokal in Gold.</p>
+    <div class="tipp" hidden><b>Tipp 1 (gratis):</b> Rechne zuerst alles in m/s. Zum Schluss multiplizierst du mit 3,6.</div>
+    <div class="tipp" hidden><b>Tipp 2:</b> Die Kameras stehen bei t = 0 und t = 100. Am langsamsten ist das Auto dort, wo <span style="white-space:nowrap">v′(t) = 0</span> ist.</div>
+    <div class="tipp" hidden><b>Tipp 3:</b> Die Geschwindigkeit ist die Änderungsrate des Weges. Mit dem Hauptsatz bekommst du also den Weg, hier in Metern.</div>
+    <div class="tipp" hidden><b>Tipp 4:</b> Durchschnittsgeschwindigkeit = Gesamtstrecke durch Gesamtzeit. Am Graphen von v ist das die Höhe eines Rechtecks, das genauso groß ist wie die Fläche darunter.</div>
+    <div class="tipp" hidden><b>Tipp 5:</b> Skizziere den Graphen von v: Ist das Auto länger langsam oder länger schnell unterwegs?</div>
+  </div>
+</div>
+
+<div class="block" id="siegblock" hidden>
+  <h2><span>Geschafft!</span></h2>
+  <div class="sieg" id="sieg">
+    <svg viewBox="0 0 120 120" width="110" aria-hidden="true"><path id="pk1" d="M35 20h50v25a25 25 0 0 1-50 0z" fill="#E0A100"/><path id="pk2" d="M35 28H20a14 14 0 0 0 15 20M85 28h15a14 14 0 0 1-15 20" fill="none" stroke="#E0A100" stroke-width="6"/><rect id="pk3" x="48" y="72" width="24" height="26" fill="#E0A100"/><rect x="36" y="98" width="48" height="10" rx="3" fill="#555"/></svg>
+    <h3 id="siegtitel"></h3>
+    <p id="siegtext"></p>
+    <p><b>Fuchs:</b> „Erwischt! Kurz bremsen reicht eben nicht. Die Kameras können integrieren.“</p>
+  </div>
+</div>
+
+<div class="block" id="bonusblock" hidden>
+  <h2><span>Zugabe für Unermüdliche ★★</span></h2>
+  <div>
+    <p>„Aber zwischendurch war ich langsamer als 100 km/h!“, sagt die Fahrerin. Stimmt. Aber wie lange?</p>
+    <div class="zeile"><label for="zk">Langsamer als 100 km/h ab (auf eine Nachkommastelle):</label><span><input class="ein" id="zk" inputmode="text" autocomplete="off"> s</span></div>
+    <div class="zeile"><label for="zl">bis (auf eine Nachkommastelle):</label><span><input class="ein" id="zl" inputmode="text" autocomplete="off"> s</span></div>
+    <div class="zeile"><label for="zw">Das sind zusammen (auf ganze Sekunden):</label><span><input class="ein" id="zw" inputmode="text" autocomplete="off"> s</span></div>
+    <button class="knopf" id="pruef2" type="button">Prüfen</button>
+    <p class="meld" id="meld2" aria-live="polite"></p>
+  </div>
+</div>
+
+<div class="block" id="lsgblock" hidden>
+  <h2><span>Lösung mit Rechenweg</span><button class="knopf klein hell" id="lsgbtn" type="button">Lösung zeigen</button></h2>
+  <div class="lsg" id="lsg" hidden>
+    <div class="bild" id="bildl"></div>
+    <h3>1. An den Kameras</h3>
+    <p>v(0) = 40</p><p>v(100) = 0,006 · 100² − 0,6 · 100 + 40 = 60 − 60 + 40 = 40</p>
+    <p>40 m/s · 3,6 = 144 km/h</p>
+    <h3>2. Am langsamsten</h3>
+    <p>v′(t) = 0,012t − 0,6</p><p>0,012t − 0,6 = 0 → t = 50</p><p>v″(t) = 0,012 &gt; 0, also ein Tiefpunkt</p>
+    <p>v(50) = 15 − 30 + 40 = 25 → 25 m/s · 3,6 = 90 km/h</p>
+    <h3>3. Die Strecke mit dem Hauptsatz</h3>
+    <p><span style="display:inline-flex;align-items:center;white-space:nowrap;vertical-align:middle;line-height:1.05"><span style="font:400 2.1em/1 Times New Roman,serif">∫</span><span style="display:inline-flex;flex-direction:column;justify-content:space-between;height:2.8em;font-size:.68em;margin:0 .45em 0 .3em"><span>100</span><span style="margin-left:-.35em">0</span></span><span>v(t) dt</span></span> = <span class="kl"><span class="kb"><span>0,002t<sup>3</sup> − 0,3t<sup>2</sup> + 40t</span></span><span class="kg"><span>100</span><span>0</span></span></span> = (2000 − 3000 + 4000) − 0 = 3000</p><p>Das Auto legt 3000 m = 3 km zurück.</p>
+    <h3>4. Durchschnittsgeschwindigkeit</h3>
+    <p><span class="frac"><span>3000 m</span><span>100 s</span></span> = 30 m/s → 30 · 3,6 = 108, also 108 km/h</p>
+    <p>Im Bild: Das Rechteck mit der Höhe 30 ist genauso groß wie die Fläche unter dem Graphen.</p>
+    <h3>5. Der Fehler des Beifahrers</h3>
+    <p>Die Mitte zwischen 144 und 90 stimmt nur, wenn das Auto beide Geschwindigkeiten gleich lange fährt. Hier ist es aber länger langsam unterwegs. Es zählt immer Gesamtstrecke durch Gesamtzeit.</p>
+    <h3>Antwort</h3>
+    <p>Ja, die Fahrerin bekommt Post. Sie ist im Durchschnitt 108 km/h gefahren, erlaubt sind 100 km/h.</p>
+    <div id="lsgbonus" hidden>
+      <h3>Zugabe</h3>
+      <p>100 km/h : 3,6 ≈ 27,78 m/s</p>
+      <p>0,006t² − 0,6t + 40 = 27,78 → t² − 100t + 2036,67 = 0</p>
+      <p>t = 50 ± √(2500 − 2036,67) → t<sub>1</sub> ≈ 28,5 und t<sub>2</sub> ≈ 71,5</p>
+      <p>71,5 − 28,5 = 43. Das Auto war rund 43 s langsamer als 100 km/h. Das hat aber nicht gereicht.</p>
+    </div>
+  </div>
+</div>
+
+<div class="unten">
+  <button class="knopf klein hell" id="neu" type="button">Neu beginnen</button>
+  <span>
+    <input class="ein" id="code" style="width:7em" placeholder="Code" autocomplete="off" aria-label="Lehrer-Code" hidden>
+    <button class="knopf klein hell" id="lehrer" type="button">Lehrer</button>
+  </span>
+</div>
+
+<p class="fuss">Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</p>
+</div>
+
+<script>
+{
+/* ─── Helfer: Änderungsrate r und Bestand B ─── */
+const RG={r:"#C62828",b:"#1565C0",p:"#2E7D32",m:"#E65100",v:"#6A1B9A"};
+const rgz=x=>String(Math.round(x*100)/100).replace(".",",").replace("-","−");
+const rgB=(pc,B0,t)=>{let B=B0;for(const [a,b,u,v] of pc){if(t<=a)break;const e=Math.min(t,b);B+=u*(e-a)+(v-u)/(b-a)*(e-a)**2/2;}return B;};
+/* ─── Woche 2: Rechtecke und Integral ─── */
+/* Streifen [von, bis, Höhe]; art "u" Untersumme, "o" Obersumme, "l" linker Rand; ext = Stellen mit Extremwert */
+const STR=(f,a,b,n,art,ext)=>Array.from({length:n},(_,i)=>{const h=(b-a)/n,p=a+i*h,q=p+h,v=[f(p),f(q),...(ext||[]).filter(e=>e>p&&e<q).map(f)];return [p,q,art==="l"?f(p):art==="u"?Math.min(...v):Math.max(...v)];});
+const SUM=L=>Math.round(L.reduce((s,[p,q,y])=>s+(q-p)*y,0)*1e6)/1e6;
+/* Integral: untere Grenze, obere Grenze, Term, Variable */
+const INT=(a,b,f,v)=>'<span class="int" style="display:inline-flex;align-items:center;white-space:nowrap;vertical-align:middle;line-height:1.05"><span style="font:400 2.1em/1 Times New Roman,serif">∫</span><span style="display:inline-flex;flex-direction:column;justify-content:space-between;height:2.8em;font-size:.68em;margin:0 .45em 0 .3em"><span>'+b+'</span><span style="margin-left:-.35em">'+a+'</span></span><span>'+f+' d'+(v||"x")+'</span></span>';
+/* o: w=[t0,t1,y0,y1], ls=[sx,sy], ax=[waagerecht, senkrecht], W,H,max · pc=[[von,bis,r1,r2]] · fill=[[von,bis]] · al=[[t,y,Text,Farbe]] · fn=[[f,a,b,Farbe,Strich]] · pts=[[t,y,Text,dx,dy,Farbe]] · g=[Gitter x, y] · ids */
+function rateSvg(o){const W=o.W||440,H=o.H||250,L=14,T=12,[x0,x1,y0,y1]=o.w,X=x=>L+(x-x0)/(x1-x0)*(W-2*L),Y=y=>T+(y1-y)/(y1-y0)*(H-2*T),n=v=>v.toFixed(1),fs=o.fs||13;
+  const G=(k,t)=>o.ids&&o.ids[k]?'<g class="tel" data-id="'+o.ids[k]+'">'+t+'</g>':t;
+  const halo='stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round"',[sx,sy]=o.ls,[gx,gy]=o.g||[sx/2,sy/2];
+  let s='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" '+(o.cls?'class="'+o.cls+'" ':'')+(o.plain?'':'style="width:100%;max-width:'+(o.max||W)+'px;height:auto;display:block;margin:auto;font-family:Arial,sans-serif;background:#fff" ')+'font-family="Arial">';
+  s+='<path d="';
+  for(let x=Math.ceil(x0/gx)*gx;x<=x1+1e-9;x+=gx)s+='M'+n(X(x))+' '+n(Y(y1))+'V'+n(Y(y0));for(let y=Math.ceil(y0/gy)*gy;y<=y1+1e-9;y+=gy)s+='M'+n(X(x0))+' '+n(Y(y))+'H'+n(X(x1));
+  s+='" stroke="#dde3ea" fill="none"/>';
+  const fl=(a,b)=>{let t="";for(const [p,q,u,v] of o.pc){const A=Math.max(a,p),E=Math.min(b,q);if(E<=A)continue;const f=x=>u+(v-u)*(x-p)/(q-p),cut=[A];if(f(A)*f(E)<-1e-9)cut.push(p-u*(q-p)/(v-u));cut.push(E);
+    for(let i=0;i<cut.length-1;i++){const c=cut[i],d=cut[i+1],neg=f((c+d)/2)<0;t+='<path d="M'+n(X(c))+' '+n(Y(0))+'L'+n(X(c))+' '+n(Y(f(c)))+'L'+n(X(d))+' '+n(Y(f(d)))+'L'+n(X(d))+' '+n(Y(0))+'z" fill="'+(neg?'#FBE3D6':'#C5DFC7')+'"/>';if(neg){let q="";const a=X(c),e=X(d),yv=x=>Y(f(c+(x-a)/(e-a)*(d-c))),A0=Y(0);for(let k=a-H;k<e+H;k+=8){let p=null;for(let i=0;i<=H;i+=1.5){const x=k+i,y=A0+H-i;if(x>=a&&x<=e&&y>=A0&&y<=yv(x))(p=p||[x,y,x,y]).splice(2,2,x,y);}if(p)q+='M'+n(p[0])+' '+n(p[1])+'L'+n(p[2])+' '+n(p[3]);}t+='<path d="'+q+'" stroke="#E65100" stroke-width="1.7" fill="none"/>';}}}return t;};
+  (o.fill||[]).forEach(([a,b],i)=>s+=G("fill"+i,fl(a,b)));
+  /* flf = [[f, a, b, Farbe]] Fläche unter einer Kurve · re = [[Streifen, "u"|"o", Höhen anschreiben]] */
+  (o.flf||[]).forEach(([f,a,b,c],i)=>{let p='M'+n(X(a))+' '+n(Y(0));for(let k=0;k<=60;k++){const x=a+(b-a)*k/60;p+='L'+n(X(x))+' '+n(Y(f(x)));}s+=G("flf"+i,'<path d="'+p+'L'+n(X(b))+' '+n(Y(0))+'z" fill="'+(c||"#BFE3E6")+'"/>');});
+  (o.re||[]).forEach(([L,art,v],i)=>{const ob=art==="o",col=ob?RG.m:RG.p;let t="",z="";L.forEach(([p,q,y])=>{const x=X(p),w=X(q)-x,yy=Y(Math.max(y,0)),h=Y(0)-yy;if(h<.4)return;t+='<rect x="'+n(x)+'" y="'+n(yy)+'" width="'+n(w)+'" height="'+n(h)+'" fill="'+(ob?"#FBE3D6":"#B4D6B7")+'" stroke="'+(w>5?col:"none")+'" stroke-width="'+(w>14?1.8:.8)+'"/>';
+    if(ob){let d="";for(let k=Math.ceil((x-h)/8)*8;k<x+w;k+=8){const A=Math.max(k,x),E=Math.min(k+h,x+w);if(E>A)d+='M'+n(A)+' '+n(yy+h-(A-k))+'L'+n(E)+' '+n(yy+h-(E-k));}t+='<path d="'+d+'" stroke="'+col+'" stroke-width="1.1" fill="none"/>';}
+    if(v)z+='<text x="'+n(x+w/2)+'" y="'+n(ob?yy-5:yy+15)+'" font-size="'+fs+'" font-weight="bold" text-anchor="middle" fill="'+(ob?"#BF360C":"#1B5E20")+'" '+halo+'>'+rgz(y)+'</text>';});s+=G("re"+i,t+z);});
+  s+='<path d="M'+n(X(x0))+' '+n(Y(0))+'H'+n(X(x1))+'M'+n(X(0))+' '+n(Y(y0))+'V'+n(Y(y1))+'" stroke="#000" stroke-width="1.6"/><path d="M'+n(X(x1)+6)+' '+n(Y(0))+'l-10 -4.5v9zM'+n(X(0))+' '+n(Y(y1)-7)+'l-4.5 10h9z"/>';
+  (o.vl||[]).forEach(x=>s+='<path d="M'+n(X(x))+' '+n(Y(y0))+'V'+n(Y(y1))+'" stroke="#888" stroke-dasharray="5 4"/>');
+  if(o.zahlen!==false){for(let x=sx;x<x1-sx*.3;x+=sx)s+='<path d="M'+n(X(x))+' '+n(Y(0)-3.5)+'v7" stroke="#000"/><text x="'+n(X(x))+'" y="'+n(Y(0)+fs+4)+'" font-size="'+fs+'" text-anchor="middle" '+halo+'>'+rgz(x)+'</text>';
+    for(let y=Math.ceil(y0/sy)*sy;y<y1-sy*.35;y+=sy)if(Math.abs(y)>1e-9)s+='<path d="M'+n(X(0)-3.5)+' '+n(Y(y))+'h7" stroke="#000"/><text x="'+n(X(0)-6)+'" y="'+n(Y(y)+fs*.35)+'" font-size="'+fs+'" text-anchor="end" '+halo+'>'+rgz(y)+'</text>';}
+  if(o.pc&&o.rate!==false)s+=G("rate",o.pc.map(([a,b,u,v],i)=>{const q=o.pc[i+1];return '<path d="M'+n(X(a))+' '+n(Y(u))+'L'+n(X(b))+' '+n(Y(v))+'" stroke="'+RG.r+'" stroke-width="3.6" stroke-linecap="round"/>'+(q&&q[2]!==v?'<path d="M'+n(X(b))+' '+n(Y(v))+'V'+n(Y(q[2]))+'" stroke="'+RG.r+'" stroke-width="1.5" stroke-dasharray="5 4"/>':'');}).join(""));
+  (o.fn||[]).forEach(([f,a,b,c,d],i)=>{let p="",auf=true;for(let k=0;k<=400;k++){const x=a+(b-a)*k/400,y=f(x);if(!(y>=y0&&y<=y1)){auf=true;continue;}p+=(auf?"M":"L")+n(X(x))+" "+n(Y(y));auf=false;}s+=G("fn"+i,'<path d="'+p+'" fill="none" stroke="'+c+'" stroke-width="3.6" stroke-linecap="round"'+(d?' stroke-dasharray="'+d+'"':'')+'/>');});
+  s+='<text x="'+n(X(x1)-4)+'" y="'+n(Y(0)-8)+'" font-size="'+(fs+1)+'" font-weight="bold" text-anchor="end" '+halo+'>'+o.ax[0]+'</text><text x="'+n(X(0)+9)+'" y="'+n(Y(y1)+fs-3)+'" font-size="'+(fs+1)+'" font-weight="bold" '+halo+'>'+o.ax[1]+'</text>';
+  (o.al||[]).forEach(([t,y,x,c],i)=>s+=G("al"+i,'<text x="'+n(X(t))+'" y="'+n(Y(y)+6)+'" font-size="'+(fs+4)+'" font-weight="bold" text-anchor="middle" fill="'+c+'" '+halo+'>'+x+'</text>'));
+  (o.pts||[]).forEach(([t,y,x,dx,dy,c],i)=>s+=G("pt"+i,'<circle cx="'+n(X(t))+'" cy="'+n(Y(y))+'" r="5.5" fill="'+(c||RG.v)+'"/>'+(x?'<text x="'+n(X(t)+dx)+'" y="'+n(Y(y)+dy)+'" font-size="'+(fs+2)+'" font-weight="bold" text-anchor="middle" fill="'+(c||RG.v)+'" '+halo+'>'+x+'</text>':'')));
+  return s+(o.extra?o.extra(X,Y):'')+'</svg>';}
+
+const auto='<g><path d="M6 34q2-10 16-12l12-13h34l16 13q16 1 18 12v6H6z" fill="#C62828"/><path d="M38 12h13v10H29zM55 12h12l11 10H55z" fill="#DFF1F8"/><circle cx="28" cy="41" r="9" fill="#222"/><circle cx="80" cy="41" r="9" fill="#222"/><circle cx="28" cy="41" r="3.5" fill="#ccc"/><circle cx="80" cy="41" r="3.5" fill="#ccc"/></g>';
+const kam=x=>'<path d="M'+x+' 128V46" stroke="#444" stroke-width="7"/><rect x="'+(x-17)+'" y="26" width="34" height="24" rx="4" fill="#2b3a4a"/><circle cx="'+x+'" cy="38" r="8" fill="#9fd3ea" stroke="#fff" stroke-width="2"/>';
+document.getElementById("bild").innerHTML='<svg viewBox="0 0 780 200" width="780" role="img" aria-label="Straße mit zwei Kameras im Abstand von 3 km"><rect width="780" height="200" fill="#EAF6F8"/>'+kam(100)+kam(680)+'<rect y="104" width="780" height="58" fill="#8D9298"/><path d="M0 133H780" stroke="#fff" stroke-width="4" stroke-dasharray="34 24"/><g transform="translate(330,80)">'+auto+'</g><path d="M100 180H680M100 172v16M680 172v16" stroke="#000" stroke-width="2.5"/><rect x="357" y="167" width="66" height="26" fill="#EAF6F8"/><text x="390" y="187" font-size="21" font-weight="bold" text-anchor="middle">3 km</text><text x="126" y="44" font-size="17" font-weight="bold">Kamera 1 (t = 0)</text><text x="654" y="44" font-size="17" font-weight="bold" text-anchor="end">Kamera 2 (t = 100)</text></svg>';
+const vv=t=>.006*t*t-.6*t+40;
+document.getElementById("bildl").innerHTML=rateSvg({w:[-9,116,-7,52],ls:[20,10],ax:["t in s","v in m/s"],pc:[],flf:[[vv,0,100]],fn:[[vv,0,100,RG.r],[t=>30,0,100,RG.b,"9 6"]],pts:[[0,40,"",0,0],[100,40,"",0,0],[50,25,"(50 | 25)",0,24]],al:[[50,33.5,"30 m/s = 108 km/h",RG.b]],W:560,H:310});
+}
+</script>
+<script>
+(function(){
+"use strict";
+var KEY="knobel-ga-hauptsatz-streckenradar";
+var SOLL={"za":{"t":"z","s":144},"zb":{"t":"z","s":50},"zc":{"t":"z","s":90},"wv":{"t":"w","s":"b"},"zd":{"t":"z","s":108},"wd":{"t":"w","s":"3"}}, SOLL2={"zk":{"t":"z","s":28.5,"tol":0.06},"zl":{"t":"z","s":71.5,"tol":0.06},"zw":{"t":"z","s":43,"tol":0.1}}, TMAX=5;
+var S={v:{},n:{},g:{},tipps:0,checks:0,fertig:false,pokal:null,bonus:false,frei:false,lsg:false};
+var $=function(id){return document.getElementById(id);};
+try{var a=JSON.parse(localStorage.getItem(KEY)||"null");if(a&&a.v){S=a;S.g=S.g||{};}}catch(e){}
+function merk(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function zahl(t){t=String(t||"").trim().replace(/\s/g,"").replace(/[−–]/g,"-").replace(/,/g,".");var b=t.match(/^(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/);if(b&&+b[2])return b[1]/b[2];if(t===""||isNaN(t))return null;return Number(t);}
+
+/* Balken füllen */
+setTimeout(function(){[].forEach.call(document.querySelectorAll(".balken i"),function(b){b.style.width=b.dataset.w+"%";});},250);
+
+/* Stern wird Malpunkt */
+$("satz").addEventListener("input",function(){if(this.value.indexOf("*")>=0)this.value=this.value.replace(/\*/g,"·");S.v.satz=this.value;merk();});
+
+/* Auswahl */
+[].forEach.call(document.querySelectorAll(".wahl"),function(w){[].forEach.call(w.children,function(b){b.addEventListener("click",function(){
+  if(w.dataset.fest)return;S.v[w.id]=b.dataset.v;zeigWahl();merk();});});});
+function zeigWahl(){[].forEach.call(document.querySelectorAll(".wahl"),function(w){[].forEach.call(w.children,function(b){b.classList.toggle("an",S.v[w.id]===b.dataset.v);});});}
+
+function pokalName(t){return t<=1?"Gold":(t<=3?"Silber":"Bronze");}
+function zeigPokalinfo(){
+  $("pokalinfo").textContent=S.fertig?("Pokal: "+S.pokal):("Möglicher Pokal: "+pokalName(S.tipps));
+}
+
+/* Tipps */
+function zeigTipps(){
+  var t=document.querySelectorAll("#tipps .tipp");
+  for(var i=0;i<t.length;i++)t[i].hidden=i>=S.tipps;
+  $("tipphinweis").hidden=S.tipps>0;
+  var b=$("tippbtn");
+  if(S.tipps>=TMAX){b.disabled=true;b.textContent="Alle Tipps offen";}
+  else{b.disabled=false;b.textContent="Tipp "+(S.tipps+1)+" zeigen"+(S.tipps===0?" (gratis)":"");}
+  zeigPokalinfo();zeigLsgBlock();
+}
+$("tippbtn").addEventListener("click",function(){if(S.tipps<TMAX){S.tipps++;merk();zeigTipps();}});
+
+/* Prüfen */
+function pruefe(soll,meldId){
+  var alle=true,leer=false,gelb=false;
+  Object.keys(soll).forEach(function(id){
+    var el=$(id),ok,so=soll[id];
+    if(so.t==="w"){
+      if(el.dataset.fest)return;
+      if(!S.v[id]){leer=true;alle=false;return;}
+      ok=S.v[id]===so.s;
+      [].forEach.call(el.children,function(b){b.classList.remove("ok","gelb","rot");
+        if(b.dataset.v===S.v[id])b.classList.add(ok?"ok":((S.n[id]||0)===0?"gelb":"rot"));});
+      if(ok){el.dataset.fest="1";}else{if((S.n[id]||0)===0)gelb=true;S.n[id]=(S.n[id]||0)+1;alle=false;}
+      return;
+    }
+    if(el.disabled)return;
+    S.v[id]=el.value;
+    var z=zahl(el.value);
+    el.classList.remove("ok","gelb","rot");
+    if(z===null){leer=true;alle=false;return;}
+    ok=Math.abs(z-so.s)<=(so.tol||0)+1e-9;
+    if(ok){el.classList.add("ok");el.disabled=true;S.g[id]=1;}
+    else{if((S.n[id]||0)===0){el.classList.add("gelb");gelb=true;}else el.classList.add("rot");S.n[id]=(S.n[id]||0)+1;alle=false;}
+  });
+  var m=$(meldId);
+  if(alle){m.textContent="";}
+  else if(leer){m.textContent="Fülle alle Felder aus. Grüne Felder stimmen schon.";}
+  else if(gelb){m.textContent="Prüfe noch einmal.";}
+  else{m.textContent="Noch nicht richtig. Knoble weiter oder hole dir einen Tipp.";}
+  return alle;
+}
+$("pruef").addEventListener("click",function(){
+  S.checks++;
+  if(pruefe(SOLL,"meld")&&!S.fertig){S.fertig=true;S.pokal=pokalName(S.tipps);S.bonus=true;sieg(true);}
+  merk();zeigLsgBlock();
+});
+$("pruef2").addEventListener("click",function(){
+  if(pruefe(SOLL2,"meld2")){$("meld2").textContent="Stark! Auch die Zugabe ist geknackt.";S.bonusfertig=true;$("lsgbonus").hidden=false;}
+  merk();
+});
+
+function sieg(neu){
+  var farbe={Gold:"#E0A100",Silber:"#9AA3AD",Bronze:"#B5702C"}[S.pokal];
+  ["pk1","pk3"].forEach(function(i){$(i).setAttribute("fill",farbe);});$("pk2").setAttribute("stroke",farbe);
+  $("siegtitel").textContent="Knobel-Pokal in "+S.pokal;
+  $("siegtext").textContent=S.tipps===0?"Ganz ohne Tipp gelöst. Das schaffen nur echte Profis!":S.tipps===1?"Nur mit dem Gratis-Tipp gelöst. Stark!":("Gelöst mit "+S.tipps+(S.tipps===1?" Tipp.":" Tipps."));
+  $("siegblock").hidden=false;$("bonusblock").hidden=false;
+  $("tippbtn").disabled=true;zeigPokalinfo();
+  if(neu){
+    var f=["#0A7F8C","#E0A100","#E8701A","#2E7D32","#C62828"],s=$("sieg");
+    for(var i=0;i<40;i++){var k=document.createElement("i");k.className="konf";k.style.left=(Math.random()*100)+"%";k.style.background=f[i%5];k.style.animationDelay=(Math.random()*0.8)+"s";s.appendChild(k);}
+    $("siegblock").scrollIntoView({behavior:"smooth",block:"center"});
+  }
+}
+
+/* Lösung */
+function zeigLsgBlock(){
+  var darf=S.fertig||S.frei||(S.tipps>=TMAX&&S.checks>=3);
+  $("lsgblock").hidden=!darf;
+  $("lsg").hidden=!S.lsg;
+  $("lsgbtn").textContent=S.lsg?"Lösung ausblenden":"Lösung zeigen";
+  $("lsgbonus").hidden=!(S.frei||S.bonusfertig);
+}
+$("lsgbtn").addEventListener("click",function(){S.lsg=!S.lsg;merk();zeigLsgBlock();});
+
+/* Lehrer-Code */
+$("lehrer").addEventListener("click",function(){
+  var c=$("code");
+  if(c.hidden){c.hidden=false;c.focus();return;}
+  if(c.value.trim().toUpperCase()==="EPS2026"){S.frei=true;S.lsg=true;c.value="";c.hidden=true;$("bonusblock").hidden=false;merk();zeigLsgBlock();$("lsgblock").scrollIntoView({behavior:"smooth"});}
+  else{c.classList.add("rot");}
+});
+$("code").addEventListener("input",function(){this.classList.remove("rot");});
+$("code").addEventListener("keydown",function(e){if(e.key==="Enter")$("lehrer").click();});
+
+/* Neu beginnen (zweimal tippen) */
+var neuT=null;
+$("neu").addEventListener("click",function(){
+  if(!neuT){this.textContent="Wirklich? Noch einmal tippen";var b=this;neuT=setTimeout(function(){neuT=null;b.textContent="Neu beginnen";},3000);return;}
+  try{localStorage.removeItem(KEY);}catch(e){}
+  location.reload();
+});
+
+/* Enter springt weiter */
+var felder=Object.keys(SOLL).filter(function(i){return SOLL[i].t!=="w";}).concat(["satz"]);
+felder.forEach(function(id,i){$(id).addEventListener("keydown",function(e){if(e.key==="Enter"){var n=$(felder[i+1]);if(n&&!n.disabled)n.focus();else $("pruef").focus();}});});
+
+/* Stand wiederherstellen */
+[SOLL,SOLL2].forEach(function(so){Object.keys(so).forEach(function(id){
+  var el=$(id);
+  if(so[id].t==="w"){if(S.v[id]===so[id].s&&(S.n[id]!=null||S.fertig)&&(so===SOLL?S.fertig||S.checks>0:S.bonusfertig)){el.dataset.fest="1";[].forEach.call(el.children,function(b){if(b.dataset.v===so[id].s)b.classList.add("ok");});}return;}
+  if(S.v[id]!=null)el.value=S.v[id];
+  if(S.g[id]){el.classList.add("ok");el.disabled=true;}
+});});
+if(S.v.satz!=null)$("satz").value=S.v.satz;
+zeigWahl();
+if(S.fertig){[].forEach.call(document.querySelectorAll("#haupt .wahl"),function(w){w.dataset.fest="1";[].forEach.call(w.children,function(b){if(b.dataset.v===SOLL[w.id].s)b.classList.add("ok");});});sieg(false);}
+if(S.frei)$("bonusblock").hidden=false;
+if(S.bonusfertig)$("meld2").textContent="Stark! Auch die Zugabe ist geknackt.";
+zeigTipps();
+})();
+</script>
+</body>
+</html>
