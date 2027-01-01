@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spickzettel · Die 2σ-Regel</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#000;font:17px/1.4 Arial,Helvetica,sans-serif;padding:16px}
+.wrap{max-width:1000px;margin:0 auto}
+.kopf{background:#B3261E;color:#fff;text-align:center;padding:10px 12px 12px;border-radius:4px}
+.kopf small{display:block;font-size:13px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;opacity:.92}
+.kopf h1{margin:2px 0 0;font-size:28px}
+.spalten{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+@media(max-width:700px){.spalten{grid-template-columns:1fr}}
+.box{border:2px solid #B3261E;border-radius:4px;break-inside:avoid}
+.box h2{margin:0;background:#FBE3E1;font-size:17px;padding:6px 10px;border-bottom:2px solid #B3261E}
+.in{padding:8px 10px}
+.in p{margin:.3em 0}
+.pille{display:inline-block;border-radius:999px;padding:3px 12px;font-weight:700;border:2px solid currentColor;margin:2px 0}
+.pf{color:#E65100}.pw{color:#6A1B9A}.pp{color:#000}
+.pfeil{font-weight:700;margin:0 .3em}
+.merk.xy .pf,.merk.xy .pw{font-weight:700}
+.spw{display:flex;justify-content:center;align-items:flex-start;gap:4px;flex-wrap:wrap}
+.sp1{display:inline-flex;flex-direction:column;align-items:center}
+.lab{font-size:14px;font-weight:700;line-height:1.15;margin-top:2px;text-align:center}
+.punkt{font-size:19px;padding:4px 16px 4px}
+.kk{display:inline-flex;flex-direction:column;align-items:center;vertical-align:top}
+.kk b{font-size:19px}
+.kk .lab{font-size:12.5px;white-space:nowrap}
+.spw .pfeil{margin-top:6px}
+
+.graue{background:#F2F2F2;border-radius:6px;padding:6px 10px;font-weight:700;text-align:center;margin:.4em 0}
+.merk{border:2px dashed #555;border-radius:6px;padding:5px 10px;margin:.5em 0}
+table{border-collapse:collapse;width:100%;font-size:16px}
+td,th{border:1.5px solid #000;padding:4px 6px;text-align:left;vertical-align:middle}
+th{background:#F2F2F2}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.1;margin:0 .1em;font-size:.95em}
+.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .12em}
+sup.x{font-size:.7em;vertical-align:.8em;display:inline-block;line-height:1}
+sup.x .fr{font-size:.95em}
+.f{color:#1565C0;font-weight:700}.d{color:#C62828;font-weight:700}
+.kette{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:16px}
+.kette span.k{border:1.5px solid #000;border-radius:6px;padding:3px 8px;background:#fff}
+.falle{margin-top:14px;border:2px dashed #B3261E;background:#fff8f7;border-radius:4px;padding:8px 12px}
+.falle h2{margin:0 0 4px;font-size:17px;color:#B3261E}
+.falle ul{margin:0;padding-left:1.2em}
+.svg{display:block;margin:4px auto;max-width:100%}
+.fuss{text-align:right;font-style:italic;color:#666;font-size:13px;margin-top:10px}
+.rot{color:#C62828;font-weight:700}.gr{color:#2E7D32;font-weight:700}.pk{color:#AD1457;font-weight:700}
+.bed{font-size:20px;text-align:center;margin:.3em 0}.bed b{color:#C62828}
+.kern{border:2px solid #00838F;background:#E6F4F5;border-radius:6px;padding:6px 10px;margin:.4em 0;font-size:17px}
+.ast{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;font-size:15px;margin:.4em 0}
+.ast div{border:1.5px solid #000;border-radius:6px;padding:4px}
+.ast .e{font-weight:700;margin-top:3px}
+ol.schema{margin:.2em 0 .4em;padding-left:1.3em}ol.schema li{margin:.15em 0}
+.bsp{font-size:15px;background:#F7F7F7;border-radius:6px;padding:6px 10px;line-height:1.5}
+.cas{font:15px "Courier New",monospace;background:#F2F4F7;border:1px solid #999;border-radius:4px;padding:2px 6px}
+.vzt{width:auto;margin:.4em 0;font-size:15px}.vzt td,.vzt th{text-align:center;padding:3px 8px}.vzt th{text-align:left}
+.ue td{font-size:15px}.ue td:first-child{white-space:nowrap}
+.ast .e{border:none;padding:0}
+.t{color:#E65100;font-weight:700}.v{color:#6A1B9A;font-weight:700}
+.kl{background:#E3F2FD;color:#0D47A1;font-weight:700;padding:0 5px;border-radius:4px}.kr{background:#FFE7CC;color:#BF360C;font-weight:700;padding:0 5px;border-radius:4px}.vg td,.vg th{text-align:center;font-size:15px}
+</style>
+<style>
+.u{background:#B2EBF2;color:#006064;font-weight:700;padding:0 4px;border-radius:4px}.vv{background:#FFE0B2;color:#BF360C;font-weight:700;padding:0 4px;border-radius:4px}
+.inn{background:#DCEDC8;color:#33691E;font-weight:700;padding:0 4px;border-radius:4px}.aus{background:#E3F2FD;color:#0D47A1;font-weight:700;padding:0 4px;border-radius:4px}
+.formel{font-size:20px;text-align:center;margin:.3em 0;font-weight:700;color:#00838F}
+.blk{font-weight:700;color:#00838F;border-bottom:2px solid #00838F;margin-top:.4em}
+.vier{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:14px;font-weight:700}.vier svg{width:100%;border:1px solid #bbb;border-radius:6px}
+.pa{color:#00838F;font-weight:700}.vier svg{display:block}
+.ek{display:inline-flex;align-items:stretch;vertical-align:middle;white-space:nowrap}.ek .kb{border-left:2px solid currentColor;border-right:2px solid currentColor;padding:4px 7px;position:relative;display:inline-flex;align-items:center}
+.ek .kb::before,.ek .kb::after{content:"";position:absolute;top:0;bottom:0;width:6px;border-top:2px solid currentColor;border-bottom:2px solid currentColor}.ek .kb::before{left:0}.ek .kb::after{right:0}
+.ek .kg{display:inline-flex;flex-direction:column;justify-content:space-between;font-size:.7em;line-height:1.05;margin-left:4px}.bsp{line-height:1.9!important;font-size:16px!important}
+</style><style>.a{color:#C2410C;font-weight:700}.b{color:#00838F;font-weight:700}.p{color:#2E7D32;font-weight:700}.mu{color:#6A1B9A;font-weight:700}.si{color:#AD1457;font-weight:700}.ov{text-decoration:overline}.wu{border-top:2px solid currentColor;padding:0 3px}.zw{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center}.zw>div{border:1.5px solid #000;border-radius:6px;padding:5px}.zw svg{margin:auto}.kern{text-align:center;font-weight:700;font-size:18px}.stb,.sts{margin:4px auto}.stv{width:auto!important;margin:4px auto!important}.stv td,.stv th{text-align:center;font-size:15px}</style><style>.n{color:#1565C0;font-weight:700}sup{line-height:0}.bk{display:inline-flex;align-items:center;vertical-align:middle;line-height:1.08}.bk>i{font:400 2.1em/1 "Times New Roman",serif}.bk>span{display:inline-flex;flex-direction:column;text-align:center}.sts{margin:auto}</style><style>.vzt td .sts{margin:0 auto}.tkal{margin:auto!important}.kern{font-size:17px!important}.vzt td{vertical-align:middle}</style></head>
+<body>
+<div class="wrap">
+<div class="kopf"><small>Spickzettel · Stochastik</small><h1>Die 2σ-Regel</h1></div>
+<div class="spalten"><div><section class="box"><h2>Das 2σ-Intervall</h2><div class="in"><div class="kern">[<b class="mu">μ</b> − 2<b class="si">σ</b>; <b class="mu">μ</b> + 2<b class="si">σ</b>]</div><p style="text-align:center">Darin liegen <b>rund 95 %</b> der Ergebnisse.</p><div class="bsp"><b class="n">n</b> = 64, <b class="p">p</b> = 0,2<br><b class="mu">μ</b> = 64 · 0,2 = 12,8<br><b class="si">σ</b> = <span style="white-space:nowrap">√<span class="wu">64 · 0,2 · 0,8</span></span> = <span style="white-space:nowrap">√<span class="wu">10,24</span></span> = 3,2<br>2<b class="si">σ</b> = 6,4 → [6,4; 19,2]<br><b>ganze Zahlen: 7 bis 19</b></div></div></section><section class="box" style=margin-top:14px><h2>So gehst du vor</h2><div class="in"><ol class="schema"><li><b class="mu">μ</b> und <b class="si">σ</b> berechnen</li><li>Faustregel <b class="si">σ</b> &gt; 3 prüfen</li><li><b class="si">σ</b> verdoppeln</li><li>von <b class="mu">μ</b> abziehen und zu <b class="mu">μ</b> addieren</li><li>Ergebnis mit dem Intervall vergleichen</li></ol></div></section><section class="box" style=margin-top:14px><h2>Mit dem ClassPad prüfen</h2><div class="in"><p><span class="cas">binomialCDf(von,bis,n,p)</span></p><p><span class="cas">binomialCDf(7,19,64,0.2)</span> ≈ 0,960</p></div></section></div><div><section class="box"><h2>Im Diagramm</h2><div class="in"><div id="d1"></div><p>Säulen im 2σ-Intervall grün, Pfeil: dein Ergebnis</p></div></section><section class="box" style=margin-top:14px><h2>Verträglich oder auffällig?</h2><div class="in"><div class="zw"><div><div id="v1"></div><b class="gr">verträglich</b><br>liegt im Intervall<br>oder auf der Grenze</div><div><div id="v2"></div><b class="rot">auffällig</b><br>liegt außerhalb,<br>aber kein Beweis</div></div></div></section><section class="box" style=margin-top:14px><h2>Faustregel</h2><div class="in"><table class="vzt" style="width:100%"><tr><td><b class="si">σ</b> &gt; 3</td><td><b class="gr">2σ-Regel verlässlich</b></td></tr><tr><td><b class="si">σ</b> ≤ 3</td><td><b class="rot">nicht verlässlich</b><br>mit dem CAS rechnen</td></tr></table></div></section></div></div><div class="falle"><h2>Achtung, Falle:</h2><ul><li>2σ nehmen, nicht σ.</li><li>Grenzen nach innen nehmen, nicht einfach runden: [6,4; 19,2] → 7 bis 19</li><li>Auch wenn p stimmt, liegen rund 5 % der Ergebnisse außerhalb.</li><li>Verträglich heißt nicht bewiesen.</li><li>σ = 3 reicht nicht.</li></ul></div>
+<p class="fuss">Erstellt von Marion Klugmann (Januar 2027) mit freundlicher Unterstützung von Claude.</p>
+</div>
+<script>{/* ─── Bild-Helfer Stochastik (eine Quelle für alle Materialien) ─── */
+const STO=(()=>{
+const CA="#C2410C",CB="#00838F",CP="#2E7D32",CM="#6A1B9A",CS="#AD1457";
+const z=(v,d)=>{d=d===undefined?4:d;v=Math.round(v*10**d+1e-9)/10**d;return String(Math.abs(v)<1e-9?0:v).replace(".",",").replace("-","−");};
+const MC=document.createElement("canvas").getContext("2d");
+const tw=(t,s)=>{MC.font="bold "+s+"px Arial";return MC.measureText(t).width;};
+const c_=c=>t=>'<b style="color:'+c+'">'+t+'</b>',A=c_(CA)("A"),B=c_(CB)("B");
+const ov=(t,c)=>'<span style="text-decoration:overline;font-weight:bold'+(c?';color:'+c:'')+'">'+t+'</span>';
+/* Zeile aus Texten und Brüchen [Zähler, Nenner]; x links (oder Mitte), y Mitte */
+function zeile(x,y,parts,o){o=o||{};const s=o.s||16,c=o.c||"#000",f=s*.9,hat=parts.some(Array.isArray),ws=parts.map(p=>Array.isArray(p)?Math.max(tw(String(p[0]),f),tw(String(p[1]),f))+7:tw(p,s)),w=ws.reduce((a,b)=>a+b,0);
+  let X=o.mid?x-w/2:x,h=o.bg?'<rect x="'+(X-2)+'" y="'+(y-(hat?s*1.12:s*.68))+'" width="'+(w+4)+'" height="'+(hat?s*2.24:s*1.36)+'" fill="#fff" rx="3"/>':"";
+  parts.forEach((p,i)=>{if(Array.isArray(p)){const m=X+ws[i]/2;h+='<text x="'+m+'" y="'+(y-3.5)+'" font-size="'+f+'" font-weight="bold" text-anchor="middle" fill="'+c+'">'+p[0]+'</text><line x1="'+(X+1.5)+'" x2="'+(X+ws[i]-1.5)+'" y1="'+y+'" y2="'+y+'" stroke="'+c+'" stroke-width="1.8"/><text x="'+m+'" y="'+(y+f*.74+4)+'" font-size="'+f+'" font-weight="bold" text-anchor="middle" fill="'+c+'">'+p[1]+'</text>';}
+    else h+='<text x="'+X+'" y="'+(y+s*.36)+'" font-size="'+s+'" font-weight="bold" fill="'+c+'" xml:space="preserve">'+p+'</text>';X+=ws[i];});return h;}
+/* Baum mit 2 oder 3 Stufen. t: n Buchstabe, st Stufen, p(pfad) Wahrscheinlichkeit des letzten Astes, erg(pfad) Teile hinter dem Pfad, s Stufennamen
+   k: on (true | Liste der Äste), hot (Blätter), erg (true | Blätter), G(schlüssel, svg) Gruppierung, px Breite */
+function baum(t,k){k=k||{};const n=t.st||2,L=2**n,dy=k.dy||(n===3?46:62),dx=k.dx||(n===3?112:140),top=t.s?30:10,H=top+L*dy+6,s=k.s||16,r=16,x0=14,X=i=>x0+i*dx,Y=(st,i)=>top+(i+.5)*2**(n-st)*dy,G=k.G||((a,b)=>b);
+  const pf=(st,i)=>i.toString(2).padStart(st,"0").replace(/0/g,"T").replace(/1/g,"N"),hot=(k.hot||[]),on=p=>k.on===true||(Array.isArray(k.on)&&k.on.includes(p));
+  let li="",la="",kn="",er="";const we=t.erg&&k.erg?(k.ew||170):8,W=X(n)+r+8+we;
+  for(let st=1;st<=n;st++)for(let i=0;i<2**st;i++){const p=pf(st,i),a=[X(st-1),Y(st-1,i>>1)],b=[X(st),Y(st,i)],h=hot.some(q=>(q>>(n-st))===i),f=n===3&&st===3?.6:st===2&&n===2?.6:.52,mx=a[0]+(b[0]-a[0])*f,my=a[1]+(b[1]-a[1])*f;
+    li+='<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="'+(h?CP:"#333")+'" stroke-width="'+(h?4.5:2)+'"/>';
+    la+=on(p)?G("p"+p,zeile(mx,my,[t.p(p)],{c:CP,bg:1,mid:1,s})):k.leer===false?"":'<rect x="'+(mx-14)+'" y="'+(my-(n===3?10:15))+'" width="28" height="'+(n===3?20:30)+'" fill="#fff" stroke="#888" stroke-width="1.4" stroke-dasharray="4 3" rx="4"/>';
+    const neg=i&1,c=neg?"#555":CA;kn+='<circle cx="'+b[0]+'" cy="'+b[1]+'" r="'+r+'" fill="#fff" stroke="'+c+'" stroke-width="2.4"/><text x="'+b[0]+'" y="'+(b[1]+5.8)+'" font-size="16" font-weight="bold" text-anchor="middle" fill="'+c+'">'+t.n+'</text>'+(neg?'<line x1="'+(b[0]-6.5)+'" x2="'+(b[0]+6.5)+'" y1="'+(b[1]-9.5)+'" y2="'+(b[1]-9.5)+'" stroke="'+c+'" stroke-width="2"/>':"");
+    if(st===n&&t.erg&&(k.erg===true||(k.erg||[]).includes(i)))er+=G("e"+i,zeile(b[0]+r+10,b[1],t.erg(p),{c:CP,s}));}
+  const sn=t.s?t.s.map((x,i)=>'<text x="'+X(i+1)+'" y="15" text-anchor="middle" font-size="13.5" fill="#555">'+x+'</text>').join(""):"";
+  return '<svg class="stb" viewBox="0 0 '+W+' '+H+'" width="'+(k.px||W)+'" height="'+(k.px||W)*H/W+'" style="background:#fff;max-width:100%;height:auto;display:block" font-family="Arial" role="img" aria-label="Baumdiagramm">'+sn+li+'<circle cx="'+x0+'" cy="'+Y(0,0)+'" r="5" fill="#333"/>'+la+kn+er+'</svg>';}
+/* Vierfeldertafel: v = 9 Einträge [A∩B, A∩B̄, A, Ā∩B, Ā∩B̄, Ā, B, B̄, Summe] als fertiger Text */
+function vt(v,o){o=o||{};const T="border:1.6px solid #000;padding:"+(o.pad||".3em .6em")+";text-align:center;min-width:"+(o.mw||"3.6em")+";height:2.1em;color:#000;",mk=o.mark||[],td=i=>'<td style="'+T+'background:'+(mk.includes(i)?"#FFF3B0":"#fff")+'">'+(v[i]===""||v[i]==null?"&nbsp;":v[i])+'</td>',th=x=>'<th style="'+T+'background:#eee;font-weight:bold">'+x+'</th>';
+  return '<table class="stv" style="border-collapse:collapse;margin:.3em 0;background:#fff"><tr>'+th("")+th(B)+th(ov("B",CB))+th("Summe")+'</tr><tr>'+th(A)+td(0)+td(1)+td(2)+'</tr><tr>'+th(ov("A",CA))+td(3)+td(4)+td(5)+'</tr><tr>'+th("Summe")+td(6)+td(7)+td(8)+'</tr></table>';}
+/* Verteilung als kleine Tabelle */
+function vert(x,p,o){o=o||{};const T="border:1.6px solid #000;padding:.3em .7em;text-align:center;color:#000;";return '<table class="stv" style="border-collapse:collapse;margin:.3em 0;background:#fff"><tr><th style="'+T+'background:#eee">'+(o.a||"x")+'</th>'+x.map(q=>'<td style="'+T+'background:#fff">'+q+'</td>').join("")+'</tr><tr><th style="'+T+'background:#eee;white-space:nowrap">P(X = x)</th>'+p.map(q=>'<td style="'+T+'background:#fff">'+q+'</td>').join("")+'</tr></table>';}
+/* Säulen ohne Lücken. o: v [[x, p, Beschriftung]], x0, x1, pm, ps, xl, mu, sig, b Säulenbreite, W, H */
+function saeulen(o){const w=o.W||420,h=o.H||250,l=46,r=14,t=26,b=o.mu===undefined?42:62,G=o.G||((a,q)=>q),bb=(o.b||1)/2,X=x=>l+(x-o.x0)/(o.x1-o.x0)*(w-l-r),Y=p=>h-b-p/o.pm*(h-t-b);
+  let s='<svg class="sts" viewBox="0 0 '+w+' '+h+'" width="'+(o.px||w)+'" height="'+(o.px||w)*h/w+'" style="background:#fff;max-width:100%;height:auto;display:block" font-family="Arial" role="img" aria-label="Säulendiagramm">';
+  for(let p=0;p<=o.pm+1e-9;p+=o.ps)s+='<line x1="'+l+'" x2="'+(w-r)+'" y1="'+Y(p)+'" y2="'+Y(p)+'" stroke="#ddd"/><text x="'+(l-6)+'" y="'+(Y(p)+4.5)+'" font-size="12.5" text-anchor="end">'+z(p)+'</text>';
+  if(o.sig)s+=G("sf",'<rect x="'+X(o.mu-o.sig)+'" y="'+t+'" width="'+(X(o.mu+o.sig)-X(o.mu-o.sig))+'" height="'+(h-b-t)+'" fill="rgba(173,20,87,.12)"/>');
+  if(o.mu!==undefined){const m=X(o.mu);s+=G("mu",'<line x1="'+m+'" x2="'+m+'" y1="'+t+'" y2="'+Y(0)+'" stroke="'+CM+'" stroke-width="2.6" stroke-dasharray="7 5"/><path d="M'+m+' '+(Y(0)+23)+'l-9 14h18z" fill="'+CM+'"/>'+(o.ml===""?"":'<text x="'+(m+(o.mdx||0))+'" y="'+(h-7)+'" font-size="15" font-weight="bold" text-anchor="'+(o.man||"middle")+'" fill="'+CM+'">μ = '+(o.ml||z(o.mu,2))+'</text>'));}
+  o.v.forEach(([x,p,lab],i)=>{if(p>0)s+=G("s"+i,'<rect x="'+X(x-bb)+'" y="'+Y(p)+'" width="'+(X(x+bb)-X(x-bb))+'" height="'+(Y(0)-Y(p))+'" fill="rgba(46,125,50,.35)" stroke="'+CP+'" stroke-width="2"/>'+(lab===""?"":zeile(X(x),Y(p)-(Array.isArray(lab)?20:11),[lab||z(p)],{c:CP,mid:1,s:14.5,bg:1})));});
+  s+='<path d="M'+l+' '+(t-12)+'V'+Y(0)+'H'+(w-4)+'" fill="none" stroke="#000" stroke-width="1.8"/>';
+  (o.xt||o.v.map(q=>q[0])).forEach(x=>s+='<line x1="'+X(x)+'" x2="'+X(x)+'" y1="'+Y(0)+'" y2="'+(Y(0)+5)+'" stroke="#000"/><text x="'+X(x)+'" y="'+(Y(0)+19)+'" font-size="14" text-anchor="middle">'+z(x)+'</text>');
+  s+='<text x="'+(l+7)+'" y="'+(t-10)+'" font-size="13.5" font-weight="bold">'+(o.yl||"P(X = x)")+'</text><text x="'+(w-6)+'" y="'+(h-5)+'" font-size="13.5" font-weight="bold" text-anchor="end">'+o.xl+'</text>';
+  if(o.sig){let q="";const y=t+9;[-1,1].forEach(d=>{const a=X(o.mu),e=X(o.mu+d*o.sig);q+='<line x1="'+a+'" x2="'+(e-d*8)+'" y1="'+y+'" y2="'+y+'" stroke="'+CS+'" stroke-width="3.4"/><path d="M'+e+' '+y+'l'+(-d*11)+' -6v12z" fill="'+CS+'"/>'+(Math.abs(e-a)>26?zeile(a+(e-a)*(o.sl||.55),y+15,["σ"],{c:CS,mid:1,s:16}):"");});s+=G("si",q);}
+  return s+'</svg>';}
+/* Einheitsquadrat aus 100 Kästchen: A Spalten, B Zeilen */
+function quadrat(a,b){let s='<svg viewBox="0 0 330 300" width="330" height="300" style="max-width:100%;height:auto;display:block;background:#fff" font-family="Arial">';const u=24,x0=48,y0=34;
+  for(let i=0;i<10;i++)for(let j=0;j<10;j++){const A_=i<a,B_=j<b;s+='<rect x="'+(x0+i*u)+'" y="'+(y0+j*u)+'" width="'+u+'" height="'+u+'" fill="'+(A_&&B_?"#81C784":A_?"#FBD5C2":B_?"#C5E8EB":"#fff")+'" stroke="#999"/>';}
+  s+='<rect x="'+x0+'" y="'+y0+'" width="'+10*u+'" height="'+10*u+'" fill="none" stroke="#000" stroke-width="2"/>';
+  if(a)s+='<path d="M'+x0+' 26h'+a*u+'" stroke="'+CA+'" stroke-width="5"/><text x="'+(x0+a*u/2)+'" y="17" font-size="16" font-weight="bold" text-anchor="middle" fill="'+CA+'">A</text>';
+  if(b)s+='<path d="M40 '+y0+'v'+b*u+'" stroke="'+CB+'" stroke-width="5"/><text x="24" y="'+(y0+b*u/2+6)+'" font-size="16" font-weight="bold" text-anchor="middle" fill="'+CB+'">B</text>';return s+'</svg>';}
+return {CA,CB,CP,CM,CS,A,B,ov,z,zeile,baum,vt,vert,saeulen,quadrat,c:c_};})();
+
+/* ─── Binomial-Helfer (Woche 2) ─── */
+const BIN=(()=>{const CN="#1565C0",CP="#2E7D32",CK="#C2410C",ub=(n,k)=>{let r=1;for(let i=1;i<=k;i++)r=r*(n-i+1)/i;return Math.round(r);},w=(n,p,k)=>ub(n,k)*p**k*(1-p)**(n-k),b=(c,t)=>'<b style="color:'+c+'">'+t+'</b>',N=b(CN,"n"),P=b(CP,"p"),K=b(CK,"k");
+const kl='<span style="font:400 2.1em/1 Times New Roman,serif">',bk=(n,k)=>'<span style="display:inline-flex;align-items:center;vertical-align:middle;line-height:1.08;margin:0 .1em">'+kl+'(</span><span class="bks" style="display:inline-flex!important;flex-direction:column!important;gap:0!important;text-align:center;font-weight:bold"><span style="color:'+CN+'">'+n+'</span><span style="color:'+CK+'">'+k+'</span></span>'+kl+')</span></span>';
+const su=t=>'<sup style="font-size:.7em;line-height:0;vertical-align:.55em;font-weight:bold">'+t+'</sup>',term=(n,k,p,q)=>bk(n,k)+' · '+p+su(k)+' · '+q+su(n-k),BF='P(X = '+K+') = '+bk("n","k")+' · '+P+su(K)+' · (1 − '+P+')'+su(N+' − '+K);
+const pf=(n,k)=>{const L=[];for(let i=(1<<n)-1;i>=0;i--){const s=i.toString(2).padStart(n,"0");if([...s].filter(c=>c==="1").length===k)L.push(s);}return L;};
+const kst=(s,g)=>{g=g||24;return '<span style="display:inline-flex;gap:3px;margin:3px 10px 3px 0">'+[...s].map(c=>'<span style="display:inline-flex;align-items:center;justify-content:center;width:'+g+'px;height:'+g+'px;border-radius:5px;font:bold '+g*.58+'px Arial;border:2px solid '+(c==="1"?CK:"#999")+';color:'+(c==="1"?CK:"#555")+';background:'+(c==="1"?"#FFF3EC":"#fff")+'">'+(c==="1"?"T":"N")+'</span>').join("")+'</span>';};
+const z=(v,d)=>STO.z(v,d),V=(n,p,d)=>[...Array(n+1).keys()].map(k=>[k,w(n,p,k),d===undefined?"":z(w(n,p,k),d)]);
+const dia=(n,p,o)=>{o=o||{};const st=o.xs||(n>24?5:n>12?2:1);return STO.saeulen(Object.assign({v:V(n,p,o.d),x0:-.7,x1:n+.7,xt:[...Array(n+1).keys()].filter(i=>i%st===0),pm:.4,ps:.1,yl:"P(X = k)",xl:"k"},o));};
+return {CN,CP,CK,ub,w,N,P,K,n:t=>b(CN,t),p:t=>b(CP,t),k:t=>b(CK,t),bk,su,term,BF,pf,kst,V,dia};})();
+/* ─── Helfer Rechnen mit der Binomialverteilung (Woche 3) ─── */
+const W3=(()=>{const CG="#2E7D32",CR="#C62828",z=STO.z,w=BIN.w,sum=(n,p,a,b)=>{let s=0;for(let k=Math.max(0,a);k<=Math.min(n,b);k++)s+=w(n,p,k);return s;};
+/* Säulen: gezählte (g) grün, übrige grau. o: W, H, a, b Ausschnitt, pm, ps, xs, d Beschriftung (Nachkommastellen), dk, rand (k => ja) rot gestrichelt, rt, txt, xl, yl, G Gruppierung */
+function sl(n,p,g,o){o=o||{};const W=o.W||420,H=o.H||250,l=o.klein?34:46,r=10,t=o.klein?12:28,bo=o.klein?24:42,a=o.a||0,e=o.b===undefined?n:o.b,x0=a-.7,x1=e+.7,G=o.G||((i,h)=>h);let mx=0;for(let k=a;k<=e;k++)mx=Math.max(mx,w(n,p,k));
+  const st=[.02,.05,.1,.2].find(q=>mx*1.12/q<=(o.klein?3:6.5))||.2,ps=o.ps||st,pm=o.pm||Math.ceil(mx*1.12/ps-1e-9)*ps,X=x=>l+(x-x0)/(x1-x0)*(W-l-r),Y=q=>H-bo-q/pm*(H-t-bo),f=o.klein?11:14,xs=o.xs||((e-a)>24?5:(e-a)>13?2:1);
+  let s='<svg class="sts" viewBox="0 0 '+W+' '+H+'" width="'+(o.px||W)+'" height="'+(o.px||W)*H/W+'" style="background:#fff;max-width:100%;height:auto;display:block" font-family="Arial" role="img" aria-label="Säulendiagramm">';
+  for(let q=0;q<=pm+1e-9;q+=ps)s+='<line x1="'+l+'" x2="'+(W-r)+'" y1="'+Y(q)+'" y2="'+Y(q)+'" stroke="#ddd"/><text x="'+(l-5)+'" y="'+(Y(q)+4)+'" font-size="'+(o.klein?10:12.5)+'" text-anchor="end">'+z(q)+'</text>';
+  for(let k=a;k<=e;k++){const q=w(n,p,k),an=!!(g&&g(k)),bx=X(k-.5),bw=X(k+.5)-X(k-.5);if(Y(0)-Y(q)>.15||an)s+=G("s"+k,'<rect x="'+bx+'" y="'+Y(q)+'" width="'+bw+'" height="'+Math.max(0,Y(0)-Y(q))+'" fill="'+(an?"#A5CFA7":"#E6E6E6")+'" stroke="'+(an?CG:"#8a8a8a")+'" stroke-width="'+(o.klein?1.4:2)+'"/>'+(o.d&&(!o.dk||o.dk(k))?STO.zeile(X(k),Y(q)-11,[z(q,o.d)],{c:an?CG:"#444",mid:1,s:o.ds||14}):""));}
+  if(o.rand){const K=[];for(let k=a;k<=e;k++)if(o.rand(k))K.push(k);const u=X(K[0]-.5)-3,v=X(K[K.length-1]+.5)+3,li=K[0]===a;s+=G("ra",'<rect x="'+u+'" y="'+(t+16)+'" width="'+(v-u)+'" height="'+(Y(0)-t-14)+'" rx="5" fill="none" stroke="'+CR+'" stroke-width="2.4" stroke-dasharray="7 4"/><text x="'+(li?l+6:Math.min(v,W-r))+'" y="'+(t+10)+'" text-anchor="'+(li?"start":"end")+'" font-size="14" font-weight="bold" fill="'+CR+'">'+(o.rt===undefined?"Gegenereignis":o.rt)+'</text>');}
+  s+='<path d="M'+l+' '+(t-8)+'V'+Y(0)+'H'+(W-4)+'" fill="none" stroke="#000" stroke-width="1.8"/>';
+  for(let k=a;k<=e;k+=xs)s+='<text x="'+X(k)+'" y="'+(Y(0)+(o.klein?13:18))+'" font-size="'+f+'" text-anchor="middle">'+k+'</text>';
+  if(!o.klein)s+='<text x="'+(l+7)+'" y="'+(t-12)+'" font-size="13.5" font-weight="bold">P(X = k)</text><text x="'+(W-6)+'" y="'+(H-5)+'" font-size="13.5" font-weight="bold" text-anchor="end">'+(o.xl||"k")+'</text>';
+  if(o.txt)s+='<text x="'+(W-r)+'" y="'+(t-10)+'" font-size="16" font-weight="bold" text-anchor="end" fill="'+CG+'">'+o.txt+'</text>';
+  return s+'</svg>';}
+/* Tabellenkalkulation: q = Gegenwahrscheinlichkeit, R = Zeilen, an = Zeile mit Ergebnis */
+const T="border:1.4px solid #888;padding:.2em .7em;text-align:right;color:#000;",tk=(q,R,an,f)=>{f=f||(n=>1-q**n);return '<table class="tkal" style="border-collapse:collapse;background:#fff;font-size:1em;margin:.3em 0"><tr><th style="'+T+'background:#E8E8E8;text-align:center"></th><th style="'+T+'background:#E8E8E8;text-align:center">A</th><th style="'+T+'background:#E8E8E8;text-align:center">B</th></tr>'+R.map(n=>n===0?'<tr><th style="'+T+'background:#E8E8E8;text-align:center">⋮</th><td style="'+T+'">⋮</td><td style="'+T+'">⋮</td></tr>':'<tr><th style="'+T+'background:#E8E8E8;text-align:center">'+n+'</th><td style="'+T+(n===an?"background:#DCEDC8;font-weight:bold":"")+'">'+n+'</td><td style="'+T+(n===an?"background:#DCEDC8;font-weight:bold":"")+'">'+f(n).toFixed(4)+'</td></tr>').join("")+'</table>';};
+const le=k=>"P(X ≤ "+k+")",ge=k=>"P(X ≥ "+k+")",eq=k=>"P(X = "+k+")",vb=(a,b)=>"P("+a+" ≤ X ≤ "+b+")",cdf=(a,b,n,p)=>"binomialCDf("+a+","+b+","+n+","+String(p)+")";
+const nmin=(p,ziel,m)=>{m=m||1;let n=m;while(sum(n,p,m,n)<ziel-1e-12)n++;return n;};
+return{sum,sl,tk,le,ge,eq,vb,cdf,nmin};})();
+/* ─── Helfer 2σ-Regel (Woche 5) ─── */
+const W5=(()=>{const CM=STO.CM,CS=STO.CS,CG="#2E7D32",w=BIN.w,z=STO.z,mu=(n,p)=>Math.round(n*p*1e6)/1e6,sig=(n,p)=>Math.sqrt(n*p*(1-p)),MU=STO.c(CM)("μ"),SI=STO.c(CS)("σ");
+const wz=t=>'<span style="white-space:nowrap">√<span style="border-top:2px solid currentColor;padding:0 .15em">'+t+'</span></span>';
+const FM=MU+" = "+BIN.N+" · "+BIN.P,FS=SI+" = "+wz(BIN.N+" · "+BIN.P+" · (1 − "+BIN.P+")");
+const lo=(n,p)=>n*p-2*sig(n,p),hi=(n,p)=>n*p+2*sig(n,p),von=(n,p)=>Math.max(0,Math.ceil(lo(n,p)-1e-9)),bis=(n,p)=>Math.min(n,Math.floor(hi(n,p)+1e-9)),IV="["+MU+" − 2"+SI+"; "+MU+" + 2"+SI+"]";
+const im=(n,p,k)=>Math.abs(k-n*p)<=2*sig(n,p)+1e-9;
+/* Säulen mit μ-Linie und 2σ-Intervall. gr: Grenzen anschreiben, mk: beobachtetes Ergebnis (Pfeil). o: W, H, px, klein, a, b Ausschnitt, xs, pm, ps, mu, ml (Beschriftung, "" = keine), band, g (k => grün), mk (markierte Säule), xl, leer, t (Titel), G Gruppierung */
+function dia(n,p,o){o=o||{};const W=o.W||420,H=o.H||250,kl=o.klein,l=kl?34:46,r=10,t=(kl?20:44)+(o.t&&!kl?18:0),bo=kl?24:42,a=o.a||0,e=o.b===undefined?n:o.b,x0=a-.7,x1=e+.7,m=n*p,s_=2*sig(n,p),G=o.G||((i,h)=>h);let mx=0;for(let k=Math.max(0,a);k<=Math.min(n,e);k++)mx=Math.max(mx,w(n,p,k));
+  const st=[.01,.02,.05,.1,.2].find(q=>mx*1.18/q<=(kl?3.2:6.5))||.2,ps=o.ps||st,pm=o.pm||Math.ceil(mx*1.18/ps-1e-9)*ps,X=x=>l+(x-x0)/(x1-x0)*(W-l-r),Y=q=>H-bo-q/pm*(H-t-bo),f=kl?11:14,bw=X(1)-X(0),xs=o.xs||[1,2,5,10,20,50,100].find(q=>q*bw>=(kl?20:26))||100;
+  let s='<svg class="sts" viewBox="0 0 '+W+' '+H+'" width="'+(o.px||W)+'" height="'+(o.px||W)*H/W+'" style="background:#fff;max-width:100%;height:auto;display:block" font-family="Arial" role="img" aria-label="Säulendiagramm">';
+  if(o.t)s+='<text x="'+l+'" y="'+(kl?12:16)+'" font-size="'+(kl?12.5:15.5)+'" font-weight="bold">'+o.t+'</text>';
+  for(let q=0;q<=pm+1e-9;q+=ps)s+='<line x1="'+l+'" x2="'+(W-r)+'" y1="'+Y(q)+'" y2="'+Y(q)+'" stroke="#ddd"/><text x="'+(l-5)+'" y="'+(Y(q)+4)+'" font-size="'+(kl?10:12.5)+'" text-anchor="end">'+z(q)+'</text>';
+  const L=Math.max(X(x0),X(m-s_)),R=Math.min(X(x1),X(m+s_));
+  if(o.band)s+=G("ba",'<rect x="'+L+'" y="'+t+'" width="'+(R-L)+'" height="'+(Y(0)-t)+'" fill="rgba(173,20,87,.12)"/>');
+  if(!o.leer)for(let k=Math.max(0,a);k<=Math.min(n,e);k++){const q=w(n,p,k),an=o.g?o.g(k):o.band&&im(n,p,k);if(Y(0)-Y(q)>.15||an)s+=G("s"+k,'<rect x="'+X(k-.5)+'" y="'+Y(q)+'" width="'+bw+'" height="'+Math.max(0,Y(0)-Y(q))+'" fill="'+(o.mk===k?"#C2410C":an?"#A5CFA7":"#E6E6E6")+'" stroke="'+(an?CG:"#8a8a8a")+'" stroke-width="'+(bw>12?(kl?1.4:2):bw>5?1:.5)+'"/>');}
+  if(o.mk!==undefined){const x=X(o.mk),y=Y(w(n,p,o.mk))-4;s+='<path d="M'+x+' '+y+(kl?'l-6 -10h4v-12h4v12h4z':'l-8 -14h5v-20h6v20h5z')+'" fill="#C2410C" stroke="#000" stroke-width="1"/>';}
+  if(o.band){let q="";for(const v of [m-s_,m+s_])q+='<line x1="'+X(v)+'" x2="'+X(v)+'" y1="'+t+'" y2="'+Y(0)+'" stroke="'+CS+'" stroke-width="'+(kl?1.4:2)+'" stroke-dasharray="5 4"/>';if(!kl&&X(m+s_)-X(m)>27){const y=t+18;for(const d of [-1,1]){const u=X(m),v=X(m+d*s_);q+='<path d="M'+(u+d*3)+' '+y+'H'+(v-d*2)+'M'+(v-d*8)+' '+(y-4)+'L'+(v-d*2)+' '+y+'L'+(v-d*8)+' '+(y+4)+'" fill="none" stroke="'+CS+'" stroke-width="2.2"/><text x="'+(u+v)/2+'" y="'+(y-5)+'" font-size="15" font-weight="bold" fill="'+CS+'" text-anchor="middle">2σ</text>';}}if(o.gr&&!kl)for(const v of [m-s_,m+s_])if(X(v)>l+14&&X(v)<W-14)q+='<text x="'+X(v)+'" y="'+(t-8)+'" font-size="15" font-weight="bold" fill="'+CS+'" text-anchor="middle">'+z(v,2)+'</text>';s+=G("si",q);}
+  if(o.mu)s+=G("mu",'<line x1="'+X(m)+'" x2="'+X(m)+'" y1="'+(t-2)+'" y2="'+Y(0)+'" stroke="'+CM+'" stroke-width="'+(kl?2.2:3)+'"/>'+(o.ml===""?"":'<text x="'+(kl?Math.min(W-30,Math.max(l+22,X(m))):Math.min(W-36,Math.max(l+34,X(m))))+'" y="'+(t-(kl?5:8))+'" font-size="'+(kl?12.5:16)+'" font-weight="bold" fill="'+CM+'" text-anchor="middle">'+(o.ml||"μ = "+z(m,2))+'</text>'));
+  s+='<path d="M'+l+' '+(t-8)+'V'+Y(0)+'H'+(W-4)+'" fill="none" stroke="#000" stroke-width="1.8"/>';
+  const a0=Math.ceil(a/xs)*xs;for(let k=a0;k<=e;k+=xs)s+='<text x="'+X(k)+'" y="'+(Y(0)+(kl?13:18))+'" font-size="'+f+'" text-anchor="middle">'+String(k).replace("-","−")+'</text>';
+  if(!kl)s+='<text x="'+(l+7)+'" y="'+(t-26)+'" font-size="13.5" font-weight="bold">P(X = k)</text><text x="'+(W-6)+'" y="'+(H-5)+'" font-size="13.5" font-weight="bold" text-anchor="end">'+(o.xl||"k")+'</text>';
+  if(o.tap)for(let k=Math.max(0,a);k<=Math.min(n,e);k++)s+='<rect data-k="'+k+'" x="'+X(k-.5)+'" y="'+t+'" width="'+bw+'" height="'+(H-t-14)+'" fill="transparent" style="cursor:pointer"/>';
+  return s+'</svg>';}
+return{mu,sig,MU,SI,wz,FM,FS,im,dia,lo,hi,von,bis,IV};})();
+const S=(i,h)=>document.getElementById(i).innerHTML=h;S("d1",W5.dia(64,.2,{b:26,xs:2,mu:1,band:1,gr:1,mk:16,W:430,H:240,pm:.15,ps:.05}));S("v1",W5.dia(64,.2,{a:0,b:26,klein:1,W:200,H:115,mu:1,band:1,mk:16,ml:"μ",pm:.18,ps:.1,xs:30}));S("v2",W5.dia(64,.2,{a:0,b:26,klein:1,W:200,H:115,mu:1,band:1,mk:22,ml:"μ",pm:.18,ps:.1,xs:30}));
+}</script>
+<script src="../../fortschritt.js"></script>
+</body>
+</html>
