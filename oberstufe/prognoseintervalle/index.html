@@ -1,0 +1,1103 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Übungen · Prognoseintervalle</title>
+<script>
+/* ╔══════════════════════════════════════════════════════════════════╗
+   ║  AUFGABENBLOCK – NUR AB HIER ÄNDERN                              ║
+   ║  Alles unterhalb von „ENDE AUFGABENBLOCK“ ist der feste Motor.   ║
+   ╚══════════════════════════════════════════════════════════════════╝
+   Kurzschrift in Texten:
+     [30]          Eingabefeld, Lösung 30 (Komma/Punkt egal)
+     [0,5|,5]      mehrere richtige Antworten mit |
+     {3/10}        Bruch;  {[30]/100}  Bruch mit Feld im Zähler
+     [=7/100]      Bruch frei eingeben (jeder gleichwertige Bruch zählt)
+     ((A|*B|C))    Auswahlknöpfe, * = richtig
+     [G:40] [W:10] [P:25 %]   Zahl zum Markieren (nur Art "markieren")
+     **fett**   <blau>…</blau>  <orange>…</orange>  <gruen>…</gruen>
+   Aufgabenarten: luecke, erweitern, hunderterfeld, faerben, tabelle,
+     vergleichen, auswahl, markieren, streifen, verhaeltnis, zuordnen,
+     richtigfalsch, sortieren, streifenbau, kreisbau   (jede kann zusätzlich bild:"<svg…>" haben)
+*/
+/* ─── Diagramm-Helfer (Teil des Motors, auch für feste Bilder in Aufgaben nutzbar) ─── */
+const DFARBEN=["#F4B6B0","#B7DFB9","#FFE08A","#CDBBE8","#A9DDE6"];
+const dEsc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const dZ=x=>String(Math.round(x*10)/10).replace(".",",");
+/* streifenSvg(namen, cm, {live, bis, texte}) – bis = Länge der Skala (Standard 10), texte = eigene Beschriftung je Teil */
+function streifenSvg(namen,cm,opt){
+  opt=opt||{};const x0=10,y0=22,h=40,pc=50,bis=opt.bis||10;const B=565+(bis-10)*pc;
+  let s='<svg viewBox="0 0 '+B+' 100" role="img" aria-label="Streifendiagramm" style="width:'+B+'px;max-width:100%;height:auto;font-family:Arial,sans-serif">';
+  let x=0;
+  cm.forEach((c,i)=>{c=Math.max(0,c);const w=Math.max(0,Math.min(c,bis-x))*pc;
+    if(w>0){s+='<rect x="'+(x0+x*pc)+'" y="'+y0+'" width="'+w+'" height="'+h+'" fill="'+DFARBEN[i%5]+'" stroke="#000" stroke-width="1.5"/>';
+      const n=(opt.texte?opt.texte[i]:namen[i])||"";if(n&&w>=n.length*7+8)s+='<text x="'+(x0+x*pc+w/2)+'" y="'+(y0+h/2+5)+'" text-anchor="middle" font-size="13">'+dEsc(n)+'</text>';}
+    x=Math.min(bis,x+c);});
+  s+='<rect x="'+x0+'" y="'+y0+'" width="'+10*pc+'" height="'+h+'" fill="none" stroke="#000" stroke-width="2"/>';
+  for(let k=0;k<=bis;k++)s+='<line x1="'+(x0+k*pc)+'" y1="'+(y0+h)+'" x2="'+(x0+k*pc)+'" y2="'+(y0+h+8)+'" stroke="#000" stroke-width="1.5"/><text x="'+(x0+k*pc)+'" y="'+(y0+h+23)+'" text-anchor="middle" font-size="13">'+k+'</text>';
+  s+='<text x="'+(x0+bis*pc+20)+'" y="'+(y0+h+23)+'" font-size="13">cm</text>';
+  const sum=cm.reduce((a,b)=>a+Math.max(0,b),0);
+  if(opt.live&&sum>10.0001)s+='<text x="10" y="12" font-size="13" fill="#C62828" font-weight="700">Zu lang! Der Streifen ist nur 10 cm lang.</text>';
+  return s+'</svg>';
+}
+/* kreisSvg(namen, grad, {winkel:false, texte}) – texte = eigene Beschriftung je Teil */
+function kreisSvg(namen,grad,opt){
+  opt=opt||{};const cx=225,cy=125,r=100;const P=a=>[cx+r*Math.sin(a*Math.PI/180),cy-r*Math.cos(a*Math.PI/180)];
+  let s='<svg viewBox="0 0 450 250" role="img" aria-label="Kreisdiagramm" style="width:450px;max-width:100%;height:auto;font-family:Arial,sans-serif">';
+  s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="#fff" stroke="#000" stroke-width="2"/>';
+  let a=0;const lab=[];
+  grad.forEach((g,i)=>{g=Math.max(0,g);const b=Math.min(360,a+g);
+    if(b-a>0.0001){
+      if(b-a>=359.999)s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+DFARBEN[i%5]+'" stroke="#000" stroke-width="1.5"/>';
+      else{const p1=P(a),p2=P(b);s+='<path d="M'+cx+' '+cy+' L'+p1[0].toFixed(2)+' '+p1[1].toFixed(2)+' A'+r+' '+r+' 0 '+((b-a)>180?1:0)+' 1 '+p2[0].toFixed(2)+' '+p2[1].toFixed(2)+' Z" fill="'+DFARBEN[i%5]+'" stroke="#000" stroke-width="1.5"/>';}
+      lab.push([i,(a+b)/2,b-a]);}
+    a=b;});
+  lab.forEach(([i,m,w])=>{const sn=Math.sin(m*Math.PI/180),cs=Math.cos(m*Math.PI/180);const px=cx+(r+10)*sn,py=cy-(r+10)*cs;
+    const an=sn>0.15?"start":sn<-0.15?"end":"middle";const dy=cs>0.9?-3:cs<-0.9?14:4;
+    const t=opt.texte?opt.texte[i]:(namen[i]||"")+(opt.winkel===false?"":" · "+dZ(grad[i])+"°");
+    s+='<text x="'+px.toFixed(1)+'" y="'+(py+dy).toFixed(1)+'" text-anchor="'+an+'" font-size="13">'+dEsc(t)+'</text>';});
+  return s+'</svg>';
+}
+
+function karte(kopf,titel,preis,zeilen){return '<div class="shop"><div class="shop-kopf">'+kopf+'</div><div class="shop-innen"><b>'+titel+'</b><br><span class="preis">'+preis+'</span><p class="shop-det">'+zeilen.join("<br>")+'</p></div></div>';}
+/* ─── Bild-Helfer Stochastik (eine Quelle für alle Materialien) ─── */
+const STO=(()=>{
+const CA="#C2410C",CB="#00838F",CP="#2E7D32",CM="#6A1B9A",CS="#AD1457";
+const z=(v,d)=>{d=d===undefined?4:d;v=Math.round(v*10**d+1e-9)/10**d;return String(Math.abs(v)<1e-9?0:v).replace(".",",").replace("-","−");};
+const MC=document.createElement("canvas").getContext("2d");
+const tw=(t,s)=>{MC.font="bold "+s+"px Arial";return MC.measureText(t).width;};
+const c_=c=>t=>'<b style="color:'+c+'">'+t+'</b>',A=c_(CA)("A"),B=c_(CB)("B");
+const ov=(t,c)=>'<span style="text-decoration:overline;font-weight:bold'+(c?';color:'+c:'')+'">'+t+'</span>';
+/* Zeile aus Texten und Brüchen [Zähler, Nenner]; x links (oder Mitte), y Mitte */
+function zeile(x,y,parts,o){o=o||{};const s=o.s||16,c=o.c||"#000",f=s*.9,hat=parts.some(Array.isArray),ws=parts.map(p=>Array.isArray(p)?Math.max(tw(String(p[0]),f),tw(String(p[1]),f))+7:tw(p,s)),w=ws.reduce((a,b)=>a+b,0);
+  let X=o.mid?x-w/2:x,h=o.bg?'<rect x="'+(X-2)+'" y="'+(y-(hat?s*1.12:s*.68))+'" width="'+(w+4)+'" height="'+(hat?s*2.24:s*1.36)+'" fill="#fff" rx="3"/>':"";
+  parts.forEach((p,i)=>{if(Array.isArray(p)){const m=X+ws[i]/2;h+='<text x="'+m+'" y="'+(y-3.5)+'" font-size="'+f+'" font-weight="bold" text-anchor="middle" fill="'+c+'">'+p[0]+'</text><line x1="'+(X+1.5)+'" x2="'+(X+ws[i]-1.5)+'" y1="'+y+'" y2="'+y+'" stroke="'+c+'" stroke-width="1.8"/><text x="'+m+'" y="'+(y+f*.74+4)+'" font-size="'+f+'" font-weight="bold" text-anchor="middle" fill="'+c+'">'+p[1]+'</text>';}
+    else h+='<text x="'+X+'" y="'+(y+s*.36)+'" font-size="'+s+'" font-weight="bold" fill="'+c+'" xml:space="preserve">'+p+'</text>';X+=ws[i];});return h;}
+/* Baum mit 2 oder 3 Stufen. t: n Buchstabe, st Stufen, p(pfad) Wahrscheinlichkeit des letzten Astes, erg(pfad) Teile hinter dem Pfad, s Stufennamen
+   k: on (true | Liste der Äste), hot (Blätter), erg (true | Blätter), G(schlüssel, svg) Gruppierung, px Breite */
+function baum(t,k){k=k||{};const n=t.st||2,L=2**n,dy=k.dy||(n===3?46:62),dx=k.dx||(n===3?112:140),top=t.s?30:10,H=top+L*dy+6,s=k.s||16,r=16,x0=14,X=i=>x0+i*dx,Y=(st,i)=>top+(i+.5)*2**(n-st)*dy,G=k.G||((a,b)=>b);
+  const pf=(st,i)=>i.toString(2).padStart(st,"0").replace(/0/g,"T").replace(/1/g,"N"),hot=(k.hot||[]),on=p=>k.on===true||(Array.isArray(k.on)&&k.on.includes(p));
+  let li="",la="",kn="",er="";const we=t.erg&&k.erg?(k.ew||170):8,W=X(n)+r+8+we;
+  for(let st=1;st<=n;st++)for(let i=0;i<2**st;i++){const p=pf(st,i),a=[X(st-1),Y(st-1,i>>1)],b=[X(st),Y(st,i)],h=hot.some(q=>(q>>(n-st))===i),f=n===3&&st===3?.6:st===2&&n===2?.6:.52,mx=a[0]+(b[0]-a[0])*f,my=a[1]+(b[1]-a[1])*f;
+    li+='<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="'+(h?CP:"#333")+'" stroke-width="'+(h?4.5:2)+'"/>';
+    la+=on(p)?G("p"+p,zeile(mx,my,[t.p(p)],{c:CP,bg:1,mid:1,s})):k.leer===false?"":'<rect x="'+(mx-14)+'" y="'+(my-(n===3?10:15))+'" width="28" height="'+(n===3?20:30)+'" fill="#fff" stroke="#888" stroke-width="1.4" stroke-dasharray="4 3" rx="4"/>';
+    const neg=i&1,c=neg?"#555":CA;kn+='<circle cx="'+b[0]+'" cy="'+b[1]+'" r="'+r+'" fill="#fff" stroke="'+c+'" stroke-width="2.4"/><text x="'+b[0]+'" y="'+(b[1]+5.8)+'" font-size="16" font-weight="bold" text-anchor="middle" fill="'+c+'">'+t.n+'</text>'+(neg?'<line x1="'+(b[0]-6.5)+'" x2="'+(b[0]+6.5)+'" y1="'+(b[1]-9.5)+'" y2="'+(b[1]-9.5)+'" stroke="'+c+'" stroke-width="2"/>':"");
+    if(st===n&&t.erg&&(k.erg===true||(k.erg||[]).includes(i)))er+=G("e"+i,zeile(b[0]+r+10,b[1],t.erg(p),{c:CP,s}));}
+  const sn=t.s?t.s.map((x,i)=>'<text x="'+X(i+1)+'" y="15" text-anchor="middle" font-size="13.5" fill="#555">'+x+'</text>').join(""):"";
+  return '<svg class="stb" viewBox="0 0 '+W+' '+H+'" width="'+(k.px||W)+'" height="'+(k.px||W)*H/W+'" style="background:#fff;max-width:100%;height:auto;display:block" font-family="Arial" role="img" aria-label="Baumdiagramm">'+sn+li+'<circle cx="'+x0+'" cy="'+Y(0,0)+'" r="5" fill="#333"/>'+la+kn+er+'</svg>';}
+/* Vierfeldertafel: v = 9 Einträge [A∩B, A∩B̄, A, Ā∩B, Ā∩B̄, Ā, B, B̄, Summe] als fertiger Text */
+function vt(v,o){o=o||{};const T="border:1.6px solid #000;padding:"+(o.pad||".3em .6em")+";text-align:center;min-width:"+(o.mw||"3.6em")+";height:2.1em;color:#000;",mk=o.mark||[],td=i=>'<td style="'+T+'background:'+(mk.includes(i)?"#FFF3B0":"#fff")+'">'+(v[i]===""||v[i]==null?"&nbsp;":v[i])+'</td>',th=x=>'<th style="'+T+'background:#eee;font-weight:bold">'+x+'</th>';
+  return '<table class="stv" style="border-collapse:collapse;margin:.3em 0;background:#fff"><tr>'+th("")+th(B)+th(ov("B",CB))+th("Summe")+'</tr><tr>'+th(A)+td(0)+td(1)+td(2)+'</tr><tr>'+th(ov("A",CA))+td(3)+td(4)+td(5)+'</tr><tr>'+th("Summe")+td(6)+td(7)+td(8)+'</tr></table>';}
+/* Verteilung als kleine Tabelle */
+function vert(x,p,o){o=o||{};const T="border:1.6px solid #000;padding:.3em .7em;text-align:center;color:#000;";return '<table class="stv" style="border-collapse:collapse;margin:.3em 0;background:#fff"><tr><th style="'+T+'background:#eee">'+(o.a||"x")+'</th>'+x.map(q=>'<td style="'+T+'background:#fff">'+q+'</td>').join("")+'</tr><tr><th style="'+T+'background:#eee;white-space:nowrap">P(X = x)</th>'+p.map(q=>'<td style="'+T+'background:#fff">'+q+'</td>').join("")+'</tr></table>';}
+/* Säulen ohne Lücken. o: v [[x, p, Beschriftung]], x0, x1, pm, ps, xl, mu, sig, b Säulenbreite, W, H */
+function saeulen(o){const w=o.W||420,h=o.H||250,l=46,r=14,t=26,b=o.mu===undefined?42:62,G=o.G||((a,q)=>q),bb=(o.b||1)/2,X=x=>l+(x-o.x0)/(o.x1-o.x0)*(w-l-r),Y=p=>h-b-p/o.pm*(h-t-b);
+  let s='<svg class="sts" viewBox="0 0 '+w+' '+h+'" width="'+(o.px||w)+'" height="'+(o.px||w)*h/w+'" style="background:#fff;max-width:100%;height:auto;display:block" font-family="Arial" role="img" aria-label="Säulendiagramm">';
+  for(let p=0;p<=o.pm+1e-9;p+=o.ps)s+='<line x1="'+l+'" x2="'+(w-r)+'" y1="'+Y(p)+'" y2="'+Y(p)+'" stroke="#ddd"/><text x="'+(l-6)+'" y="'+(Y(p)+4.5)+'" font-size="12.5" text-anchor="end">'+z(p)+'</text>';
+  if(o.sig)s+=G("sf",'<rect x="'+X(o.mu-o.sig)+'" y="'+t+'" width="'+(X(o.mu+o.sig)-X(o.mu-o.sig))+'" height="'+(h-b-t)+'" fill="rgba(173,20,87,.12)"/>');
+  if(o.mu!==undefined){const m=X(o.mu);s+=G("mu",'<line x1="'+m+'" x2="'+m+'" y1="'+t+'" y2="'+Y(0)+'" stroke="'+CM+'" stroke-width="2.6" stroke-dasharray="7 5"/><path d="M'+m+' '+(Y(0)+23)+'l-9 14h18z" fill="'+CM+'"/>'+(o.ml===""?"":'<text x="'+(m+(o.mdx||0))+'" y="'+(h-7)+'" font-size="15" font-weight="bold" text-anchor="'+(o.man||"middle")+'" fill="'+CM+'">μ = '+(o.ml||z(o.mu,2))+'</text>'));}
+  o.v.forEach(([x,p,lab],i)=>{if(p>0)s+=G("s"+i,'<rect x="'+X(x-bb)+'" y="'+Y(p)+'" width="'+(X(x+bb)-X(x-bb))+'" height="'+(Y(0)-Y(p))+'" fill="rgba(46,125,50,.35)" stroke="'+CP+'" stroke-width="2"/>'+(lab===""?"":zeile(X(x),Y(p)-(Array.isArray(lab)?20:11),[lab||z(p)],{c:CP,mid:1,s:14.5,bg:1})));});
+  s+='<path d="M'+l+' '+(t-12)+'V'+Y(0)+'H'+(w-4)+'" fill="none" stroke="#000" stroke-width="1.8"/>';
+  (o.xt||o.v.map(q=>q[0])).forEach(x=>s+='<line x1="'+X(x)+'" x2="'+X(x)+'" y1="'+Y(0)+'" y2="'+(Y(0)+5)+'" stroke="#000"/><text x="'+X(x)+'" y="'+(Y(0)+19)+'" font-size="14" text-anchor="middle">'+z(x)+'</text>');
+  s+='<text x="'+(l+7)+'" y="'+(t-10)+'" font-size="13.5" font-weight="bold">'+(o.yl||"P(X = x)")+'</text><text x="'+(w-6)+'" y="'+(h-5)+'" font-size="13.5" font-weight="bold" text-anchor="end">'+o.xl+'</text>';
+  if(o.sig){let q="";const y=t+9;[-1,1].forEach(d=>{const a=X(o.mu),e=X(o.mu+d*o.sig);q+='<line x1="'+a+'" x2="'+(e-d*8)+'" y1="'+y+'" y2="'+y+'" stroke="'+CS+'" stroke-width="3.4"/><path d="M'+e+' '+y+'l'+(-d*11)+' -6v12z" fill="'+CS+'"/>'+(Math.abs(e-a)>26?zeile(a+(e-a)*(o.sl||.55),y+15,["σ"],{c:CS,mid:1,s:16}):"");});s+=G("si",q);}
+  return s+'</svg>';}
+/* Einheitsquadrat aus 100 Kästchen: A Spalten, B Zeilen */
+function quadrat(a,b){let s='<svg viewBox="0 0 330 300" width="330" height="300" style="max-width:100%;height:auto;display:block;background:#fff" font-family="Arial">';const u=24,x0=48,y0=34;
+  for(let i=0;i<10;i++)for(let j=0;j<10;j++){const A_=i<a,B_=j<b;s+='<rect x="'+(x0+i*u)+'" y="'+(y0+j*u)+'" width="'+u+'" height="'+u+'" fill="'+(A_&&B_?"#81C784":A_?"#FBD5C2":B_?"#C5E8EB":"#fff")+'" stroke="#999"/>';}
+  s+='<rect x="'+x0+'" y="'+y0+'" width="'+10*u+'" height="'+10*u+'" fill="none" stroke="#000" stroke-width="2"/>';
+  if(a)s+='<path d="M'+x0+' 26h'+a*u+'" stroke="'+CA+'" stroke-width="5"/><text x="'+(x0+a*u/2)+'" y="17" font-size="16" font-weight="bold" text-anchor="middle" fill="'+CA+'">A</text>';
+  if(b)s+='<path d="M40 '+y0+'v'+b*u+'" stroke="'+CB+'" stroke-width="5"/><text x="24" y="'+(y0+b*u/2+6)+'" font-size="16" font-weight="bold" text-anchor="middle" fill="'+CB+'">B</text>';return s+'</svg>';}
+return {CA,CB,CP,CM,CS,A,B,ov,z,zeile,baum,vt,vert,saeulen,quadrat,c:c_};})();
+const SA=STO.A,SB=STO.B,UND="P("+SA+" ∩ "+SB+")",ODER="P("+SA+" ∪ "+SB+")",PA="P("+SA+")",PB="P("+SB+")",mu_=STO.c(STO.CM)("μ"),si_=STO.c(STO.CS)("σ");
+const wz=t=>'<span style="white-space:nowrap">√<span style="border-top:2px solid currentColor;padding:0 .15em">'+t+'</span></span>';
+/* ─── Entdecken ─── */
+const regl=(k,l,a,b,st,v)=>'<label style="display:flex;align-items:center;gap:.5em"><b style="min-width:9em">'+l+'</b><input type="range" data-r="'+k+'" min="'+a+'" max="'+b+'" step="'+st+'" value="'+v+'" aria-label="'+l+'" style="flex:1;max-width:320px;accent-color:#00805F"> <b data-w="'+k+'" style="min-width:2.5em"></b></label>';
+const entH=r=>'<div class="ent"><div class="ent-bild" style="width:100%"></div><div style="width:100%">'+r+'</div><div class="ent-info" style="width:100%"></div></div>';
+function reglerInit(zeig){return K=>{const E=K.querySelector(".ent"),q=[...E.querySelectorAll("input[type=range]")],z=()=>{const v={};q.forEach(e=>{v[e.dataset.r]=+e.value;E.querySelector('[data-w="'+e.dataset.r+'"]').textContent=STO.z(+e.value);});const [b,i]=zeig(v);E.querySelector(".ent-bild").innerHTML=b;E.querySelector(".ent-info").innerHTML=i;};q.forEach(e=>e.addEventListener("input",z));z();};}
+/* ─── Binomial-Helfer (Woche 2) ─── */
+const BIN=(()=>{const CN="#1565C0",CP="#2E7D32",CK="#C2410C",ub=(n,k)=>{let r=1;for(let i=1;i<=k;i++)r=r*(n-i+1)/i;return Math.round(r);},w=(n,p,k)=>ub(n,k)*p**k*(1-p)**(n-k),b=(c,t)=>'<b style="color:'+c+'">'+t+'</b>',N=b(CN,"n"),P=b(CP,"p"),K=b(CK,"k");
+const kl='<span style="font:400 2.1em/1 Times New Roman,serif">',bk=(n,k)=>'<span style="display:inline-flex;align-items:center;vertical-align:middle;line-height:1.08;margin:0 .1em">'+kl+'(</span><span class="bks" style="display:inline-flex!important;flex-direction:column!important;gap:0!important;text-align:center;font-weight:bold"><span style="color:'+CN+'">'+n+'</span><span style="color:'+CK+'">'+k+'</span></span>'+kl+')</span></span>';
+const su=t=>'<sup style="font-size:.7em;line-height:0;vertical-align:.55em;font-weight:bold">'+t+'</sup>',term=(n,k,p,q)=>bk(n,k)+' · '+p+su(k)+' · '+q+su(n-k),BF='P(X = '+K+') = '+bk("n","k")+' · '+P+su(K)+' · (1 − '+P+')'+su(N+' − '+K);
+const pf=(n,k)=>{const L=[];for(let i=(1<<n)-1;i>=0;i--){const s=i.toString(2).padStart(n,"0");if([...s].filter(c=>c==="1").length===k)L.push(s);}return L;};
+const kst=(s,g)=>{g=g||24;return '<span style="display:inline-flex;gap:3px;margin:3px 10px 3px 0">'+[...s].map(c=>'<span style="display:inline-flex;align-items:center;justify-content:center;width:'+g+'px;height:'+g+'px;border-radius:5px;font:bold '+g*.58+'px Arial;border:2px solid '+(c==="1"?CK:"#999")+';color:'+(c==="1"?CK:"#555")+';background:'+(c==="1"?"#FFF3EC":"#fff")+'">'+(c==="1"?"T":"N")+'</span>').join("")+'</span>';};
+const z=(v,d)=>STO.z(v,d),V=(n,p,d)=>[...Array(n+1).keys()].map(k=>[k,w(n,p,k),d===undefined?"":z(w(n,p,k),d)]);
+const dia=(n,p,o)=>{o=o||{};const st=o.xs||(n>24?5:n>12?2:1);return STO.saeulen(Object.assign({v:V(n,p,o.d),x0:-.7,x1:n+.7,xt:[...Array(n+1).keys()].filter(i=>i%st===0),pm:.4,ps:.1,yl:"P(X = k)",xl:"k"},o));};
+return {CN,CP,CK,ub,w,N,P,K,n:t=>b(CN,t),p:t=>b(CP,t),k:t=>b(CK,t),bk,su,term,BF,pf,kst,V,dia};})();
+/* ─── Helfer Rechnen mit der Binomialverteilung (Woche 3) ─── */
+const W3=(()=>{const CG="#2E7D32",CR="#C62828",z=STO.z,w=BIN.w,sum=(n,p,a,b)=>{let s=0;for(let k=Math.max(0,a);k<=Math.min(n,b);k++)s+=w(n,p,k);return s;};
+/* Säulen: gezählte (g) grün, übrige grau. o: W, H, a, b Ausschnitt, pm, ps, xs, d Beschriftung (Nachkommastellen), dk, rand (k => ja) rot gestrichelt, rt, txt, xl, yl, G Gruppierung */
+function sl(n,p,g,o){o=o||{};const W=o.W||420,H=o.H||250,l=o.klein?34:46,r=10,t=o.klein?12:28,bo=o.klein?24:42,a=o.a||0,e=o.b===undefined?n:o.b,x0=a-.7,x1=e+.7,G=o.G||((i,h)=>h);let mx=0;for(let k=a;k<=e;k++)mx=Math.max(mx,w(n,p,k));
+  const st=[.02,.05,.1,.2].find(q=>mx*1.12/q<=(o.klein?3:6.5))||.2,ps=o.ps||st,pm=o.pm||Math.ceil(mx*1.12/ps-1e-9)*ps,X=x=>l+(x-x0)/(x1-x0)*(W-l-r),Y=q=>H-bo-q/pm*(H-t-bo),f=o.klein?11:14,xs=o.xs||((e-a)>24?5:(e-a)>13?2:1);
+  let s='<svg class="sts" viewBox="0 0 '+W+' '+H+'" width="'+(o.px||W)+'" height="'+(o.px||W)*H/W+'" style="background:#fff;max-width:100%;height:auto;display:block" font-family="Arial" role="img" aria-label="Säulendiagramm">';
+  for(let q=0;q<=pm+1e-9;q+=ps)s+='<line x1="'+l+'" x2="'+(W-r)+'" y1="'+Y(q)+'" y2="'+Y(q)+'" stroke="#ddd"/><text x="'+(l-5)+'" y="'+(Y(q)+4)+'" font-size="'+(o.klein?10:12.5)+'" text-anchor="end">'+z(q)+'</text>';
+  for(let k=a;k<=e;k++){const q=w(n,p,k),an=!!(g&&g(k)),bx=X(k-.5),bw=X(k+.5)-X(k-.5);if(Y(0)-Y(q)>.15||an)s+=G("s"+k,'<rect x="'+bx+'" y="'+Y(q)+'" width="'+bw+'" height="'+Math.max(0,Y(0)-Y(q))+'" fill="'+(an?"#A5CFA7":"#E6E6E6")+'" stroke="'+(an?CG:"#8a8a8a")+'" stroke-width="'+(o.klein?1.4:2)+'"/>'+(o.d&&(!o.dk||o.dk(k))?STO.zeile(X(k),Y(q)-11,[z(q,o.d)],{c:an?CG:"#444",mid:1,s:o.ds||14}):""));}
+  if(o.rand){const K=[];for(let k=a;k<=e;k++)if(o.rand(k))K.push(k);const u=X(K[0]-.5)-3,v=X(K[K.length-1]+.5)+3,li=K[0]===a;s+=G("ra",'<rect x="'+u+'" y="'+(t+16)+'" width="'+(v-u)+'" height="'+(Y(0)-t-14)+'" rx="5" fill="none" stroke="'+CR+'" stroke-width="2.4" stroke-dasharray="7 4"/><text x="'+(li?l+6:Math.min(v,W-r))+'" y="'+(t+10)+'" text-anchor="'+(li?"start":"end")+'" font-size="14" font-weight="bold" fill="'+CR+'">'+(o.rt===undefined?"Gegenereignis":o.rt)+'</text>');}
+  s+='<path d="M'+l+' '+(t-8)+'V'+Y(0)+'H'+(W-4)+'" fill="none" stroke="#000" stroke-width="1.8"/>';
+  for(let k=a;k<=e;k+=xs)s+='<text x="'+X(k)+'" y="'+(Y(0)+(o.klein?13:18))+'" font-size="'+f+'" text-anchor="middle">'+k+'</text>';
+  if(!o.klein)s+='<text x="'+(l+7)+'" y="'+(t-12)+'" font-size="13.5" font-weight="bold">P(X = k)</text><text x="'+(W-6)+'" y="'+(H-5)+'" font-size="13.5" font-weight="bold" text-anchor="end">'+(o.xl||"k")+'</text>';
+  if(o.txt)s+='<text x="'+(W-r)+'" y="'+(t-10)+'" font-size="16" font-weight="bold" text-anchor="end" fill="'+CG+'">'+o.txt+'</text>';
+  return s+'</svg>';}
+/* Tabellenkalkulation: q = Gegenwahrscheinlichkeit, R = Zeilen, an = Zeile mit Ergebnis */
+const T="border:1.4px solid #888;padding:.2em .7em;text-align:right;color:#000;",tk=(q,R,an,f)=>{f=f||(n=>1-q**n);return '<table class="tkal" style="border-collapse:collapse;background:#fff;font-size:1em;margin:.3em 0"><tr><th style="'+T+'background:#E8E8E8;text-align:center"></th><th style="'+T+'background:#E8E8E8;text-align:center">A</th><th style="'+T+'background:#E8E8E8;text-align:center">B</th></tr>'+R.map(n=>n===0?'<tr><th style="'+T+'background:#E8E8E8;text-align:center">⋮</th><td style="'+T+'">⋮</td><td style="'+T+'">⋮</td></tr>':'<tr><th style="'+T+'background:#E8E8E8;text-align:center">'+n+'</th><td style="'+T+(n===an?"background:#DCEDC8;font-weight:bold":"")+'">'+n+'</td><td style="'+T+(n===an?"background:#DCEDC8;font-weight:bold":"")+'">'+f(n).toFixed(4)+'</td></tr>').join("")+'</table>';};
+const le=k=>"P(X ≤ "+k+")",ge=k=>"P(X ≥ "+k+")",eq=k=>"P(X = "+k+")",vb=(a,b)=>"P("+a+" ≤ X ≤ "+b+")",cdf=(a,b,n,p)=>"binomialCDf("+a+","+b+","+n+","+String(p)+")";
+const nmin=(p,ziel,m)=>{m=m||1;let n=m;while(sum(n,p,m,n)<ziel-1e-12)n++;return n;};
+return{sum,sl,tk,le,ge,eq,vb,cdf,nmin};})();
+/* ─── Helfer 2σ-Regel (Woche 5) ─── */
+const W5=(()=>{const CM=STO.CM,CS=STO.CS,CG="#2E7D32",w=BIN.w,z=STO.z,mu=(n,p)=>Math.round(n*p*1e6)/1e6,sig=(n,p)=>Math.sqrt(n*p*(1-p)),MU=STO.c(CM)("μ"),SI=STO.c(CS)("σ");
+const wz=t=>'<span style="white-space:nowrap">√<span style="border-top:2px solid currentColor;padding:0 .15em">'+t+'</span></span>';
+const FM=MU+" = "+BIN.N+" · "+BIN.P,FS=SI+" = "+wz(BIN.N+" · "+BIN.P+" · (1 − "+BIN.P+")");
+const lo=(n,p)=>n*p-2*sig(n,p),hi=(n,p)=>n*p+2*sig(n,p),von=(n,p)=>Math.max(0,Math.floor(lo(n,p)+1e-9)),bis=(n,p)=>Math.min(n,Math.ceil(hi(n,p)-1e-9)),IV="["+MU+" − 2"+SI+"; "+MU+" + 2"+SI+"]";
+const im=(n,p,k)=>k>=von(n,p)&&k<=bis(n,p); /* nach außen gerundet */
+/* Säulen mit μ-Linie und 2σ-Intervall. gr: Grenzen anschreiben, mk: beobachtetes Ergebnis (Pfeil). o: W, H, px, klein, a, b Ausschnitt, xs, pm, ps, mu, ml (Beschriftung, "" = keine), band, g (k => grün), mk (markierte Säule), xl, leer, t (Titel), G Gruppierung */
+function dia(n,p,o){o=o||{};const W=o.W||420,H=o.H||250,kl=o.klein,l=kl?34:46,r=10,t=(kl?20:44)+(o.t&&!kl?18:0),bo=kl?24:42,a=o.a||0,e=o.b===undefined?n:o.b,x0=a-.7,x1=e+.7,m=n*p,s_=2*sig(n,p),G=o.G||((i,h)=>h);let mx=0;for(let k=Math.max(0,a);k<=Math.min(n,e);k++)mx=Math.max(mx,w(n,p,k));
+  const st=[.01,.02,.05,.1,.2].find(q=>mx*1.18/q<=(kl?3.2:6.5))||.2,ps=o.ps||st,pm=o.pm||Math.ceil(mx*1.18/ps-1e-9)*ps,X=x=>l+(x-x0)/(x1-x0)*(W-l-r),Y=q=>H-bo-q/pm*(H-t-bo),f=kl?11:14,bw=X(1)-X(0),xs=o.xs||[1,2,5,10,20,50,100].find(q=>q*bw>=(kl?20:26))||100;
+  let s='<svg class="sts" viewBox="0 0 '+W+' '+H+'" width="'+(o.px||W)+'" height="'+(o.px||W)*H/W+'" style="background:#fff;max-width:100%;height:auto;display:block" font-family="Arial" role="img" aria-label="Säulendiagramm">';
+  if(o.t)s+='<text x="'+l+'" y="'+(kl?12:16)+'" font-size="'+(kl?12.5:15.5)+'" font-weight="bold">'+o.t+'</text>';
+  for(let q=0;q<=pm+1e-9;q+=ps)s+='<line x1="'+l+'" x2="'+(W-r)+'" y1="'+Y(q)+'" y2="'+Y(q)+'" stroke="#ddd"/><text x="'+(l-5)+'" y="'+(Y(q)+4)+'" font-size="'+(kl?10:12.5)+'" text-anchor="end">'+z(q)+'</text>';
+  const L=Math.max(X(x0),X(m-s_)),R=Math.min(X(x1),X(m+s_));
+  if(o.band)s+=G("ba",'<rect x="'+L+'" y="'+t+'" width="'+(R-L)+'" height="'+(Y(0)-t)+'" fill="rgba(173,20,87,.12)"/>');
+  if(!o.leer)for(let k=Math.max(0,a);k<=Math.min(n,e);k++){const q=w(n,p,k),an=o.g?o.g(k):o.band&&im(n,p,k);if(Y(0)-Y(q)>.15||an)s+=G("s"+k,'<rect x="'+X(k-.5)+'" y="'+Y(q)+'" width="'+bw+'" height="'+Math.max(0,Y(0)-Y(q))+'" fill="'+(o.mk===k?"#C2410C":an?"#A5CFA7":"#E6E6E6")+'" stroke="'+(an?CG:"#8a8a8a")+'" stroke-width="'+(bw>12?(kl?1.4:2):bw>5?1:.5)+'"/>');}
+  if(o.mk!==undefined){const x=X(o.mk),y=Y(w(n,p,o.mk))-4;s+='<path d="M'+x+' '+y+(kl?'l-6 -10h4v-12h4v12h4z':'l-8 -14h5v-20h6v20h5z')+'" fill="#C2410C" stroke="#000" stroke-width="1"/>';}
+  if(o.band){let q="";for(const v of [m-s_,m+s_])q+='<line x1="'+X(v)+'" x2="'+X(v)+'" y1="'+t+'" y2="'+Y(0)+'" stroke="'+CS+'" stroke-width="'+(kl?1.4:2)+'" stroke-dasharray="5 4"/>';if(!kl&&X(m+s_)-X(m)>27){const y=t+18;for(const d of [-1,1]){const u=X(m),v=X(m+d*s_);q+='<path d="M'+(u+d*3)+' '+y+'H'+(v-d*2)+'M'+(v-d*8)+' '+(y-4)+'L'+(v-d*2)+' '+y+'L'+(v-d*8)+' '+(y+4)+'" fill="none" stroke="'+CS+'" stroke-width="2.2"/><text x="'+(u+v)/2+'" y="'+(y-5)+'" font-size="15" font-weight="bold" fill="'+CS+'" text-anchor="middle">2σ</text>';}}if(o.gr&&!kl)for(const v of [m-s_,m+s_])if(X(v)>l+14&&X(v)<W-14)q+='<text x="'+X(v)+'" y="'+(t-8)+'" font-size="15" font-weight="bold" fill="'+CS+'" text-anchor="middle">'+z(v,2)+'</text>';s+=G("si",q);}
+  if(o.mu)s+=G("mu",'<line x1="'+X(m)+'" x2="'+X(m)+'" y1="'+(t-2)+'" y2="'+Y(0)+'" stroke="'+CM+'" stroke-width="'+(kl?2.2:3)+'"/>'+(o.ml===""?"":'<text x="'+(kl?Math.min(W-30,Math.max(l+22,X(m))):Math.min(W-36,Math.max(l+34,X(m))))+'" y="'+(t-(kl?5:8))+'" font-size="'+(kl?12.5:16)+'" font-weight="bold" fill="'+CM+'" text-anchor="middle">'+(o.ml||"μ = "+z(m,2))+'</text>'));
+  s+='<path d="M'+l+' '+(t-8)+'V'+Y(0)+'H'+(W-4)+'" fill="none" stroke="#000" stroke-width="1.8"/>';
+  const a0=Math.ceil(a/xs)*xs;for(let k=a0;k<=e;k+=xs)s+='<text x="'+X(k)+'" y="'+(Y(0)+(kl?13:18))+'" font-size="'+f+'" text-anchor="middle">'+String(k).replace("-","−")+'</text>';
+  if(!kl)s+='<text x="'+(l+7)+'" y="'+(t-26)+'" font-size="13.5" font-weight="bold">P(X = k)</text><text x="'+(W-6)+'" y="'+(H-5)+'" font-size="13.5" font-weight="bold" text-anchor="end">'+(o.xl||"k")+'</text>';
+  if(o.tap)for(let k=Math.max(0,a);k<=Math.min(n,e);k++)s+='<rect data-k="'+k+'" x="'+X(k-.5)+'" y="'+t+'" width="'+bw+'" height="'+(H-t-14)+'" fill="transparent" style="cursor:pointer"/>';
+  return s+'</svg>';}
+return{mu,sig,MU,SI,wz,FM,FS,im,dia,lo,hi,von,bis,IV};})();
+/* ─── Helfer Prognoseintervalle (Woche 6) ─── */
+const W6=(()=>{const CN="#1565C0",CP="#2E7D32",CT="#00838F",CK="#C2410C",z=STO.z,sig=W5.sig;
+/* Grenzen für den Anteil in Prozent, krumme Werte auf eine Nachkommastelle nach außen; glatte (höchstens zwei Stellen) bleiben */
+const roh=(n,p)=>[W5.lo(n,p)/n*100,W5.hi(n,p)/n*100],gl=x=>Math.abs(x*100-Math.round(x*100))<1e-6,
+ av=(n,p)=>{const x=roh(n,p)[0];return gl(x)&&gl(roh(n,p)[1])?Math.round(x*100)/100:Math.floor(x*10+1e-7)/10;},ab=(n,p)=>{const x=roh(n,p)[1];return gl(x)&&gl(roh(n,p)[0])?Math.round(x*100)/100:Math.ceil(x*10-1e-7)/10;},
+ pz=x=>z(x,2)+" %",MC=document.createElement("canvas").getContext("2d"),tw=(t,s)=>{MC.font="bold "+s+"px Arial";return MC.measureText(t).width;};
+/* Balken untereinander auf gemeinsamer Achse. o: a,b,xs, ein ("%" oder ""), p (Linie), rows [{t,lo,hi,tx,leer,c,mk}], xl, W, l, st, px, G */
+function balken(o){const W=o.W||420,l=o.l===undefined?78:o.l,r=20,X=v=>l+(v-o.a)/(o.b-o.a)*(W-l-r),st=o.st||54,t=o.p===undefined?12:32,y0=t+o.rows.length*st+2,G=o.G||((i,h)=>h);
+ let s='<svg class="sts" viewBox="0 0 '+W+' '+(y0+44)+'" width="'+(o.px||W)+'" height="'+(o.px||W)*(y0+44)/W+'" style="background:#fff;max-width:100%;height:auto;display:block" font-family="Arial" role="img" aria-label="'+(o.al||"Prognoseintervalle als Balken")+'">';
+ for(let v=o.a;v<=o.b+1e-9;v+=o.xs)s+='<line x1="'+X(v)+'" x2="'+X(v)+'" y1="'+t+'" y2="'+y0+'" stroke="#ddd"/><line x1="'+X(v)+'" x2="'+X(v)+'" y1="'+y0+'" y2="'+(y0+5)+'" stroke="#000" stroke-width="1.6"/><text x="'+X(v)+'" y="'+(y0+19)+'" font-size="13.5" text-anchor="middle">'+z(v,2)+(o.ein?" "+o.ein:"")+'</text>';
+ if(o.p!==undefined)s+=G("p",'<line x1="'+X(o.p)+'" x2="'+X(o.p)+'" y1="'+(t-8)+'" y2="'+y0+'" stroke="'+CP+'" stroke-width="2.4" stroke-dasharray="7 5"/><text x="'+X(o.p)+'" y="'+(t-14)+'" font-size="15" font-weight="bold" fill="'+CP+'" text-anchor="middle">p = '+pz(o.p)+'</text>');
+ o.rows.forEach((q,i)=>{const y=t+i*st+(q.tx?18:st/2);if(q.t)s+='<text x="'+(l-9)+'" y="'+(y+5)+'" font-size="15" font-weight="bold" fill="'+(q.tc||CN)+'" text-anchor="end">'+q.t+'</text>';
+  if(!q.leer){let h='<rect x="'+X(q.lo)+'" y="'+(y-10)+'" width="'+Math.max(2,X(q.hi)-X(q.lo))+'" height="20" rx="5" fill="'+(q.c||CP)+'" fill-opacity=".5" stroke="'+(q.c||CP)+'" stroke-width="2"/>';
+   if(q.tx){const w=tw(q.tx,14),c=Math.min(W-4-w/2,Math.max(l+3+w/2,(X(q.lo)+X(q.hi))/2));h+='<rect x="'+(c-w/2-2)+'" y="'+(y+12)+'" width="'+(w+4)+'" height="17" fill="#fff"/><text x="'+c+'" y="'+(y+25)+'" font-size="14" font-weight="bold" text-anchor="middle">'+q.tx+'</text>';}
+   s+=G("b"+i,h);}
+  if(q.mk!==undefined)s+=G("m"+i,'<path d="M'+X(q.mk)+' '+(y-11)+'l-7 -11h4v-11h6v11h4z" fill="'+CK+'" stroke="#000"/>');});
+ return s+'<line x1="'+l+'" x2="'+(W-6)+'" y1="'+y0+'" y2="'+y0+'" stroke="#000" stroke-width="2"/><text x="'+(W-6)+'" y="'+(y0+38)+'" font-size="13.5" font-weight="bold" text-anchor="end">'+(o.xl||"")+'</text></svg>';}
+/* Zeile für den Anteil bzw. die Anzahl */
+const rel=(n,p,o)=>Object.assign({t:"n = "+z(n,0),lo:av(n,p),hi:ab(n,p),tx:pz(av(n,p))+" bis "+pz(ab(n,p))},o||{}),abs=(n,p,o)=>Object.assign({t:"n = "+z(n,0),lo:W5.von(n,p),hi:W5.bis(n,p),c:CT,tx:W5.von(n,p)+" bis "+W5.bis(n,p)},o||{});
+/* Kurven der Verteilung des Anteils, je eine pro n. o: a,b,xs,L [[n,Farbe,Name]],W,H */
+function kurven(p,o){const W=o.W||420,H=o.H||230,l=16,r=16,b=42,t=14,X=v=>l+(v-o.a)/(o.b-o.a)*(W-l-r),sd=n=>Math.sqrt(p*(1-p)/n)*100,mx=Math.max(...o.L.map(q=>1/sd(q[0]))),Y=v=>H-b-v/mx*(H-b-t);
+ let s='<svg class="sts" viewBox="0 0 '+W+' '+H+'" width="'+(o.px||W)+'" height="'+(o.px||W)*H/W+'" style="background:#fff;max-width:100%;height:auto;display:block" font-family="Arial" role="img" aria-label="Verteilungen des Anteils">';
+ for(let v=o.a;v<=o.b+1e-9;v+=o.xs)s+='<line x1="'+X(v)+'" x2="'+X(v)+'" y1="'+(H-b)+'" y2="'+(H-b+5)+'" stroke="#000"/><text x="'+X(v)+'" y="'+(H-b+19)+'" font-size="13" text-anchor="middle">'+z(v,2)+' %</text>';
+ o.L.forEach(([n,c,nm],i)=>{const g=sd(n);let d="";for(let k=0;k<=160;k++){const v=o.a+(o.b-o.a)*k/160;d+=(k?"L":"M")+X(v).toFixed(1)+" "+Y(Math.exp(-((v-p*100)**2)/2/g/g)/g).toFixed(1);}s+='<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="3"/>';
+  const f=[1.15,1.25,1.5][i%3],x=p*100+f*g,y=Y(Math.exp(-f*f/2)/g);s+='<text x="'+(X(x)+8)+'" y="'+(y-3)+'" font-size="18" font-weight="bold" fill="'+c+'" stroke="#fff" stroke-width="4" paint-order="stroke">'+nm+'</text>';});
+ return s+'<line x1="'+l+'" x2="'+(W-6)+'" y1="'+(H-b)+'" y2="'+(H-b)+'" stroke="#000" stroke-width="2"/><text x="'+(W-6)+'" y="'+(H-5)+'" font-size="13.5" font-weight="bold" text-anchor="end">'+(o.xl||"Anteil")+'</text></svg>';}
+return{CN,CP,CT,CK,roh,av,ab,pz,balken,rel,abs,kurven};})();
+const M_=W5.MU,S_=W5.SI,WZ=W5.wz,N_=BIN.N,P_=BIN.P,z2=(v)=>STO.z(v,2);
+/* ─── Entdecken ─── */
+const aInit=reglerInit(({n,p})=>[W5.dia(n,p,{a:Math.max(0,Math.floor((n*p-70)/20)*20),b:Math.min(n,Math.ceil((n*p+70)/20)*20),xs:20,mu:1,band:1,H:240,pm:.08,ps:.02}),'n = '+n+' &emsp; p = '+STO.z(p)+' &emsp; σ ≈ '+z2(W5.sig(n,p))+' &emsp; Prognoseintervall: <b>'+W5.von(n,p)+' bis '+W5.bis(n,p)+'</b>']);
+const bInit=reglerInit(({k})=>{const ok=W5.im(500,.4,k);return [W6.balken({a:30,b:50,xs:5,ein:"%",p:40,st:70,xl:"Anteil der Treffer",rows:[{t:"n = 500",lo:W6.av(500,.4),hi:W6.ab(500,.4),mk:k/5}]}),'n = 500 &emsp; p = 0,4 &emsp; '+k+' Treffer, das sind <b>'+STO.z(k/5,1)+' %</b> &emsp; <b style="color:'+(ok?"#2E7D32":"#C62828")+'">'+(ok?"verträglich":"auffällig")+'</b>'];});
+const cInit=reglerInit(({n})=>[W6.balken({a:0,b:3400,xs:400,st:58,xl:"Anzahl der Treffer",rows:[W6.abs(n,.5)]})+W6.balken({a:44,b:56,xs:2,ein:"%",p:50,st:58,xl:"Anteil der Treffer",rows:[{t:"n = "+n,lo:W6.roh(n,.5)[0],hi:W6.roh(n,.5)[1],tx:W6.pz(W6.av(n,.5))+" bis "+W6.pz(W6.ab(n,.5))}]}),'p = 0,5 &emsp; σ ≈ '+z2(W5.sig(n,.5))]);
+const KURV=W6.kurven(.3,{a:10,b:50,xs:10,H:240,L:[[400,"#1565C0","B"],[1600,"#AD1457","A"],[100,"#C2410C","C"]],xl:"Anteil der Treffer (p = 0,3)"});
+
+const BLATT = {
+  thema: "Prognoseintervalle",
+  erstellt: "Januar 2027",
+  uebungen: [
+    { reiter: "Z1 Anzahl", titel: "Eine Anzahl vorhersagen", aufgaben: [
+      { art: "eigen", name: "Entdecken", auftrag: "Verändere n und p. Das Prognoseintervall ist nach außen gerundet.", init: aInit, html: entH(regl("n","Stichprobe n",100,600,100,200)+regl("p","p",.1,.9,.1,.3)),
+        nach: "<p>n = 300, p = 0,5: Vorhergesagt werden [132] bis [168] Treffer.<br>n = 600, p = 0,5: Vorhergesagt werden [275] bis [325] Treffer.<br>Ist das Intervall bei doppelt so großem n auch doppelt so breit? ((ja|*nein))</p>" },
+      { art: "zuordnen", name: "Nach außen runden", auftrag: "Welche Vorhersage gehört dazu?",
+        paare: [["&#91;40,2; 63,9&#93;","40 bis 64"],["&#91;41,7; 62,1&#93;","41 bis 63"],["&#91;40; 64,5&#93;","40 bis 65"],["&#91;39,8; 62&#93;","39 bis 62"]] },
+      { art: "luecke", name: "Schritt für Schritt (ohne CAS)", auftrag: "Gegeben ist eine Binomialverteilung mit n = 900 und p = 0,1.", nummern: true,
+        items: [M_+" = [90]",S_+" = "+WZ("[900] · [0,1|10 %] · [0,9|90 %]")+" = [9], das ist ((*größer als 3|nicht größer als 3)).","2"+S_+" = [18]","Prognoseintervall: von [72] bis [108]"] },
+      { art: "luecke", name: "Leere Tische (mit CAS)", auftrag: "12 % der reservierten Tische in Restaurants bleiben leer. Eine Restaurantkette hat heute 170 Reservierungen.", nummern: true,
+        items: [M_+" = [20,4] &emsp; "+S_+" ≈ [4,24] (auf zwei Nachkommastellen)","Ungerundet: von [11,93|11,92] bis [28,87|28,88]","Nach außen gerundet: [11] bis [29] leere Tische"] },
+      { art: "richtigfalsch", name: "Stimmt das?",
+        items: [["In rund 95 % aller Stichproben mit 170 Reservierungen bleiben 11 bis 29 Tische leer.",true],["95 % der 170 Tische bleiben leer.",false],["Aus &#91;40,83; 63,17&#93; folgt: 41 bis 63.",false],["31 leere Tische sind unmöglich.",false]] },
+      { art: "luecke", name: "★", auftrag: "Der mutige Fuchs (mit CAS)", nummern: false,
+        items: ["Wieder gilt n = 900 und p = 0,1. Der 🦊 sagt viel genauer voraus: „85 bis 95 Treffer!“","Seine Vorhersage stimmt mit [45,9] % Wahrscheinlichkeit (eine Nachkommastelle).","Je schmaler die Vorhersage, desto ((*unsicherer|sicherer)) ist sie."] },
+      { art: "luecke", name: "★★", auftrag: "Das Familientreffen", nummern: false,
+        items: ["10 % der Menschen sind Linkshänder. Beim Familientreffen des 🦊 sind 120 Verwandte. Er rechnet:",M_+" = [12] &emsp; "+S_+" ≈ [3,29] &emsp; Prognoseintervall: [5] bis [19]","Gezählt werden 27 Linkshänder. Das ist nach dem Modell ((verträglich|*auffällig)).","Woran liegt es vermutlich? ((Der 🦊 hat sich verzählt.|*In Familien häuft sich Linkshändigkeit, die Verwandten sind nicht unabhängig.|120 ist zu klein für die 2σ-Regel.))"] } ] },
+
+    { reiter: "Z2 Anteil", titel: "Einen Anteil vorhersagen", aufgaben: [
+      { art: "eigen", name: "Entdecken", auftrag: "Der Pfeil zeigt den beobachteten Anteil. Verschiebe ihn.", init: bInit, html: entH(regl("k","Anzahl der Treffer",160,240,1,200)),
+        nach: "<p>Kleinste verträgliche Anzahl: [178], das sind [35,6] %.<br>Größte verträgliche Anzahl: [222], das sind [44,4] %.</p>" },
+      { art: "zuordnen", name: "Anzahl und Anteil (ohne CAS)", auftrag: "Was gehört zusammen?",
+        paare: [["30 bis 50 von 200","15 % bis 25 %"],["30 bis 50 von 500","6 % bis 10 %"],["120 bis 180 von 600","20 % bis 30 %"],["120 bis 180 von 1000","12 % bis 18 %"]] },
+      { art: "luecke", name: "Schritt für Schritt (ohne CAS)", auftrag: "Gegeben ist eine Binomialverteilung mit n = 2500 und p = 0,2.", nummern: true,
+        items: [M_+" = [500] &emsp; "+S_+" = [20]","Prognoseintervall für die Anzahl: von [460] bis [540]","{[460]/[2500]} = [18,4] % &emsp; {[540]/[2500]} = [21,6] %"] },
+      { art: "luecke", name: "Mein Kaktus heißt Günther (mit CAS)", auftrag: "22 % der Menschen geben ihren Zimmerpflanzen Namen. 320 Menschen werden zufällig ausgewählt.", nummern: true,
+        items: [M_+" = [70,4] &emsp; "+S_+" ≈ [7,41] (auf zwei Nachkommastellen)","Ungerundet für die Anzahl: von [55,58] bis [85,22]","Durch n dividiert und nach außen gerundet (eine Nachkommastelle): von [17,3] % bis [26,7] %","((In jeder Stichprobe liegt der Anteil in diesem Bereich.|*In rund 95 % aller Stichproben mit 320 Menschen liegt der Anteil in diesem Bereich.|95 % der Menschen geben ihren Pflanzen Namen.))"] },
+      { art: "luecke", name: "Ananas auf der Pizza (mit CAS)", auftrag: "30 % der Menschen mögen Ananas auf der Pizza. In einer Umfrage mit 500 Leuten sagen 34,6 % Ja.", nummern: true,
+        items: ["Prognoseintervall für den Anteil: von [25,9] % bis [34,1] % (eine Nachkommastelle, nach außen gerundet)","Das Ergebnis ist ((verträglich|*auffällig)).","Was folgt daraus? ((Es ist bewiesen, dass p größer als 0,3 ist.|*Es lohnt sich, genauer hinzuschauen. Ein Beweis ist es nicht.|Die Umfrage wurde gefälscht.))"] },
+      { art: "luecke", name: "★", auftrag: "Fehler finden (ohne CAS)", nummern: false,
+        items: ["n = 2500, p = 0,1, also μ = 250 und 2σ = 30. Der 🦊 schreibt: „10 % ± 30 %, also −20 % bis 40 %.“","Er hat ((σ nicht verdoppelt|*2σ nicht durch n dividiert|μ falsch berechnet)).","{30/[2500]} = [1,2] %","Richtig ist: von [8,8] % bis [11,2] %"] },
+      { art: "luecke", name: "★★", auftrag: "Umfrage um 6:30 Uhr (mit CAS)", nummern: false,
+        items: ["45 % der Jugendlichen gehen ohne Frühstück aus dem Haus. Der 🦊 befragt 240 Jugendliche morgens um 6:30 Uhr an der Bushaltestelle. 132 sind ohne Frühstück.","Das ist ein Anteil von [55] %. Das Prognoseintervall reicht von [38,5] % bis [51,5] %.","Das Ergebnis ist ((verträglich|*auffällig)).","Die beste Erklärung: ((*So früh trifft man besonders viele, die keine Zeit zum Frühstücken hatten. Die Auswahl war nicht zufällig.|240 Jugendliche sind zu wenige.|Das Prognoseintervall gilt nur für Erwachsene.))"] } ] },
+
+    { reiter: "Z3 Einfluss von n", titel: "Wie n die Breite beeinflusst", aufgaben: [
+      { art: "eigen", name: "Entdecken", auftrag: "Was passiert mit den beiden Prognoseintervallen, wenn n wächst?", init: cInit, html: entH(regl("n","Stichprobe n",800,6400,800,1600)),
+        nach: "<p>n = 1600: Breite für die Anzahl [80], für den Anteil [5] Prozentpunkte<br>n = 6400: Breite für die Anzahl [160], für den Anteil [2,5] Prozentpunkte<br>Wird n viermal so groß, dann wird das Intervall für die Anzahl ((*doppelt|halb|viermal)) so breit, das für den Anteil ((doppelt|*halb|viermal)) so breit.</p>" },
+      { art: "auswahl", name: "Breiter oder schmaler?", auftrag: "p bleibt gleich. Wie verändert sich das Prognoseintervall?", optionen: ["breiter","schmaler"],
+        items: [["n wird größer, Intervall für die Anzahl:","breiter"],["n wird größer, Intervall für den Anteil:","schmaler"],["n wird kleiner, Intervall für die Anzahl:","schmaler"],["n wird kleiner, Intervall für den Anteil:","breiter"]] },
+      { art: "tabelle", name: "Tabelle ergänzen (ohne CAS)", auftrag: "Es ist p = 0,2.", nummern: false, kopf: ["n",S_,"Anzahl","Anteil"],
+        zeilen: [["1600","[16]","[288] bis [352]","[18] % bis [22] %"],["6400","[32]","[1216] bis [1344]","[19] % bis [21] %"]] },
+      { art: "luecke", name: "Welche Kurve gehört zu welchem n?", auftrag: "Die Kurven zeigen, wie der Anteil der Treffer bei p = 0,3 schwankt.", nummern: false, bild: KURV,
+        items: ["n = 100: Kurve ((A|B|*C))","n = 400: Kurve ((A|*B|C))","n = 1600: Kurve ((*A|B|C))"] },
+      { art: "richtigfalsch", name: "Stimmt das?",
+        items: [["Bei doppelt so großem n ist das Intervall für den Anteil halb so breit.",false],["Bei größerem n lässt sich der Anteil genauer vorhersagen.",true],["Bei größerem n schwankt die Anzahl in einem breiteren Bereich.",true],["Bei größerem n liegen mehr als 95 % der Stichproben im Prognoseintervall.",false]] },
+      { art: "luecke", name: "★", auftrag: "Ohne n und p zu kennen", nummern: false,
+        items: ["Bei einer Stichprobe ist das Intervall für die Anzahl 40 breit und das für den Anteil 8 Prozentpunkte.","Viermal so viele Personen: Anzahl [80] breit, Anteil [4] Prozentpunkte breit","Noch einmal viermal so viele: Anzahl [160] breit, Anteil [2] Prozentpunkte breit","Wie groß war n am Anfang? 40 sind 8 % von n, also n = [500]"] },
+      { art: "luecke", name: "★★", auftrag: "20 000 können nicht irren?", nummern: false,
+        items: ["40 % der Jugendlichen nennen Fußball ihren Lieblingssport. Ein Fußball-Forum lässt 20 000 Mitglieder abstimmen: 91 % für Fußball!","Prognoseintervall für den Anteil bei n = 20 000 und p = 0,4 (mit CAS): von [39,3] % bis [40,7] %","Der 🦊 jubelt: „Bei so einem großen n muss das Ergebnis stimmen!“ Was antwortest du? ((Er hat recht.|*Das große n hilft nicht, denn im Forum sind fast nur Fußballfans. Die Auswahl ist nicht zufällig.|20 000 sind immer noch zu wenige.))"] } ] }
+  ]
+};
+BLATT.uebungen.forEach(u=>u.aufgaben.forEach(a=>{if(a.art==="eigen"&&!a.nach)a.nach=" ";}));
+
+/* ═════════════════════════ ENDE AUFGABENBLOCK ═════════════════════════ */
+</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+.kl{display:inline-flex;align-items:stretch;vertical-align:middle;white-space:nowrap;margin:.15em 0}.kl .kb{border-left:2px solid #000;border-right:2px solid #000;padding:.25em .4em;position:relative;display:inline-flex;align-items:center}
+.kl .kb::before,.kl .kb::after{content:"";position:absolute;top:0;bottom:0;width:6px;border-top:2px solid #000;border-bottom:2px solid #000}.kl .kb::before{left:0}.kl .kb::after{right:0}
+.kl .kg{display:inline-flex;flex-direction:column;justify-content:space-between;font-size:.72em;line-height:1.1;margin-left:.3em}.kl .kg .ein{width:2.2em!important}
+/* ─── Motor: Aussehen (Arbeitsblattvorlage) ─── */
+:root{color-scheme:light}*{box-sizing:border-box}html{background:#fff}
+body{margin:0;background:#fff;color:#000;font-family:Arial,"Liberation Sans",Helvetica,sans-serif;font-size:18px;line-height:1.4;
+  padding-block:16px 28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+[hidden]{display:none!important}
+.wrap{max-width:980px;margin:0 auto}
+.oben{color:#6F6F6F;font-size:.8em;margin:0 0 .3em}
+.titel{background:#00805F;color:#fff;font-weight:700;text-align:center;padding:.35em .5em;margin:0;font-size:1.4em}
+.fortschritt{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5em;margin:0 0 .4em;font-size:.9em}
+.kasten{border:2px solid #00805F;margin-top:.9em}
+.kasten>h2{margin:0;font-size:1em;background:#D3F2E5;border-bottom:2px solid #00805F;padding:.3em .7em}
+.kasten.fertig>h2::after{content:"  ✓";color:#00805F}
+.innen{padding:.5em .8em .7em}
+.innen p{margin:.35em 0}
+.auftrag{font-weight:700}
+.gross{font-size:1.1em}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .15em;line-height:1.15}
+.frac .fz{border-bottom:2px solid currentColor;padding:0 .15em .1em}.frac .fn{padding-top:.1em}
+.ein{font:inherit;height:1.7em;text-align:center;border:1.5px solid #000;border-radius:0;background:#fff;color:inherit;padding:0;vertical-align:middle}
+.ein.echo{background:#fff;color:#000}
+.ein:focus{outline:none;background:#FFF3B0}
+.ein.antw{width:100%;max-width:44em;text-align:left;padding:0 .5em;box-sizing:border-box}
+.antw-z{margin:.4em 0 1em}
+.ok{border-color:#2e7d32!important;background:#E5F4E6!important;border-width:2.5px!important}
+.falsch{border-color:#C62828!important;background:#FDE7E7!important;border-width:2.5px!important}
+.raster1,.raster2,.raster3,.raster4{display:grid;gap:.7em 1.4em}
+.raster1{grid-template-columns:1fr}
+.raster2{grid-template-columns:repeat(2,minmax(0,1fr))}.raster3{grid-template-columns:repeat(3,minmax(0,1fr))}.raster4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.erw{display:flex;align-items:center;gap:.2em;font-size:1.05em}
+.erwm{display:flex;flex-direction:column;align-items:center;margin:0 .2em}.erwm .lab{font-size:.8em;white-space:nowrap}
+.fig{display:flex;flex-direction:column;align-items:center;gap:.4em}.fig>b{align-self:flex-start}
+.zeile{white-space:nowrap}
+.g100{display:grid;grid-template-columns:repeat(10,1fr);width:9em;aspect-ratio:1;max-width:100%;border:1.5px solid #000}
+.g100 i{border:.5px solid #666;display:block}.g100 i.an{background:#7fb89a}
+.malen{width:13em;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.malbox{display:flex;flex-wrap:wrap;gap:1em;align-items:center}
+.scroll{overflow-x:auto}
+.tab{border-collapse:collapse;font-size:inherit}
+.tab th,.tab td{border:1.5px solid #000;padding:.3em .8em;text-align:center;min-width:6.5em}
+.tab th{background:#F2F2F2}.tab td.nr{min-width:0;border:0;font-weight:700}.tab th.nr{background:none;border:0;min-width:0}
+.vgl{display:flex;align-items:center;gap:.5em;font-size:1.1em}
+.wahl,.auswahl{display:inline-flex;flex-wrap:wrap;gap:.3em;vertical-align:middle}
+.wahl button,.auswahl button{font:inherit;min-width:2.2em;height:1.9em;border:1.5px solid #000;background:#fff;color:#000;border-radius:0;cursor:pointer;padding:0 .4em}
+.auswahl button{font-size:.9em}
+.wahl button:has(.frac),.auswahl button:has(.frac){height:auto;min-height:1.9em;padding:.2em .5em;vertical-align:middle;line-height:1.2}
+.auswahl button .frac{font-size:.85em}
+.wahl button.an,.auswahl button.an{background:#FFE873}
+.wahl.ok button.an,.auswahl.ok button.an{background:#E5F4E6;border-color:#2e7d32;border-width:2.5px}
+.wahl.falsch button.an,.auswahl.falsch button.an{background:#FDE7E7;border-color:#C62828;border-width:2.5px}
+.sit{line-height:1.9}
+.mk{font-weight:700;padding:.05em .3em;border:1.5px dashed #999;cursor:pointer;user-select:none;-webkit-user-select:none}
+.mk[data-r="G"]{color:#1565C0;border:2px solid #1565C0;background:#E3EEFB}
+.mk[data-r="W"]{color:#C2410C;border:2px solid #C2410C;background:#FBEADF}
+.mk[data-r="P"]{color:#2e7d32;border:2px solid #2e7d32;background:#E5F4E6}
+.mk.falsch{outline:3px solid #C62828;outline-offset:1px}
+.Gt{color:#1565C0}.Wt{color:#C2410C}.Pt{color:#2e7d32}
+.gw{display:flex;flex-wrap:wrap;gap:.6em 1.6em}
+.wegz{display:flex;flex-wrap:wrap;align-items:center;gap:.5em;margin:.4em 0}.wegz>b{min-width:3em}
+.km{white-space:nowrap}
+.bildbox{display:flex;flex-wrap:wrap;gap:1em 1.6em;align-items:flex-start}.bildbox>.bild{flex:0 0 auto;max-width:100%}.bildbox>.rest{flex:1 1 16em;min-width:0}
+.bild svg{max-width:100%;height:auto;display:block}
+/* Prozentstreifen */
+.streifen{margin:.5em 0 1em;max-width:30em}
+.str-oben,.str-mitte{position:relative;min-height:2.2em}
+.str-oben>span,.str-mitte>span{position:absolute;left:0;bottom:.15em;white-space:nowrap}
+.str-mitte>span{top:.2em;bottom:auto}
+.str-bar{display:flex;height:1.7em;border:2px solid #1565C0;background:#9FC2EC}
+.str-w{background:#F2A672;border-right:2px solid #C2410C}
+.str-klammer{display:block;width:100%;height:14px}
+.str-g{text-align:center}
+/* Verhältnisgleichung */
+.vgl-gl{display:flex;flex-wrap:wrap;align-items:center;gap:.4em 1em;font-size:1.1em;margin:.3em 0}
+.vgl-gl .pfeil{color:#6F6F6F}
+.vgl-gl .frac .fz{border-bottom-color:#000}
+.Gt .ein{color:#1565C0}.Wt .ein{color:#C2410C}.Pt .ein{color:#2e7d32}
+.dgm{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:.3em 1.5em;margin-bottom:.6em}.dgm p{margin:.3em 0}
+.sw{display:inline-block;width:1em;height:1em;border:1.5px solid #000;vertical-align:-.15em}
+.live svg{max-width:100%;height:auto;display:block;margin:.5em 0}.summe{margin:.2em 0}
+.klein{font-size:.85em;color:#444}
+.gw>span:has(.antw-z){flex-basis:100%}.gw .antw-z .ein.antw{max-width:40em}
+.ent{display:flex;flex-wrap:wrap;gap:1em 1.6em;align-items:flex-start;margin:.4em 0 .6em}
+.regler{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:.6em 2em;align-items:center}
+.regler label{display:flex;align-items:center;gap:.6em;font-size:1.05em}
+.regler input[type=range]{width:14em;max-width:60vw;height:2em;accent-color:#00805F}
+.entbild svg{max-width:100%;height:auto;display:block}
+.entwerte{flex:1 1 12em}.entwerte p{margin:.3em 0;font-size:1.1em}
+.lr{color:#d9472b;font-weight:700}.lf{color:#14b8a6}
+.treppe{display:flex;flex-wrap:wrap;gap:1em 1.6em;align-items:flex-start;margin:.4em 0 .6em}
+.tr-bild svg{max-width:100%;height:auto;display:block}
+.tr-steuer{flex:1 1 16em}.tr-zahl{font:inherit;width:7em;height:1.8em;border:1.5px solid #000;text-align:center}
+.tr-knoepfe{display:flex;flex-wrap:wrap;gap:.5em;margin:.6em 0}.tr-knoepfe button:disabled{opacity:.4;cursor:default}
+.tr-anzeige{font-size:1.25em;min-height:1.4em;margin:.3em 0}
+.shop{border:1.5px solid #999;border-radius:8px;max-width:17em;font-size:.9em;overflow:hidden}
+.shop-kopf{background:#F2F2F2;padding:.3em .7em;font-weight:700;border-bottom:1px solid #ccc}
+.shop-innen{padding:.5em .7em}.shop .preis{color:#C62828;font-weight:700;font-size:1.2em}.shop-det{margin:.5em 0 0;line-height:1.5}
+/* Zuordnen */
+.zuo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.5em 2.5em;max-width:34em}
+.zuo .sp{display:flex;flex-direction:column;gap:.5em}
+.zuo button,.sort button{font:inherit;min-height:2.2em;border:1.5px solid #000;background:#fff;color:#000;border-radius:0;cursor:pointer;padding:.2em .6em;position:relative}
+.zuo button.wahl1{background:#FFE873}
+.zuo button[data-p]::before{content:attr(data-nr);position:absolute;left:-.1em;top:-.65em;font-size:.65em;font-weight:700;background:#000;color:#fff;border-radius:1em;min-width:1.5em;line-height:1.5em;text-align:center}
+.zuo button[data-p="0"]{background:#DDEBFA}.zuo button[data-p="1"]{background:#FCE3D3}.zuo button[data-p="2"]{background:#E0F2E1}
+.zuo button[data-p="3"]{background:#F1E4F7}.zuo button[data-p="4"]{background:#FFF1C4}.zuo button[data-p="5"]{background:#DDF3F3}
+.zuo button[data-p="6"]{background:#EDEDED}.zuo button[data-p="7"]{background:#F9DDE6}
+/* Sortieren */
+.sort{display:flex;flex-wrap:wrap;gap:.5em}
+.sort button[data-nr]::before{content:attr(data-nr);position:absolute;left:-.1em;top:-.65em;font-size:.65em;font-weight:700;background:#00805F;color:#fff;border-radius:1em;min-width:1.5em;line-height:1.5em;text-align:center}
+.sort button[data-nr]{background:#D3F2E5}
+.sortreihe{color:#444;min-height:1.4em}
+.pruefleiste{display:flex;flex-wrap:wrap;align-items:center;gap:.8em;margin-top:.7em}
+button.pruefen,button.knopf{font:inherit;font-size:.9em;background:#fff;color:#000;border:1.5px solid #00805F;padding:.3em 1em;cursor:pointer;border-radius:0;font-weight:700}
+button.pruefen:hover,button.knopf:hover{background:#D3F2E5}
+button.knopf.warnung{background:#00805F;color:#fff}
+button:focus-visible{outline:3px solid #00805F;outline-offset:2px}
+.ergebnis{font-weight:700}.ergebnis.gut{color:#2e7d32}.ergebnis.noch{color:#C62828}
+.fuss{text-align:right;font-style:italic;color:#6F6F6F;font-size:.7em;margin:1.2em 0 0}
+nav.reiter{display:flex;flex-wrap:wrap;gap:.4em;margin:0 0 .7em}
+nav.reiter button{font:inherit;font-size:.85em;border:2px solid #00805F;background:#fff;color:#000;padding:.35em .8em;cursor:pointer;border-radius:0}
+nav.reiter button b{margin-right:.35em}
+nav.reiter button[aria-selected="true"]{background:#00805F;color:#fff}
+@media (max-width:820px){.raster4{grid-template-columns:repeat(2,minmax(0,1fr))}.raster3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.raster2,.raster3{grid-template-columns:1fr}.zuo{gap:.5em 1.2em}}
+
+/* Geometrie (Woche 2) */
+.fsgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.7em}
+.fs{position:relative;background:#fff;border:2px solid #bbb;border-radius:10px;padding:.4em .3em .5em;cursor:pointer;font:inherit;display:flex;flex-direction:column;align-items:center}
+.fs svg{max-width:100%;height:auto}.fsnr{position:absolute;left:.45em;top:.3em;font-weight:700;color:#555}
+.fsz{font-weight:700;margin-top:.2em}.fs.fsja{border-color:#00805F;background:#E6F7F4}.fs.fsnein{border-color:#777;background:#F2F2F2}
+.hgbox{margin:.4em 0 1em}.hg{display:inline-block;border:2px solid transparent;border-radius:8px;padding:4px;max-width:100%}.hg svg{max-width:100%;height:auto;display:block}
+.hg.ok{background:#fff!important}.hg.falsch{background:#fff!important}.hginfo{margin:.3em 0 0}
+.strgrid{display:flex;flex-wrap:wrap;gap:1em 1.6em}.strbox svg{max-width:100%;height:auto;display:block}
+.tapgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.tapbox{border:1px dashed #bbb;border-radius:8px;padding:6px}.tapw{display:flex;justify-content:center;border-radius:8px;padding:4px}.tapw.ok{background:#E8F5E9}.tapw.falsch{background:#FFEBEE}.tl{cursor:pointer}.tl.an .vis{stroke:#E65100!important;stroke-width:6px;stroke-dasharray:none}.tr{cursor:pointer}.tr.an{fill:#FFCC80!important;stroke:#E65100}
+.hx{font-size:.68em;vertical-align:.8em;display:inline-block;line-height:1}.hx .ein{height:1.5em;font-size:1.25em}.hx .frac{font-size:1em}
+.termz{display:inline-flex;align-items:center;gap:.4em;flex-wrap:wrap;margin:.2em 0}.termz .ein.term{width:15em;text-align:left;padding:0 .4em}
+.tipp{font-size:.85em;color:#444;background:#F2F2F2;padding:.3em .6em;border-left:4px solid #00805F}
+.ent{display:flex;flex-direction:column;gap:.4em}.ent-st{display:flex;align-items:center;gap:.6em;font-weight:700}.ent-st input{width:min(360px,70vw)}
+.ent-info{font-size:1.05em}.ent-bild,.ent-bild2{max-width:440px}
+.tf-ton{font:inherit;font-size:.8em;padding:.15em .6em;border:1.5px solid #555;background:#f3f3f3;border-radius:6px;cursor:pointer;margin-left:.4em}
+.knopf.ent-spur,.knopf.ent-weg{font-size:.85em}
+.auswahl button:has(.int){height:auto;padding:.3em .6em}.int:has(.ein)>span:nth-child(2){font-size:.85em!important;height:auto!important;gap:.35em;margin-left:.15em!important}.int:has(.ein)>span:nth-child(2)>span{margin-left:0!important}.int .ein{height:1.75em;width:2.7em!important}.drei{display:flex;flex-wrap:wrap;gap:10px}.drei>div{flex:1 1 200px;text-align:center}
+</style>
+<style>.entw{display:flex;flex-wrap:wrap;gap:18px;align-items:center}.entw input[type=range]{width:260px}.entname{font-size:22px;font-weight:bold;color:#00805F}
+.klein{font-size:15px;color:#333;font-weight:normal}.regler{display:flex;flex-direction:column;gap:6px}.regler label{display:flex;gap:8px;align-items:center;font-weight:bold}
+.kn{font:inherit;font-size:15px;font-weight:bold;border:2px solid #00805F;background:#fff;color:#00805F;border-radius:8px;padding:6px 12px;cursor:pointer}
+.vlk{font-size:16px;border:1.5px solid #00805F;background:#fff;border-radius:8px;cursor:pointer;padding:1px 8px;margin-left:4px}
+svg.mess,svg.dsvg,svg.wsvg{max-width:none}.sit svg{display:block;margin:4px 0}.hx .ein{width:2em!important}.zuo button svg{display:block;margin:auto}</style></head>
+<body>
+<div class="wrap">
+<p class="oben" id="oben"></p>
+<nav class="reiter" role="tablist" aria-label="Übungen" id="reiter"></nav>
+<div class="fortschritt"><span id="stand"></span><button type="button" class="knopf" id="neu">Neu beginnen</button></div>
+<div id="blaetter"></div>
+<p class="fuss" id="fuss"></p>
+</div>
+<script>
+/* ─── Motor: Technik (nicht ändern) ─── */
+(function(){
+"use strict";
+const ABC="abcdefghijklmnopqrstuvwxyz";
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+const deZahl=x=>{const r=Math.round(x*1e9)/1e9;return String(r).replace(".",",");};
+const wert=s=>{s=String(s).trim().replace(/\s/g,"");if(s.includes("/")){const[a,b]=s.split("/");return num(a)/num(b);}return num(s);};
+const num=s=>{const t=String(s).replace(/\s+/g,"").replace(",",".");return t!==""&&!isNaN(t)?parseFloat(t):NaN;};
+const norm=s=>String(s).replace(/[−–]/g,"-").replace(/\s+/g,"").replace(/\./g,",").replace(/%$/,"").toLowerCase();
+const mischen=a=>{const b=a.slice();if(b.length<2)return b;let n=0;do{for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}n++;}while(n<20&&b.every((x,i)=>x===a[i]));return b;};
+
+/* Kurzschrift → HTML */
+function feld(antw,label){
+  let fid="";antw=antw.replace(/#(\w+)\s*$/,(m,s)=>{fid=s;return "";});
+  const alle=antw.split("|").map(x=>x.trim());
+  const lang=Math.max(...alle.map(x=>x.length));
+  const zahl=alle.every(x=>/^[\d\s,.%+\-]*$/.test(x));
+  const w=zahl||lang<=2?Math.max(2.6,lang*.55+1.5).toFixed(1):Math.max(5,Math.min(9,lang*.5+1.5)).toFixed(1);
+  return '<input class="ein" data-a="'+esc(alle.join("|"))+'"'+(fid?' data-id="'+fid+'"':'')+' style="width:'+w+'em"'+(zahl?' inputmode="decimal"':'')+' autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="'+(label||"Antwort")+'">';
+}
+function inl(t){
+  t=String(t);const lager=[];const pack=h=>"\u0001"+(lager.push(h)-1)+"\u0002";
+  t=t.replace(/\(\((.*?)\)\)/g,(m,inh)=>{
+    const opt=inh.split("|").map(x=>x.trim());let soll="";
+    const kn=opt.map(o=>{let z=o;if(z.startsWith("*")){z=z.slice(1).trim();soll=z;}return z;});
+    const kl="auswahl";
+    return pack('<span class="'+kl+'" data-soll="'+esc(soll)+'">'+kn.map(z=>'<button type="button" data-z="'+esc(z)+'">'+inl(z)+'</button>').join("")+'</span>');
+  });
+  t=t.replace(/\[satz:([^:\]]+):([^\]]*)\]/g,(m,w,e)=>pack('<span class="antw-z" style="display:block;width:100%"><b>Antwortsatz:</b> <input type="text" class="ein antw" autocomplete="off" aria-label="Antwortsatz" data-w="'+esc(w)+'" data-e="'+esc(e)+'"></span>'));
+  t=t.replace(/\[([GWP]):([^\]]*)\]/g,(m,r,z)=>pack('<span class="mk" data-r="" data-soll="'+r+'">'+z+'</span>'));
+  t=t.replace(/\[=([^\]]*)\]/g,(m,v)=>pack('<span class="frac fin" data-v="'+wert(v)+'"><span class="fz"><input class="ein" style="width:2.8em" inputmode="numeric" autocomplete="off" aria-label="Zähler"></span><span class="fn"><input class="ein" style="width:2.8em" inputmode="numeric" autocomplete="off" aria-label="Nenner"></span></span>'));
+  t=t.replace(/\[@(\w+)\]/g,(m,id)=>pack('<input class="ein echo" readonly tabindex="-1" data-echo="'+id+'" style="width:4.8em" aria-label="Dein Wert von vorhin">'));
+  t=t.replace(/\[([^\[\]]*)\]/g,(m,a)=>pack(feld(a)));
+  t=t.replace(/\{([^{}]*)\}/g,(m,inh)=>{const i=inh.indexOf("/");if(i<0)return m;
+    return '<span class="frac"><span class="fz">'+inh.slice(0,i).trim()+'</span><span class="fn">'+inh.slice(i+1).trim()+'</span></span>';});
+  t=t.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");
+  t=t.replace(/<blau>/g,'<span class="Gt">').replace(/<orange>/g,'<span class="Wt">').replace(/<gruen>/g,'<span class="Pt">').replace(/<\/(blau|orange|gruen)>/g,"</span>");
+  for(let k=0;k<3;k++)t=t.replace(/\u0001(\d+)\u0002/g,(m,i)=>lager[+i]);
+  return t;
+}
+const nr=(i,a)=>a.nummern===false?"":"<b>"+ABC[i]+")</b> ";
+const raster=(a,std)=>"raster"+(a.spalten||std||1);
+
+/* Aufgabenarten */
+const ARTEN={
+  eigen(a){return a.html||"";},
+  luecke(a){
+    if(a.items.some(x=>typeof x==="object"))
+      return a.items.map((it,i)=>{if(typeof it==="string")return '<p>'+nr(i,a)+inl(it)+'</p>';
+        let h=it.s?'<p class="sit">'+nr(i,a)+inl(it.s)+'</p>':"";
+        const z=it.z==null?[]:it.z;
+        if(Array.isArray(z))h+='<p class="gw">'+z.map(x=>'<span>'+inl(x)+'</span>').join("")+'</p>';else h+='<p>'+inl(z)+'</p>';
+        return h;}).join("");
+    const sp=a.spalten||1;
+    return '<div class="'+raster(a)+(a.gross?" gross":"")+'">'+a.items.map((x,i)=>'<div'+(sp>1?' class="km"':'')+'>'+nr(i,a)+inl(x)+'</div>').join("")+'</div>';
+  },
+  erweitern(a){
+    const ziel=a.ziel||100;
+    return '<div class="'+raster(a,4)+'">'+a.items.map((b,i)=>{const[z,n]=String(b).split("/").map(Number);const f=ziel/n;
+      return '<div class="erw">'+nr(i,a)+inl("{"+z+"/"+n+"}")+'<span class="erwm"><span class="lab">· '+feld(deZahl(f),"Faktor")+'</span><span>=</span></span>'+inl("{["+deZahl(z*f)+"]/"+ziel+"}")+'</div>';}).join("")+'</div>';
+  },
+  hunderterfeld(a){
+    return '<div class="'+raster(a,3)+'">'+a.items.map((it,i)=>{const n=typeof it==="object"?it.an:it;
+      const z=typeof it==="object"&&it.z?it.z:"{["+n+"]/100} = ["+deZahl(n/100)+"] = ["+n+"] %";
+      let g='<div class="g100">';for(let k=0;k<100;k++)g+='<i'+(k<n?' class="an"':'')+'></i>';g+='</div>';
+      return '<div class="fig">'+(a.nummern===false?"":"<b>"+ABC[i]+")</b>")+g+'<div class="zeile">'+inl(z)+'</div></div>';}).join("")+'</div>';
+  },
+  faerben(a){
+    let g='<div class="g100 malen" data-soll="'+a.soll+'">';for(let k=0;k<100;k++)g+='<i></i>';
+    return '<div class="malbox">'+g+'</div><p class="zaehler">Gefärbt: <b>0</b> Kästchen</p></div>';
+  },
+  tabelle(a){
+    const n=a.nummern!==false;
+    let h='<div class="scroll"><table class="tab"><tr>'+(n?'<th class="nr"></th>':'')+a.kopf.map(k=>'<th>'+inl(k)+'</th>').join("")+'</tr>';
+    a.zeilen.forEach((z,i)=>{h+='<tr>'+(n?'<td class="nr">'+ABC[i]+')</td>':'')+z.map(c=>'<td>'+inl(c)+'</td>').join("")+'</tr>';});
+    return h+'</table></div>';
+  },
+  vergleichen(a){
+    return '<div class="'+raster(a,2)+'">'+a.items.map(([l,s,r])=>'<div class="vgl"><span>'+inl(l)+'</span><span class="wahl" data-soll="'+esc(s)+'"><button type="button" data-z="<">&lt;</button><button type="button" data-z="=">=</button><button type="button" data-z=">">&gt;</button></span><span>'+inl(r)+'</span></div>').join("")+'</div>';
+  },
+  auswahl(a){
+    return a.items.map(([t,r,opt])=>{const o=opt||a.optionen;
+      return '<div class="wegz">'+inl(t)+inl("(("+o.map(x=>(x===r?"*":"")+x).join("|")+"))")+'</div>';}).join("");
+  },
+  markieren(a){
+    return a.items.map((t,i)=>'<p class="sit">'+nr(i,a)+inl(t)+'</p>').join("");
+  },
+  streifen(a){
+    return a.items.map((it,i)=>{const p=Math.max(0,Math.min(100,it.anteil));
+      return (it.s?'<p class="sit">'+nr(i,a)+inl(it.s)+'</p>':(a.items.length>1&&a.nummern!==false?'<p>'+nr(i,a)+'</p>':''))+
+      '<div class="streifen"><div class="str-oben"><span class="Wt">W = '+inl(it.W)+'</span></div>'+
+      '<div class="str-bar"><div class="str-w" style="width:'+p+'%"></div></div>'+
+      '<div class="str-mitte"><span class="Pt">p % = '+inl(it.p)+'</span></div>'+
+      '<svg class="str-klammer" viewBox="0 0 100 14" preserveAspectRatio="none" aria-hidden="true"><path d="M1 1 Q1 7 8 7 L44 7 Q50 7 50 13 Q50 7 56 7 L92 7 Q99 7 99 1" fill="none" stroke="#1565C0" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>'+
+      '<div class="str-g Gt">G = '+inl(it.G)+' ≙ 100 %</div></div>';}).join("");
+  },
+  verhaeltnis(a){
+    return a.items.map((it,i)=>{
+      const x=it.x||"W";const ans=it.ansatz!==false;
+      const teil=k=>{const v=deZahl(it[k]);if(k===x)return ans?"[x]":"x";return ans?"["+v+"]":v;};
+      const fr=(o,u)=>'<span class="frac"><span class="fz">'+o+'</span><span class="fn">'+u+'</span></span>';
+      const bs=deZahl(it.bas||100);
+      const gi=k=>'<input class="ein gl" data-pos="'+k+'" style="width:3.6em" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Feld der Verhältnisgleichung">';
+      const tok=k=>k===x?"x":deZahl(it[k]);
+      const sol=JSON.stringify([tok("G"),bs,tok("W"),tok("p")]);
+      const glei=ans?fr(gi(0),gi(1)+" %")+" = "+fr(gi(2),gi(3)+" %"):fr(inl(teil("G")),bs+" %")+" = "+fr(inl(teil("W")),inl(teil("p"))+" %");
+      const ein=it.einheit?" "+it.einheit:"";
+      const id=it.id?"#"+it.id:"";
+      const erg='x = '+inl("["+deZahl(it[x])+(ein?"|"+deZahl(it[x])+ein:"")+id+"]")+(x==="p"?"":ein);
+      return (it.s?'<p class="sit">'+nr(i,a)+inl(it.s)+'</p>':'<p>'+nr(i,a)+'</p>')+
+        '<div class="vgl-gl"'+(ans?' data-gl="1" data-sol="'+esc(sol)+'"':'')+'><span>'+glei+'</span></div>'+
+        '<p>'+erg+'</p>'+(it.antwort?'<p class="antw-z"><b>Antwortsatz:</b> <input type="text" class="ein antw" autocomplete="off" aria-label="Antwortsatz" data-w="'+deZahl(it[x])+'" data-e="'+(it.einheit||"")+'"></p>':'');}).join("")+(a.nach?"":"");
+  },
+  streifenbau(a){
+    const rows=a.daten.map((d,i)=>'<tr data-n="'+esc(d[0])+'"><td style="text-align:left"><i class="sw" style="background:'+DFARBEN[i%5]+'"></i> '+esc(d[0])+'</td><td>'+deZahl(d[1])+' %</td><td>'+feld(deZahl(d[1]/10),"Länge")+' cm</td></tr>').join("");
+    return '<div class="scroll"><table class="tab"><tr><th>Bereich</th><th>p %</th><th>Länge</th></tr>'+rows+'</table></div><div class="live" data-typ="streifen"></div>';
+  },
+  kreisbau(a){
+    const rows=a.daten.map((d,i)=>'<tr data-n="'+esc(d[0])+'"><td style="text-align:left"><i class="sw" style="background:'+DFARBEN[i%5]+'"></i> '+esc(d[0])+'</td><td>'+deZahl(d[1])+' %</td><td>'+feld(String(Math.round(d[1]*3.6)),"Winkel")+'°</td></tr>').join("");
+    return '<div class="scroll"><table class="tab"><tr><th>Bereich</th><th>p %</th><th>Winkel</th></tr>'+rows+'</table></div><div class="live" data-typ="kreis"></div>';
+  },
+  zuordnen(a){
+    const re=mischen(a.paare.map((p,i)=>i));
+    return '<div class="zuo">'+a.paare.map((p,i)=>'<button type="button" data-s="l" data-i="'+i+'">'+inl(p[0])+'</button>'+
+      '<button type="button" data-s="r" data-i="'+re[i]+'">'+inl(a.paare[re[i]][1])+'</button>').join("")+'</div>';
+  },
+  richtigfalsch(a){
+    return a.items.map(([t,r],i)=>'<div class="wegz"><span>'+nr(i,a)+inl(t)+'</span>'+inl(r?"((*richtig|falsch))":"((richtig|*falsch))")+'</div>').join("");
+  },
+  sortieren(a){
+    const m=mischen(a.items.map((x,i)=>i));
+    return '<div class="sort" data-n="'+a.items.length+'">'+m.map(i=>'<button type="button" data-i="'+i+'">'+inl(a.items[i])+'</button>').join("")+'</div><p class="sortreihe"></p>';
+  }
+};
+const AUFTRAG={streifenbau:"Rechne die Länge aus und trage sie ein. Dein Streifen wächst unter der Tabelle.",
+  kreisbau:"Rechne den Winkel aus (ganze Grad) und trage ihn ein. Dein Kreis wächst unter der Tabelle.",
+  vergleichen:"Tippe auf &lt;, = oder &gt;.",
+  markieren:'Tippe jede fett gedruckte Zahl an: 1× <b class="Gt">blau = G</b>, 2× <b class="Wt">orange = W</b>, 3× <b class="Pt">grün = p %</b>.',
+  zuordnen:"Was gehört zusammen? Tippe links und dann rechts an.",
+  richtigfalsch:"Richtig oder falsch? Tippe an.",
+  sortieren:"Tippe die Zahlen der Größe nach an. Beginne mit der kleinsten.",
+  verhaeltnis:"Stelle die Verhältnisgleichung auf. Schreibe x für die gesuchte Größe. Trage dann das Ergebnis ein.",
+  faerben:"Tippe Kästchen an oder wische darüber."};
+
+function baueAufgabe(a,n){
+  let inh=ARTEN[a.art]?ARTEN[a.art](a):'<p style="color:#C62828">Unbekannte Aufgabenart: '+esc(a.art)+'</p>';
+  if(a.bild)inh=a.bildoben?'<div class="bild">'+a.bild+'</div>'+inh:'<div class="bildbox"><div class="bild">'+a.bild+'</div><div class="rest">'+inh+'</div></div>';
+  const auf=a.auftrag!=null?inl(a.auftrag):(AUFTRAG[a.art]||"");
+  const ohne=a.art==="eigen"&&!a.nach;
+  return '<section class="kasten"'+(ohne?'':' data-aufgabe')+'><h2>Aufgabe '+n+(a.name?' · '+esc(a.name):'')+(a.stern?' ★':'')+'</h2><div class="innen">'+
+    (auf?'<p class="auftrag">'+auf+'</p>':'')+inh+(a.nach?inl(a.nach):'')+
+    (ohne?'':'<div class="pruefleiste"><button type="button" class="pruefen">Prüfen</button><span class="ergebnis" aria-live="polite"></span></div>')+'</div></section>';
+}
+function baueBlatt(u,i){
+  const s=document.createElement("section");s.className="blatt";s.id="uebung"+(i+1);s.hidden=true;
+  s.innerHTML='<div class="titel"><a class="ll-zurueck" href="../" aria-label="Zurück zur Lern-Lounge">← Zurück</a><span>'+esc(u.titel)+'</span><button type="button" class="ll-spick" aria-haspopup="dialog">Spickzettel</button></div>'+u.aufgaben.map((a,k)=>baueAufgabe(a,k+1)).join("");
+  binde(s);const K=s.querySelectorAll("section.kasten");u.aufgaben.forEach((a,k)=>{if(typeof a.init==="function")a.init(K[k]);});return s;
+}
+
+/* Bedienung */
+function binde(B){
+  B.querySelectorAll(".wahl,.auswahl").forEach(g=>g.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{
+    g.querySelectorAll("button").forEach(x=>x.classList.toggle("an",x===b));g.classList.remove("ok","falsch");})));
+  B.querySelectorAll(".mk").forEach(m=>m.addEventListener("click",()=>{const o=["","G","W","P"];m.dataset.r=o[(o.indexOf(m.dataset.r)+1)%4];m.classList.remove("falsch");}));
+  B.querySelectorAll(".g100.malen").forEach(g=>{
+    let modus=null;const z=g.closest(".innen").querySelector(".zaehler b");
+    const upd=()=>{if(z)z.textContent=g.querySelectorAll("i.an").length;g.classList.remove("ok","falsch");};
+    const zelle=e=>{const el=document.elementFromPoint(e.clientX,e.clientY);return el&&el.parentNode===g?el:null;};
+    g.addEventListener("pointerdown",e=>{const c=zelle(e);if(!c)return;modus=!c.classList.contains("an");c.classList.toggle("an",modus);g.setPointerCapture(e.pointerId);e.preventDefault();upd();});
+    g.addEventListener("pointermove",e=>{if(modus===null)return;const c=zelle(e);if(c&&c.classList.contains("an")!==modus){c.classList.toggle("an",modus);upd();}});
+    ["pointerup","pointercancel"].forEach(n=>g.addEventListener(n,()=>modus=null));
+  });
+  B.querySelectorAll(".zuo").forEach(Z=>{
+    let gew=null;
+    const farbe=()=>{const L=[...Z.querySelectorAll('[data-s="l"]')];let k=0;
+      Z.querySelectorAll("button").forEach(b=>{delete b.dataset.p;delete b.dataset.nr;b.classList.remove("ok","falsch");});
+      L.forEach(l=>{if(l.dataset.mit!=null&&l.dataset.mit!==""){const r=Z.querySelector('[data-s="r"][data-i="'+l.dataset.mit+'"]');
+        l.dataset.p=r.dataset.p=k%8;l.dataset.nr=r.dataset.nr=++k;}});};
+    Z.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{
+      const seite=b.dataset.s;
+      // schon verbunden → lösen
+      if(seite==="l"&&b.dataset.mit){b.dataset.mit="";gew=null;Z.querySelectorAll(".wahl1").forEach(x=>x.classList.remove("wahl1"));farbe();return;}
+      if(seite==="r"){const l=Z.querySelector('[data-s="l"][data-mit="'+b.dataset.i+'"]');if(l&&!(gew&&gew.dataset.s==="l")){l.dataset.mit="";farbe();return;}}
+      if(!gew||gew.dataset.s===seite){Z.querySelectorAll(".wahl1").forEach(x=>x.classList.remove("wahl1"));gew=b;b.classList.add("wahl1");return;}
+      const l=seite==="l"?b:gew,r=seite==="r"?b:gew;
+      Z.querySelectorAll('[data-s="l"]').forEach(x=>{if(x.dataset.mit===r.dataset.i)x.dataset.mit="";});
+      l.dataset.mit=r.dataset.i;gew.classList.remove("wahl1");gew=null;farbe();
+    }));
+  });
+  B.querySelectorAll(".sort").forEach(S=>{
+    const reihe=[];const txt=S.nextElementSibling;
+    const zeig=()=>{S.querySelectorAll("button").forEach(b=>{const p=reihe.indexOf(b);b.classList.remove("ok","falsch");if(p<0)delete b.dataset.nr;else b.dataset.nr=p+1;});
+      txt.innerHTML=reihe.length?"Deine Reihenfolge: "+reihe.map(b=>b.innerHTML).join(" &lt; "):"";};
+    S._reihe=reihe;
+    S.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{const p=reihe.indexOf(b);if(p<0)reihe.push(b);else reihe.splice(p,1);zeig();}));
+  });
+  B.querySelectorAll(".live").forEach(L=>{const T=L.closest(".innen");
+    const upd=()=>{const R=[...T.querySelectorAll("tr[data-n]")];const namen=R.map(r=>r.dataset.n);
+      const v=R.map(r=>{const x=num(r.querySelector("input").value);return isNaN(x)||x<0?0:x;});
+      if(L.dataset.typ==="streifen")L.innerHTML=streifenSvg(namen,v,{live:true});
+      else{const s=v.reduce((p,q)=>p+q,0);L.innerHTML=kreisSvg(namen,v)+'<p class="summe">Summe der Winkel: <b>'+dZ(s)+'</b>° '+(Math.abs(s-360)<1e-9?"✓":"(soll 360° sein)")+'</p>';}};
+    T.addEventListener("input",upd);upd();});
+  B.querySelectorAll("[data-aufgabe]").forEach(k=>k.querySelector(".pruefen").addEventListener("click",()=>pruefe(k)));
+}
+document.addEventListener("input",e=>{if(e.target.tagName==="INPUT")e.target.classList.remove("ok","falsch");});
+document.addEventListener("input",e=>{const id=e.target.dataset&&e.target.dataset.id;if(!id)return;const B=e.target.closest(".blatt");if(B)B.querySelectorAll('.echo[data-echo="'+id+'"]').forEach(el=>el.value=e.target.value);});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.classList&&e.target.classList.contains("ein")){e.preventDefault();const k=e.target.closest("[data-aufgabe]");if(k)pruefe(k);}});
+
+function EREG(e){if(!e)return null;const B="(^|[^a-zäöüß])",Z="(?![a-zäöüß²2])",W={mm:"millimeter",cm:"zentimeter",dm:"dezimeter",m:"meter",km:"kilometer"};
+  if(e==="€")return /€|euro/i;
+  if(e==="ha")return new RegExp(B+"ha"+Z+"|hektar","i");
+  if(e==="a")return new RegExp(B+"a"+Z+"|"+B+"ar"+Z,"i");
+  if(/²$/.test(e)){const g=e.slice(0,-1);return new RegExp(B+g+"(²|2|\\^2)|quadrat"+W[g],"i");}
+  if(W[e])return new RegExp(B+e+Z+"|"+B+W[e],"i");
+  return new RegExp(e.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"i");}
+const tausend=v=>String(v).trim().replace(/^(\d{1,3})((?:\.\d{3})+)(,\d+)?$/,(m,a,b,c)=>a+b.replace(/\./g,"")+(c||""));
+function pruefe(k){
+  let r=0,n=0;const setz=(el,ok)=>{el.classList.toggle("ok",ok);el.classList.toggle("falsch",!ok);if(ok)r++;};
+  k.querySelectorAll("input[data-a]").forEach(i=>{n++;const ok=i.dataset.a.split("|").some(a=>{const x=num(tausend(i.value)),y=num(a);
+    return (!isNaN(x)&&!isNaN(y)&&Math.abs(x-y)<1e-9)||(i.value.trim()!==""&&norm(i.value)===norm(a));});setz(i,ok);});
+  k.querySelectorAll("input.antw").forEach(i=>{n++;const t=i.value.trim(),w=parseFloat(i.dataset.w.replace(",","."));
+    const zs=(t.replace(/(\d)[\s\u202F.](?=\d{3}\b)/g,"$1").match(/\d+(?:[.,]\d+)?/g)||[]).map(z=>parseFloat(z.replace(",",".")));
+    const E=EREG(i.dataset.e);
+    const ok=t.split(/\s+/).length>=3&&zs.some(z=>Math.abs(z-w)<1e-9)&&(!i.dataset.e||(E?E.test(t):t.toLowerCase().includes(i.dataset.e.toLowerCase())));setz(i,ok);});
+  k.querySelectorAll(".fin").forEach(f=>{n++;const[a,b]=f.querySelectorAll("input");const x=num(a.value),y=num(b.value);
+    const ok=!isNaN(x)&&!isNaN(y)&&y!==0&&Math.abs(x/y-parseFloat(f.dataset.v))<1e-9;[a,b].forEach(i=>{i.classList.toggle("ok",ok);i.classList.toggle("falsch",!ok);});if(ok)r++;});
+  k.querySelectorAll(".wahl,.auswahl").forEach(g=>{n++;const an=g.querySelector("button.an");setz(g,!!an&&an.dataset.z===g.dataset.soll);});
+  k.querySelectorAll(".mk").forEach(m=>{n++;const ok=m.dataset.r===m.dataset.soll;m.classList.toggle("falsch",!ok);if(ok)r++;});
+  k.querySelectorAll(".g100.malen").forEach(g=>{n++;setz(g,g.querySelectorAll("i.an").length===+g.dataset.soll);});
+  k.querySelectorAll(".zuo").forEach(Z=>Z.querySelectorAll('[data-s="l"]').forEach(l=>{n++;const ok=l.dataset.mit===l.dataset.i;
+    const rr=l.dataset.mit?Z.querySelector('[data-s="r"][data-i="'+l.dataset.mit+'"]'):null;
+    l.classList.toggle("ok",ok);l.classList.toggle("falsch",!ok);if(rr){rr.classList.toggle("ok",ok);rr.classList.toggle("falsch",!ok);}if(ok)r++;}));
+  k.querySelectorAll(".sort").forEach(S=>{const R=S._reihe;S.querySelectorAll("button").forEach(b=>{n++;const p=R.indexOf(b);setz(b,p>=0&&+b.dataset.i===p);});});
+  /* Verhältnisgleichung: jede richtig aufgestellte Gleichung zählt (Seiten tauschen, Brüche umdrehen, über Kreuz) */
+  k.querySelectorAll(".vgl-gl[data-gl]").forEach(E=>{n++;const [G,B,W,P]=JSON.parse(E.dataset.sol);
+    const AR=[[G,B,W,P],[W,P,G,B],[B,G,P,W],[P,W,B,G],[G,W,B,P],[B,P,G,W],[W,G,P,B],[P,B,W,G]];
+    const f=[...E.querySelectorAll("input.gl")].map(i=>i.value.trim().replace(/%/g,"").replace(/\s+/g,"").toLowerCase());
+    const gl=(a,b)=>{if(a==="x"||b==="x")return a===b;const u=num(a),v=num(b);return !isNaN(u)&&!isNaN(v)&&Math.abs(u-v)<1e-9;};
+    const ok=AR.some(r=>r.every((v,i)=>gl(f[i],String(v).toLowerCase())));
+    E.querySelectorAll("input.gl").forEach(i=>{i.classList.toggle("ok",ok);i.classList.toggle("falsch",!ok);});if(ok)r++;});
+  k.querySelectorAll(".epr").forEach(el=>{n++;setz(el,!!(el._pruef&&el._pruef()));});
+  const e=k.querySelector(".ergebnis");
+  if(r===n){e.textContent="Super, alles richtig! ("+r+" von "+n+")";e.className="ergebnis gut";k.classList.add("fertig");}
+  else{e.textContent=r+" von "+n+" richtig. Verbessere die rot markierten Stellen.";e.className="ergebnis noch";k.classList.remove("fertig");}
+  stand();
+}
+function stand(){const B=document.querySelector(".blatt:not([hidden])");if(!B)return;const alle=B.querySelectorAll("[data-aufgabe]").length,f=B.querySelectorAll("[data-aufgabe].fertig").length;
+  document.getElementById("stand").textContent=f+" von "+alle+" Aufgaben geschafft"+(f===alle?" – klasse!":"");}
+
+/* Aufbau der Seite */
+document.title="Übungen "+BLATT.thema.replace(/\s*–\s*/," ");
+document.getElementById("oben").textContent="Interaktive Arbeitsblätter · "+BLATT.thema;
+document.getElementById("fuss").textContent="Erstellt von Marion Klugmann ("+BLATT.erstellt+") mit freundlicher Unterstützung von Claude.";
+const nav=document.getElementById("reiter"),box=document.getElementById("blaetter");
+BLATT.uebungen.forEach((u,i)=>{
+  const t=document.createElement("button");t.type="button";t.setAttribute("role","tab");t.dataset.b="uebung"+(i+1);
+  t.innerHTML="<b>Übung "+(i+1)+"</b>"+esc(u.reiter||"");nav.appendChild(t);box.appendChild(baueBlatt(u,i));
+});
+const tabs=[...nav.querySelectorAll("button")];
+let aktiv="uebung1";
+function zeige(id){if(!document.getElementById(id))id="uebung1";aktiv=id;tabs.forEach(t=>t.setAttribute("aria-selected",t.dataset.b===id));
+  document.querySelectorAll(".blatt").forEach(b=>b.hidden=b.id!==id);stand();}
+tabs.forEach(t=>t.addEventListener("click",()=>{if(location.hash!=="#"+t.dataset.b)location.hash=t.dataset.b;else zeige(t.dataset.b);window.scrollTo({top:0});}));
+window.addEventListener("hashchange",()=>zeige(location.hash.slice(1)));
+const btn=document.getElementById("neu");let tm=null;
+btn.addEventListener("click",()=>{
+  if(!btn.classList.contains("warnung")){btn.classList.add("warnung");btn.textContent="Wirklich?";tm=setTimeout(()=>{btn.classList.remove("warnung");btn.textContent="Neu beginnen";},3000);return;}
+  clearTimeout(tm);btn.classList.remove("warnung");btn.textContent="Neu beginnen";
+  const alt=document.getElementById(aktiv),i=+aktiv.slice(6)-1,neu=baueBlatt(BLATT.uebungen[i],i);neu.hidden=false;alt.replaceWith(neu);
+  stand();window.scrollTo({top:0,behavior:"smooth"});
+});
+zeige(location.hash.slice(1));
+})();
+</script>
+<script>/* ===== Geodreieck (frei beweglich, drehbar, rastet an Linien ein, 0 auf dem Scheitel) ===== */
+(()=>{
+const MM=3.4,CM=34,L=8.5*CM,R=0.66*L,NS='http://www.w3.org/2000/svg';
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];if(!document.querySelector('svg.mess'))return;
+const add=(a,b)=>({x:a.x+b.x,y:a.y+b.y}),sub=(a,b)=>({x:a.x-b.x,y:a.y-b.y}),mul=(a,k)=>({x:a.x*k,y:a.y*k}),
+  dot=(a,b)=>a.x*b.x+a.y*b.y,cross=(a,b)=>a.x*b.y-a.y*b.x,len=a=>Math.hypot(a.x,a.y),unit=a=>{const l=len(a)||1;return{x:a.x/l,y:a.y/l}},
+  rad=d=>d*Math.PI/180,deg=r=>r*180/Math.PI,d180=(a,b)=>{let d=((a-b)%180+180)%180;return Math.min(d,180-d)},
+  near180=(a,t)=>{let x=t;while(x-a>90)x-=180;while(a-x>90)x+=180;return x};
+const ov=document.createElementNS(NS,'svg');ov.id='geoov';document.body.appendChild(ov);
+const LG=document.createElementNS(NS,'g'),GG=document.createElementNS(NS,'g');ov.append(LG,GG);
+const st=document.createElement('style');st.textContent=`#geoov{position:absolute;left:0;top:0;pointer-events:none;z-index:9;overflow:visible}
+#geoov .grip{pointer-events:auto;cursor:move;touch-action:none}#geoov .knopf{pointer-events:auto;cursor:grab;touch-action:none}
+.geohint{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:20;background:#fff;border:2px solid #0a6e6e;border-radius:10px;padding:8px 14px;font:bold 17px Arial,sans-serif;display:none;gap:10px;align-items:center;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.geohint.on{display:flex}.geohint button{font:inherit;font-size:16px;border:2px solid #C2410C;color:#C2410C;background:#fff;border-radius:8px;padding:4px 10px;cursor:pointer}
+.geofix{position:fixed;right:14px;bottom:14px;z-index:21;font:bold 17px Arial,sans-serif;border:2px solid #0a6e6e;background:#fff;color:#0a6e6e;border-radius:12px;padding:10px 14px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.2)}.geofix.an{background:#0a6e6e;color:#fff}@media print{#geoov,.geohint{display:none!important}}`;
+document.head.appendChild(st);
+const hint=document.createElement('div');hint.className='geohint';hint.innerHTML='<span id="geotxt"></span><button type="button" id="geoh">✏️ h einzeichnen</button><button type="button" id="geohx">h löschen</button>';document.body.appendChild(hint);
+const btn=document.createElement('button');btn.type='button';btn.textContent='📐 Geodreieck';btn.id='geobtn';btn.className='geofix';document.body.appendChild(btn);
+let on=false,g={x:300,y:300,a:0,rx:300,ry:300,ra:0,snap:null,V:null,F:null},drag=null;const linien={};
+const pid=()=>{const b=$('.blatt:not([hidden])');return b?b.id:'x'};
+function pageXY(svg,x,y){const m=svg.getScreenCTM();return{x:m.a*x+m.c*y+m.e+scrollX,y:m.b*x+m.d*y+m.f+scrollY}}
+function segs(){const S=[],V=[];
+  for(const svg of $$('.blatt:not([hidden]) svg.mess')){
+    if(!svg.getScreenCTM())continue;
+    for(const l of svg.querySelectorAll('line')){const p=pageXY(svg,+l.getAttribute('x1'),+l.getAttribute('y1')),q=pageXY(svg,+l.getAttribute('x2'),+l.getAttribute('y2'));if(len(sub(q,p))>20){S.push({p,q,d:unit(sub(q,p))});V.push(p,q)}}
+    for(const pg of svg.querySelectorAll('polygon')){const P=pg.getAttribute('points').trim().split(/\s+/).map(s=>s.split(',').map(Number)).map(([x,y])=>pageXY(svg,x,y));
+      P.forEach((p,i)=>{const q=P[(i+1)%P.length];S.push({p,q,d:unit(sub(q,p))});V.push(p)})}}
+  for(const h of linien[pid()]||[]){S.push({p:h.p,q:h.q,d:unit(sub(h.q,h.p))});V.push(h.p,h.q)}
+  return{S,V}}
+function magnet(){
+  g.x=g.rx;g.y=g.ry;g.a=g.ra;g.snap=null;g.V=null;const C={x:g.rx,y:g.ry};let best=null;const {S,V}=segs();
+  for(const s of S){const ang=deg(Math.atan2(s.d.y,s.d.x)),dl=Math.abs(cross(sub(C,s.p),s.d));if(dl>16)continue;
+    if(d180(g.ra,ang)<6&&(!best||dl<best.dl))best={dl,k:'kante',s,ta:near180(g.ra,ang)};
+    if(d180(g.ra+90,ang)<6&&(!best||dl<best.dl))best={dl,k:'mitte',s,ta:near180(g.ra,ang-90)};}
+  if(!best)return;let c=add(best.s.p,mul(best.s.d,dot(sub(C,best.s.p),best.s.d)));const s=best.s;
+  if(best.k==='kante'){for(const v of V){if(Math.abs(cross(sub(v,s.p),s.d))>3)continue;const off=dot(sub(v,c),s.d);if(Math.abs(off)<16){c=add(c,mul(s.d,off));best.k='null';break}}}
+  else{for(const v of V){if(Math.abs(cross(sub(v,s.p),s.d))<3)continue;const off=dot(sub(v,c),s.d);if(Math.abs(off)<16){c=add(c,mul(s.d,off));best.k='hoehe';g.V=v;g.F=c;break}}}
+  g.x=c.x;g.y=c.y;g.a=best.ta;g.snap=best.k;}
+function el(t,a,p,txt){if(t==='text'&&p!==LG&&a.x!=null)a.transform=`rotate(${-g.a} ${a.x} ${a.y-4})`;const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;p.appendChild(e);return e}
+function groesse(){ov.setAttribute('width',document.documentElement.scrollWidth);ov.setAttribute('height',document.documentElement.scrollHeight)}
+function zeichne(){
+  groesse();LG.innerHTML='';GG.innerHTML='';
+  for(const h of linien[pid()]||[])el('line',{x1:h.p.x,y1:h.p.y,x2:h.q.x,y2:h.q.y,stroke:'#C2410C','stroke-width':3,'stroke-dasharray':'9 6'},LG);
+  btn.classList.toggle('an',on);
+  if(!on){hint.classList.remove('on');return}
+  const G=el('g',{transform:`translate(${g.x} ${g.y}) rotate(${g.a})`},GG);
+  el('polygon',{class:'grip',points:`${-L},0 ${L},0 0,${L}`,fill:'rgba(190,232,240,0.55)',stroke:'#0a6e6e','stroke-width':2},G);
+  const kante=g.snap==='kante'||g.snap==='null',mitte=g.snap==='mitte'||g.snap==='hoehe';
+  for(let k=-80;k<=80;k++){const x=k*MM,l=k%10===0?16:k%5===0?11:6;el('line',{x1:x,y1:0,x2:x,y2:l,stroke:'#0b3b3b','stroke-width':k%10===0?1.4:.8},G);
+    if(k%10===0)el('text',{x,y:31,'text-anchor':'middle','font-size':14,fill:'#0b3b3b','font-family':'Arial'},G,String(Math.abs(k/10)));}
+  el('text',{x:4.5*CM,y:48,'text-anchor':'middle','font-size':12,fill:'#0b3b3b','font-family':'Arial'},G,'cm');
+  el('path',{d:`M${R} 0 A${R} ${R} 0 0 1 ${-R} 0`,fill:'none',stroke:'rgba(10,110,110,.6)'},G);
+  for(let t=5;t<180;t+=5){const c=Math.cos(rad(t)),s=Math.sin(rad(t)),l=t%10===0?13:7;el('line',{x1:R*c,y1:R*s,x2:(R-l)*c,y2:(R-l)*s,stroke:'#0b3b3b','stroke-width':1},G);
+    if(t%10===0&&t!==90){el('text',{x:(R-24)*c,y:(R-24)*s+4,'text-anchor':'middle','font-size':10,fill:'#0b3b3b','font-family':'Arial'},G,String(180-t));
+      el('text',{x:(R-40)*c,y:(R-40)*s+4,'text-anchor':'middle','font-size':9,fill:'#7a1d00','font-family':'Arial'},G,String(t));}}
+  el('text',{x:0,y:R-26,'text-anchor':'middle','font-size':11,fill:'#0b3b3b','font-family':'Arial'},G,'90');
+  el('line',{x1:0,y1:0,x2:0,y2:L-70,stroke:mitte?'#2e7d32':'#0b3b3b','stroke-width':mitte?4:1.5},G);
+  if(kante)el('line',{x1:-L,y1:0,x2:L,y2:0,stroke:'#2e7d32','stroke-width':4},G);
+  el('circle',{cx:0,cy:0,r:4,fill:'#C62828'},G);
+  el('circle',{class:'knopf',cx:0,cy:L-42,r:20,fill:'#0f9e9e',stroke:'#fff','stroke-width':3},G);
+  el('text',{x:0,y:L-34,'text-anchor':'middle','font-size':22,fill:'#fff','pointer-events':'none'},G,'↻');
+  const t={null:'0 liegt auf dem Scheitel – jetzt ablesen!',kante:'Die Kante liegt an. Schiebe die 0 auf die Ecke.',mitte:'Mittellinie auf der Grundseite – schiebe, bis die Kante die Ecke berührt.',hoehe:'Rechter Winkel! Jetzt kannst du h einzeichnen.'}[g.snap];
+  hint.classList.toggle('on',!!t||(linien[pid()]||[]).length>0);$('#geotxt').textContent=t||'Ziehe das Geodreieck an eine Linie.';
+  $('#geoh').style.display=g.snap==='hoehe'?'':'none';$('#geohx').style.display=(linien[pid()]||[]).length?'':'none';}
+function pt(e){return{x:e.pageX,y:e.pageY}}
+ov.addEventListener('pointerdown',e=>{const k=e.target.classList;if(!k.contains('grip')&&!k.contains('knopf'))return;e.preventDefault();ov.setPointerCapture(e.pointerId);
+  const p=pt(e);drag=k.contains('knopf')?{t:'rot',s:deg(Math.atan2(p.y-g.y,p.x-g.x)),a0:g.a}:{t:'mov',o:sub({x:g.x,y:g.y},p)};g.rx=g.x;g.ry=g.y;g.ra=g.a;});
+ov.addEventListener('pointermove',e=>{if(!drag)return;const p=pt(e);
+  if(drag.t==='mov'){g.rx=p.x+drag.o.x;g.ry=p.y+drag.o.y}else{g.ra=drag.a0+deg(Math.atan2(p.y-g.y,p.x-g.x))-drag.s;g.rx=g.x;g.ry=g.y}
+  magnet();zeichne();});
+ov.addEventListener('pointerup',()=>{drag=null});
+btn.addEventListener('click',()=>{on=!on;if(on){const r=$('.blatt:not([hidden]) svg.mess')||$('.blatt:not([hidden])');const b=r.getBoundingClientRect();g.rx=g.x=b.left+scrollX+b.width/2;g.ry=g.y=b.top+scrollY+40;g.ra=g.a=0;g.snap=null}zeichne();});
+$('#geoh').addEventListener('click',()=>{if(g.snap!=='hoehe')return;(linien[pid()]=linien[pid()]||[]).push({p:{...g.V},q:{...g.F}});zeichne();});
+$('#geohx').addEventListener('click',()=>{linien[pid()]=[];zeichne();});
+addEventListener('hashchange',()=>setTimeout(()=>{on=false;zeichne()},0));
+addEventListener('resize',()=>{for(const k in linien)linien[k]=[];zeichne()});
+
+zeichne();
+})();
+</script><style>
+.titel{position:relative;display:flex;align-items:center;justify-content:center;gap:.6em;min-height:2.3em;padding-left:6.2em!important;padding-right:7.6em!important}
+.ll-zurueck,.ll-spick{position:absolute;top:50%;transform:translateY(-50%);font:700 .62em/1 Arial,sans-serif;text-decoration:none;cursor:pointer;border-radius:999px;padding:.6em 1.1em;white-space:nowrap}
+.ll-zurueck{left:.5em;color:#00805F;background:#fff;border:2px solid #fff}
+.ll-spick{right:.5em;color:#fff;background:#C62828;border:2px solid #fff;box-shadow:0 0 0 2px #C62828,0 2px 8px rgba(0,0,0,.35)}
+.ll-zurueck:hover{background:#D3F2E5}.ll-spick:hover{background:#A31515}
+.ll-zurueck:focus-visible,.ll-spick:focus-visible{outline:3px solid #FFE873;outline-offset:2px}
+@media (max-width:620px){.titel{flex-direction:column;padding:.4em .5em!important}.ll-zurueck,.ll-spick{position:static;transform:none}}
+.ll-pop{position:fixed;inset:0;z-index:999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:14px}
+.ll-pop[hidden]{display:none!important}
+.ll-box{width:min(1080px,100%);height:min(92vh,100%);background:#fff;border-radius:10px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 0 30px rgba(0,0,0,.4)}
+.ll-zu{align-self:flex-end;margin:8px 10px;font:700 15px Arial,sans-serif;color:#fff;background:#C62828;border:0;border-radius:999px;padding:8px 16px;cursor:pointer}
+.ll-box iframe{flex:1;width:100%;border:0;border-top:1px solid #ddd}
+@media print{.ll-zurueck,.ll-spick,.ll-pop{display:none!important}.titel{padding:.35em .5em!important}}
+</style>
+<div class="ll-pop" id="llpop" hidden><div class="ll-box" role="dialog" aria-modal="true" aria-label="Spickzettel"><button type="button" class="ll-zu" id="llzu">✕ Schließen</button><iframe id="llframe" title="Spickzettel"></iframe></div></div>
+<script>(function(){var o=document.getElementById("llpop"),f=document.getElementById("llframe"),last=null;
+function zu(){o.hidden=true;f.removeAttribute("src");document.body.style.overflow="";if(last)last.focus();}
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".ll-spick");if(!b)return;last=b;f.src="spickzettel.html";o.hidden=false;document.body.style.overflow="hidden";document.getElementById("llzu").focus();});
+document.getElementById("llzu").addEventListener("click",zu);o.addEventListener("click",function(e){if(e.target===o)zu();});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!o.hidden)zu();});})();</script>
+<!-- ═══ BAUSTEIN „Kopieren · Für OneNote drucken · Merkfunktion“ für Übungen nach dem Übungsblatt-Motor ═══
+     Unverändert direkt vor </body> einsetzen (Stand 27.11.2026). -->
+<!-- ═══ Für OneNote drucken (Lern-Lounge) ═══ -->
+<style>
+.od-knoepfe{display:inline-flex;flex-wrap:wrap;gap:.5em}
+button.knopf.od-druck{display:inline-flex;align-items:center;gap:.4em}
+button.knopf.od-druck svg{width:1.15em;height:1.15em;flex:0 0 auto}
+button.knopf.od-kopie{display:inline-flex;align-items:center;gap:.4em}
+button.knopf.od-kopie svg{width:1.15em;height:1.15em;flex:0 0 auto}
+button.knopf.od-ok{background:#00805F;color:#fff}
+.od-bildbox{max-width:60em}
+.od-bildbox img{display:block;max-width:100%;max-height:62vh;margin:.5em auto;border:1px solid #ccc}
+.od-pop{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:14px}
+.od-pop[hidden]{display:none!important}
+.od-box{background:#fff;max-width:30em;width:100%;border:2px solid #00805F;box-shadow:0 0 30px rgba(0,0,0,.35)}
+.od-box h2{margin:0;font-size:1.05em;background:#00805F;color:#fff;padding:.45em .8em}
+.od-box .od-innen{padding:.6em .9em .9em}
+.od-box ol{margin:.3em 0 .6em;padding-left:1.4em}.od-box li{margin:.25em 0}
+.od-box .od-pc{color:#6F6F6F;font-size:.85em;margin:.4em 0 .8em}
+.od-box .od-leiste{display:flex;flex-wrap:wrap;gap:.6em;justify-content:flex-end}
+.od-box button.od-los{background:#00805F;color:#fff}
+.od-box button.od-los:hover{background:#006B4F}
+.od-kopf,.od-spiegel{display:none}
+@page{size:A4;margin:12mm}
+@media print{
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{padding:0!important;font-size:15px}
+  .wrap{max-width:none}
+  .oben,nav.reiter,.fortschritt,.od-pop,button.pruefen,.ll-pop{display:none!important}
+  .od-kopf{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.3em 1em;font-size:.8em;color:#444;border-bottom:1.5px solid #00805F;padding-bottom:.25em;margin-bottom:.5em}
+  .od-kopf b{color:#000}
+  .kasten{break-inside:avoid;page-break-inside:avoid}
+  .kasten>h2{break-after:avoid;page-break-after:avoid}
+  .scroll{overflow:visible}
+  .ein:focus{background:#fff}
+  .ein.antw.od-hat{display:none!important}
+  .od-spiegel{display:block;width:100%;max-width:44em;min-height:1.7em;border:1.5px solid #000;padding:.15em .5em;white-space:pre-wrap;overflow-wrap:anywhere}
+  .od-spiegel.ok{border-color:#2e7d32;background:#E5F4E6;border-width:2.5px}
+  .od-spiegel.falsch{border-color:#C62828;background:#FDE7E7;border-width:2.5px}
+  .pruefleiste{margin-top:.3em}
+  .fuss{margin-top:.8em}
+}
+</style>
+<div class="od-pop" id="odpop" hidden><div class="od-box" role="dialog" aria-modal="true" aria-labelledby="odtitel">
+<h2 id="odtitel">Übung in OneNote ablegen</h2>
+<div class="od-innen">
+<ol>
+<li>Tippe auf <b>„Jetzt drucken“</b>.</li>
+<li>Im Druckfenster oben auf das <b>Teilen-Symbol</b> <span aria-hidden="true">⬆︎</span> tippen.</li>
+<li><b>OneNote</b> wählen, deinen Abschnitt aussuchen und <b>senden</b>.</li>
+</ol>
+<p class="od-pc">Am Computer: als Drucker „OneNote“ oder „Als PDF speichern“ wählen.</p>
+<div class="od-leiste"><button type="button" class="knopf" id="odzu">Abbrechen</button><button type="button" class="knopf od-los" id="odlos">Jetzt drucken</button></div>
+</div></div></div>
+<script>(function(){
+var neu=document.getElementById("neu");if(!neu)return;
+var grp=document.createElement("span");grp.className="od-knoepfe";
+neu.parentNode.insertBefore(grp,neu);
+var dk=document.createElement("button");dk.type="button";dk.className="knopf od-druck";dk.setAttribute("aria-haspopup","dialog");
+dk.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M6 14h12v7H6z"/></svg>Für OneNote drucken';
+grp.appendChild(dk);grp.appendChild(neu);
+var pop=document.getElementById("odpop");
+function vorbereiten(){
+  var B=document.querySelector(".blatt:not([hidden])");if(!B)return;
+  document.querySelectorAll(".od-kopf,.od-spiegel").forEach(function(x){x.remove();});
+  document.querySelectorAll(".od-hat").forEach(function(x){x.classList.remove("od-hat");});
+  var st=document.getElementById("stand"),k=document.createElement("div");k.className="od-kopf";
+  var d=new Date().toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric"});
+  var kl="gA";
+  k.innerHTML="<span>EMIL-PETRI-SCHULE ARNSTADT · Mathematik "+kl+"</span><span>"+(st?st.textContent:"")+"</span><span>Datum: <b>"+d+"</b></span>";
+  B.insertBefore(k,B.firstChild);
+  B.querySelectorAll("input.ein.antw").forEach(function(i){
+    var s=document.createElement("div");s.className="od-spiegel";s.textContent=i.value||" ";
+    if(i.classList.contains("ok"))s.classList.add("ok");if(i.classList.contains("falsch"))s.classList.add("falsch");
+    i.classList.add("od-hat");i.insertAdjacentElement("afterend",s);
+  });
+}
+function zu(){pop.hidden=true;document.body.style.overflow="";dk.focus();}
+dk.addEventListener("click",function(){pop.hidden=false;document.body.style.overflow="hidden";document.getElementById("odlos").focus();});
+document.getElementById("odzu").addEventListener("click",zu);
+pop.addEventListener("click",function(e){if(e.target===pop)zu();});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!pop.hidden)zu();});
+document.getElementById("odlos").addEventListener("click",function(){
+  pop.hidden=true;document.body.style.overflow="";
+  if(document.activeElement)document.activeElement.blur();
+  vorbereiten();setTimeout(function(){window.print();},50);
+});
+window.addEventListener("beforeprint",vorbereiten);
+})();</script>
+<script>
+(function(){
+/* ═══ Kopieren: offenes Blatt als Bild in die Zwischenablage (für OneNote) ═══ */
+var grp=document.querySelector(".od-knoepfe");if(!grp)return;
+var kb=document.createElement("button");kb.type="button";kb.className="knopf od-kopie";
+var KTXT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="1.6"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>Kopieren';
+kb.innerHTML=KTXT;grp.insertBefore(kb,grp.firstChild);
+
+var SKIP=".ll-zurueck,.ll-spick,button.pruefen,.od-kopf,.od-spiegel";
+function farbe(c){return c&&c!=="transparent"&&!/rgba\([^)]*,\s*0\)$/.test(c);}
+function schrift(s){return s.fontStyle+" "+s.fontWeight+" "+s.fontSize+" "+s.fontFamily;}
+function px(v){return parseFloat(v)||0;}
+
+/* SVG mit allen berechneten Stilen als eigenständiges Bild */
+var SVGPROPS=["fill","stroke","stroke-width","stroke-dasharray","stroke-linecap","stroke-linejoin","opacity","fill-opacity","stroke-opacity","font-size","font-weight","font-family","font-style","text-anchor","dominant-baseline","visibility","display"];
+function svgBild(svg,r){
+  var k=svg.cloneNode(true),a=[svg].concat([].slice.call(svg.querySelectorAll("*"))),b=[k].concat([].slice.call(k.querySelectorAll("*")));
+  a.forEach(function(el,i){var s=getComputedStyle(el),t="";SVGPROPS.forEach(function(p){var v=s.getPropertyValue(p);if(v)t+=p+":"+v+";";});
+    b[i].setAttribute("style",t+(b[i].getAttribute("style")||""));});
+  k.setAttribute("xmlns","http://www.w3.org/2000/svg");k.setAttribute("width",r.width);k.setAttribute("height",r.height);
+  var url="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(new XMLSerializer().serializeToString(k));
+  return new Promise(function(ok){var im=new Image();im.onload=function(){ok(im);};im.onerror=function(){ok(null);};im.src=url;});
+}
+
+function malen(B){
+  var R=B.getBoundingClientRect(),PAD=16,KOPF=30,W=Math.ceil(R.width)+2*PAD,
+      fuss=document.getElementById("fuss"),FH=fuss?28:0,H=Math.ceil(R.height)+2*PAD+KOPF+FH;
+  var sk=Math.min(2,Math.sqrt(15e6/(W*H)));
+  var c=document.createElement("canvas");c.width=Math.round(W*sk);c.height=Math.round(H*sk);
+  var g=c.getContext("2d");g.scale(sk,sk);g.fillStyle="#fff";g.fillRect(0,0,W,H);
+  var ox=PAD-R.left,oy=PAD+KOPF-R.top,jobs=[],nachher=[];
+  /* Kopfzeile */
+  var kl="gA",d=new Date().toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric"});
+  g.font="13px Arial, sans-serif";g.fillStyle="#555";g.textBaseline="middle";g.textAlign="left";
+  g.fillText("EMIL-PETRI-SCHULE ARNSTADT · Mathematik "+kl,PAD,PAD+10);
+  g.textAlign="right";var st=document.getElementById("stand");
+  g.fillText((st?st.textContent+"   ·   ":"")+"Datum: "+d,W-PAD,PAD+10);g.textAlign="left";
+
+  function rahmen(r,s){
+    var bt=px(s.borderTopWidth),br=px(s.borderRightWidth),bb=px(s.borderBottomWidth),bl=px(s.borderLeftWidth),x=r.left+ox,y=r.top+oy;
+    var dash=s.borderTopStyle==="dashed";
+    function seite(w,col,stil,x1,y1,ww,hh){if(w>0&&stil!=="none"&&stil!=="hidden"&&farbe(col)){g.fillStyle=col;
+      if(dash){g.save();g.beginPath();g.rect(x1,y1,ww,hh);g.clip();for(var i=0;i<Math.max(ww,hh);i+=6){g.fillRect(ww>hh?x1+i:x1,ww>hh?y1:y1+i,ww>hh?3:ww,ww>hh?hh:3);}g.restore();}
+      else g.fillRect(x1,y1,ww,hh);}}
+    seite(bt,s.borderTopColor,s.borderTopStyle,x,y,r.width,bt);
+    seite(bb,s.borderBottomColor,s.borderBottomStyle,x,y+r.height-bb,r.width,bb);
+    seite(bl,s.borderLeftColor,s.borderLeftStyle,x,y,bl,r.height);
+    seite(br,s.borderRightColor,s.borderRightStyle,x+r.width-br,y,br,r.height);
+    if(s.outlineStyle!=="none"&&px(s.outlineWidth)>0&&farbe(s.outlineColor)){var o=px(s.outlineWidth),off=px(s.outlineOffset);
+      g.strokeStyle=s.outlineColor;g.lineWidth=o;g.strokeRect(x-off-o/2,y-off-o/2,r.width+2*off+o,r.height+2*off+o);}
+  }
+  function rund(x,y,w,h,rr){g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,rr);else g.rect(x,y,w,h);}
+  function pseudo(el,r,wo,letzt){
+    var s=getComputedStyle(el,wo),ct=s.content;if(!ct||ct==="none"||ct==="normal")return;
+    var txt=ct.replace(/^["']|["']$/g,"");
+    if(/^attr\(/.test(ct)){var m=ct.match(/attr\(([^)]+)\)/);txt=m?el.getAttribute(m[1])||"":"";}
+    if(!txt.trim())return;
+    g.font=schrift(s);
+    if(s.position==="absolute"){
+      var fs=px(s.fontSize),lh=px(s.lineHeight)||fs*1.5,w=Math.max(px(s.minWidth),g.measureText(txt).width+4),
+          x=r.left+ox+px(s.left),y=r.top+oy+px(s.top);
+      if(farbe(s.backgroundColor)){g.fillStyle=s.backgroundColor;rund(x,y,w,lh,lh/2);g.fill();}
+      g.fillStyle=s.color;g.textAlign="center";g.textBaseline="middle";g.fillText(txt,x+w/2,y+lh/2);g.textAlign="left";
+    }else{
+      var p=letzt||{x:r.left+r.width/2,y:r.top+r.height/2};
+      g.fillStyle=s.color;g.textBaseline="middle";g.fillText(txt,(wo==="::after"?p.x:r.left)+ox,p.y+oy);
+    }
+  }
+  function eingabe(el,r,s){
+    if(el.type==="range"){var mi=px(el.min),ma=px(el.max)||100,v=(px(el.value)-mi)/(ma-mi||1),y=r.top+oy+r.height/2,x=r.left+ox;
+      g.fillStyle="#cfd8d6";g.fillRect(x+6,y-3,r.width-12,6);g.fillStyle="#00805F";g.fillRect(x+6,y-3,(r.width-12)*v,6);
+      g.beginPath();g.arc(x+6+(r.width-12)*v,y,8,0,7);g.fill();return;}
+    if(el.type==="checkbox"||el.type==="radio"){if(el.checked){g.fillStyle="#00805F";g.font="bold 14px Arial";g.textBaseline="middle";g.fillText("✓",r.left+ox+2,r.top+oy+r.height/2);}return;}
+    var t=el.value;if(!t)return;
+    var pl=px(s.paddingLeft)+px(s.borderLeftWidth)+2,pr=px(s.paddingRight)+px(s.borderRightWidth)+2,brt=r.width-pl-pr,fs=px(s.fontSize);
+    g.font=schrift(s);var w=g.measureText(t).width;
+    if(w>brt){fs=Math.max(fs*0.6,fs*brt/w);g.font=s.fontStyle+" "+s.fontWeight+" "+fs+"px "+s.fontFamily;w=g.measureText(t).width;}
+    g.save();g.beginPath();g.rect(r.left+ox+1,r.top+oy,r.width-2,r.height);g.clip();
+    g.fillStyle=s.color;g.textBaseline="middle";
+    var x=s.textAlign==="center"?r.left+ox+r.width/2-Math.min(w,brt)/2:r.left+ox+pl;
+    g.fillText(t,x,r.top+oy+r.height/2+1);g.restore();
+  }
+  function text(n){
+    var el=n.parentElement,s=getComputedStyle(el),t=n.nodeValue,re=/\S+/g,m,rg=document.createRange(),letzt=null;
+    g.font=schrift(s);g.fillStyle=s.color;g.textBaseline="middle";g.textAlign="left";
+    var up=s.textTransform==="uppercase";
+    while((m=re.exec(t))){rg.setStart(n,m.index);rg.setEnd(n,m.index+m[0].length);
+      var rs=rg.getClientRects();if(!rs.length)continue;
+      var w=up?m[0].toUpperCase():m[0];
+      if(rs.length===1){var q=rs[0];g.fillText(w,q.left+ox,q.top+q.height/2+oy);letzt={x:q.right,y:q.top+q.height/2};}
+      else{ /* Wort über Zeilenumbruch (z. B. Bindestrich) – Zeichen einzeln */
+        for(var i=0;i<m[0].length;i++){rg.setStart(n,m.index+i);rg.setEnd(n,m.index+i+1);var z=rg.getClientRects()[0];
+          if(z){g.fillText(w[i],z.left+ox,z.top+z.height/2+oy);letzt={x:z.right,y:z.top+z.height/2};}}}
+    }
+    return letzt;
+  }
+  function knoten(el){
+    if(el.nodeType===3){return el.nodeValue.trim()?text(el):null;}
+    if(el.nodeType!==1)return null;
+    if(el.matches&&el.matches(SKIP))return null;
+    var s=getComputedStyle(el);if(s.display==="none"||s.visibility==="hidden")return null;
+    var r=el.getBoundingClientRect();
+    if(el.namespaceURI==="http://www.w3.org/2000/svg"){
+      if(el.tagName.toLowerCase()==="svg"&&r.width>0){var x=r.left+ox,y=r.top+oy,ww=r.width,hh=r.height;
+        jobs.push(svgBild(el,r).then(function(im){if(im)nachher.push(function(){g.drawImage(im,x,y,ww,hh);});}));
+        nachher.push(null);}
+      return null;}
+    if(farbe(s.backgroundColor)){g.fillStyle=s.backgroundColor;var rad=px(s.borderTopLeftRadius);
+      if(rad>0){rund(r.left+ox,r.top+oy,r.width,r.height,Math.min(rad,r.height/2));g.fill();}else g.fillRect(r.left+ox,r.top+oy,r.width,r.height);}
+    rahmen(r,s);
+    if(el.tagName==="INPUT"){eingabe(el,r,s);return null;}
+    if(el.tagName==="TEXTAREA"){eingabe(el,r,s);return null;}
+    pseudo(el,r,"::before");
+    var letzt=null;
+    for(var k=el.firstChild;k;k=k.nextSibling){var l=knoten(k);if(l)letzt=l;}
+    pseudo(el,r,"::after",letzt);
+    return letzt;
+  }
+  knoten(B);
+  if(fuss){var fs=getComputedStyle(fuss);g.font=schrift(fs);g.fillStyle=fs.color;g.textAlign="right";g.textBaseline="middle";
+    g.fillText(fuss.textContent,W-PAD,H-PAD-FH/2+6);g.textAlign="left";}
+  /* SVGs nachträglich – aber in richtiger Reihenfolge über ihren Hintergrund */
+  return Promise.all(jobs).then(function(){nachher.forEach(function(f){if(f)f();});return c;});
+}
+
+function alsBlob(c){return new Promise(function(ok,nein){c.toBlob(function(b){b?ok(b):nein(new Error("kein Bild"));},"image/png");});}
+
+/* Ersatzweg: Bild im Fenster zeigen (lange antippen / Rechtsklick → Kopieren) */
+var pop=document.createElement("div");pop.className="od-pop";pop.hidden=true;
+pop.innerHTML='<div class="od-box od-bildbox" role="dialog" aria-modal="true" aria-label="Kopie des Blattes"><h2>Bild kopieren</h2><div class="od-innen"><p>Tippe das Bild lange an (am Computer: Rechtsklick) und wähle <b>„Kopieren“</b>. Dann in OneNote einfügen.</p><img alt="Kopie des Blattes"><div class="od-leiste"><button type="button" class="knopf">Schließen</button></div></div></div>';
+document.body.appendChild(pop);
+function popZu(){pop.hidden=true;document.body.style.overflow="";}
+pop.querySelector("button").addEventListener("click",popZu);pop.addEventListener("click",function(e){if(e.target===pop)popZu();});
+function zeigeBild(c){pop.querySelector("img").src=c.toDataURL("image/png");pop.hidden=false;document.body.style.overflow="hidden";}
+
+var tm=null;
+function meld(t,ok){kb.innerHTML=t;kb.classList.toggle("od-ok",!!ok);clearTimeout(tm);tm=setTimeout(function(){kb.innerHTML=KTXT;kb.classList.remove("od-ok");},2600);}
+kb.addEventListener("click",function(){
+  var B=document.querySelector(".blatt:not([hidden])");if(!B)return;
+  if(document.activeElement&&document.activeElement!==kb)document.activeElement.blur();
+  var bild=malen(B);
+  var fehler=function(){bild.then(zeigeBild);};
+  try{
+    if(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write){
+      /* Safari braucht das Versprechen direkt im Klick */
+      navigator.clipboard.write([new ClipboardItem({"image/png":bild.then(alsBlob)})])
+        .then(function(){meld("✓ Kopiert – jetzt in OneNote einfügen",true);}).catch(fehler);
+    }else fehler();
+  }catch(e){fehler();}
+});
+})();
+</script>
+<script>
+(function(){
+/* ═══ Merkfunktion: Stand jeder Übung auf diesem Gerät speichern ═══ */
+var KEY="mathebase-uebung:"+location.pathname.replace(/index\.html$/,""),laden=false,tm=null;
+function lies(){try{return JSON.parse(localStorage.getItem(KEY)||"null");}catch(e){return null;}}
+function schreib(d){try{localStorage.setItem(KEY,JSON.stringify(d));}catch(e){}}
+function arr(B,s){return [].slice.call(B.querySelectorAll(s));}
+function felder(B){return arr(B,"input").filter(function(i){return !i.readOnly&&!i.classList.contains("echo")&&i.type!=="hidden";});}
+function zyklus(B){return arr(B,"button[data-z]").filter(function(b){return !b.closest(".wahl,.auswahl");});}
+function sig(B){return B.querySelectorAll("input,button,[data-aufgabe]").length;}
+
+function stand(B){
+  return {sig:sig(B),
+    e:felder(B).map(function(i){return i.type==="checkbox"||i.type==="radio"?(i.checked?1:0):i.value;}),
+    w:arr(B,".wahl,.auswahl").map(function(g){var a=g.querySelector("button.an");return a?arr(g,"button").indexOf(a):-1;}),
+    c:zyklus(B).map(function(b){return b.dataset.z;}),
+    m:arr(B,".mk").map(function(m){return m.dataset.r||"";}),
+    g:arr(B,".g100.malen").map(function(g){var r=[];arr(g,"i").forEach(function(c,k){if(c.classList.contains("an"))r.push(k);});return r;}),
+    z:arr(B,".zuo").map(function(Z){return arr(Z,'[data-s="l"]').map(function(l){return l.dataset.mit||"";});}),
+    s:arr(B,".sort").map(function(S){return (S._reihe||[]).map(function(b){return b.dataset.i;});}),
+    p:arr(B,"[data-aufgabe]").map(function(k){var e=k.querySelector(".ergebnis");return e&&e.textContent.trim()?1:0;})};
+}
+function sichern(){
+  if(laden)return;
+  var d={v:1,aktiv:(document.querySelector(".blatt:not([hidden])")||{}).id||"",b:{}};
+  arr(document,".blatt").forEach(function(B){d.b[B.id]=stand(B);});
+  schreib(d);
+}
+function klickBis(el,attr,ziel){for(var n=0;n<6&&(el.dataset[attr]||"")!==ziel;n++)el.click();}
+function zurueck(B,s){
+  if(!s||s.sig!==sig(B))return;
+  felder(B).forEach(function(i,k){var v=s.e[k];if(v==null)return;
+    if(i.type==="checkbox"||i.type==="radio"){if(!!v!==i.checked)i.click();return;}
+    if(v===""&&i.value==="")return;
+    i.value=v;i.dispatchEvent(new Event("input",{bubbles:true}));i.dispatchEvent(new Event("change",{bubbles:true}));});
+  arr(B,".wahl,.auswahl").forEach(function(g,k){var x=s.w[k];if(x>=0){var b=arr(g,"button")[x];if(b)b.click();}});
+  zyklus(B).forEach(function(b,k){if(s.c[k])klickBis(b,"z",s.c[k]);});
+  arr(B,".mk").forEach(function(m,k){if(s.m[k])klickBis(m,"r",s.m[k]);});
+  arr(B,".g100.malen").forEach(function(g,k){var an=s.g[k]||[];if(!an.length)return;
+    arr(g,"i").forEach(function(c,j){c.classList.toggle("an",an.indexOf(j)>=0);});
+    var z=g.closest(".innen")&&g.closest(".innen").querySelector(".zaehler b");if(z)z.textContent=an.length;});
+  arr(B,".zuo").forEach(function(Z,k){(s.z[k]||[]).forEach(function(mit,j){if(!mit)return;
+    var l=arr(Z,'[data-s="l"]')[j],r=Z.querySelector('[data-s="r"][data-i="'+mit+'"]');if(l&&r){l.click();r.click();}});});
+  arr(B,".sort").forEach(function(S,k){(s.s[k]||[]).forEach(function(i){var b=S.querySelector('button[data-i="'+i+'"]');if(b)b.click();});});
+  arr(B,"[data-aufgabe]").forEach(function(k,j){if(s.p[j]){var p=k.querySelector(".pruefen");if(p)p.click();}});
+}
+/* Beim Öffnen wiederherstellen */
+var d=lies();
+if(d&&d.b){
+  laden=true;
+  try{arr(document,".blatt").forEach(function(B){try{zurueck(B,d.b[B.id]);}catch(e){}});}catch(e){}
+  if(!location.hash&&d.aktiv&&document.getElementById(d.aktiv))location.hash=d.aktiv;
+  setTimeout(function(){laden=false;var B=document.querySelector(".blatt:not([hidden])");
+    var st=document.getElementById("stand");if(B&&st){var a=B.querySelectorAll("[data-aufgabe]").length,f=B.querySelectorAll("[data-aufgabe].fertig").length;
+      st.textContent=f+" von "+a+" Aufgaben geschafft"+(f===a?" – klasse!":"");}},0);
+}
+/* Bei jeder Änderung speichern */
+function bald(){clearTimeout(tm);tm=setTimeout(sichern,400);}
+["input","change","click","pointerup"].forEach(function(t){document.addEventListener(t,bald,true);});
+window.addEventListener("hashchange",bald);
+window.addEventListener("pagehide",sichern);
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")sichern();});
+})();
+</script>
+<script>document.addEventListener("input",e=>{const i=e.target;if(i&&i.tagName==="INPUT"&&i.type!=="range"&&i.value.includes("*")){const p=i.selectionStart;i.value=i.value.replace(/\*/g,"·");try{i.setSelectionRange(p,p)}catch(x){}}});</script>
+<script src="../../fortschritt.js"></script>
+</body>
+</html>

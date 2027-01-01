@@ -147,8 +147,8 @@ return{sum,sl,tk,le,ge,eq,vb,cdf,nmin};})();
 const W5=(()=>{const CM=STO.CM,CS=STO.CS,CG="#2E7D32",w=BIN.w,z=STO.z,mu=(n,p)=>Math.round(n*p*1e6)/1e6,sig=(n,p)=>Math.sqrt(n*p*(1-p)),MU=STO.c(CM)("μ"),SI=STO.c(CS)("σ");
 const wz=t=>'<span style="white-space:nowrap">√<span style="border-top:2px solid currentColor;padding:0 .15em">'+t+'</span></span>';
 const FM=MU+" = "+BIN.N+" · "+BIN.P,FS=SI+" = "+wz(BIN.N+" · "+BIN.P+" · (1 − "+BIN.P+")");
-const lo=(n,p)=>n*p-2*sig(n,p),hi=(n,p)=>n*p+2*sig(n,p),von=(n,p)=>Math.max(0,Math.ceil(lo(n,p)-1e-9)),bis=(n,p)=>Math.min(n,Math.floor(hi(n,p)+1e-9)),IV="["+MU+" − 2"+SI+"; "+MU+" + 2"+SI+"]";
-const im=(n,p,k)=>Math.abs(k-n*p)<=2*sig(n,p)+1e-9;
+const lo=(n,p)=>n*p-2*sig(n,p),hi=(n,p)=>n*p+2*sig(n,p),von=(n,p)=>Math.max(0,Math.floor(lo(n,p)+1e-9)),bis=(n,p)=>Math.min(n,Math.ceil(hi(n,p)-1e-9)),IV="["+MU+" − 2"+SI+"; "+MU+" + 2"+SI+"]";
+const im=(n,p,k)=>k>=von(n,p)&&k<=bis(n,p); /* nach außen gerundet */
 /* Säulen mit μ-Linie und 2σ-Intervall. gr: Grenzen anschreiben, mk: beobachtetes Ergebnis (Pfeil). o: W, H, px, klein, a, b Ausschnitt, xs, pm, ps, mu, ml (Beschriftung, "" = keine), band, g (k => grün), mk (markierte Säule), xl, leer, t (Titel), G Gruppierung */
 function dia(n,p,o){o=o||{};const W=o.W||420,H=o.H||250,kl=o.klein,l=kl?34:46,r=10,t=(kl?20:44)+(o.t&&!kl?18:0),bo=kl?24:42,a=o.a||0,e=o.b===undefined?n:o.b,x0=a-.7,x1=e+.7,m=n*p,s_=2*sig(n,p),G=o.G||((i,h)=>h);let mx=0;for(let k=Math.max(0,a);k<=Math.min(n,e);k++)mx=Math.max(mx,w(n,p,k));
   const st=[.01,.02,.05,.1,.2].find(q=>mx*1.18/q<=(kl?3.2:6.5))||.2,ps=o.ps||st,pm=o.pm||Math.ceil(mx*1.18/ps-1e-9)*ps,X=x=>l+(x-x0)/(x1-x0)*(W-l-r),Y=q=>H-bo-q/pm*(H-t-bo),f=kl?11:14,bw=X(1)-X(0),xs=o.xs||[1,2,5,10,20,50,100].find(q=>q*bw>=(kl?20:26))||100;
@@ -178,16 +178,16 @@ const BLATT = {
   erstellt: "Januar 2027",
   uebungen: [
     { reiter: "Z1 2σ-Intervall", titel: "Das 2σ-Intervall berechnen und deuten", aufgaben: [
-      { art: "eigen", name: "Entdecken", auftrag: "Das rosa Band reicht von μ − 2σ bis μ + 2σ. Die Säulen darin sind grün.", init: aInit, html: entH(regl("n","Versuche n",10,100,10,50)+regl("p","p",.1,.9,.1,.4)),
-        nach: "<p>n = 50 und p = 0,6: grün sind die Säulen von [24] bis [36].<br>n = 50 und p = 0,1: grün sind die Säulen von [1] bis [9].<br>Wird n größer, wird das Band ((*breiter|schmaler)).<br>Bei gleichem n ist es am breitesten für p = [0,5].</p>" },
+      { art: "eigen", name: "Entdecken", auftrag: "Das rosa Band reicht von μ − 2σ bis μ + 2σ. Die Grenzen sind nach außen gerundet: Auch angeschnittene Säulen sind grün.", init: aInit, html: entH(regl("n","Versuche n",10,100,10,50)+regl("p","p",.1,.9,.1,.4)),
+        nach: "<p>n = 50 und p = 0,6: grün sind die Säulen von [23] bis [37].<br>n = 50 und p = 0,1: grün sind die Säulen von [0] bis [10].<br>Wird n größer, wird das Band ((*breiter|schmaler)).<br>Bei gleichem n ist es am breitesten für p = [0,5].</p>" },
       { art: "zuordnen", name: "Im Kopf", auftrag: "Welches 2σ-Intervall gehört dazu? (ohne CAS)",
         paare: [["μ = 50, &nbsp; σ = 4","&#91;42; 58&#93;"],["μ = 30, &nbsp; σ = 5","&#91;20; 40&#93;"],["μ = 90, &nbsp; σ = 7,5","&#91;75; 105&#93;"],["μ = 16, &nbsp; σ = 3,5","&#91;9; 23&#93;"]] },
       { art: "luecke", name: "Schritt für Schritt (ohne CAS)", auftrag: "Gegeben ist eine Binomialverteilung mit n = 225 und p = 0,1.", nummern: true,
-        items: [M_+" = [22,5]",S_+" = "+WZ("[225] · [0,1|10 %] · [0,9|90 %]")+" = [4,5]","2"+S_+" = [9]","2σ-Intervall: von [13,5] bis [31,5]","Ganze Zahlen im Intervall: von [14] bis [31]"] },
+        items: [M_+" = [22,5]",S_+" = "+WZ("[225] · [0,1|10 %] · [0,9|90 %]")+" = [4,5]","2"+S_+" = [9]","2σ-Intervall: von [13,5] bis [31,5]","Nach außen auf ganze Zahlen gerundet: von [13] bis [32]"] },
       { art: "luecke", name: "Auf der Rolltreppe (mit CAS)", auftrag: "30 % der Menschen laufen die Rolltreppe hoch, statt zu stehen. 140 Menschen werden beobachtet.", nummern: true,
-        items: [M_+" = [42] &emsp; "+S_+" ≈ [5,42] (auf zwei Nachkommastellen)","2σ-Intervall: von [31,16] bis [52,84]","Mit rund [95] % Wahrscheinlichkeit laufen [32] bis [52] Menschen hoch.","Genauer Wert mit dem CAS: [94,8] % (eine Nachkommastelle)"] },
+        items: [M_+" = [42] &emsp; "+S_+" ≈ [5,42] (auf zwei Nachkommastellen)","2σ-Intervall: von [31,16] bis [52,84]","Nach außen gerundet: Mit rund [95] % Wahrscheinlichkeit laufen [31] bis [53] Menschen hoch.","Genauer Wert mit dem CAS: [96,7] % (eine Nachkommastelle)"] },
       { art: "richtigfalsch", name: "Stimmt das?",
-        items: [["Im 2σ-Intervall liegen immer genau 95 % der Ergebnisse.",false],["Ein Experiment mit σ = 5 wird 200-mal durchgeführt. Ungefähr 190 Ergebnisse liegen im 2σ-Intervall.",true],["Aus &#91;12,7; 26,4&#93; folgt: 13 bis 26 Treffer.",true],["Außerhalb des 2σ-Intervalls gibt es keine Ergebnisse.",false]] },
+        items: [["Im 2σ-Intervall liegen immer genau 95 % der Ergebnisse.",false],["Ein Experiment mit σ = 5 wird 200-mal durchgeführt. Ungefähr 190 Ergebnisse liegen im 2σ-Intervall.",true],["Aus &#91;12,7; 26,4&#93; folgt: 12 bis 27 Treffer.",true],["Außerhalb des 2σ-Intervalls gibt es keine Ergebnisse.",false]] },
       { art: "luecke", name: "★", auftrag: "Viermal so viele Versuche, gleiches p (ohne CAS)", nummern: false,
         items: ["n = 36, p = 0,5: &nbsp; σ = [3] &nbsp; Breite des 2σ-Intervalls: [12]","n = 144, p = 0,5: &nbsp; σ = [6] &nbsp; Breite des 2σ-Intervalls: [24]","Das Intervall wird ((*doppelt|viermal|halb)) so breit."] },
       { art: "luecke", name: "★★", auftrag: "Rückwärts gedacht (ohne CAS)", nummern: false,
@@ -195,7 +195,7 @@ const BLATT = {
 
     { reiter: "Z2 Beurteilen", titel: "Verträglich oder auffällig?", aufgaben: [
       { art: "eigen", name: "Entdecken", auftrag: "Der Pfeil zeigt das beobachtete Ergebnis. Verschiebe ihn.", init: bInit, html: entH(regl("k","Ergebnis",10,54,1,30)),
-        nach: "<p>Das kleinste verträgliche Ergebnis ist [22], das größte ist [42].<br>43 Treffer sind ((unmöglich|*auffällig|verträglich)).</p>" },
+        nach: "<p>Das kleinste verträgliche Ergebnis ist [21], das größte ist [43].<br>44 Treffer sind ((unmöglich|*auffällig|verträglich)).</p>" },
       { art: "auswahl", name: "Schnell entschieden (ohne CAS)", auftrag: "n = 300, &nbsp; p = 0,25: Berechne zuerst das 2σ-Intervall. Beurteile dann die Ergebnisse.", optionen: ["verträglich","auffällig"],
         items: [["58 Treffer","auffällig"],["60 Treffer","verträglich"],["75 Treffer","verträglich"],["93 Treffer","auffällig"]] },
       { art: "luecke", name: "Nachtisch in der Mensa (mit CAS)", auftrag: "In der Mensa nehmen sonst 40 % der Gäste einen Nachtisch. Heute waren es 52 von 110 Gästen. Ist das auffällig?", nummern: true,
@@ -217,7 +217,7 @@ const BLATT = {
       { art: "luecke", name: "Koffer auf Abwegen (mit CAS)", auftrag: "3 % der Koffer landen auf dem falschen Gepäckband. Ein Flugzeug hat 80 Koffer an Bord.", nummern: true,
         items: [S_+" ≈ [1,53] (auf zwei Nachkommastellen)","Die 2σ-Regel ist hier ((verlässlich|*nicht verlässlich)).","Also direkt mit dem CAS: Höchstens 5 Koffer landen falsch mit [96,7] % Wahrscheinlichkeit (eine Nachkommastelle)."] },
       { art: "luecke", name: "Regel gegen CAS", auftrag: "Prüfe die 2σ-Regel für n = 70 und p = 0,5.", nummern: true,
-        items: [S_+" ≈ [4,18] (auf zwei Nachkommastellen), also ist die Regel ((*verlässlich|nicht verlässlich)).","Ganze Zahlen im 2σ-Intervall: von [27] bis [43]","Eingabe: binomialCDf([27],[43],[70],[0.5])","Ergebnis: [95,9] % (eine Nachkommastelle)"] },
+        items: [S_+" ≈ [4,18] (auf zwei Nachkommastellen), also ist die Regel ((*verlässlich|nicht verlässlich)).","2σ-Intervall, nach außen gerundet: von [26] bis [44]","Eingabe: binomialCDf([26],[44],[70],[0.5])","Ergebnis: [97,8] % (eine Nachkommastelle)"] },
       { art: "richtigfalsch", name: "Stimmt das?",
         items: [["Ist n größer als 100, dann ist die 2σ-Regel immer verlässlich.",false],["σ = 3 reicht schon aus.",false],["Ist σ nicht größer als 3, rechnet man mit dem CAS.",true],["Bei p = 0,5 reichen 40 Versuche.",true]] },
       { art: "luecke", name: "★", auftrag: "Wie viele Versuche braucht man bei p = 0,2 mindestens?", nummern: false,

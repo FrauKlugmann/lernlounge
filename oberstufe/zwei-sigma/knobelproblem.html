@@ -147,7 +147,7 @@ body{margin:0;background:#fff;color:#000;font-family:Arial,"Liberation Sans",Hel
 <div class="block" id="bonusblock" hidden>
   <h2><span>Zugabe für Unermüdliche ★★</span></h2>
   <div>
-    <p>Jetzt wirft der Fuchs ehrlich: <b>100 Serien</b> mit je 100 Würfen. Die Eule zählt, in wie vielen Serien 48- bis 52-mal Kopf kam. Welche Anzahlen sind nach der 2σ-Regel verträglich?</p><div class="zeile"><label for="zk">Erwartungswert μ (eine Nachkommastelle):</label><span><input class="ein" id="zk" inputmode="text" autocomplete="off"></span></div><div class="zeile"><label for="zl">Standardabweichung σ (zwei Nachkommastellen):</label><span><input class="ein" id="zl" inputmode="text" autocomplete="off"></span></div><div class="zeile"><label for="zm">kleinste verträgliche Anzahl:</label><span><input class="ein" id="zm" inputmode="text" autocomplete="off"></span></div><div class="zeile"><label for="zn">größte verträgliche Anzahl:</label><span><input class="ein" id="zn" inputmode="text" autocomplete="off"></span></div>
+    <p>Jetzt wirft der Fuchs ehrlich: <b>100 Serien</b> mit je 100 Würfen. Die Eule zählt, in wie vielen Serien 48- bis 52-mal Kopf kam. Welche Anzahlen sind nach der 2σ-Regel verträglich?</p><div class="zeile"><label for="zk">Erwartungswert μ (eine Nachkommastelle):</label><span><input class="ein" id="zk" inputmode="text" autocomplete="off"></span></div><div class="zeile"><label for="zl">Standardabweichung σ (zwei Nachkommastellen):</label><span><input class="ein" id="zl" inputmode="text" autocomplete="off"></span></div><div class="zeile"><label for="zm">kleinste verträgliche Anzahl (Grenzen nach außen runden):</label><span><input class="ein" id="zm" inputmode="text" autocomplete="off"></span></div><div class="zeile"><label for="zn">größte verträgliche Anzahl:</label><span><input class="ein" id="zn" inputmode="text" autocomplete="off"></span></div>
     <button class="knopf" id="pruef2" type="button">Prüfen</button>
     <p class="meld" id="meld2" aria-live="polite"></p>
   </div>
@@ -172,7 +172,7 @@ body{margin:0;background:#fff;color:#000;font-family:Arial,"Liberation Sans",Hel
     <div id="lsgbonus" hidden>
       <h3>Zugabe</h3>
       <p>n = 100, p ≈ 0,3827: μ ≈ 38,3 und σ = √<span style="border-top:2px solid;padding:0 .15em">100 · 0,3827 · 0,6173</span> ≈ 4,86</p>
-      <p>2σ-Intervall: [28,55; 47,99] → 29 bis 47 Serien. Weil σ größer als 3 ist, ist die Regel hier verlässlich.</p>
+      <p>2σ-Intervall: [28,55; 47,99] → nach außen gerundet 28 bis 48 Serien. Weil σ größer als 3 ist, ist die Regel hier verlässlich.</p>
     </div>
   </div>
 </div>
@@ -204,10 +204,10 @@ document.getElementById("bildl").innerHTML=sv(325,streu(F,122,"20 Serien vom Fuc
 (function(){
 "use strict";
 var KEY="knobel-ga-zu-schoen";
-var SOLL={"wa": {"t": "w", "s": "2"}, "zb": {"t": "z", "s": 38.27, "tol": 0.051}, "zc": {"t": "z", "s": 7.654, "tol": 0.055}, "zd": {"t": "z", "s": 220, "tol": 5}, "wf": {"t": "w", "s": "2"}}, SOLL2={"zk": {"t": "z", "s": 38.27, "tol": 0.051}, "zl": {"t": "z", "s": 4.861, "tol": 0.0061}, "zm": {"t": "z", "s": 29}, "zn": {"t": "z", "s": 47}}, TMAX=5;
+var SOLL={"wa": {"t": "w", "s": "2"}, "zb": {"t": "z", "s": 38.27, "tol": 0.051}, "zc": {"t": "z", "s": 7.654, "tol": 0.055}, "zd": {"t": "z", "s": 220, "tol": 5}, "wf": {"t": "w", "s": "2"}}, SOLL2={"zk": {"t": "z", "s": 38.27, "tol": 0.051}, "zl": {"t": "z", "s": 4.861, "tol": 0.0061}, "zm": {"t": "z", "s": 28}, "zn": {"t": "z", "s": 48}}, TMAX=5;
 var S={v:{},n:{},g:{},tipps:0,checks:0,fertig:false,pokal:null,bonus:false,frei:false,lsg:false};
 var $=function(id){return document.getElementById(id);};
-try{var a=JSON.parse(localStorage.getItem(KEY)||"null");if(a&&a.v){S=a;S.g=S.g||{};}}catch(e){}
+try{var a=JSON.parse(localStorage.getItem(KEY)||"null");if(a&&a.v){S=a;S.g=S.g||{};if(S.v.zm==="29"||S.v.zn==="47"){delete S.g.zm;delete S.g.zn;delete S.v.zm;delete S.v.zn;S.bonusfertig=false;}}}catch(e){}
 function merk(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 function zahl(t){t=String(t||"").trim().replace(/\s/g,"").replace(/[−–]/g,"-").replace(/,/g,".").replace(/%$/,"");var b=t.match(/^(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/);if(b&&+b[2])return b[1]/b[2];if(t===""||isNaN(t))return null;return Number(t);}
 
