@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spickzettel · Punkte und Körper im Raum</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#000;font:17px/1.4 Arial,Helvetica,sans-serif;padding:16px}
+.wrap{max-width:1000px;margin:0 auto}
+.kopf{background:#B3261E;color:#fff;text-align:center;padding:10px 12px 12px;border-radius:4px}
+.kopf small{display:block;font-size:13px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;opacity:.92}
+.kopf h1{margin:2px 0 0;font-size:28px}
+.spalten{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+@media(max-width:700px){.spalten{grid-template-columns:1fr}}
+.box{border:2px solid #B3261E;border-radius:4px;break-inside:avoid}
+.box h2{margin:0;background:#FBE3E1;font-size:17px;padding:6px 10px;border-bottom:2px solid #B3261E}
+.in{padding:8px 10px}
+.in p{margin:.3em 0}
+.pille{display:inline-block;border-radius:999px;padding:3px 12px;font-weight:700;border:2px solid currentColor;margin:2px 0}
+.pf{color:#E65100}.pw{color:#6A1B9A}.pp{color:#000}
+.pfeil{font-weight:700;margin:0 .3em}
+.merk.xy .pf,.merk.xy .pw{font-weight:700}
+.spw{display:flex;justify-content:center;align-items:flex-start;gap:4px;flex-wrap:wrap}
+.sp1{display:inline-flex;flex-direction:column;align-items:center}
+.lab{font-size:14px;font-weight:700;line-height:1.15;margin-top:2px;text-align:center}
+.punkt{font-size:19px;padding:4px 16px 4px}
+.kk{display:inline-flex;flex-direction:column;align-items:center;vertical-align:top}
+.kk b{font-size:19px}
+.kk .lab{font-size:12.5px;white-space:nowrap}
+.spw .pfeil{margin-top:6px}
+
+.graue{background:#F2F2F2;border-radius:6px;padding:6px 10px;font-weight:700;text-align:center;margin:.4em 0}
+.merk{border:2px dashed #555;border-radius:6px;padding:5px 10px;margin:.5em 0}
+table{border-collapse:collapse;width:100%;font-size:16px}
+td,th{border:1.5px solid #000;padding:4px 6px;text-align:left;vertical-align:middle}
+th{background:#F2F2F2}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.1;margin:0 .1em;font-size:.95em}
+.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .12em}
+sup.x{font-size:.7em;vertical-align:.8em;display:inline-block;line-height:1}
+sup.x .fr{font-size:.95em}
+.f{color:#1565C0;font-weight:700}.d{color:#C62828;font-weight:700}
+.kette{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:16px}
+.kette span.k{border:1.5px solid #000;border-radius:6px;padding:3px 8px;background:#fff}
+.falle{margin-top:14px;border:2px dashed #B3261E;background:#fff8f7;border-radius:4px;padding:8px 12px}
+.falle h2{margin:0 0 4px;font-size:17px;color:#B3261E}
+.falle ul{margin:0;padding-left:1.2em}
+.svg{display:block;margin:4px auto;max-width:100%}
+.fuss{text-align:right;font-style:italic;color:#666;font-size:13px;margin-top:10px}
+.rot{color:#C62828;font-weight:700}.gr{color:#2E7D32;font-weight:700}.pk{color:#AD1457;font-weight:700}
+.bed{font-size:20px;text-align:center;margin:.3em 0}.bed b{color:#C62828}
+.kern{border:2px solid #00838F;background:#E6F4F5;border-radius:6px;padding:6px 10px;margin:.4em 0;font-size:17px}
+.ast{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;font-size:15px;margin:.4em 0}
+.ast div{border:1.5px solid #000;border-radius:6px;padding:4px}
+.ast .e{font-weight:700;margin-top:3px}
+ol.schema{margin:.2em 0 .4em;padding-left:1.3em}ol.schema li{margin:.15em 0}
+.bsp{font-size:15px;background:#F7F7F7;border-radius:6px;padding:6px 10px;line-height:1.5}
+.cas{font:15px "Courier New",monospace;background:#F2F4F7;border:1px solid #999;border-radius:4px;padding:2px 6px}
+.vzt{width:auto;margin:.4em 0;font-size:15px}.vzt td,.vzt th{text-align:center;padding:3px 8px}.vzt th{text-align:left}
+.ue td{font-size:15px}.ue td:first-child{white-space:nowrap}
+.ast .e{border:none;padding:0}
+.t{color:#E65100;font-weight:700}.v{color:#6A1B9A;font-weight:700}
+.kl{background:#E3F2FD;color:#0D47A1;font-weight:700;padding:0 5px;border-radius:4px}.kr{background:#FFE7CC;color:#BF360C;font-weight:700;padding:0 5px;border-radius:4px}.vg td,.vg th{text-align:center;font-size:15px}
+</style>
+<style>
+.u{background:#B2EBF2;color:#006064;font-weight:700;padding:0 4px;border-radius:4px}.vv{background:#FFE0B2;color:#BF360C;font-weight:700;padding:0 4px;border-radius:4px}
+.inn{background:#DCEDC8;color:#33691E;font-weight:700;padding:0 4px;border-radius:4px}.aus{background:#E3F2FD;color:#0D47A1;font-weight:700;padding:0 4px;border-radius:4px}
+.formel{font-size:20px;text-align:center;margin:.3em 0;font-weight:700;color:#00838F}
+.blk{font-weight:700;color:#00838F;border-bottom:2px solid #00838F;margin-top:.4em}
+.vier{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:14px;font-weight:700}.vier svg{width:100%;border:1px solid #bbb;border-radius:6px}
+.pa{color:#00838F;font-weight:700}.vier svg{display:block}
+.ek{display:inline-flex;align-items:stretch;vertical-align:middle;white-space:nowrap}.ek .kb{border-left:2px solid currentColor;border-right:2px solid currentColor;padding:4px 7px;position:relative;display:inline-flex;align-items:center}
+.ek .kb::before,.ek .kb::after{content:"";position:absolute;top:0;bottom:0;width:6px;border-top:2px solid currentColor;border-bottom:2px solid currentColor}.ek .kb::before{left:0}.ek .kb::after{right:0}
+.ek .kg{display:inline-flex;flex-direction:column;justify-content:space-between;font-size:.7em;line-height:1.05;margin-left:4px}.bsp{line-height:1.9!important;font-size:16px!important}
+</style><style>.a{color:#C2410C;font-weight:700}.b{color:#00838F;font-weight:700}.p{color:#2E7D32;font-weight:700}.mu{color:#6A1B9A;font-weight:700}.si{color:#AD1457;font-weight:700}.ov{text-decoration:overline}.wu{border-top:2px solid currentColor;padding:0 3px}.zw{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center}.zw>div{border:1.5px solid #000;border-radius:6px;padding:5px}.zw svg{margin:auto}.kern{text-align:center;font-weight:700;font-size:18px}.stb,.sts{margin:4px auto}.stv{width:auto!important;margin:4px auto!important}.stv td,.stv th{text-align:center;font-size:15px}</style><style>.n{color:#1565C0;font-weight:700}sup{line-height:0}.bk{display:inline-flex;align-items:center;vertical-align:middle;line-height:1.08}.bk>i{font:400 2.1em/1 "Times New Roman",serif}.bk>span{display:inline-flex;flex-direction:column;text-align:center}.sts{margin:auto}</style><style>.vzt td .sts{margin:0 auto}.tkal{margin:auto!important}.kern{font-size:17px!important}.vzt td{vertical-align:middle}</style><style>.xa{color:#C62828;font-weight:700}.ya{color:#2E7D32;font-weight:700}.za{color:#1565C0;font-weight:700}.raum{margin:auto}.nw{white-space:nowrap}.box+.box{margin-top:14px}.lage td:last-child{font-weight:700}</style></head>
+<body>
+<div class="wrap">
+<div class="kopf"><small>Spickzettel · Analytische Geometrie</small><h1>Punkte und Körper im Raum</h1></div>
+<div class="spalten"><div><section class="box"><h2>Einen Punkt einzeichnen</h2><div class="in"><div id="d1"></div><p style="text-align:center;font-size:19px"><span class="nw">P(<b class="xa">2</b> | <b class="ya">4</b> | <b class="za">3</b>)</span></p><ol class="schema"><li><b class="xa">2 nach vorn</b> (x)</li><li><b class="ya">4 nach rechts</b> (y)</li><li><b class="za">3 nach oben</b> (z)</li></ol><p>Negativ: nach hinten, nach links, nach unten</p></div></section><section class="box"><h2>Das Koordinatensystem zeichnen</h2><div class="in"><div class="kern">y und z: 2 Kästchen = 1 LE<br>x: 1 Kästchendiagonale = 1 LE</div></div></section><section class="box"><h2>Besondere Lagen</h2><div class="in"><table class="lage"><tr><th>Koordinaten</th><th>Lage</th></tr><tr><td>zwei sind 0, z. B. <span class="nw">(<b class="xa">0</b> | <b class="ya">4</b> | <b class="za">0</b>)</span></td><td class="ya">auf der y-Achse</td></tr><tr><td>nur z = 0, z. B. <span class="nw">(<b class="xa">3</b> | <b class="ya">1</b> | <b class="za">0</b>)</span></td><td>in der xy-Ebene</td></tr><tr><td>nur y = 0, z. B. <span class="nw">(<b class="xa">3</b> | <b class="ya">0</b> | <b class="za">2</b>)</span></td><td>in der xz-Ebene</td></tr><tr><td>nur x = 0, z. B. <span class="nw">(<b class="xa">0</b> | <b class="ya">4</b> | <b class="za">2</b>)</span></td><td>in der yz-Ebene</td></tr></table></div></section></div>
+<div><section class="box"><h2>Einen Körper zeichnen</h2><div class="in"><div id="d2"></div><ol class="schema"><li>Grundfläche einzeichnen</li><li>Höhen nach oben antragen</li><li>Ecken verbinden und beschriften</li><li>verdeckte Kanten <b>stricheln</b></li></ol></div></section><section class="box"><h2>Fehlende Koordinaten finden</h2><div class="in"><div class="bsp">Quader, Kanten parallel zu den Achsen:<br><span class="nw">A(<b class="xa">0</b> | <b class="ya">0</b> | <b class="za">0</b>)</span> und <span class="nw">G(<b class="xa">3</b> | <b class="ya">4</b> | <b class="za">2</b>)</span><br>B: nur nach vorn → <span class="nw">B(<b class="xa">3</b> | <b class="ya">0</b> | <b class="za">0</b>)</span><br>H: nach rechts und oben → <span class="nw">H(<b class="xa">0</b> | <b class="ya">4</b> | <b class="za">2</b>)</span></div><p><b>Mitte</b> zwischen <span class="nw">(<b class="xa">1</b> | <b class="ya">2</b> | <b class="za">0</b>)</span> und <span class="nw">(<b class="xa">5</b> | <b class="ya">2</b> | <b class="za">0</b>)</span> → <span class="nw">(<b class="xa">3</b> | <b class="ya">2</b> | <b class="za">0</b>)</span></p><p><b>Spitze</b> einer Pyramide: über der Mitte der Grundfläche, z = Höhe</p></div></section></div></div>
+<div class="falle"><h2>Achtung, Falle:</h2><ul><li>z = 0 heißt <b>nicht</b> „auf der z-Achse“, sondern „in der xy-Ebene“.</li><li>Ohne Hilfslinien ist ein Punkt im Bild nicht eindeutig: <span class="nw">(<b class="xa">1</b> | <b class="ya">1</b> | <b class="za">1</b>)</span> und <span class="nw">(<b class="xa">3</b> | <b class="ya">2</b> | <b class="za">2</b>)</span> liegen an derselben Stelle.</li><li>Längen und Winkel nicht im Bild messen!</li></ul></div>
+<p class="fuss">Erstellt von Marion Klugmann (Januar 2027) mit freundlicher Unterstützung von Claude.</p>
+</div>
+<script>{/* ─── Räumlicher Zeichner Analytische Geometrie (eine Quelle für alle Materialien) ─── */
+const AG=(()=>{
+const CX='#C62828',CY='#2E7D32',CZ='#1565C0';
+const col=c=>t=>`<b style="color:${c}">${t}</b>`,xx=col(CX),yy=col(CY),zz=col(CZ),mi=v=>String(v).replace('.',',').replace('-','−');
+const pt=(n,a,b,c)=>`<span style="white-space:nowrap">${n}(${xx(mi(a))} | ${yy(mi(b))} | ${zz(mi(c))})</span>`,pk=(n,p)=>`<span style="white-space:nowrap">${n}(${p.map(mi).join(' | ')})</span>`,tx=(n,p)=>`${n}(${p.map(mi).join(' | ')})`;
+/* ---------- Räumliches Koordinatensystem ----------
+   Heftbild: y und z 2 Kästchen je LE, x 1 Kästchendiagonale je LE. Gedreht: senkrechte Parallelprojektion. */
+const RAD=Math.PI/180,HR=[-1,2,0],HU=[-1,0,2],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const kr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+function sicht(s){const da=s.da||0,de=s.de||0,b=Math.min(1,Math.hypot(da,de)/12),a=(26.57+da)*RAD,e=(24.1+de)*RAD,c=2.15;
+  const r=[-Math.sin(a)*c,Math.cos(a)*c,0],u=[-Math.cos(a)*Math.sin(e)*c,-Math.sin(a)*Math.sin(e)*c,Math.cos(e)*c];
+  const R=HR.map((v,i)=>v+(r[i]-v)*b),U=HU.map((v,i)=>v+(u[i]-v)*b);return {R,U,V:kr(R,U),b};}
+/* o: ax [x,y,z] Achsenende, neg [x,y,z] Achsenanfang, drehp, pts, koerper, flaechen, linien */
+function bild(o,s){const ax=o.ax||[5,5,5],ng=o.neg||[1,1,1],W=o.W||640,M=sicht(s||{});
+  const E=[[ax[0],0,0],[-ng[0],0,0],[0,ax[1],0],[0,-ng[1],0],[0,0,ax[2]],[0,0,-ng[2]],...(o.raum||[])],hx=E.map(p=>dot(HR,p)),hy=E.map(p=>dot(HU,p));
+  const x0=Math.min(...hx),x1=Math.max(...hx),y0=Math.min(...hy),y1=Math.max(...hy),k=Math.min(o.kmax||34,Math.floor((W-64)/(x1-x0)),Math.floor((o.Hmax||504)-64)/(y1-y0)|0);
+  const H=Math.round((y1-y0)*k+64),ox=Math.round((W-(x1-x0)*k)/2-x0*k),oy=Math.round(32+y1*k);
+  const dp=o.drehp||[ax[0]/2.5,ax[1]/2.5,ax[2]/2.5],vx=dot(HR,dp)-dot(M.R,dp),vy=dot(HU,dp)-dot(M.U,dp);
+  const P=p=>[ox+(dot(M.R,p)+vx)*k,oy-(dot(M.U,p)+vy)*k],f=v=>v.toFixed(1),S=p=>P(p).map(f).join(' ');
+  let h='';
+  if(M.b<.02){for(let x=ox%k;x<=W;x+=k)h+=`<path d="M${x} 0V${H}"/>`;for(let y=oy%k;y<=H;y+=k)h+=`<path d="M0 ${y}H${W}"/>`;h=`<g stroke="#CFE3EA" stroke-width="1">${h}</g>`;}
+  const txt=(x,y,t,c,z=17,a='middle')=>`<text x="${f(x)}" y="${f(y)}" font-size="${z}" font-weight="bold" fill="${c}" text-anchor="${a}" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">${t}</text>`;
+  (o.flaechen||[]).forEach(q=>h+=`<polygon points="${q.p.map(p=>P(p).map(f).join(',')).join(' ')}" fill="${q.c}" fill-opacity="${q.o||.18}" stroke="${q.c}" stroke-width="1.5"/>`);
+  let zahl='';const AN=[],OP=[],ZL=[],SG=[],LP=[];const seg=(a,b)=>SG.push([P(a),P(b)]);
+  [[0,CX,'x'],[1,CY,'y'],[2,CZ,'z']].forEach(([i,c,n])=>{const e=v=>{const p=[0,0,0];p[i]=v;return p;},a=P(e(-ng[i])),b=P(e(ax[i])),d=[b[0]-a[0],b[1]-a[1]],l=Math.hypot(...d)||1;
+    if(l<14){h+=`<circle cx="${b[0]}" cy="${b[1]}" r="5" fill="${c}"/>`;zahl+=txt(b[0]-14,b[1]-10,n,c,20);return;}
+    const u=[d[0]/l,d[1]/l],q=[-u[1],u[0]];
+    h+=`<path d="M${f(a[0])} ${f(a[1])}L${f(b[0]-u[0]*6)} ${f(b[1]-u[1]*6)}" stroke="${c}" stroke-width="2.6"/><path d="M${f(b[0])} ${f(b[1])}l${f(-u[0]*14+q[0]*6)} ${f(-u[1]*14+q[1]*6)}l${f(-q[0]*12)} ${f(-q[1]*12)}z" fill="${c}"/>`;
+    const sg=i===1?1:(q[0]<0?1:-1),nn=[q[0]*sg,q[1]*sg];
+    AN.push([b[0]+nn[0]*18+u[0]*2,b[1]+nn[1]*18]);zahl+=txt(b[0]+nn[0]*18+u[0]*2,b[1]+nn[1]*18+6,n,c,21);
+    if(!o.ohnez)for(let v=-ng[i]+(ng[i]%1?ng[i]%1:0);v<ax[i]-.4;v++){if(!v||v<=-ng[i])continue;const p=P(e(v));h+=`<path d="M${f(p[0]-q[0]*5)} ${f(p[1]-q[1]*5)}L${f(p[0]+q[0]*5)} ${f(p[1]+q[1]*5)}" stroke="${c}" stroke-width="2"/>`;if(!(o.ohne||[]).includes('xyz'[i]+v))ZL.push([p[0]+nn[0]*16,p[1]+nn[1]*16,mi(v),c]);}});
+  h+=zahl;
+  let lab='',tp='';
+  (o.koerper||[]).forEach(K=>{const V=K.V,nam=Object.keys(V),mid=[0,1,2].map(i=>nam.reduce((a,n)=>a+V[n][i],0)/nam.length),ed={};
+    let fl='';
+    K.F.forEach(F=>{const A=V[F[0]],B=V[F[1]],C=V[F[2]];let n=kr([0,1,2].map(i=>B[i]-A[i]),[0,1,2].map(i=>C[i]-A[i]));if(dot(n,[0,1,2].map(i=>A[i]-mid[i]))<0)n=n.map(v=>-v);const vis=dot(n,M.V)>1e-6;
+      if(vis&&K.opak)OP.push([...F].map(c=>P(V[c])));if(vis&&K.opak)fl+=`<polygon points="${[...F].map(c=>P(V[c]).map(f).join(',')).join(' ')}" fill="#fff"/>`;
+      if(vis&&K.fuell!==0)fl+=`<polygon points="${[...F].map(c=>P(V[c]).map(f).join(',')).join(' ')}" fill="#00838F" fill-opacity="${K.fuell||.16}"/>`;
+      [...F].forEach((c,i)=>{const d=F[(i+1)%F.length],y=[c,d].sort().join('');(ed[y]=ed[y]||[]).push(vis);});});
+    h+=fl;const L=Object.entries(ed).filter(([y,vv])=>(!K.sichtbar||vv.some(v=>v))&&(!K.nur||K.nur.includes(y))&&!(K.weg||[]).includes(y)).sort((a,b)=>a[1].some(v=>v)-b[1].some(v=>v));
+    L.forEach(([y,a])=>{seg(V[y[0]],V[y[1]]);const sb=K.strich?!K.strich.includes(y):a.some(v=>v)||K.alle;h+=`<path d="M${S(V[y[0]])}L${S(V[y[1]])}" stroke="${K.hell&&K.hell.includes(y)?'#C2410C':'#004D54'}" stroke-width="${sb?3.2:2.4}" ${sb?'':'stroke-dasharray="8 6"'}/>`;});
+    if(K.tap)tp+=L.map(([y])=>`<path data-e="${y}" d="M${S(V[y[0]])}L${S(V[y[1]])}" stroke="#000" stroke-opacity="0" stroke-width="22" style="cursor:pointer"/>`).join('');
+    const mp=P(mid);nam.forEach(n=>{if(K.zeig&&!K.zeig.includes(n))return;const p=P(V[n]);h+=`<circle cx="${f(p[0])}" cy="${f(p[1])}" r="4" fill="#000"/>`;
+      let d=[p[0]-mp[0],p[1]-mp[1]];const of=K.off&&K.off[n];const l=Math.hypot(...d)||1;d=of&&M.b<.5?of:[d[0]/l*19,d[1]/l*19];LP.push([p[0]+d[0],p[1]+d[1]]);lab+=txt(p[0]+d[0],p[1]+d[1]+6,n,'#000',19);});});
+  (o.linien||[]).forEach(q=>q.p.slice(1).forEach((p,i)=>seg(q.p[i],p)));
+  (o.linien||[]).forEach(q=>h+=`<path d="M${q.p.map(S).join('L')}" stroke="${q.c||'#000'}" stroke-width="${q.w||3}" ${q.d?'stroke-dasharray="7 6"':''}/>`);
+  (o.pts||[]).forEach(q=>{const [a,b,c]=q.p,z=q.zug===undefined?0:q.zug,A=[[0,0,0],[a,0,0],[a,b,0],[a,b,c]];
+    if(z>=2&&a&&b)h+=`<path d="M${S([a,b,0])}L${S([0,b,0])}" stroke="#777" stroke-width="1.8" stroke-dasharray="6 5"/>`;
+    [CX,CY,CZ].forEach((cc,i)=>{if(z>i&&S(A[i])!==S(A[i+1]))seg(A[i],A[i+1]),h+=`<path d="M${S(A[i])}L${S(A[i+1])}" stroke="${cc}" stroke-width="5" stroke-opacity=".85" stroke-linecap="round"/>`;});
+    if(z>=2&&a&&b)seg([a,b,0],[0,b,0]);
+    if(q.da===false)return;const p=P(q.p),cc=q.c||'#000';
+    h+=q.drohne?`<g transform="translate(${f(p[0])} ${f(p[1])})" stroke="#111" stroke-width="2"><path d="M-22 -9L22 9M22 -9L-22 9" stroke-width="4"/><ellipse cx="-22" cy="-11" rx="13" ry="4" fill="#E0F7FA"/><ellipse cx="22" cy="-11" rx="13" ry="4" fill="#E0F7FA"/><ellipse cx="-22" cy="7" rx="13" ry="4" fill="#E0F7FA"/><ellipse cx="22" cy="7" rx="13" ry="4" fill="#E0F7FA"/><rect x="-12" y="-9" width="24" height="18" rx="7" fill="${cc}"/><circle r="4" fill="#fff"/></g>`
+      :`<path d="M${f(p[0]-7)} ${f(p[1]-7)}l14 14m0 -14l-14 14" stroke="${cc}" stroke-width="4"/>`;
+    const d=q.off||[16,-12];if(q.n)for(let i=0;i<(q.n.length>3?6:1);i++)LP.push([p[0]+d[0]+i*18,p[1]+d[1]-5]);if(q.n)lab+=txt(p[0]+d[0],p[1]+d[1]+(q.drohne?-6:0),q.n,cc,19,d[0]<-4?'end':d[0]>4?'start':'middle');});
+  const ab=(x,y,[a,b])=>{const d=[b[0]-a[0],b[1]-a[1]],l=d[0]**2+d[1]**2||1,t=Math.max(0,Math.min(1,((x-a[0])*d[0]+(y-a[1])*d[1])/l));return Math.hypot(x-a[0]-t*d[0],y-a[1]-t*d[1]);};
+  /* Achsenzahlen nur dort, wo keine Linie und keine Beschriftung im Weg ist */
+  const inn=(x,y,Q)=>{let i=0;Q.forEach((a,j)=>{const b=Q[(j+1)%Q.length];if((a[1]>y)!==(b[1]>y)&&x<a[0]+(y-a[1])*(b[0]-a[0])/(b[1]-a[1]))i^=1;});return i;};
+  ZL.forEach(([x,y,t,c])=>{if(OP.some(Q=>inn(x,y,Q))||AN.some(q=>Math.hypot(q[0]-x,q[1]-y)<22)||SG.some(q=>ab(x,y,q)<10)||LP.some(q=>Math.hypot(q[0]-x,q[1]-y)<19))return;lab=txt(x,y+5,t,c,14)+lab;});
+  return `<svg data-g="${k},${ox},${oy}" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="Arial" fill="none" class="raum" style="background:#fff;max-width:100%;height:auto;display:block" role="img" aria-label="Räumliches Koordinatensystem">${h}${lab}${tp}</svg>`;}
+/* ---------- Körper ---------- */
+const quader=(a,b,c,o=[0,0,0])=>{const q=(x,y,z)=>[x+o[0],y+o[1],z+o[2]];return {V:{A:q(0,0,0),B:q(a,0,0),C:q(a,b,0),D:q(0,b,0),E:q(0,0,c),F:q(a,0,c),G:q(a,b,c),H:q(0,b,c)},F:['ABCD','EFGH','ABFE','BCGF','CDHG','DAEH'],off:{A:[-15,-10],B:[-16,8],C:[6,20],D:[19,6],E:[-17,-6],F:[-18,-2],G:[16,14],H:[18,-8]}};};
+const pyr=(a,h,o=[0,0])=>({V:{A:[o[0],o[1],0],B:[o[0]+a,o[1],0],C:[o[0]+a,o[1]+a,0],D:[o[0],o[1]+a,0],S:[o[0]+a/2,o[1]+a/2,h]},F:['ABCD','ABS','BCS','CDS','DAS'],off:{A:[-16,-9],B:[-16,10],C:[8,21],D:[18,18],S:[0,-18]}});
+const PY=pyr(6,4),P2=pyr(4,5,[2,1]);
+const HAUS={V:{A:[0,0,0],B:[4,0,0],C:[4,6,0],D:[0,6,0],E:[0,0,3],F:[4,0,3],G:[4,6,3],H:[0,6,3],P:[2,0,5],Q:[2,6,5]},F:['ABCD','BCGF','ADHE','ABFPE','DCGQH','FGQP','EHQP'],off:{A:[15,-9],B:[-16,10],C:[8,21],D:[18,16],E:[17,-9],F:[-18,2],G:[17,10],H:[18,2],P:[-8,-16],Q:[10,-16]}};
+const ZELT={V:{A:[0,0,0],B:[4,0,0],C:[4,5,0],D:[0,5,0],E:[2,0,3],F:[2,5,3]},F:['ABCD','BCFE','ADFE','ABE','DCF'],off:{A:[15,-9],B:[-16,10],C:[8,21],D:[18,16],E:[-10,-15],F:[10,-16]}};
+const DOPP={V:{A:[3,0,0],B:[0,3,0],C:[-3,0,0],D:[0,-3,0],E:[0,0,3],F:[0,0,-3]},F:['ABE','BCE','CDE','DAE','ABF','BCF','CDF','DAF'],off:{A:[-8,22],B:[20,-10],C:[20,-8],D:[-18,-10],E:[18,-8],F:[18,14]}};
+const TURM={V:{A:[0,0,0],B:[4,0,0],C:[4,4,0],D:[0,4,0],E:[0,0,6],F:[4,0,6],G:[4,4,6],H:[0,4,6],S:[2,2,9]},F:['ABCD','ABFE','BCGF','CDHG','DAEH','EFS','FGS','GHS','HES'],off:{A:[15,-9],B:[-16,10],C:[8,21],D:[18,16],E:[17,10],F:[-18,2],G:[17,10],H:[18,2],S:[0,-17]}};
+const WUE=quader(4,4,4,[-2,-2,-2]);WUE.off={A:[15,-8],B:[-16,10],C:[8,21],D:[18,8],E:[-4,-16],F:[-18,0],G:[17,12],H:[18,-6]};
+const nurE=(K,e,z,x={})=>({...K,nur:e,zeig:z,fuell:0,alle:1,...x});
+const GK=['AB','BC','CD','AD'];
+const ebene=(n,g=5)=>({xy:{p:[[0,0,0],[g,0,0],[g,g,0],[0,g,0]],c:CZ,o:.2},xz:{p:[[0,0,0],[g,0,0],[g,0,g],[0,0,g]],c:CY,o:.2},yz:{p:[[0,0,0],[0,g,0],[0,g,g],[0,0,g]],c:CX,o:.2}}[n]);
+
+/* Bild in ein Element setzen und mit Finger oder Maus drehbar machen; gibt {s, zeig(o), heft(), fahr(da,de)} zurück */
+function dreh(el,o,cb){const s={da:0,de:0};let k=o;const z=()=>{el.innerHTML=bild(k,s);const g=el.querySelector('svg');g.style.touchAction='none';g.style.cursor='grab';g.onpointerdown=e=>{e.preventDefault();let x=e.clientX,y=e.clientY;
+  const mv=q=>{s.da=((s.da-(q.clientX-x)*.5+540)%360)-180;s.de=Math.max(-110,Math.min(65.9,s.de+(q.clientY-y)*.45));x=q.clientX;y=q.clientY;z();},up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);};
+  addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up);};if(cb)cb(s);};
+ const fahr=(a,e)=>{const a0=s.da,e0=s.de,t0=performance.now();(function f(n){const q=Math.max(0,Math.min(1,(n-t0)/900)),w=q*q*(3-2*q);s.da=a0+(a-a0)*w;s.de=e0+(e-e0)*w;z();if(q<1)requestAnimationFrame(f);})(t0);};
+ z();return{s,zeig(n){k=n;z();},heft(){s.da=s.de=0;z();},fahr};}
+return{CX,CY,CZ,xx,yy,zz,mi,pt,pk,tx,bild,quader,pyr,PY,P2,HAUS,ZELT,DOPP,TURM,WUE,nurE,GK,ebene,dreh,sicht};})();
+
+document.getElementById("d1").innerHTML=AG.bild({W:420,Hmax:300,ax:[4,6,4.5],neg:[1,1,1],pts:[{p:[2,4,3],n:"P",zug:3}]},{});
+document.getElementById("d2").innerHTML=AG.bild({W:420,Hmax:290,ax:[4.5,5.8,3.6],neg:[1,1,1],koerper:[AG.quader(3,4,2)]},{});
+}</script>
+<script src="../../fortschritt.js"></script>
+</body></html>
