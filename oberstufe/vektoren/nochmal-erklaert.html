@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nochmal erklärt · Vektoren und Rechnen mit Vektoren</title>
+<meta name="claude:search" content="Präsentation „Nochmal erklärt“ zu Vektoren für die Oberstufe. Fünf Teile zum Durchklicken, die Vektoren, Gegenvektor, Summe, Differenz, Mittelpunkt und Parallelogramm Schritt für Schritt zeigen.">
+<style>
+  :root {
+    --tinte: #1d1d22; --grau: #5b5f6b; --papier: #f6f1e8;
+    --schiefer: #2c303a; --schiefer2: #4a4f5c;
+    --t1: #0E8A8A; --t2: #5A3E9E; --prop: #1565C0; --rot: #B3261E;
+    --ring: #FFC400; --karo: #d6e4f0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { font-family: Arial, Helvetica, sans-serif; color: var(--tinte); background: #1b2a2e; overflow: hidden; -webkit-font-smoothing: antialiased; }
+  .hinten { position: fixed; inset: 0; background: radial-gradient(circle at 30% 20%, #2f5458, #142024 70%); }
+
+  /* Bühne 1600 × 900, wird passend skaliert */
+  #buehne { position: absolute; left: 50%; top: 50%; width: 1600px; height: 900px; transform-origin: 0 0; overflow: hidden;
+    background: var(--papier); box-shadow: 0 0 60px rgba(0,0,0,.5); user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+  .folie { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity .55s ease, visibility 0s linear .55s; }
+  .folie.an { opacity: 1; visibility: visible; transition: opacity .55s ease, visibility 0s; z-index: 2; }
+
+  /* Karopapier */
+  .karo { background-color: #fff;
+    background-image: linear-gradient(var(--karo) 1.5px, transparent 1.5px), linear-gradient(90deg, var(--karo) 1.5px, transparent 1.5px);
+    background-size: 32px 32px; background-position: -1px -1px; }
+
+  /* ---------- Titelfolie ---------- */
+  .raum { position: absolute; inset: 0; overflow: hidden; transform: scale(1.06); transition: transform 9s ease-out; }
+  .folie.an .raum { transform: scale(1); }
+  .raum::after { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, rgba(14,138,138,.55), rgba(20,30,40,.55)); }
+  .raum svg.deko { position: absolute; width: 1400px; left: 120px; top: 90px; opacity: .55; transform: rotate(-6deg); }
+  .titelkarte { position: absolute; left: 50%; top: 50%; width: 1080px; transform: translate(-50%, -46%); opacity: 0; z-index: 2;
+    background: rgba(255,255,255,.95); border-radius: 34px; padding: 50px 64px 44px; box-shadow: 0 30px 80px rgba(0,0,0,.35);
+    border-top: 12px solid var(--t1); text-align: center; }
+  .folie.an .titelkarte { animation: hoch .9s .15s cubic-bezier(.2,.8,.2,1) forwards; }
+  @keyframes hoch { from { opacity: 0; transform: translate(-50%, -40%); } to { opacity: 1; transform: translate(-50%, -50%); } }
+  .dach { font-size: 18px; letter-spacing: .16em; text-transform: uppercase; color: #6b6f7a; font-weight: bold; }
+  .titelkarte h1 { font-size: 86px; line-height: 1.02; margin: 16px 0 14px; letter-spacing: -.02em; }
+  .titelkarte h1 span { color: var(--t1); display: block; font-size: 64px; margin-top: 6px; }
+  .titelkarte .unter { font-size: 28px; color: #444; line-height: 1.35; }
+  .fluss { display: flex; align-items: center; justify-content: center; margin: 38px 0 30px; }
+  .station { width: 220px; display: flex; flex-direction: column; align-items: center; gap: 12px; opacity: 0; }
+  .folie.an .station { animation: auf .6s cubic-bezier(.2,.9,.3,1.3) forwards; }
+  .folie.an .station:nth-child(1) { animation-delay: .7s; }
+  .folie.an .station:nth-child(3) { animation-delay: 1.3s; }
+  .folie.an .station:nth-child(5) { animation-delay: 1.9s; }
+  @keyframes auf { from { opacity: 0; transform: translateY(18px) scale(.85); } to { opacity: 1; transform: none; } }
+  .kachel { width: 116px; height: 116px; border-radius: 28px; display: grid; place-items: center; box-shadow: 0 10px 24px rgba(0,0,0,.18); }
+  .kachel svg { width: 70px; height: 70px; }
+  .station b { font-size: 23px; }
+  .station span { font-size: 17px; color: #666; margin-top: -6px; }
+  .strecke { width: 110px; height: 6px; border-radius: 3px; background: repeating-linear-gradient(90deg, #c9c3b8 0 12px, transparent 12px 22px); position: relative; margin-bottom: 70px; opacity: 0; }
+  .folie.an .strecke { animation: auf .4s forwards; }
+  .folie.an .strecke:nth-child(2) { animation-delay: 1.1s; }
+  .folie.an .strecke:nth-child(4) { animation-delay: 1.7s; }
+  .strecke::after { content: ""; position: absolute; top: -7px; left: 0; width: 20px; height: 20px; border-radius: 50%; background: var(--ring);
+    box-shadow: 0 0 0 5px rgba(255,196,0,.3); animation: fahrt 2.2s 2.4s infinite ease-in-out; opacity: 0; }
+  @keyframes fahrt { 0% { left: -6px; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { left: 96px; opacity: 0; } }
+  .tipp { font-size: 19px; color: #777; }
+
+  /* ---------- Kapitelfolien ---------- */
+  .kapitel { position: absolute; inset: 0; color: #fff; display: flex; flex-direction: column; justify-content: center; padding: 0 150px; overflow: hidden; }
+  .kapitel .zahl { position: absolute; right: 70px; top: 50%; transform: translateY(-50%); font-size: 640px; font-weight: bold; line-height: 1; opacity: .1; }
+  .folie.an .kapitel .zahl { animation: zahl 1.4s cubic-bezier(.2,.8,.2,1); }
+  @keyframes zahl { from { transform: translate(120px, -50%); opacity: 0; } }
+  .kapitel .teil { font-size: 26px; letter-spacing: .2em; text-transform: uppercase; font-weight: bold; opacity: .8; }
+  .kapitel h2 { font-size: 84px; line-height: 1.04; margin: 18px 0 30px; max-width: 780px; letter-spacing: -.015em; }
+  .kapitel .aufg { display: flex; align-items: center; gap: 18px; max-width: 780px; font-size: 34px; line-height: 1.35; background: rgba(255,255,255,.14);
+    border-left: 8px solid #fff; border-radius: 0 18px 18px 0; padding: 18px 24px; }
+  .kapitel > *:not(.zahl):not(.mini) { opacity: 0; }
+  .folie.an .kapitel > .teil { animation: rein .7s .1s forwards; }
+  .folie.an .kapitel > h2 { animation: rein .7s .25s forwards; }
+  .folie.an .kapitel > .aufg { animation: rein .7s .45s forwards; }
+  .folie.an .kapitel > .marke { animation: rein .7s .65s forwards; }
+  @keyframes rein { from { opacity: 0; transform: translateX(-40px); } to { opacity: 1; transform: none; } }
+  .kapitel .marke { position: absolute; left: 150px; bottom: 110px; display: flex; gap: 14px; }
+  .kapitel .marke i { width: 54px; height: 10px; border-radius: 5px; background: rgba(255,255,255,.35); }
+  .kapitel .marke i.voll { background: #fff; }
+  .mini { position: absolute; right: 80px; top: 50%; width: 460px; transform: translateY(-50%); background: #fff; color: var(--tinte); border-radius: 28px;
+    padding: 26px 28px 24px; box-shadow: 0 24px 60px rgba(0,0,0,.3); opacity: 0; }
+  .folie.an .mini { animation: miniauf .8s .8s cubic-bezier(.2,.9,.3,1.2) forwards; }
+  @keyframes miniauf { from { opacity: 0; transform: translateY(-40%) scale(.9) rotate(3deg); } to { opacity: 1; transform: translateY(-50%); } }
+  .mini svg { width: 100%; display: block; }
+  .mini p { font-size: 23px; line-height: 1.3; margin-top: 12px; text-align: center; font-weight: bold; }
+
+  /* ---------- Schrittfolien ---------- */
+  .kopf { position: absolute; left: 44px; right: 44px; top: 30px; height: 52px; display: flex; align-items: center; gap: 18px; }
+  .chip { display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 20px 0 14px; border-radius: 999px; color: #fff; font-weight: bold; font-size: 19px; }
+  .chip .pkt { width: 24px; height: 24px; border-radius: 50%; background: rgba(255,255,255,.3); display: grid; place-items: center; font-size: 14px; }
+  .kopf .zaehler { margin-left: auto; font-size: 19px; color: var(--grau); font-weight: bold; letter-spacing: .03em; }
+  .kopf .zaehler b { color: var(--tinte); font-size: 24px; }
+
+  .blatt { position: absolute; left: 44px; top: 104px; width: 1080px; height: 724px; border-radius: 18px; overflow: hidden;
+    box-shadow: 0 18px 50px rgba(40,30,10,.18), 0 2px 6px rgba(40,30,10,.08); }
+  .folie .blatt { opacity: 0; transform: translateY(16px) scale(.985); transition: opacity .6s .1s, transform .7s .1s cubic-bezier(.2,.8,.2,1); }
+  .folie.an .blatt { opacity: 1; transform: none; }
+  .blatt::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 10px; background: var(--c); }
+  .aufgabe { position: absolute; left: 44px; right: 40px; top: 30px; font-size: 34px; line-height: 1.3; background: #fff; padding: 12px 18px;
+    border: 3px solid var(--c); border-radius: 14px; display: flex; gap: 14px; align-items: baseline; }
+  .aufgabe .lab { font-weight: bold; color: var(--c); flex: none; }
+  .aufgabe .m { border-radius: 6px; transition: background .4s, box-shadow .4s, color .4s; }
+  .aufgabe .m.mg { background: #b8f0c4; box-shadow: 0 0 0 4px #b8f0c4; }
+  .aufgabe .m.ms { color: var(--rot); font-weight: bold; background: #ffc9d9; box-shadow: 0 0 0 4px #ffc9d9; }
+
+  svg.tab { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .tel { opacity: 0; transition: opacity .3s; }
+  .tel.sicht { opacity: 1; }
+  path.tel.zeichne { stroke-dasharray: 160; stroke-dashoffset: 160; animation: zieh .8s ease-out forwards; filter: drop-shadow(0 0 6px rgba(255,196,0,.95)); }
+  path.tel.glimm { filter: drop-shadow(0 0 6px rgba(255,196,0,.95)); }
+  @keyframes zieh { to { stroke-dashoffset: 0; } }
+  .zelle, .op { position: absolute; display: grid; place-items: center; opacity: 0; }
+  .zelle.sicht, .op.sicht { opacity: 1; }
+  .zelle { font-size: 48px; font-weight: bold; }
+  .zelle.kz { font-size: 25px; }
+  .zelle.x { background: #ffc9d9; }
+  .op { width: 110px; height: 52px; font-size: 34px; font-weight: bold; color: var(--pf); white-space: nowrap; }
+  .schreib { animation: schreib .55s steps(12, end) both; }
+  @keyframes schreib { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+  .gefunden { animation: gefunden .9s cubic-bezier(.2,.9,.3,1.4) both; }
+  @keyframes gefunden { 0% { transform: scale(.3); opacity: 0; } 60% { transform: scale(1.25); opacity: 1; } 100% { transform: none; } }
+
+  .notiz { position: absolute; left: 44px; right: 40px; top: 486px; bottom: 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
+  .notiz.mitte { top: 150px; }
+  .notiz > * { animation: notizrein .55s .15s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes notizrein { from { opacity: 0; transform: translateY(14px); } }
+  .rechnung { font-size: 44px; font-weight: bold; background: #fff; border: 3px solid var(--tinte); border-radius: 14px; padding: 8px 30px; white-space: nowrap;
+    box-shadow: 0 8px 0 rgba(0,0,0,.08); }
+  .rechnung b { color: var(--pf); }
+  .kasten { font-size: 36px; background: #fff; border: 3px solid var(--pf); border-radius: 16px; padding: 14px 28px; text-align: center; line-height: 1.3; }
+  .kasten b { color: var(--pf); }
+  .kasten .luecke { display: inline-block; min-width: 150px; border-bottom: 4px solid var(--pf); }
+  .notiz.mitte .kasten { font-size: 44px; }
+  .pille { display: inline-block; background: var(--pf); color: #fff; font-weight: bold; font-size: 32px; padding: 10px 30px; border-radius: 999px;
+    box-shadow: 0 6px 16px rgba(0,0,0,.2); }
+  .antwort { font-size: 40px; background: #fff; border: 3px solid var(--c); border-radius: 16px; padding: 16px 32px; box-shadow: 0 10px 24px rgba(0,0,0,.1); }
+  .antwort b { color: var(--c); }
+  .chips { display: flex; gap: 40px; font-size: 32px; }
+  .chips span { display: flex; align-items: center; gap: 14px; }
+  .chips i { font-style: normal; font-weight: bold; font-size: 24px; padding: 6px 16px; border-radius: 10px; }
+  .chips .g { background: #b8f0c4; }
+  .chips .s { color: var(--rot); background: #ffc9d9; }
+  .groessen { display: flex; align-items: center; gap: 28px; }
+  .gr { background: #fff; border: 3px solid var(--tinte); border-radius: 18px; padding: 14px 30px 16px; text-align: center; box-shadow: 0 8px 0 rgba(0,0,0,.08); }
+  .gr small { display: block; font-size: 22px; color: var(--grau); font-weight: bold; margin-bottom: 4px; }
+  .gr b { font-size: 42px; }
+  .gpf { font-size: 64px; font-weight: bold; color: var(--pf); }
+  .tipp2 { font-size: 28px; color: var(--grau); }
+
+  .ring { position: absolute; border-radius: 14px; border: 5px solid var(--ring); opacity: 0; transform: scale(1.5); pointer-events: none;
+    box-shadow: 0 0 0 4px rgba(255,255,255,.85), 0 0 26px 6px rgba(255,196,0,.75); }
+  .ring.an { animation: ringan .45s cubic-bezier(.2,.9,.3,1.4) forwards, puls 1.6s .45s infinite ease-in-out; }
+  @keyframes ringan { to { opacity: 1; transform: scale(1); } }
+  @keyframes puls { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 1; transform: scale(1.06); box-shadow: 0 0 0 4px rgba(255,255,255,.85), 0 0 40px 14px rgba(255,196,0,.95); } }
+  .blick { position: absolute; border-radius: 14px; border: 4px dashed var(--ring); opacity: 0; transform: scale(1.04); transition: opacity .5s, transform .5s;
+    box-shadow: 0 0 22px rgba(255,196,0,.45); pointer-events: none; }
+  .blick.an { opacity: 1; transform: none; }
+  .stift { position: absolute; left: 0; top: 0; width: 70px; height: 70px; opacity: 0; pointer-events: none; z-index: 5; filter: drop-shadow(0 6px 6px rgba(0,0,0,.35)); }
+
+  .text { position: absolute; left: 1164px; top: 104px; width: 392px; height: 660px; display: flex; flex-direction: column; }
+  .titelzeile { display: flex; align-items: center; gap: 18px; }
+  .nr { flex: none; width: 92px; height: 92px; border-radius: 26px; color: #fff; display: grid; place-items: center; font-size: 46px; font-weight: bold;
+    box-shadow: 0 10px 24px rgba(0,0,0,.18); transform: scale(.6) rotate(-8deg); opacity: 0; transition: transform .6s .15s cubic-bezier(.2,.9,.3,1.4), opacity .4s .15s; }
+  .folie.an .nr { transform: none; opacity: 1; }
+  .titelzeile h3 { font-size: 27px; line-height: 1.15; }
+  .schritte { margin-top: 30px; display: flex; flex-direction: column; gap: 20px; }
+  .satz { font-size: 21px; line-height: 1.32; color: #8a8a8a; display: flex; gap: 14px; transition: all .45s; }
+  .satz .hk { flex: none; width: 28px; height: 28px; border-radius: 50%; border: 3px solid #cfc8bb; margin-top: 3px; display: grid; place-items: center; transition: all .35s; }
+  .satz .hk svg { width: 16px; height: 16px; opacity: 0; }
+  .satz.fertig .hk { background: #2E9E4F; border-color: #2E9E4F; }
+  .satz.fertig .hk svg { opacity: 1; }
+  .satz.jetzt { font-size: var(--g); line-height: 1.24; color: var(--tinte); font-weight: bold; animation: satzrein .55s cubic-bezier(.2,.8,.2,1); }
+  .satz.jetzt .hk { width: 34px; height: 34px; margin-top: 5px; border-color: var(--ring); background: #fff8dc; animation: hkpuls 1.4s infinite; }
+  @keyframes hkpuls { 50% { box-shadow: 0 0 0 7px rgba(255,196,0,.28); } }
+  @keyframes satzrein { from { opacity: 0; transform: translateX(26px); } }
+  .satz.spaeter, .satz.alt { display: none; }
+  .satz.fertig { font-size: 18px; line-height: 1.25; }
+  .satz .laut { display: none; }
+  .satz.jetzt .laut { display: grid; }
+  .legende { margin-top: auto; display: flex; flex-direction: column; gap: 10px; font-size: 17px; color: var(--grau); }
+  .legende div { display: flex; align-items: center; gap: 12px; }
+  .legende .lr { width: 30px; height: 22px; border-radius: 6px; border: 4px solid var(--ring); box-shadow: 0 0 10px rgba(255,196,0,.7); }
+  .legende .lb { width: 30px; height: 22px; border-radius: 6px; border: 3px dashed var(--ring); }
+  .legende .weiter { font-size: 16px; color: #9a958c; }
+
+  /* Vorlese-Knopf */
+  .laut { flex: none; width: 54px; height: 54px; border-radius: 50%; border: 3px solid var(--t1); background: #fff; color: var(--t1); cursor: pointer;
+    display: grid; place-items: center; box-shadow: 0 4px 0 #0a6666; align-self: flex-start; }
+  .laut svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+  .laut.an { background: var(--t1); color: #fff; }
+  .laut.an .w { animation: wel 1s infinite; }
+  @keyframes wel { 50% { opacity: .15; } }
+  .kapitel .laut { border-color: #fff; color: var(--c); box-shadow: 0 4px 0 rgba(0,0,0,.25); align-self: center; }
+
+  /* ---------- Schlussfolie ---------- */
+  .schlussgrund { position: absolute; inset: 0; background: radial-gradient(circle at 80% 20%, rgba(255,255,255,.16), transparent 55%), linear-gradient(150deg, var(--s), #1b2a33); }
+  .schluss { position: absolute; left: 50%; top: 50%; width: 1360px; transform: translate(-50%, -46%); opacity: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .folie.an .schluss { animation: hoch .9s .15s cubic-bezier(.2,.8,.2,1) forwards; }
+  .karte { background: rgba(255,255,255,.97); border-radius: 28px; padding: 34px 36px 40px; box-shadow: 0 24px 60px rgba(0,0,0,.35); }
+  .karte.gross { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 22px; border-top: 12px solid; padding: 26px 40px; }
+  .karte.gross h2 { font-size: 40px; color: var(--prop); letter-spacing: -.01em; }
+  .karte h3 { font-size: 30px; margin-bottom: 14px; display: flex; align-items: center; gap: 12px; }
+  .karte h3 i { width: 14px; height: 32px; border-radius: 4px; background: var(--c); }
+  .karte h3 .laut { margin-left: auto; width: 48px; height: 48px; }
+  .kinnen { display: grid; grid-template-columns: 250px 1fr; gap: 24px; align-items: center; }
+  .liste { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+  .liste li { font-size: 23px; line-height: 1.3; display: flex; gap: 12px; align-items: center; }
+  .liste li b.n { flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--ring); color: var(--tinte); display: grid; place-items: center; font-size: 19px; }
+  .startwahl { display: flex; justify-content: center; gap: 22px; }
+  .startwahl.viele { gap: 12px; flex-wrap: nowrap; }
+  .startwahl.viele .start { font-size: 20px; padding: 12px 18px 12px 22px; gap: 6px; white-space: nowrap; }
+  .startwahl.viele .start svg { width: 20px; height: 20px; }
+  .start { display: flex; align-items: center; gap: 12px; font: bold 28px Arial; color: #fff; background: var(--c); border: none; border-radius: 999px;
+    padding: 16px 34px 16px 40px; cursor: pointer; box-shadow: 0 6px 0 rgba(0,0,0,.25); }
+  .start svg, .sprung svg { width: 28px; height: 28px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .start:active, .sprung:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,.25); }
+  .sprungzeile { grid-column: 1 / -1; display: flex; justify-content: center; }
+  .sprung { display: flex; align-items: center; gap: 16px; font: bold 34px Arial; color: #fff; border: 4px solid #fff; border-radius: 999px; cursor: pointer;
+    padding: 14px 34px 14px 44px; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 80%, #fff), var(--c)); box-shadow: 0 8px 0 rgba(0,0,0,.3), 0 0 0 0 rgba(255,255,255,.6);
+    animation: lockt 2.2s 1.2s infinite; }
+  .sprung small { font-size: 20px; font-weight: bold; opacity: .9; display: block; text-align: left; margin-right: 6px; }
+  .sprung.klein { font-size: 26px; padding: 10px 28px 10px 34px; animation: none; }
+  @keyframes lockt { 0%, 60%, 100% { box-shadow: 0 8px 0 rgba(0,0,0,.3), 0 0 0 0 rgba(255,255,255,.55); } 30% { box-shadow: 0 8px 0 rgba(0,0,0,.3), 0 0 0 16px rgba(255,255,255,0); } }
+  .nochmal-bsp { margin-top: 22px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; font: bold 23px Arial; color: #fff;
+    background: var(--c); border: none; border-radius: 999px; padding: 14px 24px; cursor: pointer; box-shadow: 0 5px 0 rgba(0,0,0,.25); }
+  .nochmal-bsp svg { width: 24px; height: 24px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .nochmal-bsp:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,.25); }
+  .nochmal { grid-column: 1 / -1; justify-self: center; font: bold 22px Arial; color: #fff; border: 3px solid #fff; border-radius: 999px; padding: 12px 34px; cursor: pointer;
+    background: rgba(255,255,255,.12); }
+
+  /* ---------- Leisten ---------- */
+  .fuss { position: absolute; right: 44px; bottom: 14px; font-size: 15px; color: #6b6f7a; text-align: right; z-index: 20; font-style: italic; }
+  .fuss.hell { color: #fff; text-shadow: 0 0 4px #000, 0 1px 3px #000; }
+  #fortschritt { position: absolute; left: 0; right: 0; top: 0; height: 8px; display: flex; gap: 3px; z-index: 30; padding: 0 3px; }
+  #fortschritt i { flex: 1; background: rgba(0,0,0,.12); border-radius: 0 0 4px 4px; transition: background .4s; cursor: pointer; }
+  #steuer { position: absolute; left: 1164px; bottom: 44px; display: flex; gap: 14px; z-index: 30; align-items: center; }
+  #steuer button { width: 64px; height: 64px; border-radius: 50%; border: none; cursor: pointer; color: #fff;
+    background: linear-gradient(180deg, var(--schiefer2), var(--schiefer)); box-shadow: 0 4px 0 #15171c; display: grid; place-items: center; }
+  #steuer button.vor { width: auto; padding: 0 30px 0 34px; border-radius: 999px; font: bold 24px Arial; gap: 10px; display: flex;
+    background: linear-gradient(180deg, #ffd54a, #f5b800); color: var(--tinte); box-shadow: 0 4px 0 #b58800; }
+  #steuer button svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  #steuer button:active { transform: translateY(3px); box-shadow: 0 1px 0 #15171c; }
+  #steuer.hell button:not(.vor) { background: rgba(255,255,255,.2); box-shadow: 0 4px 0 rgba(0,0,0,.25); }
+  #steuer.unten { left: 50%; transform: translateX(-50%); bottom: 50px; }
+  #buehne.schlussan #steuer { display: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  }
+  
+  /* ---------- Zusätze Bogenmaß ---------- */
+  .gd { color: #1565C0; } .bm { color: #C2410C; } .rd { color: #1d1d22; }
+  .br { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.08; margin: 0 5px; }
+  .br > span:first-child { padding: 0 8px 3px; }
+  .br > span:last-child { border-top: .09em solid currentColor; padding: 3px 8px 0; align-self: stretch; text-align: center; }
+  .br .br { font-size: .72em; margin: 0 2px; }
+  .ek { display: inline-block; border: 3px dashed #1d1d22; border-radius: 50%; padding: 2px 14px; line-height: 1.15; }
+  .aufgabe { align-items: center; }
+  .aufgabe .br { font-size: .74em; }
+  .kapitel .aufg .br { font-size: .78em; }
+  .titelkarte h1 { font-size: 92px; }
+  .kachel svg { width: 84px; height: 84px; }
+  .mini svg { max-height: 300px; }
+
+  svg.tab .tel { transition: opacity .35s; }
+  .zelle { transition: opacity .3s; }
+  .zelle.kz { font-size: 24px; }
+  .zelle .br { font-size: .68em; }
+  .zelle.gx span { background: #ffc9d9; color: var(--rot); padding: 0 26px; border-radius: 10px; }
+  .op.gleich { height: 80px; font-size: 66px; color: var(--tinte); text-shadow: 0 0 5px #fff, 0 0 5px #fff, 0 0 9px #fff, 0 0 12px #fff; }
+  .bruch { position: absolute; width: 180px; display: flex; flex-direction: column; align-items: stretch; opacity: 0; transition: opacity .3s; }
+  .bruch.sicht { opacity: 1; }
+  .bruch .bz { height: 84px; display: grid; place-items: center; font-size: 48px; font-weight: bold; }
+  .bruch .bz .br { font-size: .68em; }
+  .bruch i { height: 6px; background: #000; border-radius: 3px; margin: 2px 6px; }
+  .xf { background: #ffc9d9; color: var(--rot); padding: 0 26px; border-radius: 10px; }
+  .kreis { position: absolute; border: 4px dashed #1d1d22; border-radius: 50%; opacity: 0; transition: opacity .3s; pointer-events: none; }
+  .kreis.sicht { opacity: 1; }
+  path.tel.zeichne { stroke-dasharray: var(--l, 160); stroke-dashoffset: var(--l, 160); }
+
+  .rechnung .br { font-size: .9em; }
+  .rechnung b { color: inherit; }
+  .antwort { font-size: 40px; white-space: nowrap; }
+  .antwort .br { font-size: .8em; }
+  .tipp2 { font-weight: bold; }
+  .merke { font-size: 32px; font-weight: bold; color: var(--pf); background: #fff; border: 3px dashed var(--pf); border-radius: 14px; padding: 14px 26px; text-align: center; line-height: 1.3; }
+  .reihe { display: flex; gap: 30px; align-items: center; }
+  .lcd { background: #c9d7bb; border: 6px solid #2c303a; border-radius: 14px; padding: 6px 18px 8px; min-width: 300px; text-align: right;
+    font-family: Arial, sans-serif; box-shadow: inset 0 3px 8px rgba(0,0,0,.18); }
+  .lcd small { display: block; text-align: left; font-size: 23px; font-weight: bold; white-space: nowrap; }
+  .lcd b { font-size: 46px; }
+  .reihe .rechnung { font-size: 38px; padding: 8px 20px; }
+
+  /* Blatt A: Kreis links, Notiz rechts daneben */
+  .bA .notiz { left: 440px; right: 36px; top: 150px; bottom: 250px; }
+  /* Blatt B: Kreis links, Tabelle rechts, Notiz unter dem Kreis */
+  .bB .notiz { left: 40px; right: auto; width: 420px; top: 560px; bottom: 30px; }
+  .bB .pille { font-size: 28px; }
+  .thead, .trow { position: absolute; display: flex; align-items: center; font-weight: bold; }
+  .thead > span, .trow > span { text-align: center; display: block; }
+  .thead { font-size: 25px; }
+  .trow { font-size: 40px; opacity: 0; transition: opacity .3s; }
+  .trow.sicht { opacity: 1; }
+  .trow .br { font-size: .66em; }
+  .trow .rd { font-size: 32px; color: #444; }
+  /* Blatt C: Rechenzeilen */
+  .bC1 .notiz { top: 500px; }
+  .bC2 .notiz { top: 566px; }
+  .zeile, .zeilebox { position: absolute; height: 110px; display: flex; align-items: center; justify-content: center; font-size: 46px; font-weight: bold; white-space: nowrap; gap: .26em; }
+  .zt { gap: .26em; }
+  .zeile { opacity: 0; transition: opacity .3s; }
+  .zeile.sicht { opacity: 1; }
+  .zeile.klein { font-size: 32px; color: #5b5f6b; }
+  .zeile .br, .zeilebox .br { font-size: .82em; }
+  .zt { opacity: 0; transition: opacity .3s; display: inline-flex; align-items: center; height: 100%; }
+  .zt.sicht { opacity: 1; }
+  .kernbox { background: #fff; border: 3px dashed var(--pf); border-radius: 14px; padding: 6px 28px; font-size: 40px; }
+  .minih span { display: inline-flex; align-items: center; gap: .26em; }
+  .minih .br span { display: block; }
+  .minih { font-size: 34px; font-weight: bold; display: flex; flex-direction: column; gap: 18px; align-items: center; padding: 14px 0 6px; white-space: nowrap; }
+  .minih .br { font-size: .85em; }
+  .formeln { display: flex; flex-direction: column; gap: 14px; align-items: flex-start; margin-bottom: 18px; }
+  .karte .rechnung b, .karte .rechnung { font-weight: bold; }
+
+  /* Schlussfolien */
+  .karte.gross h2 { text-align: center; }
+  .karte .rechnung { font-size: 31px; padding: 8px 20px; display: inline-block; }
+  .karte .klein { font-size: 24px; line-height: 1.35; }
+  .liste.eng { gap: 8px; }
+  .liste.eng li { font-size: 22px; }
+  table.quer { width: 100%; border-collapse: collapse; margin: 6px 0 4px; }
+  table.quer th, table.quer td { border: 3px solid #000; text-align: center; font-weight: bold; padding: 8px 6px; height: 76px; }
+  table.quer th { background: #F2F2F2; font-size: 24px; width: 170px; }
+  table.quer td { font-size: 36px; }
+  table.quer td .br { font-size: .7em; }
+  table.quer td.rd { font-size: 28px; color: #444; }
+
+  .zeile[data-id="kern"], .zeile[data-id="kopf"] { height: 70px; }
+.mk1,.mk2{border-radius:8px;padding:0 4px;transition:background .4s}.blatt[data-neu~="a01"] .bA .mk1,.blatt[data-neu~="a01"] .mk1,.blatt[data-neu~="b01"] .mk1{background:#BBDEFB}.blatt[data-neu~="a01"] .mk2,.blatt[data-neu~="b01"] .mk2{background:#FFE0B2}
+.lgs{display:inline-flex;flex-direction:column;vertical-align:middle;border-bottom:3px solid currentColor;padding:2px 10px 4px 2px;line-height:1.3;white-space:nowrap}.lgs b{display:inline-block;width:1.8em}
+</style>
+<style>
+/* Lern-Lounge: Zurück-Knopf */
+.ll-oben{max-width:1080px;margin:0 auto;padding:10px 16px 0;box-sizing:border-box}
+.ll-leiste{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 4px}
+.ll-zurueck{font:700 16px/1.2 Arial,Helvetica,sans-serif;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:8px 16px;border-radius:999px;cursor:pointer;text-decoration:none;box-sizing:border-box;background:#fff;color:#1b1f20;border:2px solid #5a4a8a}
+.ll-zurueck:hover{background:#f1edfb}.ll-zurueck:focus-visible{outline:3px solid #1b1f20;outline-offset:2px}
+.ll-oben.ll-fix{position:fixed;left:12px;bottom:12px;z-index:2147483000;padding:0;margin:0;max-width:none;width:auto}.ll-fix .ll-leiste{margin:0}.ll-fix .ll-zurueck{box-shadow:0 3px 12px rgba(0,0,0,.3)}
+@media print{.ll-oben{display:none!important}}
+</style>
+<style>
+.ostr{display:inline-flex;gap:8px}.ostr .oz{display:inline-flex;align-items:center;justify-content:center;width:var(--oz);height:var(--oz);border:3px solid #1565C0;border-radius:10px;color:#1565C0;background:#fff;font-weight:bold;font-size:calc(var(--oz)*.55)}
+.ostr .oz.e{background:#C2410C;border-color:#C2410C;color:#fff}.ostr .oz.g{background:#9e9e9e;border-color:#555;color:#fff}
+.bed{display:inline-block;background:#fff;border:3px solid var(--pf);border-radius:16px;padding:10px 20px;font-size:32px;line-height:1.25;text-align:center;white-space:normal}
+.minih .ostr{gap:5px}
+.bA .notiz,.bB .notiz,.bC .notiz{top:480px!important;left:44px!important;right:40px!important;bottom:26px!important;width:auto!important}
+.kinnen .minih{font-size:22px;white-space:normal;gap:10px}
+.bA .zeile,.bB .zeile,.bC .zeile{justify-content:flex-start}.klein2{font-size:.6em;color:#5b5f6b;margin-left:.6em}.minih svg{max-width:100%}
+.ptm{opacity:0;transition:opacity .4s}.ptm.hm-an{opacity:1}.hm{border-radius:6px;padding:0 4px;transition:background .5s,box-shadow .5s}.hm.hm-an{background:var(--hmc);box-shadow:0 0 0 2px rgba(0,0,0,.12)}.tz{opacity:0;transition:opacity .3s}.tz.sicht{opacity:1}svg.bogen{opacity:0;transition:opacity .5s}svg.bogen.sicht{opacity:1}
+</style><style id="wurzel-style">.wz{display:inline-block;white-space:nowrap;line-height:1.2}.wz .rz{font-size:1.12em;margin-right:-.03em}.wz .ra{display:inline-block;border-top:.07em solid currentColor;padding:.06em .15em 0 .08em;line-height:1.15}.wz .ix{font-size:.6em;margin-right:-.32em;vertical-align:1.05em;line-height:0;font-weight:bold}.wz .br{font-size:.8em}.zeile.l{justify-content:flex-start;padding-left:20px}.satz span{overflow-wrap:anywhere;hyphens:auto}.ov{text-decoration:overline}</style><style>.zeile .vt{white-space:nowrap}.titelkarte h1{font-size:78px!important}.startwahl.viele .start{font-size:18px}.zeile{justify-content:flex-start}.zeile .br{font-size:.8em;margin:0 4px}
+svg .kg,svg .bk{transition:opacity .4s}svg:has(.kg.hm-an) .kg:not(.hm-an){opacity:.22}svg .kg.hm-an circle{stroke:#000;stroke-width:3}svg:has(.bk.hm-an) .bk:not(.hm-an){opacity:.35}
+svg .pf line,svg .pf .kn{transition:stroke .4s,stroke-width .4s}svg .pf.hm-an line{stroke:#C62828;stroke-width:5}svg .pf.hm-an .kn{stroke:#C62828;stroke-width:3.5}svg .ast.hm-an .hr{fill:#FFE082}
+.hm{display:inline-block}td.hm{display:table-cell}</style><style>.bk{display:inline-flex;align-items:center;vertical-align:middle}.bk::before,.bk::after{content:"(";font-size:2.15em;line-height:1;font-weight:300}.bk::after{content:")"}.bk>span{display:inline-flex;flex-direction:column;align-items:center;line-height:1.12}.bk i{font-style:normal;display:block}
+.nw{white-space:nowrap}sup{font-size:.68em;line-height:0}.sig{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin:0 .15em}.sig b{font-size:1.45em;line-height:.95;font-weight:400}.sig small{font-size:.6em;white-space:nowrap}
+.nk{width:100%;height:100%;background:#fff;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-sizing:border-box;padding:6px;box-shadow:0 0 0 1.5px #d5dde6;white-space:normal;font-weight:bold;text-align:center}
+.ntab{border-collapse:collapse}.ntab th,.ntab td{border:1.6px solid #000;padding:5px 9px;text-align:center;background:#fff}.ntab th{background:#F2F2F2}.ntab .br{font-size:.8em}
+svg .ze rect,svg .ze circle{transition:fill .4s}svg .ze.hm-an rect,svg .ze.hm-an circle{fill:#FFE082}svg .sa rect{transition:fill .4s}svg .sa.hm-an rect{fill:#FFB74D;stroke:#C2410C}
+.zeile .bk .nw{display:inline}.titelkarte{padding:36px 64px 32px!important}.titelkarte h1{font-size:56px!important;margin:10px 0 8px!important}.titelkarte h1 span{font-size:44px!important}.titelkarte .fluss{margin:22px 0 14px!important}.ntab td,.ntab th{white-space:nowrap}.liste li .bk{margin:0 .1em}.karte.gross h2 .bk{vertical-align:middle}</style><style id="pot-style">sup{font-size:.72em;line-height:0;vertical-align:.5em}sup.hx{line-height:1.05;vertical-align:.45em}sup:has(.frac),sup:has(.bru){display:inline-block!important;overflow:hidden!important;font-size:.64em!important;line-height:1.1!important;vertical-align:.62em!important;padding:.05em .04em 0!important;white-space:nowrap}sup .frac{font-size:1em!important;margin:0 .06em!important}.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 .12em;font-size:.88em}.fz{border-bottom:1.6px solid currentColor;padding:0 .15em}.fn{padding:.05em .15em 0}.wz{white-space:nowrap;display:inline-block;vertical-align:middle}.wi{font-size:.68em;vertical-align:.75em;margin-right:-.4em;position:relative;z-index:1}.wq{display:inline-block;position:relative;padding-left:.68em}.wq>svg{position:absolute;left:0;top:0;width:.72em;height:100%;overflow:visible}.wq>svg path{fill:none;stroke:currentColor;stroke-width:1.6px}.wr{display:inline-block;border-top:1.6px solid currentColor;padding:.08em .14em 0 .12em;line-height:1.25}.gkl{display:inline-flex;align-items:center;vertical-align:middle}.gkl>i{font-style:normal;font-size:1.8em;line-height:1}sup .frac{font-size:1em!important;margin:0 .06em!important}.rk{font-size:22px;line-height:1.75}.rk b{font-weight:bold}.minih{gap:10px!important}.minih span{display:inline-block!important}.minih .frac,.minih .wq,.minih .wz,.minih .wr,.minih .wi{display:inline-block!important}.minih .frac{display:inline-flex!important}.minih .fz,.minih .fn{display:block!important}.liste li>span{display:block}</style><style>.lim{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin:0 .2em}.lim i{font-style:normal}.lim small{font-size:.6em;white-space:nowrap}.fq{display:inline-block;line-height:1;border-top:.07em solid currentColor}.wt td,.wt th{font-size:22px;padding:7px 8px!important;min-width:58px}.nk{padding:4px!important}.minih .lim{display:inline-flex!important}.minih{white-space:nowrap!important}.vk{border-collapse:collapse;font-size:17px;line-height:1.2}.vk td,.vk th{border:1.5px solid #000;padding:5px;text-align:center;font-weight:normal}.vk th{background:#F2F2F2;font-weight:bold}.kapitel .mini p:empty{display:none}.titelkarte .dach{white-space:nowrap}.station{width:230px!important}</style><style id="ga-style">.gl{display:inline-flex;align-items:center;white-space:nowrap}.gl i{font-style:normal;width:76px;flex:none;color:#1d1d22}.gl b{text-align:right;padding-right:.28em;flex:none;font-weight:bold}
+.hm{padding:0 2px!important}.wq{display:inline-block;position:relative;vertical-align:middle;margin-left:.08em;padding-left:.6em}.wq svg{position:absolute;left:0;top:0;width:.62em;height:100%;overflow:visible}.wq>span{display:block;border-top:2.6px solid currentColor;padding:.1em .18em .04em .1em;white-space:nowrap}
+.kl{font-size:.72em;color:#5b5f6b}.ans{color:#C62828;background:#F2F2F2;border-radius:10px;padding:8px 22px}
+.zeile.kt{background:#fff;border:3px solid;border-radius:14px;justify-content:center;text-align:center;line-height:1.3;white-space:nowrap;padding:0 8px;box-sizing:border-box}.zeile.kt small{font-size:.72em;color:#5b5f6b}
+.zeile.gk{display:block;background:#fff;border-radius:12px;padding:8px;box-sizing:border-box;box-shadow:0 0 0 1.5px #d5dde6}.zeile.gk svg.gsv{position:static;width:100%;height:100%;overflow:visible}.gsv .h{paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round}
+.zeile.cas{display:block;background:#2c303a;border-radius:18px;padding:12px;box-sizing:border-box}.scr{background:#dfe7d3;border-radius:8px;height:100%;padding:8px 14px;box-sizing:border-box;font-size:29px;line-height:1.25;color:#111}.scr .au{text-align:right;font-size:27px;line-height:1.28;margin-top:4px}.au .tz{display:inline-block;text-align:left}
+sub{font-size:.62em;line-height:0;vertical-align:-.3em}.startwahl.viele{flex-wrap:wrap!important;gap:14px!important}.startwahl.viele .start{font-size:20px!important;width:290px;justify-content:space-between}
+.titelkarte h1{font-size:66px!important}.station{width:240px!important}.station span{font-size:18px!important;margin:0!important}
+.kinnen{grid-template-columns:330px 1fr!important}.kinnen .minih{font-size:31px!important;gap:12px!important}.mini .minih{font-size:36px}.schluss .karte.gross h2{font-size:35px}.liste li{font-size:24px!important}.kapitel h2{font-size:72px}.tz{display:inline-block}.satz span{hyphens:manual}</style><style id="ga2">.hb{display:inline-flex;flex-direction:column;align-items:center;font-size:.47em;line-height:1.02;vertical-align:1.95em;margin:0 .1em}.hn{font-size:.47em;line-height:0;vertical-align:1.42em}.gl:has(.hb){align-items:baseline!important}.zeile sup .hm{display:inline!important}.hb>span:last-child{border-top:.1em solid currentColor;padding:0 .12em}
+.zeile sup{font-size:.64em;line-height:0;vertical-align:.52em}.satz sup{font-size:.7em;line-height:0}.kapitel sup,.karte sup,.minih sup{font-size:.62em;line-height:0;vertical-align:.5em}.gl b{width:auto}.gl i:empty{width:0!important}
+.lim{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1;margin-right:.2em}.lim small{font-size:.5em}.ntab{font-size:1em}.ntab td,.ntab th{padding:7px 13px}.scr{height:100%}.minih{line-height:1.3}
+.unt{text-decoration:underline;text-underline-offset:5px}.gsv sub{font-size:14px}.minih .br{display:inline-flex!important;flex-direction:column!important;gap:0!important;margin:0 .12em}.minih .br>span{display:block!important}.minih .wq,.minih .wq>span{display:inline-block!important}.minih .hb{display:inline-flex!important;flex-direction:column!important;gap:0!important}.minih>span{white-space:nowrap}.minih{align-items:center}</style><style>.minih .int,.minih .int>span:nth-child(2){display:inline-flex!important}.minih .int>span:nth-child(2){flex-direction:column;justify-content:space-between;height:2.8em}</style><style>.i4{display:inline-flex!important;align-items:center;white-space:nowrap;vertical-align:middle;line-height:1.05;gap:0!important}.i4 .iz{font:400 2.1em/1 "Times New Roman",serif}.i4 .ig,.k4 .kg{display:inline-flex!important;flex-direction:column;justify-content:space-between;height:2.8em;font-size:.68em;margin:0 .45em 0 .3em;gap:0!important}.i4 .ig>span:last-child{margin-left:-.35em}
+.k4{display:inline-flex!important;align-items:center;white-space:nowrap;vertical-align:middle;gap:0!important}.k4 .kb{border-left:3px solid currentColor;border-right:3px solid currentColor;padding:.3em .3em;position:relative;display:inline-flex!important;align-items:center;line-height:1.1}.k4 .kb::before,.k4 .kb::after{content:"";position:absolute;top:0;bottom:0;width:8px;border-top:3px solid currentColor;border-bottom:3px solid currentColor}.k4 .kb::before{left:0}.k4 .kb::after{right:0}.k4 .kg{height:2.9em;margin:0 0 0 .25em;line-height:1}.k4 .kb>span{display:inline-block!important}.minih .i4,.minih .k4,.minih .k4 .kb{display:inline-flex!important}.minih .i4>span,.minih .k4>span{line-height:1.05}.minih .i4 .ig>span,.minih .k4 .kg>span{display:block!important;font-size:1em!important}.minih .i4 .ig,.minih .k4 .kg{flex-direction:column!important;align-items:flex-start!important;justify-content:space-between!important}.minih .i4 .iz{display:block!important}</style><style>.stv td{font-weight:bold}.stv .tz{opacity:0}.stv .tz.sicht{opacity:1}.zeile .stv{font-size:1em;line-height:1.1}.mini .minih svg{width:100%!important}</style><style>.minih .bks{line-height:1.08!important;margin:0!important}.minih .bks>span{display:block!important;line-height:1.08!important}.minih span:has(>.bks){display:inline-flex!important;flex-direction:row!important;align-items:center!important;gap:0!important;line-height:1.08!important}.minih span:has(>.bks)>span:not(.bks){display:block!important;line-height:1!important;margin-top:-.08em}</style><style>.tkw{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-size:25px}.tkf{font-weight:bold;font-size:23px}.liste sup{font-size:.7em;line-height:0}.startwahl.viele .start{white-space:nowrap}
+.zeile.gk{transition:none}.folie.nahtlos,.folie.nahtlos .blatt{transition:none}
+.gk svg>.wartet{opacity:0}.gk svg>.kommt{animation:bkommt .7s ease both}.gk svg>.zieht{stroke-dasharray:var(--l);animation:bzieht .8s ease both}
+@keyframes bkommt{from{opacity:0}}@keyframes bzieht{from{stroke-dashoffset:var(--l)}to{stroke-dashoffset:0}}
+.gk svg>.kommt:not(polygon),.gk svg>.zieht{filter:drop-shadow(0 0 3px #FFC400) drop-shadow(0 0 5px #FFC400)}
+</style><style>.vk{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.2;padding:2px 9px;margin:2px 3px;border:solid currentColor;border-width:0 2.5px;border-radius:13px/50%;white-space:nowrap}
+.vk b{font-weight:bold}
+.vc{position:relative;display:inline-block;white-space:nowrap;padding-top:.2em;line-height:1.1;font-weight:bold}
+.vc svg{position:absolute!important;left:0;top:-.03em;width:100%!important;height:.36em!important;max-width:none!important;margin:0!important;overflow:visible;display:block!important;border:0!important;background:none!important}
+.vg{display:grid;grid-template-columns:auto auto 1fr;column-gap:8px;row-gap:6px;align-items:center;justify-content:start}
+.vg>div{display:flex;align-items:center;flex-wrap:wrap;gap:2px 5px}.vg>div:nth-child(3n+1){justify-content:flex-end}
+.vzl{display:inline-flex;align-items:center;flex-wrap:nowrap;gap:.2em;white-space:nowrap}.vk{line-height:1.12!important}.bhalb{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.1;font-size:.8em}.bhalb>span:first-child{border-bottom:2px solid currentColor;padding:0 .2em}</style></head>
+<body><div class="ll-oben ll-fix"><div class="ll-leiste"><a class="ll-zurueck" id="ll-zurueck" href="../">← Lern-Lounge</a></div></div>
+
+<div class="hinten"></div>
+<div id="buehne">
+  <div id="fortschritt"></div>
+  <div id="folien"></div>
+  <div class="fuss" id="fuss">Erstellt von Marion Klugmann (Januar 2027) mit freundlicher Unterstützung von Claude.</div>
+  <div id="steuer">
+    <button id="zurueckBtn" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button id="weiterBtn" class="vor" aria-label="Weiter">Weiter <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+</div>
+<script>
+{
+/* ─── Räumlicher Zeichner Analytische Geometrie (eine Quelle für alle Materialien) ─── */
+const AG=(()=>{
+const CX='#C62828',CY='#2E7D32',CZ='#1565C0';
+const col=c=>t=>`<b style="color:${c}">${t}</b>`,xx=col(CX),yy=col(CY),zz=col(CZ),mi=v=>String(v).replace('.',',').replace('-','−');
+const pt=(n,a,b,c)=>`<span style="white-space:nowrap">${n}(${xx(mi(a))} | ${yy(mi(b))} | ${zz(mi(c))})</span>`,pk=(n,p)=>`<span style="white-space:nowrap">${n}(${p.map(mi).join(' | ')})</span>`,tx=(n,p)=>`${n}(${p.map(mi).join(' | ')})`;
+/* ---------- Räumliches Koordinatensystem ----------
+   Heftbild: y und z 2 Kästchen je LE, x 1 Kästchendiagonale je LE. Gedreht: senkrechte Parallelprojektion. */
+const RAD=Math.PI/180,HR=[-1,2,0],HU=[-1,0,2],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const kr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+function sicht(s){const da=s.da||0,de=s.de||0,b=Math.min(1,Math.hypot(da,de)/12),a=(26.57+da)*RAD,e=(24.1+de)*RAD,c=2.15;
+  const r=[-Math.sin(a)*c,Math.cos(a)*c,0],u=[-Math.cos(a)*Math.sin(e)*c,-Math.sin(a)*Math.sin(e)*c,Math.cos(e)*c];
+  const R=HR.map((v,i)=>v+(r[i]-v)*b),U=HU.map((v,i)=>v+(u[i]-v)*b);return {R,U,V:kr(R,U),b};}
+/* o: ax [x,y,z] Achsenende, neg [x,y,z] Achsenanfang, drehp, pts, koerper, flaechen, linien, pfeile */
+function bild(o,s){const ax=o.ax||[5,5,5],ng=o.neg||[1,1,1],W=o.W||640,M=sicht(s||{});
+  const E=[[ax[0],0,0],[-ng[0],0,0],[0,ax[1],0],[0,-ng[1],0],[0,0,ax[2]],[0,0,-ng[2]],...(o.raum||[])],hx=E.map(p=>dot(HR,p)),hy=E.map(p=>dot(HU,p));
+  const x0=Math.min(...hx),x1=Math.max(...hx),y0=Math.min(...hy),y1=Math.max(...hy),k=Math.min(o.kmax||34,Math.floor((W-64)/(x1-x0)),Math.floor((o.Hmax||504)-64)/(y1-y0)|0);
+  const H=Math.round((y1-y0)*k+64),ox=Math.round((W-(x1-x0)*k)/2-x0*k),oy=Math.round(32+y1*k);
+  const dp=o.drehp||[ax[0]/2.5,ax[1]/2.5,ax[2]/2.5],vx=dot(HR,dp)-dot(M.R,dp),vy=dot(HU,dp)-dot(M.U,dp);
+  const P=p=>[ox+(dot(M.R,p)+vx)*k,oy-(dot(M.U,p)+vy)*k],f=v=>v.toFixed(1),S=p=>P(p).map(f).join(' ');
+  let h='';
+  if(M.b<.02){for(let x=ox%k;x<=W;x+=k)h+=`<path d="M${x} 0V${H}"/>`;for(let y=oy%k;y<=H;y+=k)h+=`<path d="M0 ${y}H${W}"/>`;h=`<g stroke="#CFE3EA" stroke-width="1">${h}</g>`;}
+  const txt=(x,y,t,c,z=17,a='middle')=>`<text x="${f(x)}" y="${f(y)}" font-size="${z}" font-weight="bold" fill="${c}" text-anchor="${a}" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">${t}</text>`;
+  (o.flaechen||[]).forEach(q=>h+=`<polygon points="${q.p.map(p=>P(p).map(f).join(',')).join(' ')}" fill="${q.c}" fill-opacity="${q.o||.18}" stroke="${q.c}" stroke-width="1.5"/>`);
+  let zahl='';const ZP=[],AN=[],OP=[],ZL=[],SG=[],LP=[];const seg=(a,b)=>SG.push([P(a),P(b)]);
+  [[0,CX,'x'],[1,CY,'y'],[2,CZ,'z']].forEach(([i,c,n])=>{const e=v=>{const p=[0,0,0];p[i]=v;return p;},a=P(e(-ng[i])),b=P(e(ax[i])),d=[b[0]-a[0],b[1]-a[1]],l=Math.hypot(...d)||1;
+    if(l<14){h+=`<circle cx="${b[0]}" cy="${b[1]}" r="5" fill="${c}"/>`;zahl+=txt(b[0]-14,b[1]-10,n,c,20);return;}
+    const u=[d[0]/l,d[1]/l],q=[-u[1],u[0]];
+    h+=`<path d="M${f(a[0])} ${f(a[1])}L${f(b[0]-u[0]*6)} ${f(b[1]-u[1]*6)}" stroke="${c}" stroke-width="2.6"/><path d="M${f(b[0])} ${f(b[1])}l${f(-u[0]*14+q[0]*6)} ${f(-u[1]*14+q[1]*6)}l${f(-q[0]*12)} ${f(-q[1]*12)}z" fill="${c}"/>`;
+    const sg=i===1?1:(q[0]<0?1:-1),nn=[q[0]*sg,q[1]*sg];
+    AN.push([b[0]+nn[0]*18+u[0]*2,b[1]+nn[1]*18]);zahl+=txt(b[0]+nn[0]*18+u[0]*2,b[1]+nn[1]*18+6,n,c,21);
+    if(!o.ohnez)for(let v=-ng[i]+(ng[i]%1?ng[i]%1:0);v<ax[i]-.4;v++){if(!v||v<=-ng[i])continue;const p=P(e(v));h+=`<path d="M${f(p[0]-q[0]*5)} ${f(p[1]-q[1]*5)}L${f(p[0]+q[0]*5)} ${f(p[1]+q[1]*5)}" stroke="${c}" stroke-width="2"/>`;if(!(o.ohne||[]).includes('xyz'[i]+v))ZL.push([p[0]+nn[0]*16,p[1]+nn[1]*16,mi(v),c]);}});
+  h+=zahl;
+  let lab='',tp='';
+  (o.koerper||[]).forEach(K=>{const V=K.V,nam=Object.keys(V),mid=[0,1,2].map(i=>nam.reduce((a,n)=>a+V[n][i],0)/nam.length),ed={};
+    let fl='';
+    K.F.forEach(F=>{const A=V[F[0]],B=V[F[1]],C=V[F[2]];let n=kr([0,1,2].map(i=>B[i]-A[i]),[0,1,2].map(i=>C[i]-A[i]));if(dot(n,[0,1,2].map(i=>A[i]-mid[i]))<0)n=n.map(v=>-v);const vis=dot(n,M.V)>1e-6;
+      if(vis&&K.opak)OP.push([...F].map(c=>P(V[c])));if(vis&&K.opak)fl+=`<polygon points="${[...F].map(c=>P(V[c]).map(f).join(',')).join(' ')}" fill="#fff"/>`;
+      if(vis&&K.fuell!==0)fl+=`<polygon points="${[...F].map(c=>P(V[c]).map(f).join(',')).join(' ')}" fill="${K.farbe||'#00838F'}" fill-opacity="${K.fuell||.16}"/>`;
+      [...F].forEach((c,i)=>{const d=F[(i+1)%F.length],y=[c,d].sort().join('');(ed[y]=ed[y]||[]).push(vis);});});
+    h+=fl;const L=Object.entries(ed).filter(([y,vv])=>(!K.sichtbar||vv.some(v=>v))&&(!K.nur||K.nur.includes(y))&&!(K.weg||[]).includes(y)).sort((a,b)=>a[1].some(v=>v)-b[1].some(v=>v));
+    L.forEach(([y,a])=>{seg(V[y[0]],V[y[1]]);const sb=K.strich?!K.strich.includes(y):a.some(v=>v)||K.alle;h+=`<path d="M${S(V[y[0]])}L${S(V[y[1]])}" stroke="${K.hell&&K.hell.includes(y)?'#C2410C':K.kante||'#004D54'}" stroke-width="${sb?3.2:2.4}" ${sb?'':'stroke-dasharray="8 6"'}/>`;});
+    if(K.tap)tp+=L.map(([y])=>`<path data-e="${y}" d="M${S(V[y[0]])}L${S(V[y[1]])}" stroke="#000" stroke-opacity="0" stroke-width="22" style="cursor:pointer"/>`).join('');
+    const mp=P(mid);nam.forEach(n=>{if(K.zeig&&!K.zeig.includes(n))return;const p=P(V[n]);h+=`<circle cx="${f(p[0])}" cy="${f(p[1])}" r="4" fill="#000"/>`;
+      let d=[p[0]-mp[0],p[1]-mp[1]];const of=K.off&&K.off[n];const l=Math.hypot(...d)||1;d=of&&M.b<.5?of:[d[0]/l*19,d[1]/l*19];LP.push([p[0]+d[0],p[1]+d[1]]);lab+=txt(p[0]+d[0],p[1]+d[1]+6,n,'#000',19);});});
+  (o.linien||[]).forEach(q=>q.p.slice(1).forEach((p,i)=>seg(q.p[i],p)));
+  (o.linien||[]).forEach(q=>h+=`<path d="M${q.p.map(S).join('L')}" stroke="${q.c||'#000'}" stroke-width="${q.w||3}" ${q.d?'stroke-dasharray="7 6"':''}/>`);
+  /* Vektorpfeile: {p:[Fuß,Spitze], c Farbe, n Name mit Pfeil, pre Text davor, t Lage des Namens 0..1, off, w, d gestrichelt, kl klammer} */
+  (o.pfeile||[]).forEach(q=>{const a=P(q.p[0]),b=P(q.p[1]),c=q.c||'#C2410C',w=q.w||4.5,d=[b[0]-a[0],b[1]-a[1]],l=Math.hypot(...d);seg(q.p[0],q.p[1]);
+    if(l<8){h+=`<circle cx="${f(b[0])}" cy="${f(b[1])}" r="5" fill="${c}"/>`;}
+    else{const u=[d[0]/l,d[1]/l],z=Math.min(17,l*.6),s=z*.45;h+=`<path d="M${f(a[0])} ${f(a[1])}L${f(b[0]-u[0]*z*.8)} ${f(b[1]-u[1]*z*.8)}" stroke="${c}" stroke-width="${w}" ${q.d?'stroke-dasharray="9 6"':''}/><path d="M${f(b[0])} ${f(b[1])}l${f(-u[0]*z-u[1]*s)} ${f(-u[1]*z+u[0]*s)}l${f(u[1]*2*s)} ${f(-u[0]*2*s)}z" fill="${c}"/>`;}
+    if(!q.n)return;const tt=q.t===undefined?.5:q.t,nn=l?[-d[1]/l,d[0]/l]:[0,-1],g=nn[1]>0?-1:1,of=q.off&&M.b<.5?q.off:[nn[0]*g*20,nn[1]*g*20],x=a[0]+d[0]*tt+of[0],y=a[1]+d[1]*tt+of[1],pre=q.pre||'',bw=s=>[...s].reduce((m,ch)=>m+(ch===' '?5.6:/[A-Z]/.test(ch)?14.4:/[·.,|]/.test(ch)?6:/[−+]/.test(ch)?11.7:11.3),0),wp=bw(pre),wn=bw(q.n),x0=x-(wp+wn)/2,xa=x0+wp+1,xe=x0+wp+wn-1;
+    for(let i=0;i<=2;i++)LP.push([x0+(wp+wn)*i/2,y]);
+    lab+=txt(x0,y+7,(pre+q.n).replace(/ /g,'\u00a0'),c,20,'start');q.n.replace(/[A-Za-z]+/g,(m,i)=>{const u=x0+wp+bw(q.n.slice(0,i)),pf=`M${f(u)} ${f(y-12)}H${f(u+bw(m)+1)}m-5 -4l5 4l-5 4`;lab+=`<path d="${pf}" stroke="#fff" stroke-width="6"/><path d="${pf}" stroke="${c}" stroke-width="2"/>`;});});
+  (o.pts||[]).forEach(q=>{const [a,b,c]=q.p,z=q.zug===undefined?0:q.zug,A=[[0,0,0],[a,0,0],[a,b,0],[a,b,c]];
+    if(z>=2&&a&&b)h+=`<path d="M${S([a,b,0])}L${S([0,b,0])}" stroke="#777" stroke-width="1.8" stroke-dasharray="6 5"/>`;
+    [CX,CY,CZ].forEach((cc,i)=>{if(z>i&&S(A[i])!==S(A[i+1]))seg(A[i],A[i+1]),h+=`<path d="M${S(A[i])}L${S(A[i+1])}" stroke="${cc}" stroke-width="5" stroke-opacity=".85" stroke-linecap="round"/>`;});
+    if(z>=2&&a&&b)seg([a,b,0],[0,b,0]);
+    if(q.da===false)return;const p=P(q.p),cc=q.c||'#000';
+    h+=q.drohne?`<g transform="translate(${f(p[0])} ${f(p[1])})" stroke="#111" stroke-width="2"><path d="M-22 -9L22 9M22 -9L-22 9" stroke-width="4"/><ellipse cx="-22" cy="-11" rx="13" ry="4" fill="#E0F7FA"/><ellipse cx="22" cy="-11" rx="13" ry="4" fill="#E0F7FA"/><ellipse cx="-22" cy="7" rx="13" ry="4" fill="#E0F7FA"/><ellipse cx="22" cy="7" rx="13" ry="4" fill="#E0F7FA"/><rect x="-12" y="-9" width="24" height="18" rx="7" fill="${cc}"/><circle r="4" fill="#fff"/></g>`
+      :`<path d="M${f(p[0]-7)} ${f(p[1]-7)}l14 14m0 -14l-14 14" stroke="${cc}" stroke-width="4"/>`;
+    const d=q.off||[16,-12];if(q.n)for(let i=0;i<(q.n.length>3?6:1);i++)LP.push([p[0]+d[0]+i*18,p[1]+d[1]-5]);if(q.n)lab+=txt(p[0]+d[0],p[1]+d[1]+(q.drohne?-6:0),q.n,cc,19,d[0]<-4?'end':d[0]>4?'start':'middle');});
+  const ab=(x,y,[a,b])=>{const d=[b[0]-a[0],b[1]-a[1]],l=d[0]**2+d[1]**2||1,t=Math.max(0,Math.min(1,((x-a[0])*d[0]+(y-a[1])*d[1])/l));return Math.hypot(x-a[0]-t*d[0],y-a[1]-t*d[1]);};
+  /* Achsenzahlen nur dort, wo keine Linie und keine Beschriftung im Weg ist */
+  const inn=(x,y,Q)=>{let i=0;Q.forEach((a,j)=>{const b=Q[(j+1)%Q.length];if((a[1]>y)!==(b[1]>y)&&x<a[0]+(y-a[1])*(b[0]-a[0])/(b[1]-a[1]))i^=1;});return i;};
+  ZL.forEach(([x,y,t,c])=>{if(OP.some(Q=>inn(x,y,Q))||AN.some(q=>Math.hypot(q[0]-x,q[1]-y)<22)||SG.some(q=>ab(x,y,q)<10)||LP.some(q=>Math.hypot(q[0]-x,q[1]-y)<19)||ZP.some(q=>Math.hypot(q[0]-x,q[1]-y)<19))return;ZP.push([x,y]);lab=txt(x,y+5,t,c,14)+lab;});
+  return `<svg data-g="${k},${ox},${oy}" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="Arial" fill="none" class="raum" style="background:#fff;max-width:100%;height:auto;display:block" role="img" aria-label="Räumliches Koordinatensystem">${h}${lab}${tp}</svg>`;}
+/* ---------- Körper ---------- */
+/* Spaltenvektor und Name mit Pfeil als HTML (CSS: .vk, .vc) */
+const vk=(...v)=>{v=v.flat();return `<span class="vk">${v.map((q,i)=>`<b style="color:${[CX,CY,CZ][i]}">${typeof q==='number'?mi(q):q}</b>`).join('')}</span>`;},vc=n=>{const w=n.length*14-2;return `<span class="vc">${n}<svg viewBox="0 0 ${w} 8" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4H${w}M${w-5} 1L${w} 4L${w-5} 7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></span>`;};
+const quader=(a,b,c,o=[0,0,0])=>{const q=(x,y,z)=>[x+o[0],y+o[1],z+o[2]];return {V:{A:q(0,0,0),B:q(a,0,0),C:q(a,b,0),D:q(0,b,0),E:q(0,0,c),F:q(a,0,c),G:q(a,b,c),H:q(0,b,c)},F:['ABCD','EFGH','ABFE','BCGF','CDHG','DAEH'],off:{A:[-15,-10],B:[-16,8],C:[6,20],D:[19,6],E:[-17,-6],F:[-18,-2],G:[16,14],H:[18,-8]}};};
+const pyr=(a,h,o=[0,0])=>({V:{A:[o[0],o[1],0],B:[o[0]+a,o[1],0],C:[o[0]+a,o[1]+a,0],D:[o[0],o[1]+a,0],S:[o[0]+a/2,o[1]+a/2,h]},F:['ABCD','ABS','BCS','CDS','DAS'],off:{A:[-16,-9],B:[-16,10],C:[8,21],D:[18,18],S:[0,-18]}});
+const PY=pyr(6,4),P2=pyr(4,5,[2,1]);
+const HAUS={V:{A:[0,0,0],B:[4,0,0],C:[4,6,0],D:[0,6,0],E:[0,0,3],F:[4,0,3],G:[4,6,3],H:[0,6,3],P:[2,0,5],Q:[2,6,5]},F:['ABCD','BCGF','ADHE','ABFPE','DCGQH','FGQP','EHQP'],off:{A:[15,-9],B:[-16,10],C:[8,21],D:[18,16],E:[17,-9],F:[-18,2],G:[17,10],H:[18,2],P:[-8,-16],Q:[10,-16]}};
+const ZELT={V:{A:[0,0,0],B:[4,0,0],C:[4,5,0],D:[0,5,0],E:[2,0,3],F:[2,5,3]},F:['ABCD','BCFE','ADFE','ABE','DCF'],off:{A:[15,-9],B:[-16,10],C:[8,21],D:[18,16],E:[-10,-15],F:[10,-16]}};
+const DOPP={V:{A:[3,0,0],B:[0,3,0],C:[-3,0,0],D:[0,-3,0],E:[0,0,3],F:[0,0,-3]},F:['ABE','BCE','CDE','DAE','ABF','BCF','CDF','DAF'],off:{A:[-8,22],B:[20,-10],C:[20,-8],D:[-18,-10],E:[18,-8],F:[18,14]}};
+const TURM={V:{A:[0,0,0],B:[4,0,0],C:[4,4,0],D:[0,4,0],E:[0,0,6],F:[4,0,6],G:[4,4,6],H:[0,4,6],S:[2,2,9]},F:['ABCD','ABFE','BCGF','CDHG','DAEH','EFS','FGS','GHS','HES'],off:{A:[15,-9],B:[-16,10],C:[8,21],D:[18,16],E:[17,10],F:[-18,2],G:[17,10],H:[18,2],S:[0,-17]}};
+const WUE=quader(4,4,4,[-2,-2,-2]);WUE.off={A:[15,-8],B:[-16,10],C:[8,21],D:[18,8],E:[-4,-16],F:[-18,0],G:[17,12],H:[18,-6]};
+const nurE=(K,e,z,x={})=>({...K,nur:e,zeig:z,fuell:0,alle:1,...x});
+const GK=['AB','BC','CD','AD'];
+const ebene=(n,g=5)=>({xy:{p:[[0,0,0],[g,0,0],[g,g,0],[0,g,0]],c:CZ,o:.2},xz:{p:[[0,0,0],[g,0,0],[g,0,g],[0,0,g]],c:CY,o:.2},yz:{p:[[0,0,0],[0,g,0],[0,g,g],[0,0,g]],c:CX,o:.2}}[n]);
+
+/* Bild in ein Element setzen und mit Finger oder Maus drehbar machen; gibt {s, zeig(o), heft(), fahr(da,de)} zurück */
+function dreh(el,o,cb){const s={da:0,de:0};let k=o;const z=()=>{el.innerHTML=bild(k,s);const g=el.querySelector('svg');g.style.touchAction='none';g.style.cursor='grab';g.onpointerdown=e=>{e.preventDefault();let x=e.clientX,y=e.clientY;
+  const mv=q=>{s.da=((s.da-(q.clientX-x)*.5+540)%360)-180;s.de=Math.max(-110,Math.min(65.9,s.de+(q.clientY-y)*.45));x=q.clientX;y=q.clientY;z();},up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);};
+  addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up);};if(cb)cb(s);};
+ const fahr=(a,e)=>{const a0=s.da,e0=s.de,t0=performance.now();(function f(n){const q=Math.max(0,Math.min(1,(n-t0)/900)),w=q*q*(3-2*q);s.da=a0+(a-a0)*w;s.de=e0+(e-e0)*w;z();if(q<1)requestAnimationFrame(f);})(t0);};
+ z();return{s,zeig(n){k=n;z();},heft(){s.da=s.de=0;z();},fahr};}
+return{vk,vc,CX,CY,CZ,xx,yy,zz,mi,pt,pk,tx,bild,quader,pyr,PY,P2,HAUS,ZELT,DOPP,TURM,WUE,nurE,GK,ebene,dreh,sicht};})();
+const {xx:X1,yy:Y1,zz:Z1,pt:PT,vk:VK,vc:VC}=AG;
+const Ze=(id,top,h,fs,t)=>'<div class="zeile l" data-karte="1" data-id="'+id+'" style="left:22px;top:'+top+'px;width:478px;height:'+h+'px;font-size:'+fs+'px"><span class="nw" style="white-space:normal">'+t+'</span></div>';
+const Kt=(id,top,h,fs,c,t)=>'<div class="zeile kt" data-karte="1" data-id="'+id+'" style="left:22px;top:'+top+'px;width:478px;height:'+h+'px;font-size:'+fs+'px;border-color:'+c+'"><span>'+t+'</span></div>';
+const LEER={};
+const Bi=(id,o)=>{LEER[id]=AG.bild({W:540,Hmax:555,ax:o.ax,neg:o.neg,raum:o.raum},{});const g=AG.bild({W:540,Hmax:555,...o},{}),h=+g.match(/viewBox="0 0 \d+ (\d+)"/)[1]+16;return '<div class="zeile gk" data-karte="1" data-id="'+id+'" style="left:512px;top:16px;width:556px;height:'+h+'px">'+g+'</div>';};
+const mini=(...z)=>'<div class="minih">'+z.map(t=>'<span>'+t+'</span>').join("")+'</div>';
+const vz=(...t)=>'<span class="vzl">'+t.map(x=>'<span>'+x+'</span>').join("")+'</span>',H='<span class="bhalb"><span>1</span><span>2</span></span>';
+const O=[0,0,0],CO="#C2410C",CL="#6A1B9A",CT="#00838F",GR="#555";
+const Pf=(p,q,c,n,x)=>({p:[p,q],c,n,...x}),Pu=(n,p,off,c)=>({p,n,off,c});
+/* Teil A: Seilbahn */
+const TA=[1,6,1],TB=[3,2,5],aK={ax:[5.5,7.5,6],neg:[1,1,1]},aPt=[Pu("T",TA,[14,18]),Pu("B",TB,[-10,-14])];
+const aOT=Pf(O,TA,GR,"OT",{w:3.5,off:[10,20]}),aOB=Pf(O,TB,GR,"OB",{w:3.5,off:[-28,6]}),aTB=Pf(TA,TB,CO,"TB",{w:5.5,off:[22,-14]}),aBT=Pf(TB,TA,CL,"BT",{w:5.5,off:[22,-14]});
+/* Teil B: Fischschwarm */
+const FA=[4,0,3],FB=[1,3,5],FC=[3,4,0],FD=[0,7,2],bK={ax:[5.5,8.5,6],neg:[1,1,1]},bv=[[FA,[1,0,3],"#C62828"],[[1,0,3],[1,3,3],"#2E7D32"],[[1,3,3],FB,"#1565C0"]].map(q=>({p:[q[0],q[1]],c:q[2],w:3.5,d:1}));
+/* Teil C: Biene */
+const S0=[2,1,0],ca=[1,3,3],cb=[1,2,-2],C1=[3,4,3],C2=[4,6,1],cK={ax:[5.5,8,5],neg:[1,1,1]};
+const cKu=c=>Pf(O,c,CO,"");
+/* Teil D: Treppe */
+const st=[0,2,1],w=[3,1,0],dK={ax:[4.5,9,5],neg:[1,1,1]};
+const Dk=[0,1,2,3].map(k=>st.map(v=>k*v)),DE=[3,7,3];
+/* Teil E */
+const EA=[5,1,2],EB=[1,5,4],EM=[3,3,3],eK={ax:[6.5,7.5,6],neg:[1,1,1]},PA=[4,1,0],PB=[4,5,0],PC=[1,6,2],PD=[1,2,2],fK={ax:[5.5,7.5,4.5],neg:[1,1,1]},fE=[Pu("A",PA,[-10,24]),Pu("B",PB,[10,24]),Pu("C",PC,[14,-8])];
+const TEIL={A:{nr:1,name:"Vektor aus Punkten",pf:"#1565C0",merke:"Merke: Spitze minus Fuß"},B:{nr:2,name:"Vektor ansetzen",pf:"#5A3E9E",merke:"Merke: Ein Vektor ist eine Verschiebung, kein fester Ort"},C:{nr:3,name:"Summe, Differenz",pf:"#00838F",merke:"Merke: Zeile für Zeile rechnen"},D:{nr:4,name:"Vervielfachen",pf:"#C2410C",merke:"Merke: Jede Zeile wird multipliziert"},E:{nr:5,name:"Mitte und vierte Ecke",pf:"#AD1457",merke:"Merke: Mitte: addieren, dann halbieren"}};
+const S=(g,titel,...st)=>({art:"schritt",g,teil:g[0],titel,schritte:st.map(([t,add,weg])=>({t,add:add||[],mk:[],weg:weg||[]}))}),K=t=>({art:"kapitel",teil:t,ziel:t}),X_=t=>({art:"schluss",teil:t});
+const FOLIEN=[{art:"titel"},
+K("A"),S("A","Spitze minus Fuß",["Eine Seilbahn fährt von der Talstation T zur Bergstation B.",["a0","ga0"]],["Die Ortsvektoren haben dieselben Zahlen wie die Punkte.",["a1","ga1"],["ga0"]],["T ist der Fuß, B ist die Spitze.",["a2","ga2"],["ga1"]],["Zeile für Zeile rechnen",["a3"]]),
+S("A2","Die Rückfahrt",["Jetzt fährt die Gondel von B nach T.",["b0","gb0"]],["Alle Vorzeichen drehen sich um.",["b1"]],["Ein häufiger Fehler",["b2"]]),X_("A"),
+K("B"),S("B","Den Vektor deuten",["Ein Fischschwarm schwimmt gemeinsam weiter. Fisch F kommt bei F′ an.",["c0","gc0"]],["Spitze minus Fuß",["c1","gc1"],["gc0"]],["Was bedeuten die drei Zeilen?",["c2","gc2"],["gc1"]]),
+S("B2","Denselben Vektor ansetzen",["Fisch G macht dieselbe Bewegung.",["d0","gc3"],["gc2"]],["Den Vektor zum Ortsvektor von G addieren",["d1"]],["Der Pfeil ist gleich lang und gleich gerichtet.",["d2","gc4"],["gc3"]]),X_("B"),
+K("C"),S("C","Zwei Flüge zusammen",["Eine Biene fliegt vom Stock S erst zur Rose, dann zur Tulpe.",["e0","ge0"]],["Pfeile aneinandersetzen",["e1","ge1"],["ge0"]],["Der direkte Weg geht vom ersten Fuß zur letzten Spitze.",["e2","ge2"],["ge1"]]),
+S("C2","Subtrahieren",["Von S zur Tulpe kennt sie den direkten Weg. Wie kommt sie von der Rose dorthin?",["f0","ge3"],["ge2"]],["Gesamtweg minus erster Flug",["f1"]],["Achtung bei Minus und negativen Zahlen",["f2"]]),X_("C"),
+K("D"),S("D","Drei Stufen auf einmal",["Ein Roboter steigt eine Treppe hinauf. Jede Stufe ist derselbe Vektor.",["h0","gh0"]],["Nach drei Stufen",["h1","gh1"],["gh0"]],["Jede Zeile mit 3 multiplizieren",["h2","gh2"],["gh1"]]),
+S("D2","Und noch ein Stück",["Oben rollt er noch zur Tür.",["i0","gh3"],["gh2"]],["Erst vervielfachen, dann addieren",["i1","gh4"],["gh3"]]),X_("D"),
+K("E"),S("E","Die Mitte finden",["Eine Slackline ist von A nach B gespannt. Wo ist die Mitte M?",["k0","gk0"]],["Ortsvektoren addieren",["k1"]],["Ergebnis halbieren",["k2","gk1"],["gk0"]]),
+S("E2","Die vierte Ecke",["Eine Solarplatte ist ein Parallelogramm ABCD. Wo liegt D?",["l0","gl0"]],["Von B nach C",["l1","gl1"],["gl0"]],["Von A nach D geht es genauso.",["l2","gl2"],["gl1"]],["Kontrolle mit den Diagonalen",["l3","gl3"],["gl2"]]),X_("E")];
+const MINI={A:mini(PT("T",...TA),PT("B",...TB)),B:mini("ein Vektor,","viele Pfeile"),C:mini("Umweg oder","direkt?"),D:mini("3 · "+VC("s")),E:mini("Wo ist M?","Wo ist D?")};
+const SMINI={A:mini(VC("AB")+" =",VC("OB")+" − "+VC("OA")),B:mini(X1("vorn"),Y1("rechts"),Z1("oben")),C:mini(VC("a")+" + "+VC("b")),D:mini("k · "+VC("a")),E:mini(VC("OD")+" =",VC("OA")+" + "+VC("BC"))};
+const BLATT={
+A:Ze("a0",22,56,30,PT("T",...TA)+" &ensp; "+PT("B",...TB))+Ze("a1",92,112,26,vz(VC("OT")+" =",VK(TA)+" &ensp;",VC("OB")+" =",VK(TB)))+Kt("a2",222,64,30,"#1565C0",VC("TB")+" = "+VC("OB")+" − "+VC("OT"))+Ze("a3",304,112,26,vz(VC("TB")+" =",VK(TB),"−",VK(TA),"=",VK(2,-4,4)))
+ +Bi("ga0",{...aK,pts:aPt})+Bi("ga1",{...aK,pts:aPt,pfeile:[aOT,aOB]})+Bi("ga2",{...aK,pts:aPt,pfeile:[aOT,aOB,aTB]}),
+A2:Ze("b0",22,112,26,vz(VC("TB")+" =",VK(2,-4,4)))+Ze("b1",152,112,26,vz(VC("BT")+" = −"+VC("TB")+" =",VK(-2,4,-4)))+Kt("b2",290,120,26,"#C62828","Der erste Buchstabe ist der Fuß.<br>Bei "+VC("BT")+" ist das B:<br>"+VC("OT")+" − "+VC("OB"))
+ +Bi("gb0",{...aK,pts:aPt,pfeile:[aBT]}),
+B:Ze("c0",22,56,30,PT("F",...FA)+" &ensp; "+PT("F′",...FB))+Ze("c1",92,112,26,vz(VC("v")+" =",VK(FB),"−",VK(FA),"=",VK(-3,3,2)))+Kt("c2",222,124,27,"#5A3E9E",X1("3 nach hinten")+"<br>"+Y1("3 nach rechts")+"<br>"+Z1("2 nach oben"))
+ +Bi("gc0",{...bK,pts:[Pu("F",FA,[-14,-4]),Pu("F′",FB,[12,-10])]})+Bi("gc1",{...bK,pts:[Pu("F",FA,[-14,-4]),Pu("F′",FB,[12,-10])],pfeile:[Pf(FA,FB,CO,"v",{w:5.5,off:[-4,-26]})]})+Bi("gc2",{...bK,pts:[Pu("F",FA,[-14,-4]),Pu("F′",FB,[12,-10])],linien:bv,pfeile:[Pf(FA,FB,CO,"v",{w:5.5,off:[-4,-26]})]}),
+B2:Ze("d0",22,56,30,PT("G",...FC))+Ze("d1",92,112,26,vz(VC("OG′")+" =",VK(FC),"+",VK(-3,3,2),"=",VK(FD)))+Ze("d2",222,56,30,"<b>"+PT("G′",...FD)+"</b>")
+ +Bi("gc3",{...bK,pts:[Pu("F",FA,[-14,-4]),Pu("F′",FB,[12,-10]),Pu("G",FC,[-4,24])],pfeile:[Pf(FA,FB,CO,"v",{w:5.5,off:[-4,-26]})]})+Bi("gc4",{...bK,pts:[Pu("F",FA,[-14,-4]),Pu("F′",FB,[12,-10]),Pu("G",FC,[-4,24]),Pu("G′",FD,[12,-10])],pfeile:[Pf(FA,FB,CO,"v",{w:5.5,off:[-4,-26]}),Pf(FC,FD,CL,"v",{w:5.5,off:[-4,-26]})]}),
+C:Ze("e0",22,112,26,vz("zur Rose: "+VC("a")+" =",VK(ca)))+Ze("e1",148,112,26,vz("zur Tulpe: "+VC("b")+" =",VK(cb)))+Ze("e2",278,112,26,vz(VC("a")+" + "+VC("b")+" =",VK("1 + 1","3 + 2","3 + (−2)"),"=",VK(2,5,1)))
+ +Bi("ge0",{...cK,pts:[Pu("S",S0,[-12,20])],pfeile:[Pf(S0,C1,CO,"a",{w:5})]})+Bi("ge1",{...cK,pts:[Pu("S",S0,[-12,20])],pfeile:[Pf(S0,C1,CO,"a",{w:5}),Pf(C1,C2,CL,"b",{w:5})]})+Bi("ge2",{...cK,pts:[Pu("S",S0,[-12,20])],pfeile:[Pf(S0,C1,CO,"a",{w:5}),Pf(C1,C2,CL,"b",{w:5}),Pf(S0,C2,CT,"a + b",{w:6,off:[6,26]})]}),
+C2:Ze("f0",22,112,26,vz("direkt: "+VC("d")+" =",VK(2,5,1)+" &ensp;",VC("a")+" =",VK(ca)))+Ze("f1",152,112,26,vz(VC("d")+" − "+VC("a")+" =",VK("2 − 1","5 − 3","1 − 3"),"=",VK(cb)))+Kt("f2",290,124,26,"#C62828","1 − 3 = −2 &ensp; (nicht 2)<br>und zum Merken:<br>1 − (−3) = 1 + 3 = 4")
+ +Bi("ge3",{...cK,pts:[Pu("S",S0,[-12,20])],pfeile:[Pf(S0,C1,CO,"a",{w:5}),Pf(S0,C2,CT,"d",{w:6,off:[6,26]})]}),
+D:Ze("h0",22,112,26,vz("eine Stufe: "+VC("s")+" =",VK(st)))+Kt("h1",152,64,28,"#C2410C",VC("s")+" + "+VC("s")+" + "+VC("s")+" = 3 · "+VC("s"))+Ze("h2",238,112,26,vz("3 · "+VC("s")+" =",VK("3 · 0","3 · 2","3 · 1"),"=",VK(0,6,3)))
+ +Bi("gh0",{...dK,pfeile:[Pf(Dk[0],Dk[1],CO,"s")]})+Bi("gh1",{...dK,pfeile:[0,1,2].map(i=>Pf(Dk[i],Dk[i+1],CO,"s"))})+Bi("gh2",{...dK,pfeile:[0,1,2].map(i=>Pf(Dk[i],Dk[i+1],CO,i===1?"s":"",i===1?{pre:"3 · ",off:[-26,-20]}:{}))}),
+D2:Ze("i0",22,112,26,vz("zur Tür: "+VC("w")+" =",VK(w)))+Ze("i1",152,112,25,vz("3 · "+VC("s")+" + "+VC("w")+" =",VK(0,6,3),"+",VK(w),"=",VK(DE)))
+ +Bi("gh3",{...dK,pfeile:[...[0,1,2].map(i=>Pf(Dk[i],Dk[i+1],CO,i===1?"s":"",i===1?{pre:"3 · ",off:[-26,-20]}:{})),Pf(Dk[3],DE,CL,"w",{w:5,off:[20,4]})]})+Bi("gh4",{...dK,pfeile:[...[0,1,2].map(i=>Pf(Dk[i],Dk[i+1],CO,i===1?"s":"",i===1?{pre:"3 · ",off:[-26,-20]}:{})),Pf(Dk[3],DE,CL,"w",{w:5,off:[20,4]}),Pf(O,DE,CT,"",{w:6})]}),
+E:Ze("k0",22,56,30,PT("A",...EA)+" &ensp; "+PT("B",...EB))+Ze("k1",92,112,26,vz(VC("OA")+" + "+VC("OB")+" =",VK(EA),"+",VK(EB),"=",VK(6,6,6)))+Ze("k2",222,112,26,vz(VC("OM")+" =",H+" ·",VK(6,6,6),"=",VK(EM)+" &ensp;","<b>"+PT("M",...EM)+"</b>"))
+ +Bi("gk0",{...eK,linien:[{p:[EA,EB],c:CO,w:4}],pts:[Pu("A",EA,[-12,20]),Pu("B",EB,[12,-10])]})+Bi("gk1",{...eK,linien:[{p:[EA,EB],c:CO,w:4}],pts:[Pu("A",EA,[-12,20]),Pu("B",EB,[12,-10]),Pu("M",EM,[10,22],CT)]}),
+E2:Ze("l0",22,56,26,PT("A",...PA)+" "+PT("B",...PB)+" "+PT("C",...PC))+Ze("l1",92,112,26,vz(VC("BC")+" =",VK(PC),"−",VK(PB),"=",VK(-3,1,2)))+Ze("l2",218,112,26,vz(VC("OD")+" =",VK(PA),"+",VK(-3,1,2),"=",VK(PD)))+Ze("l3",346,90,26,"<b>"+PT("D",...PD)+"</b><br>Mitte von AC und BD: "+PT("",2.5,3.5,1))
+ +Bi("gl0",{...fK,linien:[{p:[PA,PB],c:"#004D54"},{p:[PB,PC],c:"#004D54"}],pts:fE})+Bi("gl1",{...fK,linien:[{p:[PA,PB],c:"#004D54"}],pts:fE,pfeile:[Pf(PB,PC,CO,"BC",{w:5,off:[30,8]})]})+Bi("gl2",{...fK,linien:[{p:[PA,PB],c:"#004D54"},{p:[PC,PD],c:"#004D54"}],pts:[...fE,Pu("D",PD,[-12,-10])],pfeile:[Pf(PB,PC,CO,"BC",{w:5,off:[30,8]}),Pf(PA,PD,CO,"AD",{w:5,off:[-30,-4]})]})+Bi("gl3",{...fK,linien:[{p:[PA,PB],c:"#004D54"},{p:[PC,PD],c:"#004D54"},{p:[PA,PC],c:"#777",w:2.5,d:1},{p:[PB,PD],c:"#777",w:2.5,d:1}],pts:[...fE,Pu("D",PD,[-12,-10]),Pu("M",[2.5,3.5,1],[14,22],CT)],pfeile:[Pf(PB,PC,CO,"BC",{w:5,off:[30,8]}),Pf(PA,PD,CO,"AD",{w:5,off:[-30,-4]})]})
+};
+
+/* Achsenzahlen: in allen Bildern einer Folge dieselben, damit keine Zahl zwischendurch verschwindet */
+{const Z=/<text [^>]*font-size="14"[^>]*>[^<]*<\/text>/g,G={},B=/data-id="(g[a-z])\d+"[\s\S]*?<\/svg>/g;
+Object.values(BLATT).forEach(h=>h.replace(B,(m,g)=>{const t=m.match(Z)||[];G[g]=G[g]?G[g].filter(x=>t.includes(x)):t;return m;}));
+const nur=(h,g)=>h.replace(Z,t=>G[g].includes(t)?t:'');
+Object.keys(BLATT).forEach(k=>BLATT[k]=BLATT[k].replace(B,(m,g)=>nur(m,g)));Object.keys(LEER).forEach(k=>LEER[k]=nur(LEER[k],k.slice(0,2)));}
+/* ---------- Farben: Ergebnisse blau, Wahrscheinlichkeiten grün ---------- */
+const LILA = '#6A1B9A', GRUEN = '#2E7D32', BLAU = '#1565C0', ROT = '#B3261E';
+const gr = t => `<span style="color:${GRUEN}">${t}</span>`;
+const br = (a, b) => `<span class="br"><span>${a}</span><span>${b}</span></span>`;
+
+
+const TK = ["A","B","C","D","E"];
+const LISTE = {A:["Fuß und Spitze bestimmen: erster Buchstabe Fuß, zweiter Spitze","Spitze minus Fuß, Zeile für Zeile","Gegenvektor: alle Vorzeichen umdrehen"],B:["Erste Zeile: nach vorn, negativ nach hinten","Zweite Zeile: nach rechts, negativ nach links","Dritte Zeile: nach oben, negativ nach unten","Zielpunkt: Vektor zum Ortsvektor addieren"],C:["Zeichnen: Pfeile aneinandersetzen","Rechnen: Zeile für Zeile","Subtrahieren: auf doppeltes Minus achten"],D:["Jede Zeile mit der Zahl multiplizieren","Größer als 1: Der Pfeil wird länger","Negative Zahl: Die Richtung kehrt sich um"],E:["Mitte: Ortsvektoren addieren, Ergebnis halbieren","Vierte Ecke D: Vektor von B nach C an A ansetzen","Kontrolle: Die Diagonalen haben dieselbe Mitte"]};
+const NAECHST = {"A":"B","B":"C","C":"D","D":"E","E":null};
+
+
+
+function setzeBogen() {} function setzeRolle() {}
+
+
+
+const PFEIL = '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';
+const STIFT = '<svg viewBox="0 0 64 64"><g transform="rotate(40 32 32)"><rect x="24" y="2" width="16" height="44" rx="3" fill="#FFC400" stroke="#1d1d22" stroke-width="2.5"/><rect x="24" y="2" width="16" height="9" rx="3" fill="#e46f9e" stroke="#1d1d22" stroke-width="2.5"/><path d="M24 46 L32 62 L40 46 Z" fill="#f3d9b1" stroke="#1d1d22" stroke-width="2.5" stroke-linejoin="round"/><path d="M29.5 57 L32 62 L34.5 57 Z" fill="#1d1d22"/></g></svg>';
+
+
+const buehne = document.getElementById('buehne');
+const ablage = document.getElementById('folien');
+const fuss = document.getElementById('fuss');
+const steuer = document.getElementById('steuer');
+
+
+/* ---------- Folien bauen ---------- */
+const teilVon = f => f.teil || f.g;
+const farbeVon = f => TEIL[teilVon(f)] ? TEIL[teilVon(f)].pf : '#334';
+const HAKEN = '<svg viewBox="0 0 24 24" width="30" height="30"><circle cx="12" cy="12" r="11" fill="#2E7D32"/><path d="M6.5 12.5 l3.5 3.5 7-8" stroke="#fff" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const KAP = {A:["Die Seilbahn","Welcher Vektor führt ins Ziel?",""],B:["Der Fischschwarm","Alle bewegen sich gleich.",""],C:["Die Biene","Zwei Flüge, ein direkter Weg.",""],D:["Die Treppe","Dreimal derselbe Vektor.",""],E:["Slackline und Solarplatte","Mitte und vierte Ecke finden.",""]};
+FOLIEN.forEach(f => {
+  const el = document.createElement('section');
+  el.className = 'folie';
+  if (f.art === 'titel') {
+    el.classList.add('hell');
+    el.innerHTML = `<div class="raum karo"></div>
+      <div class="titelkarte">
+        <div class="dach">Lern-Lounge – <span style="text-transform:none">Mathematik gA</span></div>
+        <h1 style="font-size:56px!important">Rechnen mit Vektoren <span>Schritt für Schritt</span></h1>
+        <div class="unter">Fünf kurze Teile: mit Seilbahn, Fischschwarm und Biene.</div>
+        <div class="fluss"><div class="station"><div class="kachel" style="background:#fff;border:3px solid #1565C0;color:#1565C0;font:bold 34px Arial"><div style="font-size:48px">↗</div></div><b>Vektoren</b><span>Teil 1 und 2</span></div><div class="strecke"></div><div class="station"><div class="kachel" style="background:#fff;border:3px solid #00838F;color:#00838F;font:bold 34px Arial"><div style="font-size:48px">+</div></div><b>Rechnen</b><span>Teil 3 und 4</span></div><div class="strecke"></div><div class="station"><div class="kachel" style="background:#fff;border:3px solid #C2410C;color:#C2410C;font:bold 34px Arial"><div style="font-size:48px">▱</div></div><b>Mitte und Ecke</b><span>Teil 5</span></div></div>
+        <div class="startwahl${TK.length > 3 ? ' viele' : ''}">
+          ${TK.map(k => `<button class="start" data-ziel="${k}" style="--c:${TEIL[k].pf}">${TEIL[k].nr} ${TEIL[k].name} ${PFEIL}</button>`).join('')}
+        </div>
+      </div>`;
+  } else if (f.art === 'kapitel') {
+    const t = TEIL[f.teil], farbe = farbeVon(f), K = KAP[f.teil];
+    el.classList.add('hell');
+    el.innerHTML = `<div class="kapitel" style="--c:${farbe};background:radial-gradient(circle at 80% 30%, rgba(255,255,255,.14), transparent 55%), ${farbe}">
+      <div class="zahl">${t.nr}</div>
+      <div class="teil">Teil ${t.nr} von ${TK.length}</div>
+      <h2>${K[0]}</h2>
+      <div class="aufg"><span>${K[1]}</span></div>
+      <div class="marke">${TK.map((_, q) => q + 1).map(n => `<i class="${n <= t.nr ? 'voll' : ''}"></i>`).join('')}</div>
+      <div class="mini">${MINI[f.teil]}<p>${K[2]}</p></div>
+    </div>`;
+  } else if (f.art === 'schritt') {
+    const t = TEIL[teilVon(f)], farbe = farbeVon(f);
+    const eigene = FOLIEN.filter(s => s.art === 'schritt' && teilVon(s) === teilVon(f));
+    f.nrImBsp = eigene.indexOf(f) + 1;
+    el.innerHTML = `
+      <div class="kopf">
+        <span class="chip" style="background:${farbe}"><span class="pkt">${t.nr}</span><span>${t.name}: ${KAP[teilVon(f)][0].replace("<br>"," ")}</span></span>
+        <span class="zaehler">Schritt <b>${f.nrImBsp}</b> von ${eigene.length}</span>
+      </div>
+      <div class="blatt karo b${f.g}" style="--c:${farbe};--pf:${farbe}">
+        ${BLATT[f.g]}
+        <div class="notiz"></div>
+        <div class="ebene" style="position:absolute;inset:0;pointer-events:none"></div>
+      </div>
+      <div class="text">
+        <div class="titelzeile"><div class="nr" style="background:${farbe}">${f.nrImBsp}</div><h3>${f.titel}</h3></div>
+        <div class="schritte">${f.schritte.map(s => `<div class="satz" style="--g:${s.t.length > 100 ? 26 : s.t.length > 55 ? 29 : 34}px"><span class="hk">${HAKEN}</span><span style="flex:1">${s.t}</span></div>`).join('')}</div>
+        <div class="legende">
+          <div><span class="lr"></span>Gelber Rahmen: das ist neu</div>
+          <div><span class="lb" style="border:0;background:linear-gradient(90deg,#FFCC99 33%,#A9D3FB 33% 66%,#B9E3B4 66%)"></span>Farbig: gehört zusammen</div>
+          <div class="weiter">${f.schritte.length > 1 ? 'Dieser Schritt hat ' + f.schritte.length + ' Teile.' : '&nbsp;'}</div>
+        </div>
+      </div>`;
+  } else if (f.art === 'schluss') {
+    const t = TEIL[f.teil];
+    el.classList.add('hell');
+    const sprung = (ziel, klein, vor) => `<button class="sprung ${klein ? 'klein' : ''}" data-ziel="${ziel}" style="--c:${TEIL[ziel].pf}"><small>${vor}</small>${TEIL[ziel].name} ${PFEIL}</button>`;
+    const liste = LISTE[f.teil];
+    const naechst = NAECHST[f.teil];
+    el.innerHTML = `<div class="schlussgrund" style="--s:${t.pf}"></div>
+      <div class="schluss">
+        <div class="karte gross" style="border-top-color:${t.pf}"><h2 style="color:${t.pf}">${t.merke}</h2></div>
+        <div class="karte" style="--c:${t.pf};grid-column:1 / -1">
+          <h3><i></i>Das musst du wissen</h3>
+          <div class="kinnen">${SMINI[f.teil]}<ol class="liste">${liste.map((z, j) => `<li><b class="n">${j + 1}</b><span>${z}</span></li>`).join('')}</ol></div>
+          <button class="nochmal-bsp" data-kap="${f.teil}" style="--c:${t.pf};width:auto;padding:14px 40px">Nochmal ansehen ${PFEIL}</button>
+        </div>
+        <div class="sprungzeile">${naechst ? sprung(naechst, false, 'Weiter geht’s mit') : sprung('A', true, 'Nochmal von vorn')}</div>
+      </div>`;
+  }
+  ablage.appendChild(el);
+  f.el = el;
+});
+
+/* Passt Gleichheitszeichen untereinander an und verkleinert zu lange Zeilen */
+(function(){document.querySelectorAll('.blatt').forEach(bl=>{
+  const gr={};bl.querySelectorAll('.gl[data-g]').forEach(g=>{(gr[g.dataset.g]=gr[g.dataset.g]||[]).push(g)});
+  const fs=e=>parseFloat(getComputedStyle(e).fontSize);
+  Object.values(gr).forEach(L=>{
+    const setz=()=>{const vor=L.some(g=>g.children[0].textContent);let m=0;
+      L.forEach(g=>{g.children[1].style.width='auto';g.children[0].style.setProperty('width','auto','important')});
+      L.forEach(g=>{m=Math.max(m,(g.children[1].offsetWidth+(g.children[0].textContent?g.children[0].offsetWidth+16:0))/fs(g))});
+      L.forEach(g=>{const f=fs(g),v=g.children[0].offsetWidth;g.children[1].style.width=(m*f-v)+'px'})};
+    setz();let k=1;L.forEach(g=>{const z=g.closest('.zeile'),i=z.firstElementChild;k=Math.min(k,(z.clientWidth-22)/i.offsetWidth)});
+    if(k<1){L.forEach(g=>{const z=g.closest('.zeile');z.style.fontSize=(fs(z)*k*.985)+'px'});setz()}
+  });
+  bl.querySelectorAll('.zeile.l,.zeile.kt').forEach(z=>{const i=z.firstElementChild,l=z.classList.contains('l');for(let n=0;n<3;n++){const k=Math.min((z.clientWidth-(l?22:20))/i.offsetWidth,l?9:(z.clientHeight-2)/i.offsetHeight);if(k<1&&!(l&&i.querySelector('.gl[data-g]')))z.style.fontSize=(fs(z)*k*.985)+'px';else break}});
+});
+document.querySelectorAll('.minih').forEach(m=>{const w=m.clientWidth-6;[...m.children].forEach(z=>{for(let n=0;n<3&&z.offsetWidth>w;n++)z.style.fontSize=(parseFloat(getComputedStyle(z).fontSize)*w/z.offsetWidth*.97)+'px'})})})();
+
+/* Fortschrittsleiste */
+const leiste = document.getElementById('fortschritt');
+FOLIEN.forEach((f, i) => {
+  const s = document.createElement('i');
+  s.addEventListener('click', e => { e.stopPropagation(); gehe(i, 0); });
+  leiste.appendChild(s);
+  f.balken = s;
+});
+
+/* ---------- Skalierung ---------- */
+let skala = 1;
+function skaliere() {
+  skala = Math.min(innerWidth / 1600, innerHeight / 900);
+  buehne.style.transform = `scale(${skala}) translate(-50%, -50%)`;
+}
+addEventListener('resize', skaliere); skaliere();
+
+/* ---------- Zustand einer Schrittfolie berechnen ---------- */
+function zustand(i, sub) {
+  const f = FOLIEN[i];
+  const sicht = new Set(), mark = new Set(); let bogen = null, roll = 0;
+  FOLIEN.forEach((g, j) => {
+    if (g.art !== 'schritt' || g.g !== f.g || j > i) return;
+    g.schritte.forEach((s, k) => {
+      if (j === i && k > sub) return;
+      (s.add || []).forEach(a => sicht.add(a));
+      (s.weg || []).forEach(a => sicht.delete(a));
+      (s.mark || []).forEach(a => mark.add(a));
+      if (s.bogen) bogen = s.bogen.bis;
+      if (s.roll !== undefined) roll = s.roll;
+    });
+  });
+  return { sicht, mark, bogen, roll, s: f.schritte[sub] };
+}
+
+/* ---------- Bild bleibt stehen, nur Neues kommt dazu ---------- */
+const istGk = e => !!e && e.classList.contains('gk');
+const teileVon = svg => [...svg.children].filter(e => e.tagName !== 'g');
+const schl = e => e.tagName === 'path' ? 'p' + e.getAttribute('d') + (e.getAttribute('stroke-dasharray') || '') : e.tagName === 'text' ? 't' + e.textContent + e.getAttribute('x') + e.getAttribute('y') : e.tagName === 'polygon' ? 'f' + e.getAttribute('points') : 'c' + e.getAttribute('cx') + e.getAttribute('cy');
+const grell = e => e.getAttribute('stroke') === '#C2410C';
+function letztesBild(f) { let b = null; f.schritte.forEach(s => (s.add || []).forEach(k => { const e = f.el.querySelector(`[data-id="${k}"]`); if (istGk(e)) b = e; })); return b; }
+function neueTeile(el, altSvg) {
+  const alt = new Map(); teileVon(altSvg).forEach(e => alt.set(schl(e), grell(e)));
+  return teileVon(el.querySelector('svg')).filter(e => !alt.has(schl(e)) || (grell(e) && !alt.get(schl(e))));
+}
+function leerSvg(k) { const d = document.createElement('div'); d.innerHTML = LEER[k]; return d.firstElementChild; }
+const gleichesSystem = (a, b) => !!a && !!b && a.querySelector('svg').dataset.g === b.querySelector('svg').dataset.g;
+
+/* ---------- Schritt abspielen ---------- */
+let lauf = 0;
+const warte = ms => new Promise(r => setTimeout(r, ms));
+const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function animiere(ms, id, fn) {
+  return new Promise(ok => {
+    if (ruhig) { fn(1); ok(); return; }
+    const t0 = performance.now();
+    const tick = jetzt => { if (id !== lauf) { ok(); return; } const t = Math.min(1, (jetzt - t0) / ms); fn(t); t < 1 ? requestAnimationFrame(tick) : ok(); };
+    requestAnimationFrame(tick);
+  });
+}
+
+function spiele(f, i, sub) {
+  const id = ++lauf;
+  const { sicht, mark, bogen, roll, s } = zustand(i, sub);
+  const blatt = f.el.querySelector('.blatt'), svg = blatt.querySelector('svg.tab');
+  const ebene = f.el.querySelector('.ebene'), notiz = f.el.querySelector('.notiz');
+  const teil = k => blatt.querySelector(`[data-id="${k}"]`) || blatt.querySelector(`[data-hm="${k}"]`);
+  ebene.innerHTML = '';
+  const neu = [...(s.add || [])];
+  blatt.dataset.neu = neu.join(" ");
+  blatt.querySelectorAll("[data-hm]").forEach(e => {const z=e.closest(".zeile");e.classList.toggle("hm-an", (s.mk || []).includes(e.dataset.hm) && (!z || !!z.dataset.karte || neu.includes(z.dataset.id)));});
+  blatt.querySelectorAll("[data-pfade]").forEach(e => e.classList.toggle("hm-an", (s.mk || []).some(m => e.dataset.pfade.split(" ").includes(m))));
+
+  f.el.querySelectorAll('.satz').forEach((el, j) => { el.className = 'satz ' + (j < sub - 3 ? 'fertig alt' : j < sub ? 'fertig' : j === sub ? 'jetzt' : 'spaeter'); });
+  blatt.querySelectorAll('.aufgabe .m').forEach(m => {
+    const k = m.dataset.m;
+    m.classList.toggle('mg', mark.has(k) && k[0] === 'g');
+    m.classList.toggle('ms', mark.has(k) && k[0] === 's');
+  });
+  const bildNeu = neu.find(k => istGk(teil(k))), bildAlt = (s.weg || []).find(k => istGk(teil(k)));
+  let dazu = [];
+  blatt.querySelectorAll('.gk svg > *').forEach(e => { e.classList.remove('kommt', 'zieht', 'wartet'); });
+  if (bildNeu) {
+    const v = FOLIEN[i - 1], vb = !bildAlt && v && v.art === 'schritt' ? letztesBild(v) : null, el = teil(bildNeu);
+    dazu = neueTeile(el, bildAlt ? teil(bildAlt).querySelector('svg') : gleichesSystem(vb, el) ? vb.querySelector('svg') : leerSvg(bildNeu));
+    dazu.forEach(e => e.classList.add('wartet'));
+  }
+  blatt.querySelectorAll('[data-id]').forEach(el => {
+    const k = el.dataset.id; if (k === 'aufgabe' || k === 'tabelle') return;
+    el.classList.remove('zeichne', 'glimm', 'schreib', 'gefunden');
+    el.classList.toggle('sicht', (sicht.has(k) && !neu.includes(k)) || k === bildAlt || (k === bildNeu && !bildAlt));
+  });
+
+  /* Ausgangslage am Kreis */
+  setzeBogen(svg, s.bogen ? s.bogen.von : bogen);
+  setzeRolle(svg, s.roll ? 0 : roll, 1);
+
+  blatt.querySelectorAll('[data-mit]').forEach(e => e.classList.toggle('sicht', sicht.has(e.dataset.mit)));
+  notiz.innerHTML = ''; notiz.style.opacity = 0;
+
+  const rahmen = (el, kl) => {
+    const r = el.getBoundingClientRect(), o = blatt.getBoundingClientRect();
+    const d = document.createElement('div'); d.className = kl;
+    const pad = 8;
+    Object.assign(d.style, { left: ((r.left - o.left) / skala - pad) + 'px', top: ((r.top - o.top) / skala - pad) + 'px',
+      width: (r.width / skala + 2 * pad) + 'px', height: (r.height / skala + 2 * pad) + 'px' });
+    ebene.appendChild(d);
+    requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add('an')));
+  };
+
+  const schreibe = async () => {
+    if (!neu.length) return;
+    const stift = document.createElement('div');
+    stift.className = 'stift'; stift.innerHTML = STIFT;
+    ebene.appendChild(stift);
+    const setze = (x, y) => { stift.style.transform = `translate(${x - 6}px, ${y - 64}px)`; };
+    setze(1000, 700);
+    stift.style.transition = 'opacity .3s'; stift.style.opacity = 1;
+    await warte(250);
+    for (const k of neu) {
+      if (id !== lauf) return;
+      const el = teil(k);
+      if (k === bildNeu) {
+        if (dazu.length) {
+          const q = dazu.map(e => e.getBoundingClientRect()), o = blatt.getBoundingClientRect();
+          const x = (Math.min(...q.map(a => a.left)) + Math.max(...q.map(a => a.right))) / 2, y = (Math.min(...q.map(a => a.top)) + Math.max(...q.map(a => a.bottom))) / 2;
+          stift.style.transition = 'transform .6s cubic-bezier(.45,.05,.2,1), opacity .3s';
+          setze((x - o.left) / skala - 10, (y - o.top) / skala + 6);
+          await warte(620);
+          if (id !== lauf) return;
+        }
+        el.classList.add('sicht'); if (bildAlt) teil(bildAlt).classList.remove('sicht');
+        dazu.forEach(e => {
+          e.classList.remove('wartet');
+          const linie = e.tagName === 'path' && !e.getAttribute('stroke-dasharray');
+          if (linie) e.style.setProperty('--l', e.getTotalLength() + 6);
+          e.classList.add(linie ? 'zieht' : 'kommt');
+        });
+        await warte(900); continue;
+      }
+      const r = el.getBoundingClientRect(), o = blatt.getBoundingClientRect();
+      const cx = (r.left - o.left + r.width / 2) / skala, cy = (r.top - o.top + r.height / 2) / skala;
+      stift.style.transition = `transform ${neu.length > 3 ? .3 : .6}s cubic-bezier(.45,.05,.2,1), opacity .3s`;
+      setze(cx - 10, cy + 6);
+      await warte(neu.length > 3 ? 330 : 620);
+      if (id !== lauf) return;
+      const svgTeil = el instanceof SVGElement;
+      el.classList.add('sicht');
+      if (el.tagName === 'path') el.classList.add('zeichne'); else if (!svgTeil) el.classList.add('schreib');
+      if (!svgTeil) rahmen(el, 'ring');
+      await warte(neu.length > 3 ? 200 : svgTeil ? 600 : 520);
+    }
+    if (id !== lauf) return;
+    stift.style.transition = 'opacity .8s'; stift.style.opacity = 0;
+  };
+
+  (async () => {
+    await warte(550);
+    if (id !== lauf) return;
+    if (s.bogen) { const { von, bis } = s.bogen; await animiere(900 + Math.abs(bis - von) * 6, id, t => { const e = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; setzeBogen(svg, von + (bis - von) * e); }); }
+    if (id !== lauf) return;
+    (s.blick || []).forEach(k => { const e = teil(k); if (e) rahmen(e, 'blick'); });
+    if (s.roll) {
+      const vorab = neu.filter(k => k === 'strahl'), rest = neu.filter(k => k !== 'strahl');
+      vorab.forEach(k => teil(k).classList.add('sicht'));
+      await warte(vorab.length ? 600 : 100);
+      if (id !== lauf) return;
+      await animiere(s.roll > 3 ? 3200 : 2200, id, t => setzeRolle(svg, s.roll, t));
+      if (id !== lauf) return;
+      neu.length = 0; rest.forEach(k => neu.push(k));
+    }
+    await schreibe();
+    if (id !== lauf) return;
+    notiz.innerHTML = s.notiz || ''; notiz.style.opacity = 1;
+  })();
+}
+
+/* ---------- Navigation ---------- */
+let akt = -1, teilNr = 0;
+function gehe(i, sub) {
+  i = Math.max(0, Math.min(FOLIEN.length - 1, i));
+  const f = FOLIEN[i];
+  if (i !== akt) {
+    const a = FOLIEN[akt], naht = !!a && a.art === 'schritt' && f.art === 'schritt' && gleichesSystem(letztesBild(a), letztesBild(f));
+    FOLIEN.forEach(n => n.el.classList.toggle('nahtlos', naht && (n === a || n === f)));
+    if (akt >= 0) FOLIEN[akt].el.classList.remove('an');
+    void f.el.offsetWidth;
+    f.el.classList.add('an');
+    akt = i;
+  }
+  teilNr = f.art === 'schritt' ? Math.max(0, Math.min(sub, f.schritte.length - 1)) : 0;
+  if (f.art === 'schritt') spiele(f, i, teilNr); else lauf++;
+  const hell = f.el.classList.contains('hell');
+  fuss.classList.toggle('hell', hell);
+  steuer.classList.toggle('hell', hell);
+  steuer.classList.toggle('unten', f.art !== 'schritt');
+  buehne.classList.toggle('schlussan', f.art === 'schluss');
+  FOLIEN.forEach((n, j) => { n.balken.style.background = j <= i ? (n.art === 'titel' ? 'var(--schiefer)' : farbeVon(n)) : ''; });
+}
+function weiter() {
+  const f = FOLIEN[akt];
+  if (f.art === 'schluss') return;
+  if (f.art === 'schritt' && teilNr < f.schritte.length - 1) gehe(akt, teilNr + 1);
+  else gehe(akt + 1, 0);
+}
+function zurueck() {
+  const f = FOLIEN[akt];
+  if (f.art === 'schritt' && teilNr > 0) gehe(akt, teilNr - 1);
+  else { const v = FOLIEN[akt - 1]; gehe(akt - 1, v && v.art === 'schritt' ? v.schritte.length - 1 : 0); }
+}
+window.__praes = { gehe, FOLIEN, weiter };
+
+addEventListener('keydown', e => {
+  if (['ArrowRight', 'PageDown', ' ', 'Enter', 'ArrowDown'].includes(e.key)) { e.preventDefault(); weiter(); }
+  else if (['ArrowLeft', 'PageUp', 'ArrowUp', 'Backspace'].includes(e.key)) { e.preventDefault(); zurueck(); }
+  else if (e.key === 'Home') gehe(0, 0);
+});
+document.getElementById('weiterBtn').addEventListener('click', e => { e.stopPropagation(); weiter(); });
+document.getElementById('zurueckBtn').addEventListener('click', e => { e.stopPropagation(); zurueck(); });
+const kapitel = (teil, bsp) => FOLIEN.findIndex(f => f.art === 'kapitel' && (bsp ? f.bsp === bsp : f.teil === teil));
+document.querySelectorAll('.nochmal-bsp').forEach(k => k.addEventListener('click', e => { e.stopPropagation(); gehe(kapitel(k.dataset.kap, k.dataset.bsp), 0); }));
+document.querySelectorAll('[data-ziel]').forEach(k => k.addEventListener('click', e => { e.stopPropagation(); gehe(kapitel(k.dataset.ziel, 0), 0); }));
+buehne.addEventListener('click', e => {
+  if (e.target.closest('button')) return;
+  const rect = buehne.getBoundingClientRect();
+  (e.clientX - rect.left < rect.width * .25) ? zurueck() : weiter();
+});
+let tx = null;
+addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
+addEventListener('touchend', e => {
+  if (tx === null) return;
+  const dx = e.changedTouches[0].clientX - tx; tx = null;
+  if (Math.abs(dx) > 50) { dx < 0 ? weiter() : zurueck(); }
+});
+
+gehe(0, 0);
+}
+
+</script>
+<script>
+(function(){
+  function still(){try{if('speechSynthesis' in window)speechSynthesis.cancel();}catch(e){}}
+  var z=document.getElementById('ll-zurueck');if(z)z.addEventListener('click',still);
+  window.addEventListener('pagehide',still);
+})();
+</script>
+<script src="../../fortschritt.js"></script>
+</body>
+</html>
