@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Knobelproblem · Der clevere Sammeltest</title>
+<style>
+:root{color-scheme:light;--t:#0A7F8C;--td:#075E68;--tl:#DFF5F6;--gold:#E0A100;--ok:#2E7D32;--rot:#C62828}
+*{box-sizing:border-box}
+html{background:#fff}
+body{margin:0;background:#fff;color:#000;font-family:Arial,"Liberation Sans",Helvetica,sans-serif;font-size:18px;line-height:1.45;padding:14px 16px 28px}
+[hidden]{display:none!important}
+.wrap{max-width:900px;margin:0 auto}
+.oben{display:flex;justify-content:space-between;align-items:center;gap:.6em;flex-wrap:wrap;font-size:.8em;color:#5a5a5a;margin-bottom:.4em}
+.oben a{color:var(--td);font-weight:700;text-decoration:none;border:1.5px solid var(--t);border-radius:999px;padding:.25em .8em;background:var(--tl)}
+.kopf{background:var(--t);color:#fff;text-align:center;padding:.5em .6em .6em;border-radius:10px 10px 0 0}
+.kopf small{display:block;letter-spacing:.08em;text-transform:uppercase;font-size:.7em;font-weight:700;opacity:.95}
+.kopf h1{margin:.1em 0 0;font-size:1.55em}
+.karte{border:2px solid var(--t);border-top:none;padding:.8em .9em 1em}
+.karte+.karte,.block{margin-top:.9em}
+.block{border:2px solid var(--t);border-radius:10px;overflow:hidden}
+.block>h2{margin:0;font-size:1em;background:var(--tl);border-bottom:2px solid var(--t);padding:.35em .8em;display:flex;justify-content:space-between;align-items:center;gap:.6em}
+.block>div{padding:.7em .9em .9em}
+.story{display:grid;grid-template-columns:auto 1fr;gap:.9em;align-items:start}
+.story svg.fuchs{width:92px;height:auto}
+.story p{margin:.25em 0}
+.sprech{font:inherit;font-size:.9em;border:1.5px solid var(--t);background:#fff;color:var(--td);border-radius:999px;padding:.2em .8em;cursor:pointer;font-weight:700}
+.f{font-style:italic}.handys{display:flex;gap:1.2em;flex-wrap:wrap;justify-content:center;margin:.9em 0 .3em}
+.handy{width:230px;border:3px solid #222;border-radius:22px;padding:.7em .8em .9em;background:#fff}
+.handy .uhr{font-weight:700;font-size:1.25em;text-align:center}
+.handy .spiel{text-align:center;font-size:.8em;color:#444;margin:.1em 0 .5em}
+.balken{height:22px;border:2px solid var(--td);border-radius:999px;overflow:hidden;background:#fff}
+.balken i{display:block;height:100%;width:0;background:var(--t);transition:width 1.6s ease}
+.handy .proz{text-align:center;font-weight:700;font-size:1.3em;margin-top:.25em}
+.plus{text-align:center;font-weight:700;color:var(--td);margin:.2em 0 0}
+.frage{font-weight:700;font-size:1.1em;background:#FFF6D6;border-left:6px solid var(--gold);padding:.45em .7em;margin:.8em 0 0}
+.zeile{display:flex;align-items:center;gap:.5em;flex-wrap:wrap;margin:.55em 0}
+.zeile label{flex:1 1 15em}
+.ein{font:inherit;height:1.9em;width:5.2em;text-align:center;border:1.5px solid #000;border-radius:0;background:#fff;color:#000;padding:0 .2em}
+.ein.kurz{width:3em}
+.ein.satz{width:100%;text-align:left;padding:0 .5em}
+.ein:focus{outline:none;background:#FFF3B0}
+.ok{border-color:var(--ok)!important;background:#E5F4E6!important;border-width:2.5px!important}
+.gelb{border-color:#B58900!important;background:#FFF3B0!important;border-width:2.5px!important}
+.rot{border-color:var(--rot)!important;background:#FDE7E7!important;border-width:2.5px!important}
+.wahl button{font:inherit;min-width:4.5em;height:1.9em;border:1.5px solid #000;background:#fff;cursor:pointer;margin-right:.4em}
+.wahl button.an{background:var(--tl);border-color:var(--t);border-width:2.5px;font-weight:700}
+.knopf{font:inherit;font-weight:700;border:none;border-radius:8px;padding:.5em 1.1em;cursor:pointer;background:var(--t);color:#fff}
+.knopf.hell{background:#fff;color:var(--td);border:2px solid var(--t)}
+.knopf.klein{font-size:.8em;padding:.3em .8em}
+.knopf:disabled{opacity:.45;cursor:default}
+.meld{font-weight:700;margin:.5em 0 0;min-height:1.4em}
+.tipp{border:1.5px dashed var(--t);border-radius:8px;padding:.45em .7em;margin:.5em 0;background:#fff}
+.tipp b{color:var(--td)}
+.pokalinfo{font-size:.85em;font-weight:400;color:#333}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .2em;line-height:1.15}
+.frac span:first-child{border-bottom:2px solid currentColor;padding:0 .25em .1em}
+.frac span:last-child{padding-top:.1em}
+.sieg{text-align:center;position:relative;overflow:hidden}
+.sieg svg{width:110px;height:auto}
+.sieg h3{margin:.2em 0;font-size:1.35em}
+.sieg p{margin:.3em 0}
+.konf{position:absolute;top:-12px;width:9px;height:14px;opacity:0}
+@media (prefers-reduced-motion:no-preference){
+  .konf{animation:fall 2.6s ease-in forwards}
+  .sieg svg{animation:hops .7s ease-out 2}
+}
+@keyframes fall{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(330px) rotate(540deg)}}
+@keyframes hops{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.lsg{color:var(--rot)}
+.lsg h3{margin:.7em 0 .2em;font-size:1em;color:#000}
+.lsg p{margin:.3em 0}
+.lsg .abk{color:var(--td);border:1.5px dashed var(--t);border-radius:8px;padding:.4em .7em;margin-top:.7em}
+.unten{display:flex;justify-content:space-between;align-items:center;gap:.6em;flex-wrap:wrap;margin-top:1em}
+.fuss{text-align:right;font-size:.75em;color:#444;margin-top:1.2em}
+.bild{margin:.9em 0 .3em;text-align:center}.bild svg{max-width:100%;height:auto}
+.bild text{font-family:Arial,Helvetica,sans-serif}
+.zettel{display:flex;gap:.8em;flex-wrap:wrap;justify-content:center}
+.zettel>div{border:2px solid #222;border-radius:10px;padding:.5em .8em;min-width:8.5em;background:#fff;text-align:center}
+.zettel b{display:block}.zettel .w{font-size:1.3em;font-weight:700}
+.zettel small{display:block;color:#444}
+.tab{border-collapse:collapse;margin:0 auto}.tab th,.tab td{border:1.5px solid #000;padding:.3em .8em;text-align:center}.tab th{background:#E6E6E6}
+.wahl{display:inline-flex;flex-wrap:wrap;gap:.3em}.wahl button{margin-right:0;padding:0 .7em}
+@media (max-width:560px){.story{grid-template-columns:1fr}.story svg.fuchs{width:70px}}
+@media print{.knopf,.sprech,.oben a,.unten{display:none!important}}
+.hist{background:#FFF9DB;border-left:6px solid #E0A100;padding:.5em .8em;margin:.7em 0;border-radius:4px}
+.kl{display:inline-flex;align-items:stretch;vertical-align:middle;white-space:nowrap}.kb{display:inline-flex;align-items:center;position:relative;border-left:2.5px solid;border-right:2.5px solid;padding:.2em .45em}.kb::before,.kb::after{content:"";position:absolute;top:0;bottom:0;width:7px;border-top:2.5px solid;border-bottom:2.5px solid}.kb::before{left:0}.kb::after{right:0}.kg{display:inline-flex;flex-direction:column;justify-content:space-between;font-size:.7em;line-height:1;margin-left:.3em}sup{line-height:0}
+</style>
+<style>.frz{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.15;margin:0 .12em}.frz>span:first-child{border-bottom:1.8px solid currentColor;padding:0 .2em}</style></head>
+<body>
+<div class="wrap">
+
+<div class="oben">
+  <a href="../index.html">← Lern-Lounge</a>
+  <span>Emil-Petri-Schule Arnstadt</span>
+</div>
+
+<div class="kopf">
+  <small>Knobelproblem der Woche · Mathematik <span style="text-transform:none">gA</span> · Stochastik · Erwartungswert und Standardabweichung</small>
+  <h1>Der clevere Sammeltest</h1>
+</div>
+
+<div class="karte">
+  <div class="story">
+    <svg viewBox="0 0 120 120" width="110" aria-hidden="true"><path d="M44 12h32M50 12v34L24 96a10 10 0 0 0 9 14h54a10 10 0 0 0 9-14L70 46V12" fill="#fff" stroke="#333" stroke-width="4" stroke-linejoin="round"/><path d="M36 78h48l10 19a8 8 0 0 1-7 11H33a8 8 0 0 1-7-11z" fill="#7FD0D8"/><circle cx="52" cy="92" r="5" fill="#fff"/><circle cx="68" cy="86" r="4" fill="#fff"/></svg>
+    <div>
+      <p>Der 🦊 arbeitet im Wasserlabor. Heute stehen <b>100 Wasserproben</b> auf dem Tisch. Jede ist unabhängig von den anderen mit <b>1 %</b> verunreinigt.</p>
+      <p>Einzeln testen heißt: 100 Tests. „Das geht schlauer“, sagt der Fuchs. „Ich mische immer <b>10 Proben</b> und teste nur die Mischung.“</p>
+      <p>Ist eine Mischung sauber, sind alle 10 Proben fertig. Ist sie <b>auffällig</b>, testet er ihre 10 Proben noch <b>einzeln nach</b>.</p>
+      <p style="font-size:.9em">(Der Test erkennt jede Verunreinigung, auch in der Mischung.)</p>
+    </div>
+  </div>
+  <div class="bild" id="bild"></div>
+  <p class="frage">Wie viele Tests braucht der Fuchs im Durchschnitt? Schätze erst, dann rechne.</p>
+</div>
+<div class="block">
+  <h2><span>Deine Ergebnisse</span><span class="pokalinfo" id="pokalinfo"></span></h2>
+  <div id="haupt">
+    <p style="margin:.2em 0 .6em">Der ClassPad ist erlaubt. Runde wie angegeben.</p><div class="zeile"><label for="za">Eine Mischung aus 10 Proben ist auffällig mit (eine Nachkommastelle):</label><span><input class="ein" id="za" inputmode="text" autocomplete="off"> %</span></div><div class="zeile"><label for="zb">So viele der 10 Mischungen sind im Durchschnitt auffällig (zwei Nachkommastellen):</label><span><input class="ein" id="zb" inputmode="text" autocomplete="off"></span></div><div class="zeile"><label for="zc">So viele Tests sind das im Durchschnitt insgesamt (eine Nachkommastelle):</label><span><input class="ein" id="zc" inputmode="text" autocomplete="off"> Tests</span></div><div class="zeile"><label for="zd">Und mit 5 Proben je Mischung (eine Nachkommastelle)?</label><span><input class="ein" id="zd" inputmode="text" autocomplete="off"> Tests</span></div><div class="zeile"><label for="ze">Und mit 20 Proben je Mischung (eine Nachkommastelle)?</label><span><input class="ein" id="ze" inputmode="text" autocomplete="off"> Tests</span></div><div class="zeile"><label>Welche Größe ist von diesen drei die beste?</label><span class="wahl" id="wf" style="flex:1 1 20em"><button type="button" data-v="1" style="height:auto;padding:.25em .7em;text-align:left">5 Proben</button><button type="button" data-v="2" style="height:auto;padding:.25em .7em;text-align:left">10 Proben</button><button type="button" data-v="3" style="height:auto;padding:.25em .7em;text-align:left">20 Proben</button></span></div>
+    <div class="zeile"><input class="ein satz" id="satz" placeholder="Antwortsatz" autocomplete="off" aria-label="Antwortsatz"></div>
+    <button class="knopf" id="pruef" type="button">Prüfen</button>
+    <p class="meld" id="meld" aria-live="polite"></p>
+  </div>
+</div>
+
+<div class="block">
+  <h2><span>Tipps vom Fuchs</span><button class="knopf klein" id="tippbtn" type="button">Tipp 1 zeigen (gratis)</button></h2>
+  <div id="tipps">
+    <p id="tipphinweis">Erst selbst knobeln! Der erste Tipp ist gratis. Auch mit ihm gibt es noch den Pokal in Gold.</p>
+    <div class="tipp" hidden><b>Tipp 1 (gratis):</b> Wann ist eine Mischung sauber? Dann müssen alle 10 Proben sauber sein.</div>
+    <div class="tipp" hidden><b>Tipp 2:</b> Eine Probe ist mit 0,99 sauber. Wie wahrscheinlich sind es alle 10? Und was ist das Gegenereignis?</div>
+    <div class="tipp" hidden><b>Tipp 3:</b> Die 10 Mischungen sind eine Bernoulli-Kette. Treffer heißt hier „auffällig“. Wie berechnet man μ?</div>
+    <div class="tipp" hidden><b>Tipp 4:</b> Vergiss die ersten 10 Tests nicht. Für jede auffällige Mischung kommen 10 weitere dazu.</div>
+    <div class="tipp" hidden><b>Tipp 5:</b> Bei 5 Proben je Mischung gibt es 20 Mischungen, bei 20 Proben nur 5. Rechne sonst genauso.</div>
+  </div>
+</div>
+
+<div class="block" id="siegblock" hidden>
+  <h2><span>Geschafft!</span></h2>
+  <div class="sieg" id="sieg">
+    <svg viewBox="0 0 120 120" width="110" aria-hidden="true"><path id="pk1" d="M35 20h50v25a25 25 0 0 1-50 0z" fill="#E0A100"/><path id="pk2" d="M35 28H20a14 14 0 0 0 15 20M85 28h15a14 14 0 0 1-15 20" fill="none" stroke="#E0A100" stroke-width="6"/><rect id="pk3" x="48" y="72" width="24" height="26" fill="#E0A100"/><rect x="36" y="98" width="48" height="10" rx="3" fill="#555"/></svg>
+    <h3 id="siegtitel"></h3>
+    <p id="siegtext"></p>
+    <p><b>Fuchs:</b> „80 Tests gespart! Die gewonnene Zeit verbringe ich sinnvoll: mit einem Nickerchen im Labormantel.“</p>
+  </div>
+</div>
+
+<div class="block" id="bonusblock" hidden>
+  <h2><span>Zugabe für Unermüdliche ★★</span></h2>
+  <div>
+    <p>In einem anderen Fluss sind <b>30 %</b> der Proben verunreinigt. Der Fuchs mischt wieder je 10 Proben.</p><div class="zeile"><label for="zk">So viele Tests braucht er im Durchschnitt (eine Nachkommastelle):</label><span><input class="ein" id="zk" inputmode="text" autocomplete="off"> Tests</span></div><div class="zeile"><label>Lohnt sich das Mischen hier?</label><span class="wahl" id="wl" style="flex:1 1 20em"><button type="button" data-v="1" style="height:auto;padding:.25em .7em;text-align:left">ja, er spart Tests</button><button type="button" data-v="2" style="height:auto;padding:.25em .7em;text-align:left">nein, einzeln testen ist besser</button></span></div>
+    <button class="knopf" id="pruef2" type="button">Prüfen</button>
+    <p class="meld" id="meld2" aria-live="polite"></p>
+  </div>
+</div>
+
+<div class="block" id="lsgblock" hidden>
+  <h2><span>Lösung mit Rechenweg</span><button class="knopf klein hell" id="lsgbtn" type="button">Lösung zeigen</button></h2>
+  <div class="lsg" id="lsg" hidden>
+    <div class="bild" id="bildl"></div>
+    <h3>1. Wann ist eine Mischung auffällig?</h3>
+    <p>Alle 10 Proben sind sauber mit 0,99<sup style="vertical-align:.5em">10</sup> ≈ 0,9044. Auffällig: 1 − 0,99<sup style="vertical-align:.5em">10</sup> ≈ 0,0956 = 9,6 %</p>
+    <h3>2. Wie viele Mischungen sind im Durchschnitt auffällig?</h3>
+    <p>Bernoulli-Kette mit n = 10 und p ≈ 0,0956: μ = n · p = 10 · 0,0956 ≈ 0,96</p>
+    <h3>3. Wie viele Tests sind das?</h3>
+    <p>10 Tests für die Mischungen und 10 für jede auffällige: 10 + 10 · 0,956 ≈ 19,6</p>
+    <h3>4. Andere Größen</h3>
+    <p>5 Proben, 20 Mischungen: 20 + 5 · 20 · (1 − 0,99<sup style="vertical-align:.5em">5</sup>) ≈ 24,9</p>
+    <p>20 Proben, 5 Mischungen: 5 + 20 · 5 · (1 − 0,99<sup style="vertical-align:.5em">20</sup>) ≈ 23,2</p>
+    <h3>Antwort</h3>
+    <p>Mit 10 Proben je Mischung braucht der Fuchs im Durchschnitt nur rund 20 statt 100 Tests. Er spart etwa 80 Tests.</p>
+    <div class="hist" style="color:#000"><b>Geschichte:</b> Der Amerikaner Robert Dorfman beschrieb diese Idee 1943. Damals ging es um Blutuntersuchungen bei sehr vielen Menschen. Auch heute mischen Labore Proben, wenn nur wenige davon auffällig sind.</div>
+    <div id="lsgbonus" hidden>
+      <h3>Zugabe</h3>
+      <p>Auffällige Mischung: 1 − 0,7<sup style="vertical-align:.5em">10</sup> ≈ 0,9718. Fast jede Mischung muss nachgetestet werden.</p>
+      <p>10 + 10 · 10 · 0,9718 ≈ 107,2 Tests. Das sind mehr als 100, das Mischen lohnt sich nicht.</p>
+    </div>
+  </div>
+</div>
+<div class="unten">
+  <button class="knopf klein hell" id="neu" type="button">Neu beginnen</button>
+  <span>
+    <input class="ein" id="code" style="width:7em" placeholder="Code" autocomplete="off" aria-label="Lehrer-Code" hidden>
+    <button class="knopf klein hell" id="lehrer" type="button">Lehrer</button>
+  </span>
+</div>
+
+<p class="fuss">Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</p>
+</div>
+
+<script>
+{
+const tr=(x,y,f)=>'<path d="M'+x+' '+(y-9)+'c5 7 7 10 7 13a7 7 0 0 1-14 0c0-3 2-6 7-13z" fill="'+f+'" stroke="#333" stroke-width="1"/>';
+const gl=(x,y,f,t)=>'<path d="M'+(x-17)+' '+y+'h34l-4 34h-26z" fill="#fff" stroke="#333" stroke-width="2"/><path d="M'+(x-15.6)+' '+(y+11)+'h31.200l-2.700 23h-25.800z" fill="'+f+'"/>'+(t?'<text x="'+x+'" y="'+(y+30)+'" font-size="17" font-weight="bold" text-anchor="middle">'+t+'</text>':"");
+let h='';for(let g=0;g<10;g++){const x=30+g*56;for(let i=0;i<10;i++)h+=tr(x+(i%2?10:-10),20+Math.floor(i/2)*21,"#7FD0D8");h+='<path d="M'+x+' 118v18m-5-7l5 7l5-7" fill="none" stroke="#0A7F8C" stroke-width="2.5"/>'+gl(x,144,"#7FD0D8","?");}
+document.getElementById("bild").innerHTML='<svg viewBox="0 0 564 206" width="564" height="206">'+h+'<text x="282" y="201" font-size="15" font-weight="bold" text-anchor="middle">100 Proben → 10 Mischungen → 10 Tests und vielleicht noch mehr</text></svg>';
+const ba=(y,t,v,c)=>'<text x="0" y="'+(y+21)+'" font-size="16" font-weight="bold">'+t+'</text><rect x="150" y="'+y+'" width="'+v*2.9+'" height="30" fill="'+c+'" stroke="#333" stroke-width="1.5"/><text x="'+(150+v*2.9+8)+'" y="'+(y+21)+'" font-size="17" font-weight="bold">'+String(v).replace(".",",")+'</text>';
+document.getElementById("bildl").innerHTML='<svg viewBox="0 0 500 170" width="500" height="170">'+ba(4,"einzeln testen",100,"#E6E6E6")+ba(46,"5 je Mischung",24.9,"#BFE3E6")+ba(88,"10 je Mischung",19.6,"#A5CFA7")+ba(130,"20 je Mischung",23.2,"#BFE3E6")+'</svg>';
+}
+</script>
+<script>
+(function(){
+"use strict";
+var KEY="knobel-ga-sammeltest";
+var SOLL={"za": {"t": "z", "s": 9.562, "tol": 0.051}, "zb": {"t": "z", "s": 0.9562, "tol": 0.0051}, "zc": {"t": "z", "s": 19.562, "tol": 0.051}, "zd": {"t": "z", "s": 24.901, "tol": 0.051}, "ze": {"t": "z", "s": 23.209, "tol": 0.051}, "wf": {"t": "w", "s": "2"}}, SOLL2={"zk": {"t": "z", "s": 107.175, "tol": 0.051}, "wl": {"t": "w", "s": "2"}}, TMAX=5;
+var S={v:{},n:{},g:{},tipps:0,checks:0,fertig:false,pokal:null,bonus:false,frei:false,lsg:false};
+var $=function(id){return document.getElementById(id);};
+try{var a=JSON.parse(localStorage.getItem(KEY)||"null");if(a&&a.v){S=a;S.g=S.g||{};}}catch(e){}
+function merk(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function zahl(t){t=String(t||"").trim().replace(/\s/g,"").replace(/[−–]/g,"-").replace(/,/g,".").replace(/%$/,"");var b=t.match(/^(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/);if(b&&+b[2])return b[1]/b[2];if(t===""||isNaN(t))return null;return Number(t);}
+
+/* Balken füllen */
+setTimeout(function(){[].forEach.call(document.querySelectorAll(".balken i"),function(b){b.style.width=b.dataset.w+"%";});},250);
+
+/* Stern wird Malpunkt */
+$("satz").addEventListener("input",function(){if(this.value.indexOf("*")>=0)this.value=this.value.replace(/\*/g,"·");S.v.satz=this.value;merk();});
+
+/* Auswahl */
+[].forEach.call(document.querySelectorAll(".wahl"),function(w){[].forEach.call(w.children,function(b){b.addEventListener("click",function(){
+  if(w.dataset.fest)return;S.v[w.id]=b.dataset.v;zeigWahl();merk();});});});
+function zeigWahl(){[].forEach.call(document.querySelectorAll(".wahl"),function(w){[].forEach.call(w.children,function(b){b.classList.toggle("an",S.v[w.id]===b.dataset.v);});});}
+
+function pokalName(t){return t<=1?"Gold":(t<=3?"Silber":"Bronze");}
+function zeigPokalinfo(){
+  $("pokalinfo").textContent=S.fertig?("Pokal: "+S.pokal):("Möglicher Pokal: "+pokalName(S.tipps));
+}
+
+/* Tipps */
+function zeigTipps(){
+  var t=document.querySelectorAll("#tipps .tipp");
+  for(var i=0;i<t.length;i++)t[i].hidden=i>=S.tipps;
+  $("tipphinweis").hidden=S.tipps>0;
+  var b=$("tippbtn");
+  if(S.tipps>=TMAX){b.disabled=true;b.textContent="Alle Tipps offen";}
+  else{b.disabled=false;b.textContent="Tipp "+(S.tipps+1)+" zeigen"+(S.tipps===0?" (gratis)":"");}
+  zeigPokalinfo();zeigLsgBlock();
+}
+$("tippbtn").addEventListener("click",function(){if(S.tipps<TMAX){S.tipps++;merk();zeigTipps();}});
+
+/* Prüfen */
+function pruefe(soll,meldId){
+  var alle=true,leer=false,gelb=false;
+  Object.keys(soll).forEach(function(id){
+    var el=$(id),ok,so=soll[id];
+    if(so.t==="w"){
+      if(el.dataset.fest)return;
+      if(!S.v[id]){leer=true;alle=false;return;}
+      ok=S.v[id]===so.s;
+      [].forEach.call(el.children,function(b){b.classList.remove("ok","gelb","rot");
+        if(b.dataset.v===S.v[id])b.classList.add(ok?"ok":((S.n[id]||0)===0?"gelb":"rot"));});
+      if(ok){el.dataset.fest="1";}else{if((S.n[id]||0)===0)gelb=true;S.n[id]=(S.n[id]||0)+1;alle=false;}
+      return;
+    }
+    if(el.disabled)return;
+    S.v[id]=el.value;
+    var z=zahl(el.value);
+    el.classList.remove("ok","gelb","rot");
+    if(z===null){leer=true;alle=false;return;}
+    ok=Math.abs(z-so.s)<=(so.tol||0)+1e-9||(z<=1&&Math.abs(z*100-so.s)<=(so.tol||0)+1e-9);
+    if(ok){el.classList.add("ok");el.disabled=true;S.g[id]=1;}
+    else{if((S.n[id]||0)===0){el.classList.add("gelb");gelb=true;}else el.classList.add("rot");S.n[id]=(S.n[id]||0)+1;alle=false;}
+  });
+  var m=$(meldId);
+  if(alle){m.textContent="";}
+  else if(leer){m.textContent="Fülle alle Felder aus. Grüne Felder stimmen schon.";}
+  else if(gelb){m.textContent="Prüfe noch einmal.";}
+  else{m.textContent="Noch nicht richtig. Knoble weiter oder hole dir einen Tipp.";}
+  return alle;
+}
+$("pruef").addEventListener("click",function(){
+  S.checks++;
+  if(pruefe(SOLL,"meld")&&!S.fertig){S.fertig=true;S.pokal=pokalName(S.tipps);S.bonus=true;sieg(true);}
+  merk();zeigLsgBlock();
+});
+$("pruef2").addEventListener("click",function(){
+  if(pruefe(SOLL2,"meld2")){$("meld2").textContent="Stark! Auch die Zugabe ist geknackt.";S.bonusfertig=true;$("lsgbonus").hidden=false;}
+  merk();
+});
+
+function sieg(neu){
+  var farbe={Gold:"#E0A100",Silber:"#9AA3AD",Bronze:"#B5702C"}[S.pokal];
+  ["pk1","pk3"].forEach(function(i){$(i).setAttribute("fill",farbe);});$("pk2").setAttribute("stroke",farbe);
+  $("siegtitel").textContent="Knobel-Pokal in "+S.pokal;
+  $("siegtext").textContent=S.tipps===0?"Ganz ohne Tipp gelöst. Das schaffen nur echte Profis!":S.tipps===1?"Nur mit dem Gratis-Tipp gelöst. Stark!":("Gelöst mit "+S.tipps+(S.tipps===1?" Tipp.":" Tipps."));
+  $("siegblock").hidden=false;$("bonusblock").hidden=false;
+  $("tippbtn").disabled=true;zeigPokalinfo();
+  if(neu){
+    var f=["#0A7F8C","#E0A100","#E8701A","#2E7D32","#C62828"],s=$("sieg");
+    for(var i=0;i<40;i++){var k=document.createElement("i");k.className="konf";k.style.left=(Math.random()*100)+"%";k.style.background=f[i%5];k.style.animationDelay=(Math.random()*0.8)+"s";s.appendChild(k);}
+    $("siegblock").scrollIntoView({behavior:"smooth",block:"center"});
+  }
+}
+
+/* Lösung */
+function zeigLsgBlock(){
+  var darf=S.fertig||S.frei||(S.tipps>=TMAX&&S.checks>=3);
+  $("lsgblock").hidden=!darf;
+  $("lsg").hidden=!S.lsg;
+  $("lsgbtn").textContent=S.lsg?"Lösung ausblenden":"Lösung zeigen";
+  $("lsgbonus").hidden=!(S.frei||S.bonusfertig);
+}
+$("lsgbtn").addEventListener("click",function(){S.lsg=!S.lsg;merk();zeigLsgBlock();});
+
+/* Lehrer-Code */
+$("lehrer").addEventListener("click",function(){
+  var c=$("code");
+  if(c.hidden){c.hidden=false;c.focus();return;}
+  if(c.value.trim().toUpperCase()==="EPS2026"){S.frei=true;S.lsg=true;c.value="";c.hidden=true;$("bonusblock").hidden=false;merk();zeigLsgBlock();$("lsgblock").scrollIntoView({behavior:"smooth"});}
+  else{c.classList.add("rot");}
+});
+$("code").addEventListener("input",function(){this.classList.remove("rot");});
+$("code").addEventListener("keydown",function(e){if(e.key==="Enter")$("lehrer").click();});
+
+/* Neu beginnen (zweimal tippen) */
+var neuT=null;
+$("neu").addEventListener("click",function(){
+  if(!neuT){this.textContent="Wirklich? Noch einmal tippen";var b=this;neuT=setTimeout(function(){neuT=null;b.textContent="Neu beginnen";},3000);return;}
+  try{localStorage.removeItem(KEY);}catch(e){}
+  location.reload();
+});
+
+/* Enter springt weiter */
+var felder=Object.keys(SOLL).filter(function(i){return SOLL[i].t!=="w";}).concat(["satz"]);
+felder.forEach(function(id,i){$(id).addEventListener("keydown",function(e){if(e.key==="Enter"){var n=$(felder[i+1]);if(n&&!n.disabled)n.focus();else $("pruef").focus();}});});
+
+/* Stand wiederherstellen */
+[SOLL,SOLL2].forEach(function(so){Object.keys(so).forEach(function(id){
+  var el=$(id);
+  if(so[id].t==="w"){if(S.v[id]===so[id].s&&(S.n[id]!=null||S.fertig)&&(so===SOLL?S.fertig||S.checks>0:S.bonusfertig)){el.dataset.fest="1";[].forEach.call(el.children,function(b){if(b.dataset.v===so[id].s)b.classList.add("ok");});}return;}
+  if(S.v[id]!=null)el.value=S.v[id];
+  if(S.g[id]){el.classList.add("ok");el.disabled=true;}
+});});
+if(S.v.satz!=null)$("satz").value=S.v.satz;
+zeigWahl();
+if(S.fertig){[].forEach.call(document.querySelectorAll("#haupt .wahl"),function(w){w.dataset.fest="1";[].forEach.call(w.children,function(b){if(b.dataset.v===SOLL[w.id].s)b.classList.add("ok");});});sieg(false);}
+if(S.frei)$("bonusblock").hidden=false;
+if(S.bonusfertig)$("meld2").textContent="Stark! Auch die Zugabe ist geknackt.";
+zeigTipps();
+})();
+</script>
+</body>
+</html>
