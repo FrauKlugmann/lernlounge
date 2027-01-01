@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Knobelproblem · Die Achterbahn-Schlange</title>
+<style>
+:root{color-scheme:light;--t:#0A7F8C;--td:#075E68;--tl:#DFF5F6;--gold:#E0A100;--ok:#2E7D32;--rot:#C62828}
+*{box-sizing:border-box}
+html{background:#fff}
+body{margin:0;background:#fff;color:#000;font-family:Arial,"Liberation Sans",Helvetica,sans-serif;font-size:18px;line-height:1.45;padding:14px 16px 28px}
+[hidden]{display:none!important}
+.wrap{max-width:900px;margin:0 auto}
+.oben{display:flex;justify-content:space-between;align-items:center;gap:.6em;flex-wrap:wrap;font-size:.8em;color:#5a5a5a;margin-bottom:.4em}
+.oben a{color:var(--td);font-weight:700;text-decoration:none;border:1.5px solid var(--t);border-radius:999px;padding:.25em .8em;background:var(--tl)}
+.kopf{background:var(--t);color:#fff;text-align:center;padding:.5em .6em .6em;border-radius:10px 10px 0 0}
+.kopf small{display:block;letter-spacing:.08em;text-transform:uppercase;font-size:.7em;font-weight:700;opacity:.95}
+.kopf h1{margin:.1em 0 0;font-size:1.55em}
+.karte{border:2px solid var(--t);border-top:none;padding:.8em .9em 1em}
+.karte+.karte,.block{margin-top:.9em}
+.block{border:2px solid var(--t);border-radius:10px;overflow:hidden}
+.block>h2{margin:0;font-size:1em;background:var(--tl);border-bottom:2px solid var(--t);padding:.35em .8em;display:flex;justify-content:space-between;align-items:center;gap:.6em}
+.block>div{padding:.7em .9em .9em}
+.story{display:grid;grid-template-columns:auto 1fr;gap:.9em;align-items:start}
+.story svg.fuchs{width:92px;height:auto}
+.story p{margin:.25em 0}
+.sprech{font:inherit;font-size:.9em;border:1.5px solid var(--t);background:#fff;color:var(--td);border-radius:999px;padding:.2em .8em;cursor:pointer;font-weight:700}
+.f{font-style:italic}.handys{display:flex;gap:1.2em;flex-wrap:wrap;justify-content:center;margin:.9em 0 .3em}
+.handy{width:230px;border:3px solid #222;border-radius:22px;padding:.7em .8em .9em;background:#fff}
+.handy .uhr{font-weight:700;font-size:1.25em;text-align:center}
+.handy .spiel{text-align:center;font-size:.8em;color:#444;margin:.1em 0 .5em}
+.balken{height:22px;border:2px solid var(--td);border-radius:999px;overflow:hidden;background:#fff}
+.balken i{display:block;height:100%;width:0;background:var(--t);transition:width 1.6s ease}
+.handy .proz{text-align:center;font-weight:700;font-size:1.3em;margin-top:.25em}
+.plus{text-align:center;font-weight:700;color:var(--td);margin:.2em 0 0}
+.frage{font-weight:700;font-size:1.1em;background:#FFF6D6;border-left:6px solid var(--gold);padding:.45em .7em;margin:.8em 0 0}
+.zeile{display:flex;align-items:center;gap:.5em;flex-wrap:wrap;margin:.55em 0}
+.zeile label{flex:1 1 15em}
+.ein{font:inherit;height:1.9em;width:5.2em;text-align:center;border:1.5px solid #000;border-radius:0;background:#fff;color:#000;padding:0 .2em}
+.ein.kurz{width:3em}
+.ein.satz{width:100%;text-align:left;padding:0 .5em}
+.ein:focus{outline:none;background:#FFF3B0}
+.ok{border-color:var(--ok)!important;background:#E5F4E6!important;border-width:2.5px!important}
+.gelb{border-color:#B58900!important;background:#FFF3B0!important;border-width:2.5px!important}
+.rot{border-color:var(--rot)!important;background:#FDE7E7!important;border-width:2.5px!important}
+.wahl button{font:inherit;min-width:4.5em;height:1.9em;border:1.5px solid #000;background:#fff;cursor:pointer;margin-right:.4em}
+.wahl button.an{background:var(--tl);border-color:var(--t);border-width:2.5px;font-weight:700}
+.knopf{font:inherit;font-weight:700;border:none;border-radius:8px;padding:.5em 1.1em;cursor:pointer;background:var(--t);color:#fff}
+.knopf.hell{background:#fff;color:var(--td);border:2px solid var(--t)}
+.knopf.klein{font-size:.8em;padding:.3em .8em}
+.knopf:disabled{opacity:.45;cursor:default}
+.meld{font-weight:700;margin:.5em 0 0;min-height:1.4em}
+.tipp{border:1.5px dashed var(--t);border-radius:8px;padding:.45em .7em;margin:.5em 0;background:#fff}
+.tipp b{color:var(--td)}
+.pokalinfo{font-size:.85em;font-weight:400;color:#333}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .2em;line-height:1.15}
+.frac span:first-child{border-bottom:2px solid currentColor;padding:0 .25em .1em}
+.frac span:last-child{padding-top:.1em}
+.sieg{text-align:center;position:relative;overflow:hidden}
+.sieg svg{width:110px;height:auto}
+.sieg h3{margin:.2em 0;font-size:1.35em}
+.sieg p{margin:.3em 0}
+.konf{position:absolute;top:-12px;width:9px;height:14px;opacity:0}
+@media (prefers-reduced-motion:no-preference){
+  .konf{animation:fall 2.6s ease-in forwards}
+  .sieg svg{animation:hops .7s ease-out 2}
+}
+@keyframes fall{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(330px) rotate(540deg)}}
+@keyframes hops{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.lsg{color:var(--rot)}
+.lsg h3{margin:.7em 0 .2em;font-size:1em;color:#000}
+.lsg p{margin:.3em 0}
+.lsg .abk{color:var(--td);border:1.5px dashed var(--t);border-radius:8px;padding:.4em .7em;margin-top:.7em}
+.unten{display:flex;justify-content:space-between;align-items:center;gap:.6em;flex-wrap:wrap;margin-top:1em}
+.fuss{text-align:right;font-size:.75em;color:#444;margin-top:1.2em}
+.bild{margin:.9em 0 .3em;text-align:center}.bild svg{max-width:100%;height:auto}
+.bild text{font-family:Arial,Helvetica,sans-serif}
+.zettel{display:flex;gap:.8em;flex-wrap:wrap;justify-content:center}
+.zettel>div{border:2px solid #222;border-radius:10px;padding:.5em .8em;min-width:8.5em;background:#fff;text-align:center}
+.zettel b{display:block}.zettel .w{font-size:1.3em;font-weight:700}
+.zettel small{display:block;color:#444}
+.tab{border-collapse:collapse;margin:0 auto}.tab th,.tab td{border:1.5px solid #000;padding:.3em .8em;text-align:center}.tab th{background:#E6E6E6}
+.wahl{display:inline-flex;flex-wrap:wrap;gap:.3em}.wahl button{margin-right:0;padding:0 .7em}
+@media (max-width:560px){.story{grid-template-columns:1fr}.story svg.fuchs{width:70px}}
+@media print{.knopf,.sprech,.oben a,.unten{display:none!important}}
+.hist{background:#FFF9DB;border-left:6px solid #E0A100;padding:.5em .8em;margin:.7em 0;border-radius:4px}
+.kl{display:inline-flex;align-items:stretch;vertical-align:middle;white-space:nowrap}.kb{display:inline-flex;align-items:center;position:relative;border-left:2.5px solid;border-right:2.5px solid;padding:.2em .45em}.kb::before,.kb::after{content:"";position:absolute;top:0;bottom:0;width:7px;border-top:2.5px solid;border-bottom:2.5px solid}.kb::before{left:0}.kb::after{right:0}.kg{display:inline-flex;flex-direction:column;justify-content:space-between;font-size:.7em;line-height:1;margin-left:.3em}sup{line-height:0}
+.betr{display:inline-flex;align-items:center;vertical-align:middle;border-left:2px solid currentColor;border-right:2px solid currentColor;padding:.1em .3em;margin:0 .15em;white-space:nowrap}sub{line-height:0;font-size:.7em}</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="oben">
+  <a href="../index.html">← Lern-Lounge</a>
+  <span>Emil-Petri-Schule Arnstadt</span>
+</div>
+
+<div class="kopf">
+  <small>Knobelproblem der Woche · Mathematik <span style="text-transform:none">gA</span> · Integralrechnung · Bestände</small>
+  <h1>Die Achterbahn-Schlange</h1>
+</div>
+
+<div class="karte">
+  <div class="story">
+    <svg viewBox="0 0 120 120" width="110" aria-hidden="true"><path d="M4 104H116" stroke="#555" stroke-width="3"/><path d="M20 104V44M38 104V24M56 104V60M74 104V82M92 104V50M106 104V62" stroke="#9AA3AD" stroke-width="3"/><path d="M8 86C16 40 32 12 44 26C58 44 60 92 76 84C88 76 88 44 98 46C108 48 108 66 114 76" fill="none" stroke="#0A7F8C" stroke-width="6" stroke-linecap="round"/><g transform="rotate(62 52 46)"><rect x="40" y="33" width="24" height="12" rx="4" fill="#C62828"/><circle cx="46" cy="47" r="3" fill="#222"/><circle cx="58" cy="47" r="3" fill="#222"/><circle cx="52" cy="28" r="6" fill="#E8701A"/><path d="M47 25l1-7 4 4zM57 25l-1-7-4 4z" fill="#E8701A"/></g></svg>
+    <div>
+      <p>🦊 Der Fuchs will im Freizeitpark mit der neuen Achterbahn fahren. Sie schafft <b>900 Personen pro h</b>. Kommen mehr, bildet sich eine Schlange.</p>
+      <p>Ankommende Gäste: <span style="white-space:nowrap"><b>z(t) = −0,75t² + 4,5t + 5,25</b></span> &ensp;(t in h ab Öffnung, z in <b>Hundert Personen/h</b>, 0 ≤ t ≤ 7) <small>(Die Daten sind erfunden.)</small></p>
+      <p>„Ich stelle mich an, wenn der größte Ansturm vorbei ist“, sagt der Fuchs. „Dann ist die Schlange kürzer!“</p>
+    </div>
+  </div>
+  <div class="hist"><b>Geschichte:</b> Der Däne Agner Krarup Erlang untersuchte 1909 mit Mathematik, wie viele Telefonleitungen eine Stadt braucht, damit niemand zu lange warten muss. Daraus entstand die Warteschlangentheorie. Sie hilft heute bei Supermarktkassen, Ampeln und Internetservern.</div>
+  <div class="bild" id="bild"></div>
+  <p class="frage">Hat der Fuchs recht? Wann ist die Schlange am längsten, und wann ist sie wieder weg?</p>
+</div>
+
+<div class="block">
+  <h2><span>Deine Ergebnisse</span><span class="pokalinfo" id="pokalinfo"></span></h2>
+  <div id="haupt">
+    <div class="zeile"><label for="za">Die meisten Gäste kommen zum Zeitpunkt t =</label><span><input class="ein" id="za" inputmode="text" autocomplete="off"> h</span></div><div class="zeile"><label for="zb">So viele Gäste kommen dann pro h:</label><span><input class="ein" id="zb" inputmode="text" autocomplete="off"> Personen/h</span></div><div class="zeile"><label for="zc">Die Schlange bildet sich ab t =</label><span><input class="ein" id="zc" inputmode="text" autocomplete="off"> h</span></div><div class="zeile"><label for="zd">Am längsten ist die Schlange zum Zeitpunkt t =</label><span><input class="ein" id="zd" inputmode="text" autocomplete="off"> h</span></div><div class="zeile"><label for="ze">So viele Personen stehen dann in der Schlange:</label><span><input class="ein" id="ze" inputmode="text" autocomplete="off"> Personen</span></div><div class="zeile"><label for="zf">So lange wartet, wer sich dann hinten anstellt (ganze Minuten):</label><span><input class="ein" id="zf" inputmode="text" autocomplete="off"> min</span></div><div class="zeile"><label for="zg">Die Schlange ist wieder weg zum Zeitpunkt t =</label><span><input class="ein" id="zg" inputmode="text" autocomplete="off"> h</span></div>
+    <div class="zeile"><input class="ein satz" id="satz" placeholder="Antwortsatz" autocomplete="off" aria-label="Antwortsatz"></div>
+    <button class="knopf" id="pruef" type="button">Prüfen</button>
+    <p class="meld" id="meld" aria-live="polite"></p>
+  </div>
+</div>
+
+<div class="block">
+  <h2><span>Tipps vom Fuchs</span><button class="knopf klein" id="tippbtn" type="button">Tipp 1 zeigen (gratis)</button></h2>
+  <div id="tipps">
+    <p id="tipphinweis">Erst selbst knobeln! Der erste Tipp ist gratis. Auch mit ihm gibt es noch den Pokal in Gold.</p>
+    <div class="tipp" hidden><b>Tipp 1 (gratis):</b> Zeichne in den Graphen von z die Gerade a(t) = 9 ein. So viele Hundert Personen schafft die Bahn pro h.</div>
+    <div class="tipp" hidden><b>Tipp 2:</b> Solange z(t) über 9 liegt, wächst die Schlange. Sie wächst also auch noch, wenn schon weniger Gäste kommen als vorher.</div>
+    <div class="tipp" hidden><b>Tipp 3:</b> Die Schlange ist ein Bestand mit der Rate r(t) = z(t) − 9. Vor der ersten Schnittstelle gibt es keine Schlange.</div>
+    <div class="tipp" hidden><b>Tipp 4:</b> Für die Wartezeit: Die Bahn schafft 900 Personen in 60 min. Wie lange braucht sie für alle, die schon anstehen?</div>
+    <div class="tipp" hidden><b>Tipp 5:</b> Die Schlange ist weg, wenn genauso viele abgebaut wurden, wie sich angesammelt haben. Löse <span class="int" style="display:inline-flex;align-items:center;white-space:nowrap;vertical-align:middle;line-height:1.05"><span style="font:400 2.1em/1 Times New Roman,serif">∫</span><span style="display:inline-flex;flex-direction:column;justify-content:space-between;height:2.8em;font-size:.68em;margin:0 .45em 0 .3em"><span>T</span><span style="margin-left:-.35em">1</span></span><span>(z(t) − 9) dt</span></span> = 0 mit dem CAS.</div>
+  </div>
+</div>
+
+<div class="block" id="siegblock" hidden>
+  <h2><span>Geschafft!</span></h2>
+  <div class="sieg" id="sieg">
+    <svg viewBox="0 0 120 120" width="110" aria-hidden="true"><path id="pk1" d="M35 20h50v25a25 25 0 0 1-50 0z" fill="#E0A100"/><path id="pk2" d="M35 28H20a14 14 0 0 0 15 20M85 28h15a14 14 0 0 1-15 20" fill="none" stroke="#E0A100" stroke-width="6"/><rect id="pk3" x="48" y="72" width="24" height="26" fill="#E0A100"/><rect x="36" y="98" width="48" height="10" rx="3" fill="#555"/></svg>
+    <h3 id="siegtitel"></h3>
+    <p id="siegtext"></p>
+    <p><b>Fuchs:</b> „Nach dem Ansturm anstellen war also die schlechteste Idee des Tages. Nächstes Mal komme ich um kurz nach sieben. Ach nein, da ist ja zu!“</p>
+  </div>
+</div>
+
+<div class="block" id="bonusblock" hidden>
+  <h2><span>Zugabe für Unermüdliche ★★</span></h2>
+  <div>
+    <p>Der Park möchte, dass <b>nie mehr als 400 Personen</b> anstehen. Dafür muss die Achterbahn mehr Personen pro h schaffen. Rechne mit dem CAS.</p><div class="zeile"><label for="zk">So viele Personen pro h muss sie mindestens schaffen (auf ganze Personen):</label><span><input class="ein" id="zk" inputmode="text" autocomplete="off"> Personen/h</span></div><p>Tipp: Ersetze die 9 durch c. Wo liegen dann die beiden Schnittstellen?</p>
+    <button class="knopf" id="pruef2" type="button">Prüfen</button>
+    <p class="meld" id="meld2" aria-live="polite"></p>
+  </div>
+</div>
+
+<div class="block" id="lsgblock" hidden>
+  <h2><span>Lösung mit Rechenweg</span><button class="knopf klein hell" id="lsgbtn" type="button">Lösung zeigen</button></h2>
+  <div class="lsg" id="lsg" hidden>
+    <div class="bild" id="bildl"></div>
+    <h3>1. Der größte Ansturm</h3>
+    <p>z′(t) = −1,5t + 4,5 = 0 → t = 3, &ensp;z(3) = 12 → Nach 3 h kommen 1200 Personen pro h.</p>
+    <h3>2. Ab wann gibt es eine Schlange?</h3>
+    <p>z(t) = 9 → −0,75t² + 4,5t − 3,75 = 0 → t² − 6t + 5 = 0 → t<sub>1</sub> = 1, t<sub>2</sub> = 5</p><p>Ab t = 1 kommen mehr Gäste, als die Bahn schafft.</p>
+    <h3>3. Die längste Schlange</h3>
+    <p>r(t) = z(t) − 9 ist von 1 bis 5 positiv: Die Schlange wächst bis t = 5.</p><p><span class="int" style="display:inline-flex;align-items:center;white-space:nowrap;vertical-align:middle;line-height:1.05"><span style="font:400 2.1em/1 Times New Roman,serif">∫</span><span style="display:inline-flex;flex-direction:column;justify-content:space-between;height:2.8em;font-size:.68em;margin:0 .45em 0 .3em"><span>5</span><span style="margin-left:-.35em">1</span></span><span>(−0,75t² + 4,5t − 3,75) dt</span></span> = 8 → 800 Personen</p>
+    <h3>4. Die Wartezeit</h3>
+    <p>800 Personen : 900 Personen/h = <span class="frac"><span>8</span><span>9</span></span> h ≈ 53 min</p>
+    <h3>5. Wann ist die Schlange weg?</h3>
+    <p><span class="int" style="display:inline-flex;align-items:center;white-space:nowrap;vertical-align:middle;line-height:1.05"><span style="font:400 2.1em/1 Times New Roman,serif">∫</span><span style="display:inline-flex;flex-direction:column;justify-content:space-between;height:2.8em;font-size:.68em;margin:0 .45em 0 .3em"><span>T</span><span style="margin-left:-.35em">1</span></span><span>(−0,75t² + 4,5t − 3,75) dt</span></span> = 0 → mit dem CAS: T = 1 (Anfang) oder T = 7</p><p>Nach 7 h ist niemand mehr in der Schlange.</p>
+    <h3>Antwort</h3>
+    <p>Der Fuchs hat nicht recht. Der größte Ansturm ist nach 3 h, die Schlange ist aber erst nach 5 h am längsten. Größte Rate ist nicht größter Bestand!</p>
+    <div id="lsgbonus" hidden>
+      <h3>Zugabe</h3>
+      <p>Schnittstellen von z(t) = c: t<sub>1</sub> und t<sub>2</sub> mit dem CAS in Abhängigkeit von c, dann <span class="int" style="display:inline-flex;align-items:center;white-space:nowrap;vertical-align:middle;line-height:1.05"><span style="font:400 2.1em/1 Times New Roman,serif">∫</span><span style="display:inline-flex;flex-direction:column;justify-content:space-between;height:2.8em;font-size:.68em;margin:0 .45em 0 .3em"><span>t<sub>2</sub></span><span style="margin-left:-.35em">t<sub>1</sub></span></span><span>(z(t) − c) dt</span></span> = 4 nach c auflösen</p>
+      <p>c ≈ 10,11 → Die Bahn müsste rund 1011 Personen pro h schaffen.</p>
+    </div>
+  </div>
+</div>
+
+<div class="unten">
+  <button class="knopf klein hell" id="neu" type="button">Neu beginnen</button>
+  <span>
+    <input class="ein" id="code" style="width:7em" placeholder="Code" autocomplete="off" aria-label="Lehrer-Code" hidden>
+    <button class="knopf klein hell" id="lehrer" type="button">Lehrer</button>
+  </span>
+</div>
+
+<p class="fuss">Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</p>
+</div>
+
+<script>
+{
+/* ─── Helfer: Änderungsrate r und Bestand B ─── */
+const RG={r:"#C62828",b:"#1565C0",p:"#2E7D32",m:"#E65100",v:"#6A1B9A"};
+const rgz=x=>String(Math.round(x*100)/100).replace(".",",").replace("-","−");
+const rgB=(pc,B0,t)=>{let B=B0;for(const [a,b,u,v] of pc){if(t<=a)break;const e=Math.min(t,b);B+=u*(e-a)+(v-u)/(b-a)*(e-a)**2/2;}return B;};
+/* ─── Woche 2: Rechtecke und Integral ─── */
+/* Streifen [von, bis, Höhe]; art "u" Untersumme, "o" Obersumme, "l" linker Rand; ext = Stellen mit Extremwert */
+const STR=(f,a,b,n,art,ext)=>Array.from({length:n},(_,i)=>{const h=(b-a)/n,p=a+i*h,q=p+h,v=[f(p),f(q),...(ext||[]).filter(e=>e>p&&e<q).map(f)];return [p,q,art==="l"?f(p):art==="u"?Math.min(...v):Math.max(...v)];});
+const SUM=L=>Math.round(L.reduce((s,[p,q,y])=>s+(q-p)*y,0)*1e6)/1e6;
+/* Integral: untere Grenze, obere Grenze, Term, Variable */
+const INT=(a,b,f,v)=>'<span class="int" style="display:inline-flex;align-items:center;white-space:nowrap;vertical-align:middle;line-height:1.05"><span style="font:400 2.1em/1 Times New Roman,serif">∫</span><span style="display:inline-flex;flex-direction:column;justify-content:space-between;height:2.8em;font-size:.68em;margin:0 .45em 0 .3em"><span>'+b+'</span><span style="margin-left:-.35em">'+a+'</span></span><span>'+f+' d'+(v||"x")+'</span></span>';
+/* o: w=[t0,t1,y0,y1], ls=[sx,sy], ax=[waagerecht, senkrecht], W,H,max · pc=[[von,bis,r1,r2]] · fill=[[von,bis]] · al=[[t,y,Text,Farbe]] · fn=[[f,a,b,Farbe,Strich]] · pts=[[t,y,Text,dx,dy,Farbe]] · g=[Gitter x, y] · ids */
+function rateSvg(o){const W=o.W||440,H=o.H||250,L=14,T=12,[x0,x1,y0,y1]=o.w,X=x=>L+(x-x0)/(x1-x0)*(W-2*L),Y=y=>T+(y1-y)/(y1-y0)*(H-2*T),n=v=>v.toFixed(1),fs=o.fs||13;
+  const G=(k,t)=>o.ids&&o.ids[k]?'<g class="tel" data-id="'+o.ids[k]+'">'+t+'</g>':t;
+  const halo='stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round"',[sx,sy]=o.ls,[gx,gy]=o.g||[sx/2,sy/2];
+  let s='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" '+(o.cls?'class="'+o.cls+'" ':'')+(o.plain?'':'style="width:100%;max-width:'+(o.max||W)+'px;height:auto;display:block;margin:auto;font-family:Arial,sans-serif;background:#fff" ')+'font-family="Arial">';
+  s+='<path d="';
+  for(let x=Math.ceil(x0/gx)*gx;x<=x1+1e-9;x+=gx)s+='M'+n(X(x))+' '+n(Y(y1))+'V'+n(Y(y0));for(let y=Math.ceil(y0/gy)*gy;y<=y1+1e-9;y+=gy)s+='M'+n(X(x0))+' '+n(Y(y))+'H'+n(X(x1));
+  s+='" stroke="#dde3ea" fill="none"/>';
+  const fl=(a,b)=>{let t="";for(const [p,q,u,v] of o.pc){const A=Math.max(a,p),E=Math.min(b,q);if(E<=A)continue;const f=x=>u+(v-u)*(x-p)/(q-p),cut=[A];if(f(A)*f(E)<-1e-9)cut.push(p-u*(q-p)/(v-u));cut.push(E);
+    for(let i=0;i<cut.length-1;i++){const c=cut[i],d=cut[i+1],neg=f((c+d)/2)<0;t+='<path d="M'+n(X(c))+' '+n(Y(0))+'L'+n(X(c))+' '+n(Y(f(c)))+'L'+n(X(d))+' '+n(Y(f(d)))+'L'+n(X(d))+' '+n(Y(0))+'z" fill="'+(neg?'#FBE3D6':'#C5DFC7')+'"/>';if(neg){let q="";const a=X(c),e=X(d),yv=x=>Y(f(c+(x-a)/(e-a)*(d-c))),A0=Y(0);for(let k=a-H;k<e+H;k+=8){let p=null;for(let i=0;i<=H;i+=1.5){const x=k+i,y=A0+H-i;if(x>=a&&x<=e&&y>=A0&&y<=yv(x))(p=p||[x,y,x,y]).splice(2,2,x,y);}if(p)q+='M'+n(p[0])+' '+n(p[1])+'L'+n(p[2])+' '+n(p[3]);}t+='<path d="'+q+'" stroke="#E65100" stroke-width="1.7" fill="none"/>';}}}return t;};
+  (o.fill||[]).forEach(([a,b],i)=>s+=G("fill"+i,fl(a,b)));
+  /* flf = [[f, a, b, Farbe]] Fläche unter einer Kurve · re = [[Streifen, "u"|"o", Höhen anschreiben]] */
+  (o.flf||[]).forEach(([f,a,b,c],i)=>{let p='M'+n(X(a))+' '+n(Y(0));for(let k=0;k<=60;k++){const x=a+(b-a)*k/60;p+='L'+n(X(x))+' '+n(Y(f(x)));}s+=G("flf"+i,'<path d="'+p+'L'+n(X(b))+' '+n(Y(0))+'z" fill="'+(c||"#BFE3E6")+'"/>');});
+  (o.re||[]).forEach(([L,art,v],i)=>{const ob=art==="o",col=ob?RG.m:RG.p;let t="",z="";L.forEach(([p,q,y])=>{const x=X(p),w=X(q)-x,yy=Y(Math.max(y,0)),h=Y(0)-yy;if(h<.4)return;t+='<rect x="'+n(x)+'" y="'+n(yy)+'" width="'+n(w)+'" height="'+n(h)+'" fill="'+(ob?"#FBE3D6":"#B4D6B7")+'" stroke="'+(w>5?col:"none")+'" stroke-width="'+(w>14?1.8:.8)+'"/>';
+    if(ob){let d="";for(let k=Math.ceil((x-h)/8)*8;k<x+w;k+=8){const A=Math.max(k,x),E=Math.min(k+h,x+w);if(E>A)d+='M'+n(A)+' '+n(yy+h-(A-k))+'L'+n(E)+' '+n(yy+h-(E-k));}t+='<path d="'+d+'" stroke="'+col+'" stroke-width="1.1" fill="none"/>';}
+    if(v)z+='<text x="'+n(x+w/2)+'" y="'+n(ob?yy-5:yy+15)+'" font-size="'+fs+'" font-weight="bold" text-anchor="middle" fill="'+(ob?"#BF360C":"#1B5E20")+'" '+halo+'>'+rgz(y)+'</text>';});s+=G("re"+i,t+z);});
+  s+='<path d="M'+n(X(x0))+' '+n(Y(0))+'H'+n(X(x1))+'M'+n(X(0))+' '+n(Y(y0))+'V'+n(Y(y1))+'" stroke="#000" stroke-width="1.6"/><path d="M'+n(X(x1)+6)+' '+n(Y(0))+'l-10 -4.5v9zM'+n(X(0))+' '+n(Y(y1)-7)+'l-4.5 10h9z"/>';
+  (o.vl||[]).forEach(x=>s+='<path d="M'+n(X(x))+' '+n(Y(y0))+'V'+n(Y(y1))+'" stroke="#888" stroke-dasharray="5 4"/>');
+  if(o.zahlen!==false){for(let x=sx;x<x1-sx*.3;x+=sx)s+='<path d="M'+n(X(x))+' '+n(Y(0)-3.5)+'v7" stroke="#000"/><text x="'+n(X(x))+'" y="'+n(Y(0)+fs+4)+'" font-size="'+fs+'" text-anchor="middle" '+halo+'>'+rgz(x)+'</text>';
+    for(let y=Math.ceil(y0/sy)*sy;y<y1-sy*.35;y+=sy)if(Math.abs(y)>1e-9)s+='<path d="M'+n(X(0)-3.5)+' '+n(Y(y))+'h7" stroke="#000"/><text x="'+n(X(0)-6)+'" y="'+n(Y(y)+fs*.35)+'" font-size="'+fs+'" text-anchor="end" '+halo+'>'+rgz(y)+'</text>';}
+  if(o.pc&&o.rate!==false)s+=G("rate",o.pc.map(([a,b,u,v],i)=>{const q=o.pc[i+1];return '<path d="M'+n(X(a))+' '+n(Y(u))+'L'+n(X(b))+' '+n(Y(v))+'" stroke="'+RG.r+'" stroke-width="3.6" stroke-linecap="round"/>'+(q&&q[2]!==v?'<path d="M'+n(X(b))+' '+n(Y(v))+'V'+n(Y(q[2]))+'" stroke="'+RG.r+'" stroke-width="1.5" stroke-dasharray="5 4"/>':'');}).join(""));
+  (o.fn||[]).forEach(([f,a,b,c,d],i)=>{let p="",auf=true;for(let k=0;k<=400;k++){const x=a+(b-a)*k/400,y=f(x);if(!(y>=y0&&y<=y1)){auf=true;continue;}p+=(auf?"M":"L")+n(X(x))+" "+n(Y(y));auf=false;}s+=G("fn"+i,'<path d="'+p+'" fill="none" stroke="'+c+'" stroke-width="3.6" stroke-linecap="round"'+(d?' stroke-dasharray="'+d+'"':'')+'/>');});
+  s+='<text x="'+n(X(x1)-4)+'" y="'+n(Y(0)-8)+'" font-size="'+(fs+1)+'" font-weight="bold" text-anchor="end" '+halo+'>'+o.ax[0]+'</text><text x="'+n(X(0)+9)+'" y="'+n(Y(y1)+fs-3)+'" font-size="'+(fs+1)+'" font-weight="bold" '+halo+'>'+o.ax[1]+'</text>';
+  (o.al||[]).forEach(([t,y,x,c],i)=>s+=G("al"+i,'<text x="'+n(X(t))+'" y="'+n(Y(y)+6)+'" font-size="'+(fs+4)+'" font-weight="bold" text-anchor="middle" fill="'+c+'" '+halo+'>'+x+'</text>'));
+  (o.pts||[]).forEach(([t,y,x,dx,dy,c],i)=>s+=G("pt"+i,'<circle cx="'+n(X(t))+'" cy="'+n(Y(y))+'" r="5.5" fill="'+(c||RG.v)+'"/>'+(x?'<text x="'+n(X(t)+dx)+'" y="'+n(Y(y)+dy)+'" font-size="'+(fs+2)+'" font-weight="bold" text-anchor="middle" fill="'+(c||RG.v)+'" '+halo+'>'+x+'</text>':'')));
+  return s+(o.extra?o.extra(X,Y):'')+'</svg>';}
+
+/* ─── Woche 8: Graphen über der Zeit, Kästchen immer quadratisch, t-Achse beginnt links ─── */
+/* o: w=[t0,t1,y0,y1], g=[Kästchen t,y], ls=[Zahlen t,y], ax=[t-Achse, y-Achse], K=[{f,c,a,b,d,id}] Graphen, fl=[[a,b,oben,unten,Farbe,id]] Fläche (oben grün = Zunahme, unten orange schraffiert = Abnahme),
+   vl=[[t,y,id]] gestrichelt mit fetter Zahl, hl=[[y,Text,Farbe,dy,id]], pt=[[t,y,Text,dx,dy,id]], al=[[t,y,Text,Farbe,id]], zy=false: keine Zahlen an der y-Achse */
+let GSn=0;
+function GS(o){const hid="gs"+(o.hid||"")+(++GSn),W=o.W||440,fs=o.fs||13,[gx,gy]=o.g||[.5,.5],[sx,sy]=o.ls||[1,1],ax=o.ax||["t","r"],NU=()=>0;let [x0,x1,y0,y1]=o.w;const ny=(y1-y0)/gy,Hm=o.Hm||400;let c=(W-28)/((x1-x0)/gx);if(c*ny+24>Hm){c=(Hm-24)/ny;x1=x0+(W-28)/c*gx;}
+  const H=Math.round(c*ny+24),X=x=>14+(x-x0)/(x1-x0)*(W-28),Y=y=>12+(y1-y)/(y1-y0)*(H-24),n=v=>v.toFixed(1),grp=(id,t)=>id?'<g class="tel" data-id="'+id+'">'+t+'</g>':t,bw=(t,f)=>String(t).replace(/<.*?>/g,"").length*f*.56,halo='stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round"';
+  const K=(o.K||[]).map(k=>({a:0,b:x1,c:RG.r,...k})),HA="url(#"+hid+")";
+  let s='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" '+(o.cls?'class="'+o.cls+'" ':'')+(o.plain?'':'style="width:100%;max-width:'+(o.max||W)+'px;height:auto;display:block;margin:auto;font-family:Arial,sans-serif;background:#fff" ')+'font-family="Arial"><defs><pattern id="'+hid+'" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#FBE3D6"/><path d="M0 0V8" stroke="#E65100" stroke-width="2.6"/></pattern></defs><path d="';
+  for(let i=Math.ceil(x0/gx-1e-9);i*gx<=x1+1e-9;i++)s+='M'+n(X(i*gx))+' '+n(Y(y1))+'V'+n(Y(y0));for(let i=Math.ceil(y0/gy-1e-9);i*gy<=y1+1e-9;i++)s+='M'+n(X(x0))+' '+n(Y(i*gy))+'H'+n(X(x1));s+='" stroke="#dde3ea" fill="none"/>';
+  (o.fl||[]).forEach(([a,b,u,v,col,id])=>{v=v||NU;let t="",A=a,z0=0;const N=600,poly=(p,q,fa)=>{let d="";for(let i=0;i<=60;i++){const x=p+(q-p)*i/60;d+=(i?"L":"M")+n(X(x))+" "+n(Y(u(x)));}for(let i=60;i>=0;i--){const x=p+(q-p)*i/60;d+="L"+n(X(x))+" "+n(Y(v(x)));}return '<path d="'+d+'z" fill="'+fa+'"/>';};
+    for(let i=0;i<=N;i++){const x=a+(b-a)*(i+.5)/N,d=u(x)-v(x),z=i===N?0:(Math.abs(d)<1e-9?z0:Math.sign(d));if(z0&&z!==z0){const q=a+(b-a)*i/N;t+=poly(A,q,col||(z0>0?"#C5DFC7":HA));A=q;}z0=z;}s+=grp(id,t);});
+  /* belegte Stellen */
+  const st=[],box=[];K.forEach(k=>{for(let i=0;i<=500;i++){const x=k.a+(k.b-k.a)*i/500,y=k.f(x);if(y>=y0&&y<=y1)st.push([X(x),Y(y)]);}});(o.vl||[]).forEach(([x,y])=>{for(let i=0;i<=40;i++)st.push([X(x),Y((y||0)*i/40)]);});
+  (o.al||[]).forEach(([x,y,t])=>{const w=bw(t,fs+4)/2+2;box.push([X(x)-w,Y(y)-fs*.8,X(x)+w,Y(y)+fs*.7]);});(o.pt||[]).forEach(([x,y,t,dx,dy])=>{box.push([X(x)-6,Y(y)-6,X(x)+6,Y(y)+6]);if(t){const w=bw(t,fs+2)/2;box.push([X(x)+dx-w,Y(y)+dy-fs,X(x)+dx+w,Y(y)+dy+3]);}});
+  const frei=b=>!st.some(([x,y])=>x>b[0]-2&&x<b[2]+2&&y>b[1]-1&&y<b[3]+1)&&!box.some(q=>q[0]<b[2]&&q[2]>b[0]&&q[1]<b[3]&&q[3]>b[1])&&b[0]>0&&b[2]<W&&b[1]>0&&b[3]<H;
+  const setz=(t,L,f,xtra,zwang)=>{const w=bw(t,f)/2;let k=L.find(([x,y])=>frei([x-w,y-f*.8,x+w,y+2]));if(!k&&zwang)k=L[0];if(!k)return "";box.push([k[0]-w,k[1]-f*.8,k[0]+w,k[1]+2]);return '<text x="'+n(k[0])+'" y="'+n(k[1])+'" font-size="'+f+'" text-anchor="middle" '+(xtra||"")+' '+halo+'>'+t+'</text>';};
+  s+='<path d="M'+n(X(x0))+' '+n(Y(0))+'H'+n(X(x1))+'M'+n(X(0))+' '+n(Y(y0))+'V'+n(Y(y1))+'" stroke="#000" stroke-width="1.6"/><path d="M'+n(X(x1)+6)+' '+n(Y(0))+'l-10 -4.5v9zM'+n(X(0))+' '+n(Y(y1)-7)+'l-4.5 10h9z"/>';
+  let z="";const f1=fs+1,w1=bw(ax[0],f1)/2,w2=bw(ax[1],f1)/2;z+=setz(ax[1],[[X(0)+10+w2,Y(y1)+fs-3]],f1,'font-weight="bold"',1);z+=setz(ax[0],[[X(x1)-4-w1,Y(0)-8],[X(x1)-4-w1,Y(0)-fs-10],[X(x1)-4-w1,Y(0)+2*fs+9]],f1,'font-weight="bold"',1);
+  (o.vl||[]).forEach(([x,y,id])=>{const u=(y||0)<0,L=u?[[0,-7],[13,-7],[-13,-7],[0,fs+5]]:[[0,fs+5],[13,fs+5],[-13,fs+5],[0,-8]];z+=grp(id,(y?'<path d="M'+n(X(x))+' '+n(Y(0))+'V'+n(Y(y))+'" stroke="'+RG.v+'" stroke-width="2" stroke-dasharray="5 4"/>':'')+'<circle cx="'+n(X(x))+'" cy="'+n(Y(0))+'" r="4.5" fill="'+RG.v+'"/>'+setz(rgz(x),L.map(q=>[X(x)+q[0],Y(0)+q[1]]),fs+1,'font-weight="bold" fill="'+RG.v+'"',1));});
+  const vx=(o.vl||[]).map(v=>v[0]);
+  for(let i=1;i*sx<x1-sx*.3;i++){const x=i*sx;z+='<path d="M'+n(X(x))+' '+n(Y(0)-3.5)+'v7" stroke="#000"/>';if(!vx.some(q=>Math.abs(q-x)<1e-6))z+=setz(rgz(x),[[0,fs+4],[9,fs+4],[-9,fs+4],[0,-7],[10,-7]].map(q=>[X(x)+q[0],Y(0)+q[1]]),fs);}
+  if(o.zy!==false)for(let i=Math.ceil(y0/sy+.15);i*sy<y1-sy*.35;i++){if(!i)continue;const y=i*sy,w=bw(rgz(y),fs)/2+6;z+='<path d="M'+n(X(0)-3.5)+' '+n(Y(y))+'h7" stroke="#000"/>'+setz(rgz(y),[[-w,0],[-w,-8],[-w,8],[w+1,-8],[w+1,8]].map(q=>[X(0)+q[0],Y(y)+fs*.36+q[1]]),fs);}
+  (o.hl||[]).forEach(([y,t,col,dy,id])=>{z+=grp(id,'<path d="M'+n(X(0))+' '+n(Y(y))+'H'+n(X(x1))+'" stroke="'+(col||"#757575")+'" stroke-width="2" stroke-dasharray="7 5"/><text x="'+n(X(x1)-6)+'" y="'+n(Y(y)+(dy||-6))+'" font-size="'+(fs+1)+'" font-weight="bold" text-anchor="end" fill="'+(col||"#555")+'" '+halo+'>'+t+'</text>');});
+  K.forEach(k=>{let p="",auf=true;for(let i=0;i<=300;i++){const x=k.a+(k.b-k.a)*i/300,y=k.f(x);if(!(y>=y0-1e-9&&y<=y1+1e-9)){auf=true;continue;}p+=(auf?"M":"L")+n(X(x))+" "+n(Y(y));auf=false;}s+=grp(k.id,'<path d="'+p+'" fill="none" stroke="'+k.c+'" stroke-width="'+(k.lw||3.6)+'" stroke-linecap="round"'+(k.d?' stroke-dasharray="'+k.d+'"':'')+'/>');});
+  s+=z;(o.al||[]).forEach(([x,y,t,col,id])=>s+=grp(id,'<text x="'+n(X(x))+'" y="'+n(Y(y)+6)+'" font-size="'+(fs+4)+'" font-weight="bold" text-anchor="middle" fill="'+(col||RG.p)+'" '+halo+'>'+t+'</text>'));
+  (o.pt||[]).forEach(([x,y,t,dx,dy,id])=>s+=grp(id,'<circle cx="'+n(X(x))+'" cy="'+n(Y(y))+'" r="5.5" fill="'+RG.v+'"/>'+(t?'<text x="'+n(X(x)+dx)+'" y="'+n(Y(y)+dy)+'" font-size="'+(fs+2)+'" font-weight="bold" text-anchor="middle" fill="'+RG.v+'" '+halo+'>'+t+'</text>':'')));
+  return s+(o.extra?o.extra(X,Y):"")+'</svg>';}
+const KAE=(a,b,c)=>'<div style="text-align:center;font-size:.8em;font-weight:700;color:#555">1 Kästchen ≙ '+a+' · '+b+' = '+c+'</div>';
+const zf=t=>-.75*t*t+4.5*t+5.25,AXK=["t in h","z in Hundert Personen/h"];
+document.getElementById("bild").innerHTML='<div style="max-width:460px;margin:auto">'+GS({w:[-.7,8.6,-.8,13.6],g:[.5,.5],ls:[1,1],ax:AXK,K:[{f:zf,c:RG.b,b:7}],al:[[6.4,8.2,"z(t)",RG.b]],W:460,Hm:560})+'</div>';
+document.getElementById("bildl").innerHTML='<div style="max-width:460px;margin:auto">'+GS({w:[-.7,8.6,-.8,13.6],g:[.5,.5],ls:[1,1],ax:AXK,K:[{f:zf,c:RG.b,b:7},{f:()=>9,b:7}],fl:[[1,7,zf,()=>9]],vl:[[1,9],[5,9]],al:[[1.2,11.1,"z(t)",RG.b],[7.75,9,"a(t) = 9",RG.r],[3,10.4,"+800"],[6.35,7.4,"−800","#BF360C"]],W:460,Hm:560})+GS({w:[-.7,8.6,-1,11],g:[.5,1],ls:[1,2],ax:["t in h","Schlange in Hundert Personen"],K:[{f:t=>t<=1?0:-.25*(t**3-1)+2.25*(t*t-1)-3.75*(t-1),c:RG.b,b:7}],pt:[[5,8,"800",0,-12]],W:460,Hm:360})+'</div>';
+}
+</script>
+<script>
+(function(){
+"use strict";
+var KEY="knobel-ga-gesamtmengen-achterbahn";
+var SOLL={"za":{"t":"z","s":3},"zb":{"t":"z","s":1200},"zc":{"t":"z","s":1},"zd":{"t":"z","s":5},"ze":{"t":"z","s":800},"zf":{"t":"z","s":53,"tol":0.5},"zg":{"t":"z","s":7}}, SOLL2={"zk":{"t":"z","s":1011,"tol":1}}, TMAX=5;
+var S={v:{},n:{},g:{},tipps:0,checks:0,fertig:false,pokal:null,bonus:false,frei:false,lsg:false};
+var $=function(id){return document.getElementById(id);};
+try{var a=JSON.parse(localStorage.getItem(KEY)||"null");if(a&&a.v){S=a;S.g=S.g||{};}}catch(e){}
+function merk(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function zahl(t){t=String(t||"").trim().replace(/\s/g,"").replace(/[−–]/g,"-").replace(/,/g,".");var b=t.match(/^(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/);if(b&&+b[2])return b[1]/b[2];if(t===""||isNaN(t))return null;return Number(t);}
+
+/* Balken füllen */
+setTimeout(function(){[].forEach.call(document.querySelectorAll(".balken i"),function(b){b.style.width=b.dataset.w+"%";});},250);
+
+/* Stern wird Malpunkt */
+$("satz").addEventListener("input",function(){if(this.value.indexOf("*")>=0)this.value=this.value.replace(/\*/g,"·");S.v.satz=this.value;merk();});
+
+/* Auswahl */
+[].forEach.call(document.querySelectorAll(".wahl"),function(w){[].forEach.call(w.children,function(b){b.addEventListener("click",function(){
+  if(w.dataset.fest)return;S.v[w.id]=b.dataset.v;zeigWahl();merk();});});});
+function zeigWahl(){[].forEach.call(document.querySelectorAll(".wahl"),function(w){[].forEach.call(w.children,function(b){b.classList.toggle("an",S.v[w.id]===b.dataset.v);});});}
+
+function pokalName(t){return t<=1?"Gold":(t<=3?"Silber":"Bronze");}
+function zeigPokalinfo(){
+  $("pokalinfo").textContent=S.fertig?("Pokal: "+S.pokal):("Möglicher Pokal: "+pokalName(S.tipps));
+}
+
+/* Tipps */
+function zeigTipps(){
+  var t=document.querySelectorAll("#tipps .tipp");
+  for(var i=0;i<t.length;i++)t[i].hidden=i>=S.tipps;
+  $("tipphinweis").hidden=S.tipps>0;
+  var b=$("tippbtn");
+  if(S.tipps>=TMAX){b.disabled=true;b.textContent="Alle Tipps offen";}
+  else{b.disabled=false;b.textContent="Tipp "+(S.tipps+1)+" zeigen"+(S.tipps===0?" (gratis)":"");}
+  zeigPokalinfo();zeigLsgBlock();
+}
+$("tippbtn").addEventListener("click",function(){if(S.tipps<TMAX){S.tipps++;merk();zeigTipps();}});
+
+/* Prüfen */
+function pruefe(soll,meldId){
+  var alle=true,leer=false,gelb=false;
+  Object.keys(soll).forEach(function(id){
+    var el=$(id),ok,so=soll[id];
+    if(so.t==="w"){
+      if(el.dataset.fest)return;
+      if(!S.v[id]){leer=true;alle=false;return;}
+      ok=S.v[id]===so.s;
+      [].forEach.call(el.children,function(b){b.classList.remove("ok","gelb","rot");
+        if(b.dataset.v===S.v[id])b.classList.add(ok?"ok":((S.n[id]||0)===0?"gelb":"rot"));});
+      if(ok){el.dataset.fest="1";}else{if((S.n[id]||0)===0)gelb=true;S.n[id]=(S.n[id]||0)+1;alle=false;}
+      return;
+    }
+    if(el.disabled)return;
+    S.v[id]=el.value;
+    var z=zahl(el.value);
+    el.classList.remove("ok","gelb","rot");
+    if(z===null){leer=true;alle=false;return;}
+    ok=Math.abs(z-so.s)<=(so.tol||0)+1e-9;
+    if(ok){el.classList.add("ok");el.disabled=true;S.g[id]=1;}
+    else{if((S.n[id]||0)===0){el.classList.add("gelb");gelb=true;}else el.classList.add("rot");S.n[id]=(S.n[id]||0)+1;alle=false;}
+  });
+  var m=$(meldId);
+  if(alle){m.textContent="";}
+  else if(leer){m.textContent="Fülle alle Felder aus. Grüne Felder stimmen schon.";}
+  else if(gelb){m.textContent="Prüfe noch einmal.";}
+  else{m.textContent="Noch nicht richtig. Knoble weiter oder hole dir einen Tipp.";}
+  return alle;
+}
+$("pruef").addEventListener("click",function(){
+  S.checks++;
+  if(pruefe(SOLL,"meld")&&!S.fertig){S.fertig=true;S.pokal=pokalName(S.tipps);S.bonus=true;sieg(true);}
+  merk();zeigLsgBlock();
+});
+$("pruef2").addEventListener("click",function(){
+  if(pruefe(SOLL2,"meld2")){$("meld2").textContent="Stark! Auch die Zugabe ist geknackt.";S.bonusfertig=true;$("lsgbonus").hidden=false;}
+  merk();
+});
+
+function sieg(neu){
+  var farbe={Gold:"#E0A100",Silber:"#9AA3AD",Bronze:"#B5702C"}[S.pokal];
+  ["pk1","pk3"].forEach(function(i){$(i).setAttribute("fill",farbe);});$("pk2").setAttribute("stroke",farbe);
+  $("siegtitel").textContent="Knobel-Pokal in "+S.pokal;
+  $("siegtext").textContent=S.tipps===0?"Ganz ohne Tipp gelöst. Das schaffen nur echte Profis!":S.tipps===1?"Nur mit dem Gratis-Tipp gelöst. Stark!":("Gelöst mit "+S.tipps+(S.tipps===1?" Tipp.":" Tipps."));
+  $("siegblock").hidden=false;$("bonusblock").hidden=false;
+  $("tippbtn").disabled=true;zeigPokalinfo();
+  if(neu){
+    var f=["#0A7F8C","#E0A100","#E8701A","#2E7D32","#C62828"],s=$("sieg");
+    for(var i=0;i<40;i++){var k=document.createElement("i");k.className="konf";k.style.left=(Math.random()*100)+"%";k.style.background=f[i%5];k.style.animationDelay=(Math.random()*0.8)+"s";s.appendChild(k);}
+    $("siegblock").scrollIntoView({behavior:"smooth",block:"center"});
+  }
+}
+
+/* Lösung */
+function zeigLsgBlock(){
+  var darf=S.fertig||S.frei||(S.tipps>=TMAX&&S.checks>=3);
+  $("lsgblock").hidden=!darf;
+  $("lsg").hidden=!S.lsg;
+  $("lsgbtn").textContent=S.lsg?"Lösung ausblenden":"Lösung zeigen";
+  $("lsgbonus").hidden=!(S.frei||S.bonusfertig);
+}
+$("lsgbtn").addEventListener("click",function(){S.lsg=!S.lsg;merk();zeigLsgBlock();});
+
+/* Lehrer-Code */
+$("lehrer").addEventListener("click",function(){
+  var c=$("code");
+  if(c.hidden){c.hidden=false;c.focus();return;}
+  if(c.value.trim().toUpperCase()==="EPS2026"){S.frei=true;S.lsg=true;c.value="";c.hidden=true;$("bonusblock").hidden=false;merk();zeigLsgBlock();$("lsgblock").scrollIntoView({behavior:"smooth"});}
+  else{c.classList.add("rot");}
+});
+$("code").addEventListener("input",function(){this.classList.remove("rot");});
+$("code").addEventListener("keydown",function(e){if(e.key==="Enter")$("lehrer").click();});
+
+/* Neu beginnen (zweimal tippen) */
+var neuT=null;
+$("neu").addEventListener("click",function(){
+  if(!neuT){this.textContent="Wirklich? Noch einmal tippen";var b=this;neuT=setTimeout(function(){neuT=null;b.textContent="Neu beginnen";},3000);return;}
+  try{localStorage.removeItem(KEY);}catch(e){}
+  location.reload();
+});
+
+/* Enter springt weiter */
+var felder=Object.keys(SOLL).filter(function(i){return SOLL[i].t!=="w";}).concat(["satz"]);
+felder.forEach(function(id,i){$(id).addEventListener("keydown",function(e){if(e.key==="Enter"){var n=$(felder[i+1]);if(n&&!n.disabled)n.focus();else $("pruef").focus();}});});
+
+/* Stand wiederherstellen */
+[SOLL,SOLL2].forEach(function(so){Object.keys(so).forEach(function(id){
+  var el=$(id);
+  if(so[id].t==="w"){if(S.v[id]===so[id].s&&(S.n[id]!=null||S.fertig)&&(so===SOLL?S.fertig||S.checks>0:S.bonusfertig)){el.dataset.fest="1";[].forEach.call(el.children,function(b){if(b.dataset.v===so[id].s)b.classList.add("ok");});}return;}
+  if(S.v[id]!=null)el.value=S.v[id];
+  if(S.g[id]){el.classList.add("ok");el.disabled=true;}
+});});
+if(S.v.satz!=null)$("satz").value=S.v.satz;
+zeigWahl();
+if(S.fertig){[].forEach.call(document.querySelectorAll("#haupt .wahl"),function(w){w.dataset.fest="1";[].forEach.call(w.children,function(b){if(b.dataset.v===SOLL[w.id].s)b.classList.add("ok");});});sieg(false);}
+if(S.frei)$("bonusblock").hidden=false;
+if(S.bonusfertig)$("meld2").textContent="Stark! Auch die Zugabe ist geknackt.";
+zeigTipps();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spickzettel · Bestände und Gesamtmengen</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#000;font:17px/1.4 Arial,Helvetica,sans-serif;padding:16px}
+.wrap{max-width:1000px;margin:0 auto}
+.kopf{background:#B3261E;color:#fff;text-align:center;padding:10px 12px 12px;border-radius:4px}
+.kopf small{display:block;font-size:13px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;opacity:.92}
+.kopf h1{margin:2px 0 0;font-size:28px}
+.spalten{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+@media(max-width:700px){.spalten{grid-template-columns:1fr}}
+.box{border:2px solid #B3261E;border-radius:4px;break-inside:avoid}
+.box h2{margin:0;background:#FBE3E1;font-size:17px;padding:6px 10px;border-bottom:2px solid #B3261E}
+.in{padding:8px 10px}
+.in p{margin:.3em 0}
+.pille{display:inline-block;border-radius:999px;padding:3px 12px;font-weight:700;border:2px solid currentColor;margin:2px 0}
+.pf{color:#E65100}.pw{color:#6A1B9A}.pp{color:#000}
+.pfeil{font-weight:700;margin:0 .3em}
+.merk.xy .pf,.merk.xy .pw{font-weight:700}
+.spw{display:flex;justify-content:center;align-items:flex-start;gap:4px;flex-wrap:wrap}
+.sp1{display:inline-flex;flex-direction:column;align-items:center}
+.lab{font-size:14px;font-weight:700;line-height:1.15;margin-top:2px;text-align:center}
+.punkt{font-size:19px;padding:4px 16px 4px}
+.kk{display:inline-flex;flex-direction:column;align-items:center;vertical-align:top}
+.kk b{font-size:19px}
+.kk .lab{font-size:12.5px;white-space:nowrap}
+.spw .pfeil{margin-top:6px}
+
+.graue{background:#F2F2F2;border-radius:6px;padding:6px 10px;font-weight:700;text-align:center;margin:.4em 0}
+.merk{border:2px dashed #555;border-radius:6px;padding:5px 10px;margin:.5em 0}
+table{border-collapse:collapse;width:100%;font-size:16px}
+td,th{border:1.5px solid #000;padding:4px 6px;text-align:left;vertical-align:middle}
+th{background:#F2F2F2}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.1;margin:0 .1em;font-size:.95em}
+.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .12em}
+sup.x{font-size:.7em;vertical-align:.8em;display:inline-block;line-height:1}
+sup.x .fr{font-size:.95em}
+.f{color:#1565C0;font-weight:700}.d{color:#C62828;font-weight:700}
+.kette{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:16px}
+.kette span.k{border:1.5px solid #000;border-radius:6px;padding:3px 8px;background:#fff}
+.falle{margin-top:14px;border:2px dashed #B3261E;background:#fff8f7;border-radius:4px;padding:8px 12px}
+.falle h2{margin:0 0 4px;font-size:17px;color:#B3261E}
+.falle ul{margin:0;padding-left:1.2em}
+.svg{display:block;margin:4px auto;max-width:100%}
+.fuss{text-align:right;font-style:italic;color:#666;font-size:13px;margin-top:10px}
+.rot{color:#C62828;font-weight:700}.gr{color:#2E7D32;font-weight:700}.pk{color:#AD1457;font-weight:700}
+.bed{font-size:20px;text-align:center;margin:.3em 0}.bed b{color:#C62828}
+.kern{border:2px solid #00838F;background:#E6F4F5;border-radius:6px;padding:6px 10px;margin:.4em 0;font-size:17px}
+.ast{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;font-size:15px;margin:.4em 0}
+.ast div{border:1.5px solid #000;border-radius:6px;padding:4px}
+.ast .e{font-weight:700;margin-top:3px}
+ol.schema{margin:.2em 0 .4em;padding-left:1.3em}ol.schema li{margin:.15em 0}
+.bsp{font-size:15px;background:#F7F7F7;border-radius:6px;padding:6px 10px;line-height:1.5}
+.cas{font:15px "Courier New",monospace;background:#F2F4F7;border:1px solid #999;border-radius:4px;padding:2px 6px}
+.vzt{width:auto;margin:.4em 0;font-size:15px}.vzt td,.vzt th{text-align:center;padding:3px 8px}.vzt th{text-align:left}
+.ue td{font-size:15px}.ue td:first-child{white-space:nowrap}
+.ast .e{border:none;padding:0}
+.t{color:#E65100;font-weight:700}.v{color:#6A1B9A;font-weight:700}
+.kl{background:#E3F2FD;color:#0D47A1;font-weight:700;padding:0 5px;border-radius:4px}.kr{background:#FFE7CC;color:#BF360C;font-weight:700;padding:0 5px;border-radius:4px}.vg td,.vg th{text-align:center;font-size:15px}
+.betr{display:inline-flex;align-items:center;vertical-align:middle;border-left:2px solid currentColor;border-right:2px solid currentColor;padding:.1em .3em;margin:0 .15em;white-space:nowrap}sub{line-height:0;font-size:.7em}</style>
+<style>
+.u{background:#B2EBF2;color:#006064;font-weight:700;padding:0 4px;border-radius:4px}.vv{background:#FFE0B2;color:#BF360C;font-weight:700;padding:0 4px;border-radius:4px}
+.inn{background:#DCEDC8;color:#33691E;font-weight:700;padding:0 4px;border-radius:4px}.aus{background:#E3F2FD;color:#0D47A1;font-weight:700;padding:0 4px;border-radius:4px}
+.formel{font-size:20px;text-align:center;margin:.3em 0;font-weight:700;color:#00838F}
+.blk{font-weight:700;color:#00838F;border-bottom:2px solid #00838F;margin-top:.4em}
+.vier{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:14px;font-weight:700}.vier svg{width:100%;border:1px solid #bbb;border-radius:6px}
+.pa{color:#00838F;font-weight:700}.vier svg{display:block}
+.ek{display:inline-flex;align-items:stretch;vertical-align:middle;white-space:nowrap}.ek .kb{border-left:2px solid currentColor;border-right:2px solid currentColor;padding:4px 7px;position:relative;display:inline-flex;align-items:center}
+.ek .kb::before,.ek .kb::after{content:"";position:absolute;top:0;bottom:0;width:6px;border-top:2px solid currentColor;border-bottom:2px solid currentColor}.ek .kb::before{left:0}.ek .kb::after{right:0}
+.ek .kg{display:inline-flex;flex-direction:column;justify-content:space-between;font-size:.7em;line-height:1.05;margin-left:4px}.bsp{line-height:1.9!important;font-size:16px!important}
+</style></head>
+<body>
+<div class="wrap">
+<div class="kopf"><small>Spickzettel · Integralrechnung</small><h1>Bestände und Gesamtmengen</h1></div>
+<div class="spalten"><div><section class="box"><h2>Gesamtmenge oder Bestand?</h2><div class="in"><table class="ue"><tr><th>Gesamtmenge</th><th>Bestand am Ende</th></tr><tr><td style="white-space:normal">Wie viel kommt insgesamt dazu?</td><td>Wie viel ist dann da?</td></tr><tr><td style="text-align:center"><span class="int" style="display:inline-flex;align-items:center;white-space:nowrap;vertical-align:middle;line-height:1.05"><span style="font:400 2.1em/1 Times New Roman,serif">∫</span><span style="display:inline-flex;flex-direction:column;justify-content:space-between;height:2.8em;font-size:.68em;margin:0 .45em 0 .3em"><span>b</span><span style="margin-left:-.35em">a</span></span><span><span class=d>r(t)</span> dt</span></span></td><td style="text-align:center"><span class="f">B(b)</span> = B(a) + <span class="int" style="display:inline-flex;align-items:center;white-space:nowrap;vertical-align:middle;line-height:1.05"><span style="font:400 2.1em/1 Times New Roman,serif">∫</span><span style="display:inline-flex;flex-direction:column;justify-content:space-between;height:2.8em;font-size:.68em;margin:0 .45em 0 .3em"><span>b</span><span style="margin-left:-.35em">a</span></span><span><span class=d>r(t)</span> dt</span></span></td></tr></table><p style="text-align:center"><b>Einheiten-Check:</b> h · kW = kWh &emsp; h · Personen/h = Personen</p></div></section><section class="box" style="margin-top:14px"><h2>Zwei Änderungsraten</h2><div class="in"><div id="bA"></div><div class="kern" style="text-align:center;font-size:18px"><b>r(t) = <span class="f">z(t)</span> − <span class="d">a(t)</span></b></div><p><b style="color:#2E7D32">z über a:</b> Der Bestand nimmt zu.<br><b style="color:#BF360C">a über z:</b> Der Bestand nimmt ab.<br><span class="v">Schnittstelle:</span> Hier kann der Bestand am größten oder am kleinsten sein.</p></div></section><section class="box" style="margin-top:14px"><h2>Mit dem ClassPad</h2><div class="in"><div class="bsp"><b>Gesamtmenge:</b> Integral-Vorlage in Main, Grenzen eintragen<br><b>Zeitpunkt:</b> solve(B(t) = Wert, t)<br><b>Modelle vergleichen:</b> Dynam. Grafik, Regler für k</div></div></section></div><div><section class="box"><h2>Wann ist ein Bestand erreicht?</h2><div class="in"><ol class="schema"><li>B(t) aufstellen</li><li>B(t) = gesuchter Wert</li><li>Lösen: p-q-Formel oder solve</li><li>Liegt die Lösung im Zeitraum?</li></ol><div class="bsp"><b>Beispiel:</b> <span class="d">r(t) = 2t + 2</span>, B(0) = 5, gesucht: B(t) = 20<br><span class="f">B(t) = t² + 2t + 5</span> → t² + 2t − 15 = 0<br>t<sub>1</sub> = 3, &nbsp;t<sub>2</sub> = −5 (entfällt)</div></div></section><section class="box" style="margin-top:14px"><h2>Größter und kleinster Bestand</h2><div class="in"><ol class="schema"><li>r(t) = 0 lösen</li><li>Tabelle: <b>Anfang, Nullstellen, Ende</b></li><li>B(t) berechnen und vergleichen</li></ol><div id="bB"></div><table class="vzt" style="margin:.4em auto"><tr><th>t</th><td class="rot">0</td><td>2</td><td>4</td><td class="rot">6</td></tr><tr><th>B(t)</th><td><b>10</b></td><td>30</td><td>26</td><td><b>46</b></td></tr></table><p style="text-align:center">Hier liegen beide <b>am Rand</b>.</p></div></section><section class="box" style="margin-top:14px"><h2>Passt das Modell?</h2><div class="in"><p>□ Für welchen <b>Zeitraum</b> gilt es?<br>□ Wird die Rate <b>negativ</b>, obwohl das nicht geht?<br>□ Gibt es eine <b>Obergrenze</b> (Akku, Halle, Tank)?<br>□ Was passiert <b>langfristig</b>?</p></div></section></div></div><div class="falle"><h2>Achtung, Falle:</h2><ul><li><b>Größte Rate</b> ist nicht <b>größter Bestand</b>.</li><li><b>Ränder vergessen:</b> Anfang und Ende gehören immer in die Tabelle.</li><li><b>Beträge addiert:</b> +8 und −3 ändern den Bestand um 5, nicht um 11.</li><li><b>Lösungen außerhalb des Zeitraums</b> entfallen.</li></ul></div><p class="fuss">Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</p>
+</div>
+<style>.um{display:flex;align-items:center;justify-content:center;gap:12px;margin:4px 0 8px}.um .k{border:2px solid #000;border-radius:8px;padding:6px 16px;font-size:22px}.pf2{display:flex;flex-direction:column;font-weight:700;font-size:15px}.rg td{padding:6px 8px;font-size:17px!important}.rg td:first-child{text-align:center;width:28%}.zwei{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center;font-size:15px}.drei{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;font-size:15px}.drei>div{border:1.5px solid #000;border-radius:6px;padding:4px}.drei svg{width:100%}.ue small{color:#555}.pf{font-weight:700}</style>
+<script>
+{
+/* ─── Helfer: Änderungsrate r und Bestand B ─── */
+const RG={r:"#C62828",b:"#1565C0",p:"#2E7D32",m:"#E65100",v:"#6A1B9A"};
+const rgz=x=>String(Math.round(x*100)/100).replace(".",",").replace("-","−");
+const rgB=(pc,B0,t)=>{let B=B0;for(const [a,b,u,v] of pc){if(t<=a)break;const e=Math.min(t,b);B+=u*(e-a)+(v-u)/(b-a)*(e-a)**2/2;}return B;};
+/* ─── Woche 2: Rechtecke und Integral ─── */
+/* Streifen [von, bis, Höhe]; art "u" Untersumme, "o" Obersumme, "l" linker Rand; ext = Stellen mit Extremwert */
+const STR=(f,a,b,n,art,ext)=>Array.from({length:n},(_,i)=>{const h=(b-a)/n,p=a+i*h,q=p+h,v=[f(p),f(q),...(ext||[]).filter(e=>e>p&&e<q).map(f)];return [p,q,art==="l"?f(p):art==="u"?Math.min(...v):Math.max(...v)];});
+const SUM=L=>Math.round(L.reduce((s,[p,q,y])=>s+(q-p)*y,0)*1e6)/1e6;
+/* Integral: untere Grenze, obere Grenze, Term, Variable */
+const INT=(a,b,f,v)=>'<span class="int" style="display:inline-flex;align-items:center;white-space:nowrap;vertical-align:middle;line-height:1.05"><span style="font:400 2.1em/1 Times New Roman,serif">∫</span><span style="display:inline-flex;flex-direction:column;justify-content:space-between;height:2.8em;font-size:.68em;margin:0 .45em 0 .3em"><span>'+b+'</span><span style="margin-left:-.35em">'+a+'</span></span><span>'+f+' d'+(v||"x")+'</span></span>';
+/* o: w=[t0,t1,y0,y1], ls=[sx,sy], ax=[waagerecht, senkrecht], W,H,max · pc=[[von,bis,r1,r2]] · fill=[[von,bis]] · al=[[t,y,Text,Farbe]] · fn=[[f,a,b,Farbe,Strich]] · pts=[[t,y,Text,dx,dy,Farbe]] · g=[Gitter x, y] · ids */
+function rateSvg(o){const W=o.W||440,H=o.H||250,L=14,T=12,[x0,x1,y0,y1]=o.w,X=x=>L+(x-x0)/(x1-x0)*(W-2*L),Y=y=>T+(y1-y)/(y1-y0)*(H-2*T),n=v=>v.toFixed(1),fs=o.fs||13;
+  const G=(k,t)=>o.ids&&o.ids[k]?'<g class="tel" data-id="'+o.ids[k]+'">'+t+'</g>':t;
+  const halo='stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round"',[sx,sy]=o.ls,[gx,gy]=o.g||[sx/2,sy/2];
+  let s='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" '+(o.cls?'class="'+o.cls+'" ':'')+(o.plain?'':'style="width:100%;max-width:'+(o.max||W)+'px;height:auto;display:block;margin:auto;font-family:Arial,sans-serif;background:#fff" ')+'font-family="Arial">';
+  s+='<path d="';
+  for(let x=Math.ceil(x0/gx)*gx;x<=x1+1e-9;x+=gx)s+='M'+n(X(x))+' '+n(Y(y1))+'V'+n(Y(y0));for(let y=Math.ceil(y0/gy)*gy;y<=y1+1e-9;y+=gy)s+='M'+n(X(x0))+' '+n(Y(y))+'H'+n(X(x1));
+  s+='" stroke="#dde3ea" fill="none"/>';
+  const fl=(a,b)=>{let t="";for(const [p,q,u,v] of o.pc){const A=Math.max(a,p),E=Math.min(b,q);if(E<=A)continue;const f=x=>u+(v-u)*(x-p)/(q-p),cut=[A];if(f(A)*f(E)<-1e-9)cut.push(p-u*(q-p)/(v-u));cut.push(E);
+    for(let i=0;i<cut.length-1;i++){const c=cut[i],d=cut[i+1],neg=f((c+d)/2)<0;t+='<path d="M'+n(X(c))+' '+n(Y(0))+'L'+n(X(c))+' '+n(Y(f(c)))+'L'+n(X(d))+' '+n(Y(f(d)))+'L'+n(X(d))+' '+n(Y(0))+'z" fill="'+(neg?'#FBE3D6':'#C5DFC7')+'"/>';if(neg){let q="";const a=X(c),e=X(d),yv=x=>Y(f(c+(x-a)/(e-a)*(d-c))),A0=Y(0);for(let k=a-H;k<e+H;k+=8){let p=null;for(let i=0;i<=H;i+=1.5){const x=k+i,y=A0+H-i;if(x>=a&&x<=e&&y>=A0&&y<=yv(x))(p=p||[x,y,x,y]).splice(2,2,x,y);}if(p)q+='M'+n(p[0])+' '+n(p[1])+'L'+n(p[2])+' '+n(p[3]);}t+='<path d="'+q+'" stroke="#E65100" stroke-width="1.7" fill="none"/>';}}}return t;};
+  (o.fill||[]).forEach(([a,b],i)=>s+=G("fill"+i,fl(a,b)));
+  /* flf = [[f, a, b, Farbe]] Fläche unter einer Kurve · re = [[Streifen, "u"|"o", Höhen anschreiben]] */
+  (o.flf||[]).forEach(([f,a,b,c],i)=>{let p='M'+n(X(a))+' '+n(Y(0));for(let k=0;k<=60;k++){const x=a+(b-a)*k/60;p+='L'+n(X(x))+' '+n(Y(f(x)));}s+=G("flf"+i,'<path d="'+p+'L'+n(X(b))+' '+n(Y(0))+'z" fill="'+(c||"#BFE3E6")+'"/>');});
+  (o.re||[]).forEach(([L,art,v],i)=>{const ob=art==="o",col=ob?RG.m:RG.p;let t="",z="";L.forEach(([p,q,y])=>{const x=X(p),w=X(q)-x,yy=Y(Math.max(y,0)),h=Y(0)-yy;if(h<.4)return;t+='<rect x="'+n(x)+'" y="'+n(yy)+'" width="'+n(w)+'" height="'+n(h)+'" fill="'+(ob?"#FBE3D6":"#B4D6B7")+'" stroke="'+(w>5?col:"none")+'" stroke-width="'+(w>14?1.8:.8)+'"/>';
+    if(ob){let d="";for(let k=Math.ceil((x-h)/8)*8;k<x+w;k+=8){const A=Math.max(k,x),E=Math.min(k+h,x+w);if(E>A)d+='M'+n(A)+' '+n(yy+h-(A-k))+'L'+n(E)+' '+n(yy+h-(E-k));}t+='<path d="'+d+'" stroke="'+col+'" stroke-width="1.1" fill="none"/>';}
+    if(v)z+='<text x="'+n(x+w/2)+'" y="'+n(ob?yy-5:yy+15)+'" font-size="'+fs+'" font-weight="bold" text-anchor="middle" fill="'+(ob?"#BF360C":"#1B5E20")+'" '+halo+'>'+rgz(y)+'</text>';});s+=G("re"+i,t+z);});
+  s+='<path d="M'+n(X(x0))+' '+n(Y(0))+'H'+n(X(x1))+'M'+n(X(0))+' '+n(Y(y0))+'V'+n(Y(y1))+'" stroke="#000" stroke-width="1.6"/><path d="M'+n(X(x1)+6)+' '+n(Y(0))+'l-10 -4.5v9zM'+n(X(0))+' '+n(Y(y1)-7)+'l-4.5 10h9z"/>';
+  (o.vl||[]).forEach(x=>s+='<path d="M'+n(X(x))+' '+n(Y(y0))+'V'+n(Y(y1))+'" stroke="#888" stroke-dasharray="5 4"/>');
+  if(o.zahlen!==false){for(let x=sx;x<x1-sx*.3;x+=sx)s+='<path d="M'+n(X(x))+' '+n(Y(0)-3.5)+'v7" stroke="#000"/><text x="'+n(X(x))+'" y="'+n(Y(0)+fs+4)+'" font-size="'+fs+'" text-anchor="middle" '+halo+'>'+rgz(x)+'</text>';
+    for(let y=Math.ceil(y0/sy)*sy;y<y1-sy*.35;y+=sy)if(Math.abs(y)>1e-9)s+='<path d="M'+n(X(0)-3.5)+' '+n(Y(y))+'h7" stroke="#000"/><text x="'+n(X(0)-6)+'" y="'+n(Y(y)+fs*.35)+'" font-size="'+fs+'" text-anchor="end" '+halo+'>'+rgz(y)+'</text>';}
+  if(o.pc&&o.rate!==false)s+=G("rate",o.pc.map(([a,b,u,v],i)=>{const q=o.pc[i+1];return '<path d="M'+n(X(a))+' '+n(Y(u))+'L'+n(X(b))+' '+n(Y(v))+'" stroke="'+RG.r+'" stroke-width="3.6" stroke-linecap="round"/>'+(q&&q[2]!==v?'<path d="M'+n(X(b))+' '+n(Y(v))+'V'+n(Y(q[2]))+'" stroke="'+RG.r+'" stroke-width="1.5" stroke-dasharray="5 4"/>':'');}).join(""));
+  (o.fn||[]).forEach(([f,a,b,c,d],i)=>{let p="",auf=true;for(let k=0;k<=400;k++){const x=a+(b-a)*k/400,y=f(x);if(!(y>=y0&&y<=y1)){auf=true;continue;}p+=(auf?"M":"L")+n(X(x))+" "+n(Y(y));auf=false;}s+=G("fn"+i,'<path d="'+p+'" fill="none" stroke="'+c+'" stroke-width="3.6" stroke-linecap="round"'+(d?' stroke-dasharray="'+d+'"':'')+'/>');});
+  s+='<text x="'+n(X(x1)-4)+'" y="'+n(Y(0)-8)+'" font-size="'+(fs+1)+'" font-weight="bold" text-anchor="end" '+halo+'>'+o.ax[0]+'</text><text x="'+n(X(0)+9)+'" y="'+n(Y(y1)+fs-3)+'" font-size="'+(fs+1)+'" font-weight="bold" '+halo+'>'+o.ax[1]+'</text>';
+  (o.al||[]).forEach(([t,y,x,c],i)=>s+=G("al"+i,'<text x="'+n(X(t))+'" y="'+n(Y(y)+6)+'" font-size="'+(fs+4)+'" font-weight="bold" text-anchor="middle" fill="'+c+'" '+halo+'>'+x+'</text>'));
+  (o.pts||[]).forEach(([t,y,x,dx,dy,c],i)=>s+=G("pt"+i,'<circle cx="'+n(X(t))+'" cy="'+n(Y(y))+'" r="5.5" fill="'+(c||RG.v)+'"/>'+(x?'<text x="'+n(X(t)+dx)+'" y="'+n(Y(y)+dy)+'" font-size="'+(fs+2)+'" font-weight="bold" text-anchor="middle" fill="'+(c||RG.v)+'" '+halo+'>'+x+'</text>':'')));
+  return s+(o.extra?o.extra(X,Y):'')+'</svg>';}
+
+/* ─── Woche 8: Graphen über der Zeit, Kästchen immer quadratisch, t-Achse beginnt links ─── */
+/* o: w=[t0,t1,y0,y1], g=[Kästchen t,y], ls=[Zahlen t,y], ax=[t-Achse, y-Achse], K=[{f,c,a,b,d,id}] Graphen, fl=[[a,b,oben,unten,Farbe,id]] Fläche (oben grün = Zunahme, unten orange schraffiert = Abnahme),
+   vl=[[t,y,id]] gestrichelt mit fetter Zahl, hl=[[y,Text,Farbe,dy,id]], pt=[[t,y,Text,dx,dy,id]], al=[[t,y,Text,Farbe,id]], zy=false: keine Zahlen an der y-Achse */
+let GSn=0;
+function GS(o){const hid="gs"+(o.hid||"")+(++GSn),W=o.W||440,fs=o.fs||13,[gx,gy]=o.g||[.5,.5],[sx,sy]=o.ls||[1,1],ax=o.ax||["t","r"],NU=()=>0;let [x0,x1,y0,y1]=o.w;const ny=(y1-y0)/gy,Hm=o.Hm||400;let c=(W-28)/((x1-x0)/gx);if(c*ny+24>Hm){c=(Hm-24)/ny;x1=x0+(W-28)/c*gx;}
+  const H=Math.round(c*ny+24),X=x=>14+(x-x0)/(x1-x0)*(W-28),Y=y=>12+(y1-y)/(y1-y0)*(H-24),n=v=>v.toFixed(1),grp=(id,t)=>id?'<g class="tel" data-id="'+id+'">'+t+'</g>':t,bw=(t,f)=>String(t).replace(/<.*?>/g,"").length*f*.56,halo='stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round"';
+  const K=(o.K||[]).map(k=>({a:0,b:x1,c:RG.r,...k})),HA="url(#"+hid+")";
+  let s='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" '+(o.cls?'class="'+o.cls+'" ':'')+(o.plain?'':'style="width:100%;max-width:'+(o.max||W)+'px;height:auto;display:block;margin:auto;font-family:Arial,sans-serif;background:#fff" ')+'font-family="Arial"><defs><pattern id="'+hid+'" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#FBE3D6"/><path d="M0 0V8" stroke="#E65100" stroke-width="2.6"/></pattern></defs><path d="';
+  for(let i=Math.ceil(x0/gx-1e-9);i*gx<=x1+1e-9;i++)s+='M'+n(X(i*gx))+' '+n(Y(y1))+'V'+n(Y(y0));for(let i=Math.ceil(y0/gy-1e-9);i*gy<=y1+1e-9;i++)s+='M'+n(X(x0))+' '+n(Y(i*gy))+'H'+n(X(x1));s+='" stroke="#dde3ea" fill="none"/>';
+  (o.fl||[]).forEach(([a,b,u,v,col,id])=>{v=v||NU;let t="",A=a,z0=0;const N=600,poly=(p,q,fa)=>{let d="";for(let i=0;i<=60;i++){const x=p+(q-p)*i/60;d+=(i?"L":"M")+n(X(x))+" "+n(Y(u(x)));}for(let i=60;i>=0;i--){const x=p+(q-p)*i/60;d+="L"+n(X(x))+" "+n(Y(v(x)));}return '<path d="'+d+'z" fill="'+fa+'"/>';};
+    for(let i=0;i<=N;i++){const x=a+(b-a)*(i+.5)/N,d=u(x)-v(x),z=i===N?0:(Math.abs(d)<1e-9?z0:Math.sign(d));if(z0&&z!==z0){const q=a+(b-a)*i/N;t+=poly(A,q,col||(z0>0?"#C5DFC7":HA));A=q;}z0=z;}s+=grp(id,t);});
+  /* belegte Stellen */
+  const st=[],box=[];K.forEach(k=>{for(let i=0;i<=500;i++){const x=k.a+(k.b-k.a)*i/500,y=k.f(x);if(y>=y0&&y<=y1)st.push([X(x),Y(y)]);}});(o.vl||[]).forEach(([x,y])=>{for(let i=0;i<=40;i++)st.push([X(x),Y((y||0)*i/40)]);});
+  (o.al||[]).forEach(([x,y,t])=>{const w=bw(t,fs+4)/2+2;box.push([X(x)-w,Y(y)-fs*.8,X(x)+w,Y(y)+fs*.7]);});(o.pt||[]).forEach(([x,y,t,dx,dy])=>{box.push([X(x)-6,Y(y)-6,X(x)+6,Y(y)+6]);if(t){const w=bw(t,fs+2)/2;box.push([X(x)+dx-w,Y(y)+dy-fs,X(x)+dx+w,Y(y)+dy+3]);}});
+  const frei=b=>!st.some(([x,y])=>x>b[0]-2&&x<b[2]+2&&y>b[1]-1&&y<b[3]+1)&&!box.some(q=>q[0]<b[2]&&q[2]>b[0]&&q[1]<b[3]&&q[3]>b[1])&&b[0]>0&&b[2]<W&&b[1]>0&&b[3]<H;
+  const setz=(t,L,f,xtra,zwang)=>{const w=bw(t,f)/2;let k=L.find(([x,y])=>frei([x-w,y-f*.8,x+w,y+2]));if(!k&&zwang)k=L[0];if(!k)return "";box.push([k[0]-w,k[1]-f*.8,k[0]+w,k[1]+2]);return '<text x="'+n(k[0])+'" y="'+n(k[1])+'" font-size="'+f+'" text-anchor="middle" '+(xtra||"")+' '+halo+'>'+t+'</text>';};
+  s+='<path d="M'+n(X(x0))+' '+n(Y(0))+'H'+n(X(x1))+'M'+n(X(0))+' '+n(Y(y0))+'V'+n(Y(y1))+'" stroke="#000" stroke-width="1.6"/><path d="M'+n(X(x1)+6)+' '+n(Y(0))+'l-10 -4.5v9zM'+n(X(0))+' '+n(Y(y1)-7)+'l-4.5 10h9z"/>';
+  let z="";const f1=fs+1,w1=bw(ax[0],f1)/2,w2=bw(ax[1],f1)/2;z+=setz(ax[1],[[X(0)+10+w2,Y(y1)+fs-3]],f1,'font-weight="bold"',1);z+=setz(ax[0],[[X(x1)-4-w1,Y(0)-8],[X(x1)-4-w1,Y(0)-fs-10],[X(x1)-4-w1,Y(0)+2*fs+9]],f1,'font-weight="bold"',1);
+  (o.vl||[]).forEach(([x,y,id])=>{const u=(y||0)<0,L=u?[[0,-7],[13,-7],[-13,-7],[0,fs+5]]:[[0,fs+5],[13,fs+5],[-13,fs+5],[0,-8]];z+=grp(id,(y?'<path d="M'+n(X(x))+' '+n(Y(0))+'V'+n(Y(y))+'" stroke="'+RG.v+'" stroke-width="2" stroke-dasharray="5 4"/>':'')+'<circle cx="'+n(X(x))+'" cy="'+n(Y(0))+'" r="4.5" fill="'+RG.v+'"/>'+setz(rgz(x),L.map(q=>[X(x)+q[0],Y(0)+q[1]]),fs+1,'font-weight="bold" fill="'+RG.v+'"',1));});
+  const vx=(o.vl||[]).map(v=>v[0]);
+  for(let i=1;i*sx<x1-sx*.3;i++){const x=i*sx;z+='<path d="M'+n(X(x))+' '+n(Y(0)-3.5)+'v7" stroke="#000"/>';if(!vx.some(q=>Math.abs(q-x)<1e-6))z+=setz(rgz(x),[[0,fs+4],[9,fs+4],[-9,fs+4],[0,-7],[10,-7]].map(q=>[X(x)+q[0],Y(0)+q[1]]),fs);}
+  if(o.zy!==false)for(let i=Math.ceil(y0/sy+.15);i*sy<y1-sy*.35;i++){if(!i)continue;const y=i*sy,w=bw(rgz(y),fs)/2+6;z+='<path d="M'+n(X(0)-3.5)+' '+n(Y(y))+'h7" stroke="#000"/>'+setz(rgz(y),[[-w,0],[-w,-8],[-w,8],[w+1,-8],[w+1,8]].map(q=>[X(0)+q[0],Y(y)+fs*.36+q[1]]),fs);}
+  (o.hl||[]).forEach(([y,t,col,dy,id])=>{z+=grp(id,'<path d="M'+n(X(0))+' '+n(Y(y))+'H'+n(X(x1))+'" stroke="'+(col||"#757575")+'" stroke-width="2" stroke-dasharray="7 5"/><text x="'+n(X(x1)-6)+'" y="'+n(Y(y)+(dy||-6))+'" font-size="'+(fs+1)+'" font-weight="bold" text-anchor="end" fill="'+(col||"#555")+'" '+halo+'>'+t+'</text>');});
+  K.forEach(k=>{let p="",auf=true;for(let i=0;i<=300;i++){const x=k.a+(k.b-k.a)*i/300,y=k.f(x);if(!(y>=y0-1e-9&&y<=y1+1e-9)){auf=true;continue;}p+=(auf?"M":"L")+n(X(x))+" "+n(Y(y));auf=false;}s+=grp(k.id,'<path d="'+p+'" fill="none" stroke="'+k.c+'" stroke-width="'+(k.lw||3.6)+'" stroke-linecap="round"'+(k.d?' stroke-dasharray="'+k.d+'"':'')+'/>');});
+  s+=z;(o.al||[]).forEach(([x,y,t,col,id])=>s+=grp(id,'<text x="'+n(X(x))+'" y="'+n(Y(y)+6)+'" font-size="'+(fs+4)+'" font-weight="bold" text-anchor="middle" fill="'+(col||RG.p)+'" '+halo+'>'+t+'</text>'));
+  (o.pt||[]).forEach(([x,y,t,dx,dy,id])=>s+=grp(id,'<circle cx="'+n(X(x))+'" cy="'+n(Y(y))+'" r="5.5" fill="'+RG.v+'"/>'+(t?'<text x="'+n(X(x)+dx)+'" y="'+n(Y(y)+dy)+'" font-size="'+(fs+2)+'" font-weight="bold" text-anchor="middle" fill="'+RG.v+'" '+halo+'>'+t+'</text>':'')));
+  return s+(o.extra?o.extra(X,Y):"")+'</svg>';}
+const KAE=(a,b,c)=>'<div style="text-align:center;font-size:.8em;font-weight:700;color:#555">1 Kästchen ≙ '+a+' · '+b+' = '+c+'</div>';
+document.getElementById("bA").innerHTML=GS({w:[-.6,7.4,-.6,5.9],ax:["t","Rate"],K:[{f:t=>-.5*t*t+2.5*t+1,c:RG.b,b:5.4},{f:t=>.5*t+1,b:5.4}],fl:[[0,5.4,t=>-.5*t*t+2.5*t+1,t=>.5*t+1]],vl:[[4,3]],al:[[.8,3.6,"z",RG.b],[5.9,3.8,"a",RG.r],[1.9,2.9,"+"],[5.15,2.6,"−","#BF360C"]],W:340,fs:12});
+document.getElementById("bB").innerHTML=GS({w:[-.5,7.4,-6,30],g:[.5,4],ls:[1,8],ax:["t","r"],K:[{f:t=>3*t*t-18*t+24,b:6}],fl:[[0,6,t=>3*t*t-18*t+24]],vl:[[2,0],[4,0]],W:340,fs:12,Hm:230});
+}
+</script>
+<script src="../../fortschritt.js"></script>
+</body>
+</html>
