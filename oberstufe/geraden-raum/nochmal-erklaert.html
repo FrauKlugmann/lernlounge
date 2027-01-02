@@ -531,14 +531,14 @@ K("A"),S("A","Stützvektor und Richtungsvektor",["Ein U-Boot taucht geradeaus vo
 S("A2","Die Gleichung",["Erst der Name der Geraden, dann Stützvektor plus t mal Richtungsvektor",["b0","ga3"]],["Die Zahlen einsetzen",["b1","ga4"],["ga3"]]),X_("A"),
 K("B"),S("B","Eine Zahl für t einsetzen",["Wo ist das U-Boot nach zwei Schritten?",["c0","gb0"]],["Für t die 2 einsetzen",["c1"]],["Zeile für Zeile rechnen",["c2","gb1"],["gb0"]]),
 S("B2","Auch Kommazahlen sind erlaubt",["Und nach einem halben Schritt?",["d0","gb2"]],["Für t die 0,5 einsetzen",["d1","gb3"],["gb2"]],["Bei t = 0 bleibt man in A.",["d2"]]),X_("B"),
-K("C"),S("C","Trifft er den Papierkorb?",["Ein Papierflieger fliegt genau geradeaus. Der Papierkorb hängt in P.",["e0","gc0"]],["P einsetzen und in jeder Zeile t berechnen",["e1"]],["Überall dasselbe t: Treffer!",["e2","gc1"],["gc0"]]),
-S("C2","Und die Lampe?",["Stößt er vielleicht an die Lampe in Q?",["f0","gc2"]],["Wieder in jeder Zeile t berechnen",["f1"]],["Eine Zeile passt nicht: vorbei!",["f2","gc3"],["gc2"]]),X_("C"),
-K("D"),S("D","Die Zeile mit der 0",["Ein Faultier hangelt an einem waagerechten Ast entlang.",["h0","gd0"]],["Oben und in der Mitte t berechnen",["h1"]],["In der z-Zeile muss die Zahl einfach stimmen.",["h2","gd1"],["gd0"]]),
-S("D2","Die Blüte",["Kommt das Faultier auch an die Blüte in Q?",["i0","gd2"]],["Die z-Zeile passt nie, egal welches t.",["i1","gd3"],["gd2"]]),X_("D"),
+K("C"),S("C","Trifft er den Papierkorb?",["Ein Papierflieger fliegt genau geradeaus. Der Papierkorb hängt in P.",["e0","gc0"]],["Gleichsetzen: rechte Seite der Geradengleichung = Ortsvektor von P",["e3"]],["In jeder Zeile t berechnen",["e1"]],["Überall dasselbe t: Treffer!",["e2","gc1"],["gc0"]]),
+S("C2","Und die Lampe?",["Stößt er vielleicht an die Lampe in Q?",["f0","gc2"]],["Wieder gleichsetzen, jetzt mit dem Ortsvektor von Q",["f3"]],["In jeder Zeile t berechnen",["f1"]],["Kein gemeinsames t, also keine Lösung: vorbei!",["f2","gc3"],["gc2"]]),X_("C"),
+K("D"),S("D","Die Zeile mit der 0",["Ein Faultier hangelt an einem waagerechten Ast entlang.",["h0","gd0"]],["Gleichsetzen mit dem Ortsvektor von P",["h3"]],["Oben und in der Mitte t berechnen",["h1"]],["In der z-Zeile muss die Zahl einfach stimmen.",["h2","gd1"],["gd0"]]),
+S("D2","Die Blüte",["Kommt das Faultier auch an die Blüte in Q?",["i0","gd2"]],["Gleichsetzen mit dem Ortsvektor von Q",["i2"]],["Die z-Zeile passt nie: keine Lösung.",["i1","gd3"],["gd2"]]),X_("D"),
 K("E"),S("E","Von A bis B",["Eine Wäscheleine ist von A nach B gespannt.",["j0","ge0"]],["Die Gerade durch A und B",["j1","ge1"],["ge0"]],["t sagt, wo man auf der Geraden ist.",["j2"]]),
 S("E2","Socke, Vogel und Hering",["Die Socke hängt in S.",["k0","ge2"]],["Der Vogel sitzt in V.",["k1","ge3"],["ge2"]],["Der Hering steckt in H.",["k2","ge4"],["ge3"]],["Nur die Socke hängt wirklich auf der Leine.",["k3"]]),X_("E")];
 const MINI={A:mini("g: "+vX+" = ?"),B:mini("t = 2","Wo bin ich?"),C:mini("Liegt P","auf g?"),D:mini("0 · t = ?"),E:mini("zwischen","A und B?")};
-const SMINI={A:mini("g: "+vX+" =",VC("OA")+" + t · "+VC("AB")),B:mini("t einsetzen,","ausrechnen"),C:mini("dreimal t","vergleichen"),D:mini("0 bedeutet:","bleibt gleich"),E:mini("0 &lt; t &lt; 1:","zwischen A und B")};
+const SMINI={A:mini("g: "+vX+" =",VC("OA")+" + t · "+VC("AB")),B:mini("t einsetzen,","ausrechnen"),C:mini("gleichsetzen,","t vergleichen"),D:mini("0 bedeutet:","bleibt gleich"),E:mini("0 &lt; t &lt; 1:","zwischen A und B")};
 const BLATT={
 A:Ze("a0",22,64,26,PT("A",...aA)+" &ensp; "+PT("B",...aB))+Ze("a1",104,112,26,vz("Stützvektor: "+SL(VC("OA"))+" =",VK(...aA)))+Ze("a2",234,136,26,vz("Richtungsvektor: "+RO(VC("AB"))+" =",VK("4 − 5","4 − 1","4 − 5"),"=",VK(...aU)))
  +Bi("ga0",{...aK,pts:aP})+Bi("ga1",{...aK,pts:aP,pfeile:[aOA]})+Bi("ga2",{...aK,pts:aP,pfeile:[aOA,aAB]}),
@@ -548,13 +548,13 @@ B:Ze("c0",22,118,26,GL(aA,aU))+Ze("c1",160,118,26,vz("t = 2: &ensp; "+vX+" =",VK
  +Bi("gb0",{...aK,pts:[...aP,aN],linien:[aG]})+Bi("gb1",{...aK,pts:[...aP,aN,Pg("t = 2",[3,7,3],aU,[2,-18],CO)],linien:[aG]}),
 B2:Ze("d0",22,118,26,GL(aA,aU))+Ze("d1",160,118,25,vz("t = 0,5: ",VK(...aA),"+ 0,5 ·",VK(...aU),"=",VK(4.5,2.5,4.5)))+Kt("d2",298,64,26,"#5A3E9E","t = 0 → (5 | 1 | 5), also A")
  +Bi("gb2",{...aK,pts:[...aP,aN],linien:[aG]})+Bi("gb3",{...aK,pts:[...aP,aN,Pg("t = 0,5",pu(aA,aU,.5),aU,[-14,24],CO)],linien:[aG]}),
-C:Ze("e0",22,150,25,GL(cA,cU)+"<br>"+PT("P",...cP))+Ze("e1",190,136,26,X1("x: 1 = 4 − t → t = 3")+"<br>"+Y1("y: 6 = 0 + t · 2 → t = 3")+"<br>"+Z1("z: 5 = 2 + t → t = 3"))+Kt("e2",344,64,27,"#2E7D32","P liegt auf g.")
+C:Ze("e0",22,150,25,GL(cA,cU)+"<br>"+PT("P",...cP))+Ze("e3",184,112,26,vz(SL(VK(...cA)),"+ t ·",RO(VK(...cU)),"=",VK(...cP)))+Ze("e1",308,136,26,X1("x: 4 − t = 1 → t = 3")+"<br>"+Y1("y: 0 + t · 2 = 6 → t = 3")+"<br>"+Z1("z: 2 + t = 5 → t = 3"))+Kt("e2",456,64,27,"#2E7D32","P liegt auf g.")
  +Bi("gc0",{...cK,pts:[...cb,Pu("P",cP,[14,18])],linien:[cG]})+Bi("gc1",{...cK,pts:[...cb,Pg("P",cP,cU,[14,18],"#2E7D32")],linien:[cG]}),
-C2:Ze("f0",22,150,25,GL(cA,cU)+"<br>"+PT("Q",...cQ))+Ze("f1",190,136,26,X1("x: 2 = 4 − t → t = 2")+"<br>"+Y1("y: 4 = 0 + t · 2 → t = 2")+"<br>"+Z1("z: 3 = 2 + t → t = 1"))+Kt("f2",344,64,27,"#C62828","Q liegt nicht auf g.")
+C2:Ze("f0",22,150,25,GL(cA,cU)+"<br>"+PT("Q",...cQ))+Ze("f3",184,112,26,vz(SL(VK(...cA)),"+ t ·",RO(VK(...cU)),"=",VK(...cQ)))+Ze("f1",308,136,26,X1("x: 4 − t = 2 → t = 2")+"<br>"+Y1("y: 0 + t · 2 = 4 → t = 2")+"<br>"+Z1("z: 2 + t = 3 → t = 1"))+Kt("f2",456,90,26,"#C62828","keine Lösung:<br>Q liegt nicht auf g.")
  +Bi("gc2",{...cK,pts:[...cb,Pu("Q",cQ,[14,18])],linien:[cG]})+Bi("gc3",{...cK,pts:[...cb,Pu("Q",cQ,[14,18],"#C62828")],linien:[cG]}),
-D:Ze("h0",22,150,25,GL(dA,dU)+"<br>"+PT("P",...dP))+Ze("h1",190,100,26,X1("x: 5 = 1 + t · 2 → t = 2")+"<br>"+Y1("y: 6 = 0 + t · 3 → t = 2"))+Kt("h2",308,100,26,"#2E7D32",Z1("z: 4 = 4 + t · 0 &ensp; stimmt immer")+"<br>P liegt auf g.")
+D:Ze("h0",22,150,25,GL(dA,dU)+"<br>"+PT("P",...dP))+Ze("h3",184,112,26,vz(SL(VK(...dA)),"+ t ·",RO(VK(...dU)),"=",VK(...dP)))+Ze("h1",308,100,26,X1("x: 1 + t · 2 = 5 → t = 2")+"<br>"+Y1("y: 0 + t · 3 = 6 → t = 2"))+Kt("h2",420,100,26,"#2E7D32",Z1("z: 4 + t · 0 = 4 &ensp; stimmt immer")+"<br>P liegt auf g.")
  +Bi("gd0",{...dK,pts:[...db,Pu("P",dP,[14,-10])],linien:[dG]})+Bi("gd1",{...dK,pts:[...db,Pg("P",dP,dU,[14,-10],"#2E7D32")],linien:[dG]}),
-D2:Ze("i0",22,150,25,GL(dA,dU)+"<br>"+PT("Q",...dQ))+Kt("i1",190,100,26,"#C62828",Z1("z: 5 = 4 + t · 0 &ensp; stimmt nie")+"<br>Q liegt nicht auf g.")
+D2:Ze("i0",22,150,25,GL(dA,dU)+"<br>"+PT("Q",...dQ))+Ze("i2",184,112,26,vz(SL(VK(...dA)),"+ t ·",RO(VK(...dU)),"=",VK(...dQ)))+Kt("i1",308,100,26,"#C62828",Z1("z: 4 + t · 0 = 5 &ensp; stimmt nie")+"<br>Q liegt nicht auf g.")
  +Bi("gd2",{...dK,pts:[...db,Pu("Q",dQ,[14,-10])],linien:[dG]})+Bi("gd3",{...dK,pts:[...db,Pu("Q",dQ,[14,-10],"#C62828")],linien:[dG]}),
 E:Ze("j0",22,64,26,PT("A",...eA)+" &ensp; "+PT("B",...eB))+Ze("j1",104,118,26,GL(eA,eU))+Kt("j2",240,136,26,"#AD1457","t = 0: in A &ensp; t = 1: in B<br>0 &lt; t &lt; 1: zwischen A und B<br>t &gt; 1: hinter B &ensp; t &lt; 0: vor A")
  +Bi("ge0",{...eK,pts:eb,linien:[eL]})+Bi("ge1",{...eK,pts:eb,linien:[eG,eL]}),
@@ -574,7 +574,7 @@ const br = (a, b) => `<span class="br"><span>${a}</span><span>${b}</span></span>
 
 
 const TK = ["A","B","C","D","E"];
-const LISTE = {A:["Stützvektor: vom Ursprung zu A","Richtungsvektor: Spitze minus Fuß, von A nach B","Der Name der Geraden steht davor"],B:["Zahl für t einsetzen","Erst multiplizieren, dann addieren","Ergebnis als Punkt schreiben"],C:["Punkt einsetzen","t in jeder Zeile berechnen","Alle drei gleich: Punkt liegt auf g","Nur eine Zeile anders: Punkt liegt nicht auf g"],D:["Die Zeile mit der 0 zuerst ansehen","Passt sie nicht, ist man sofort fertig","Passt sie, die anderen beiden Zeilen vergleichen"],E:["Richtungsvektor ist der Vektor von A nach B","t zwischen 0 und 1: zwischen A und B","t größer als 1: hinter B","t negativ: vor A"]};
+const LISTE = {A:["Stützvektor: vom Ursprung zu A","Richtungsvektor: Spitze minus Fuß, von A nach B","Der Name der Geraden steht davor"],B:["Zahl für t einsetzen","Erst multiplizieren, dann addieren","Ergebnis als Punkt schreiben"],C:["Rechte Seite der Gleichung gleich dem Ortsvektor setzen","t in jeder Zeile berechnen","Alle drei gleich: Punkt liegt auf g","Kein gemeinsames t: keine Lösung, Punkt liegt nicht auf g"],D:["Die Zeile mit der 0 zuerst ansehen","Passt sie nicht, ist man sofort fertig","Passt sie, die anderen beiden Zeilen vergleichen"],E:["Richtungsvektor ist der Vektor von A nach B","t zwischen 0 und 1: zwischen A und B","t größer als 1: hinter B","t negativ: vor A"]};
 const NAECHST = {"A":"B","B":"C","C":"D","D":"E","E":null};
 
 
