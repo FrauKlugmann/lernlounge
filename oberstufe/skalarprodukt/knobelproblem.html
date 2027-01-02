@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Knobelproblem · Vier Luftballons</title>
+<meta name="claude:search" content="Knobelproblem Mathematik Oberstufe: Vier Luftballons. Welcher Winkel liegt zwischen vier zusammengeknoteten Ballons? Mit drehbarem Bild, Tipps und Pokal zum Thema Skalarprodukt, Winkel und Methan.">
+<style>
+:root{color-scheme:light;--t:#0A7F8C;--td:#075E68;--tl:#DFF5F6;--gold:#E0A100;--ok:#2E7D32;--rot:#C62828}
+*{box-sizing:border-box}
+html{background:#fff}
+body{margin:0;background:#fff;color:#000;font-family:Arial,"Liberation Sans",Helvetica,sans-serif;font-size:18px;line-height:1.45;padding:14px 16px 28px}
+[hidden]{display:none!important}
+.wrap{max-width:900px;margin:0 auto}
+.oben{display:flex;justify-content:space-between;align-items:center;gap:.6em;flex-wrap:wrap;font-size:.8em;color:#5a5a5a;margin-bottom:.4em}
+.oben a{color:var(--td);font-weight:700;text-decoration:none;border:1.5px solid var(--t);border-radius:999px;padding:.25em .8em;background:var(--tl)}
+.kopf{background:var(--t);color:#fff;text-align:center;padding:.5em .6em .6em;border-radius:10px 10px 0 0}
+.kopf small{display:block;letter-spacing:.08em;text-transform:uppercase;font-size:.7em;font-weight:700;opacity:.95}
+.kopf h1{margin:.1em 0 0;font-size:1.55em}
+.karte{border:2px solid var(--t);border-top:none;padding:.8em .9em 1em}
+.karte+.karte,.block{margin-top:.9em}
+.block{border:2px solid var(--t);border-radius:10px;overflow:hidden}
+.block>h2{margin:0;font-size:1em;background:var(--tl);border-bottom:2px solid var(--t);padding:.35em .8em;display:flex;justify-content:space-between;align-items:center;gap:.6em}
+.block>div{padding:.7em .9em .9em}
+.story{display:grid;grid-template-columns:auto 1fr;gap:.9em;align-items:start}
+.story svg.fuchs{width:92px;height:auto}
+.story p{margin:.25em 0}
+.sprech{font:inherit;font-size:.9em;border:1.5px solid var(--t);background:#fff;color:var(--td);border-radius:999px;padding:.2em .8em;cursor:pointer;font-weight:700}
+.f{font-style:italic}.handys{display:flex;gap:1.2em;flex-wrap:wrap;justify-content:center;margin:.9em 0 .3em}
+.handy{width:230px;border:3px solid #222;border-radius:22px;padding:.7em .8em .9em;background:#fff}
+.handy .uhr{font-weight:700;font-size:1.25em;text-align:center}
+.handy .spiel{text-align:center;font-size:.8em;color:#444;margin:.1em 0 .5em}
+.balken{height:22px;border:2px solid var(--td);border-radius:999px;overflow:hidden;background:#fff}
+.balken i{display:block;height:100%;width:0;background:var(--t);transition:width 1.6s ease}
+.handy .proz{text-align:center;font-weight:700;font-size:1.3em;margin-top:.25em}
+.plus{text-align:center;font-weight:700;color:var(--td);margin:.2em 0 0}
+.frage{font-weight:700;font-size:1.1em;background:#FFF6D6;border-left:6px solid var(--gold);padding:.45em .7em;margin:.8em 0 0}
+.zeile{display:flex;align-items:center;gap:.5em;flex-wrap:wrap;margin:.55em 0}
+.zeile label{flex:1 1 15em}
+.ein{font:inherit;height:1.9em;width:5.2em;text-align:center;border:1.5px solid #000;border-radius:0;background:#fff;color:#000;padding:0 .2em}
+.ein.kurz{width:3em}
+.ein.satz{width:100%;text-align:left;padding:0 .5em}
+.ein:focus{outline:none;background:#FFF3B0}
+.ok{border-color:var(--ok)!important;background:#E5F4E6!important;border-width:2.5px!important}
+.gelb{border-color:#B58900!important;background:#FFF3B0!important;border-width:2.5px!important}
+.rot{border-color:var(--rot)!important;background:#FDE7E7!important;border-width:2.5px!important}
+.wahl button{font:inherit;min-width:4.5em;height:1.9em;border:1.5px solid #000;background:#fff;cursor:pointer;margin-right:.4em}
+.wahl button.an{background:var(--tl);border-color:var(--t);border-width:2.5px;font-weight:700}
+.knopf{font:inherit;font-weight:700;border:none;border-radius:8px;padding:.5em 1.1em;cursor:pointer;background:var(--t);color:#fff}
+.knopf.hell{background:#fff;color:var(--td);border:2px solid var(--t)}
+.knopf.klein{font-size:.8em;padding:.3em .8em}
+.knopf:disabled{opacity:.45;cursor:default}
+.meld{font-weight:700;margin:.5em 0 0;min-height:1.4em}
+.tipp{border:1.5px dashed var(--t);border-radius:8px;padding:.45em .7em;margin:.5em 0;background:#fff}
+.tipp b{color:var(--td)}
+.pokalinfo{font-size:.85em;font-weight:400;color:#333}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .2em;line-height:1.15}
+.frac span:first-child{border-bottom:2px solid currentColor;padding:0 .25em .1em}
+.frac span:last-child{padding-top:.1em}
+.sieg{text-align:center;position:relative;overflow:hidden}
+.sieg svg{width:110px;height:auto}
+.sieg h3{margin:.2em 0;font-size:1.35em}
+.sieg p{margin:.3em 0}
+.konf{position:absolute;top:-12px;width:9px;height:14px;opacity:0}
+@media (prefers-reduced-motion:no-preference){
+  .konf{animation:fall 2.6s ease-in forwards}
+  .sieg svg{animation:hops .7s ease-out 2}
+}
+@keyframes fall{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(330px) rotate(540deg)}}
+@keyframes hops{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.lsg{color:var(--rot)}
+.lsg h3{margin:.7em 0 .2em;font-size:1em;color:#000}
+.lsg p{margin:.3em 0}
+.lsg .abk{color:var(--td);border:1.5px dashed var(--t);border-radius:8px;padding:.4em .7em;margin-top:.7em}
+.unten{display:flex;justify-content:space-between;align-items:center;gap:.6em;flex-wrap:wrap;margin-top:1em}
+.fuss{text-align:right;font-size:.75em;color:#444;margin-top:1.2em}
+.bild{margin:.9em 0 .3em;text-align:center}.bild svg{max-width:100%;height:auto}
+.bild text{font-family:Arial,Helvetica,sans-serif}
+.zettel{display:flex;gap:.8em;flex-wrap:wrap;justify-content:center}
+.zettel>div{border:2px solid #222;border-radius:10px;padding:.5em .8em;min-width:8.5em;background:#fff;text-align:center}
+.zettel b{display:block}.zettel .w{font-size:1.3em;font-weight:700}
+.zettel small{display:block;color:#444}
+.tab{border-collapse:collapse;margin:0 auto}.tab th,.tab td{border:1.5px solid #000;padding:.3em .8em;text-align:center}.tab th{background:#E6E6E6}
+.wahl{display:inline-flex;flex-wrap:wrap;gap:.3em}.wahl button{margin-right:0;padding:0 .7em}
+@media (max-width:560px){.story{grid-template-columns:1fr}.story svg.fuchs{width:70px}}
+@media print{.knopf,.sprech,.oben a,.unten{display:none!important}}
+.hist{background:#FFF9DB;border-left:6px solid #E0A100;padding:.5em .8em;margin:.7em 0;border-radius:4px}
+.kl{display:inline-flex;align-items:stretch;vertical-align:middle;white-space:nowrap}.kb{display:inline-flex;align-items:center;position:relative;border-left:2.5px solid;border-right:2.5px solid;padding:.2em .45em}.kb::before,.kb::after{content:"";position:absolute;top:0;bottom:0;width:7px;border-top:2.5px solid;border-bottom:2.5px solid}.kb::before{left:0}.kb::after{right:0}.kg{display:inline-flex;flex-direction:column;justify-content:space-between;font-size:.7em;line-height:1;margin-left:.3em}sup{line-height:0}
+</style>
+<style>.frz{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.15;margin:0 .12em}.frz>span:first-child{border-bottom:1.8px solid currentColor;padding:0 .2em}</style><style>.bild .raum{margin:auto;-webkit-user-select:none;user-select:none}</style><style>.vk{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.2;padding:2px 9px;margin:2px 3px;border:solid currentColor;border-width:0 2.5px;border-radius:13px/50%;white-space:nowrap}
+.vk b{font-weight:bold}
+.vc{position:relative;display:inline-block;white-space:nowrap;padding-top:.2em;line-height:1.1;font-weight:bold}
+.vc svg{position:absolute!important;left:0;top:-.03em;width:100%!important;height:.36em!important;max-width:none!important;margin:0!important;overflow:visible;display:block!important;border:0!important;background:none!important}
+.vg{display:grid;grid-template-columns:auto auto 1fr;column-gap:8px;row-gap:6px;align-items:center;justify-content:start}
+.vg>div{display:flex;align-items:center;flex-wrap:wrap;gap:2px 5px}.vg>div:nth-child(3n+1){justify-content:flex-end}
+.vf{gap:3px;padding:4px 9px}.vf .ein{display:block}.vz{display:flex;align-items:center;flex-wrap:wrap;gap:3px 5px}.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.1;margin:0 .1em;font-size:.9em}.fr>span:first-child{border-bottom:1.6px solid currentColor;padding:0 .15em}.xa{color:#C62828}.ya{color:#2E7D32}.za{color:#1565C0}.nw{white-space:nowrap}sub{line-height:0;font-size:.7em}.wahl .vc,.wahl .fr{pointer-events:none}.lsg .vk b,.lsg .nw b{font-weight:bold}</style><style>.wz{font-size:1.25em;line-height:1;vertical-align:-.08em}.wu{border-top:2px solid currentColor;padding:1px 3px 0;display:inline-block;line-height:1.2;margin-left:-1px}.bt{display:inline-block;border:solid currentColor;border-width:0 2px;padding:1px 4px;margin:0 2px;line-height:1.15;white-space:nowrap}.gls{display:inline-grid;grid-template-columns:repeat(4,auto);column-gap:9px;row-gap:2px;align-items:center}.gls>*:nth-child(4n+2){text-align:right}.bef{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin:.5em 0}.bef .knopf{min-width:5.4em}.pos{text-align:center;font-size:1.1em;margin:.3em 0}</style></head>
+<body>
+<div class="wrap">
+
+<div class="oben">
+  <a href="../index.html">← Lern-Lounge</a>
+  <span>Emil-Petri-Schule Arnstadt</span>
+</div>
+
+<div class="kopf">
+  <small>Knobelproblem der Woche · Mathematik <span style="text-transform:none">gA</span> · Analytische Geometrie · Skalarprodukt und Winkel</small>
+  <h1>Vier Luftballons</h1>
+</div>
+
+<div class="karte">
+  <div class="story">
+    <svg viewBox="0 0 120 120" width="110" aria-hidden="true"><path d="M60 62L30 34M60 62L92 34M60 62L34 92M60 62L88 92" stroke="#555" stroke-width="2.5"/><ellipse cx="28" cy="30" rx="19" ry="23" fill="#E8701A" stroke="#333" stroke-width="2.5"/><ellipse cx="92" cy="30" rx="19" ry="23" fill="#8E44AD" stroke="#333" stroke-width="2.5"/><ellipse cx="32" cy="92" rx="19" ry="23" fill="#00A3B4" stroke="#333" stroke-width="2.5"/><ellipse cx="90" cy="92" rx="19" ry="23" fill="#F2C230" stroke="#333" stroke-width="2.5"/><circle cx="60" cy="62" r="5" fill="#333"/></svg>
+    <div>
+      <p>Der 🦊 knotet vier gleich große Luftballons an einem Punkt zusammen. Er zieht, dreht und drückt, aber die Ballons springen immer wieder in dieselbe Anordnung.</p>
+      <p>Die Mathe-Eule staunt: „Genau so sitzen die vier Wasserstoffatome im Methan um das Kohlenstoffatom!“</p>
+      <p>Alle vier Ballons sind <b>gleich weit vom Knoten</b> und <b>gleich weit voneinander</b> entfernt.</p>
+    </div>
+  </div>
+  <p style="text-align:center">Knoten K(2 | 2 | 2) &ensp; Ballons: <span class="nw" style="color:#C2410C">A(4 | 4 | 4)</span>, <span class="nw" style="color:#6A1B9A">B(4 | 0 | 0)</span>, <span class="nw" style="color:#00838F">C(0 | 4 | 0)</span> &ensp; Der vierte Ballon D fehlt im Bild.</p>
+  <div class="bild" id="bild"></div>
+  <p style="text-align:center;margin:.3em 0"><button class="knopf klein hell" id="heft" type="button">Zurück zum Heftbild</button> &nbsp; <small>Drehe das Bild mit dem Finger.</small></p>
+  <p class="frage">Wo sitzt der vierte Ballon? Und welcher Winkel liegt am Knoten zwischen zwei Ballons?</p>
+</div>
+<div class="block">
+  <h2><span>Deine Ergebnisse</span><span class="pokalinfo" id="pokalinfo"></span></h2>
+  <div id="haupt">
+    <p style="margin:.2em 0 .6em">Rechne auf Papier, nur cos⁻¹ mit dem ClassPad.</p>
+<div class="zeile"><label>Der vierte Ballon:</label><span class="nw">D( <input class="ein kurz" id="p1" inputmode="text" autocomplete="off" aria-label="x von D"> | <input class="ein kurz" id="p2" inputmode="text" autocomplete="off" aria-label="y von D"> | <input class="ein kurz" id="p3" inputmode="text" autocomplete="off" aria-label="z von D"> )</span></div>
+<div class="zeile"><label>Abstand zwischen zwei Ballons:</label><span class="vz"><span class="nw"><span class="wz">√</span><span class="wu"><input class="ein kurz" id="da" inputmode="text" autocomplete="off" aria-label="Zahl unter der Wurzel"></span></span> LE</span></div>
+<div class="zeile"><label>Winkel am Knoten (eine Nachkommastelle):</label><span class="vz"><input class="ein kurz" id="wi" inputmode="text" autocomplete="off" aria-label="Winkel in Grad" style="width:4.6em"> °</span></div>
+<div class="zeile"><label>Addiert man alle vier Vektoren vom Knoten zu den Ballons, erhält man</label><span class="wahl" id="ws" style="flex:1 1 20em"><button type="button" data-v="1" style="height:auto;padding:.25em .7em;text-align:left">einen Vektor, der nach oben zeigt</button><button type="button" data-v="2" style="height:auto;padding:.25em .7em;text-align:left">den Nullvektor</button><button type="button" data-v="3" style="height:auto;padding:.25em .7em;text-align:left">einen Vektor mit dem Betrag 4</button></span></div>
+<div class="zeile"><label>In einem flachen Kreuz wären es 90°. Die Ballons bevorzugen den anderen Winkel, weil</label><span class="wahl" id="wf" style="flex:1 1 20em"><button type="button" data-v="1" style="height:auto;padding:.25em .7em;text-align:left">sie dann näher zusammen sind</button><button type="button" data-v="2" style="height:auto;padding:.25em .7em;text-align:left">sie dann mehr Platz haben</button><button type="button" data-v="3" style="height:auto;padding:.25em .7em;text-align:left">der Knoten dann leichter ist</button></span></div>
+    <div class="zeile"><input class="ein satz" id="satz" placeholder="Antwortsatz" autocomplete="off" aria-label="Antwortsatz"></div>
+    <button class="knopf" id="pruef" type="button">Prüfen</button>
+    <p class="meld" id="meld" aria-live="polite"></p>
+  </div>
+</div>
+
+<div class="block">
+  <h2><span>Tipps vom Fuchs</span><button class="knopf klein" id="tippbtn" type="button">Tipp 1 zeigen (gratis)</button></h2>
+  <div id="tipps">
+    <p id="tipphinweis">Erst selbst knobeln! Der erste Tipp ist gratis. Auch mit ihm gibt es noch den Pokal in Gold.</p>
+    <div class="tipp" hidden><b>Tipp 1 (gratis):</b> Stell dir einen Würfel mit der Kantenlänge 4 vor. Der Knoten sitzt genau in seiner Mitte.</div>
+    <div class="tipp" hidden><b>Tipp 2:</b> A, B und C sind Ecken dieses Würfels. Keine zwei davon liegen an derselben Kante. Welche Ecke bleibt für D?</div>
+    <div class="tipp" hidden><b>Tipp 3:</b> Der Abstand zwischen zwei Ballons ist ein Betrag, zum Beispiel <span class="bt"><span class="vc">AB<svg viewBox="0 0 26 8" preserveAspectRatio="none"><path d="M0 4H26M21 1L26 4L21 7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></span></span>. Kontrolliere damit auch D.</div>
+    <div class="tipp" hidden><b>Tipp 4:</b> Für den Winkel am Knoten beginnen beide Vektoren bei K, zum Beispiel <span class="vc">KA<svg viewBox="0 0 26 8" preserveAspectRatio="none"><path d="M0 4H26M21 1L26 4L21 7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></span> und <span class="vc">KB<svg viewBox="0 0 26 8" preserveAspectRatio="none"><path d="M0 4H26M21 1L26 4L21 7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></span>.</div>
+    <div class="tipp" hidden><b>Tipp 5:</b> cos α = <span class="fr"><span><span class="vc">KA<svg viewBox="0 0 26 8" preserveAspectRatio="none"><path d="M0 4H26M21 1L26 4L21 7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></span> · <span class="vc">KB<svg viewBox="0 0 26 8" preserveAspectRatio="none"><path d="M0 4H26M21 1L26 4L21 7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></span></span><span><span class="bt"><span class="vc">KA<svg viewBox="0 0 26 8" preserveAspectRatio="none"><path d="M0 4H26M21 1L26 4L21 7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></span></span> · <span class="bt"><span class="vc">KB<svg viewBox="0 0 26 8" preserveAspectRatio="none"><path d="M0 4H26M21 1L26 4L21 7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></span></span></span></span> &ensp; Das Skalarprodukt ist negativ, der Winkel also stumpf.</div>
+  </div>
+</div>
+
+<div class="block" id="siegblock" hidden>
+  <h2><span>Geschafft!</span></h2>
+  <div class="sieg" id="sieg">
+    <svg viewBox="0 0 120 120" width="110" aria-hidden="true"><path id="pk1" d="M35 20h50v25a25 25 0 0 1-50 0z" fill="#E0A100"/><path id="pk2" d="M35 28H20a14 14 0 0 0 15 20M85 28h15a14 14 0 0 1-15 20" fill="none" stroke="#E0A100" stroke-width="6"/><rect id="pk3" x="48" y="72" width="24" height="26" fill="#E0A100"/><rect x="36" y="98" width="48" height="10" rx="3" fill="#555"/></svg>
+    <h3 id="siegtitel"></h3>
+    <p id="siegtext"></p>
+    <p><b>Fuchs:</b> „Ich habe also Chemie gemacht, ohne es zu merken. Und keiner ist geplatzt!“</p>
+  </div>
+</div>
+
+<div class="block" id="bonusblock" hidden>
+  <h2><span>Zugabe für Unermüdliche ★★</span></h2>
+  <div>
+    <div class="zeile"><label>Der 🦊 nimmt riesige Ballons. Der Würfel hat jetzt die Kantenlänge 10. Der Winkel</label><span class="wahl" id="wd" style="flex:1 1 20em"><button type="button" data-v="1" style="height:auto;padding:.25em .7em;text-align:left">wird größer</button><button type="button" data-v="2" style="height:auto;padding:.25em .7em;text-align:left">bleibt gleich</button><button type="button" data-v="3" style="height:auto;padding:.25em .7em;text-align:left">wird kleiner</button></span></div>
+    <div class="zeile"><label>Mit nur drei Ballons liegt alles flach in einer Ebene. Dann ist der Winkel</label><span class="vz"><input class="ein kurz" id="sa" inputmode="text" autocomplete="off" aria-label="Winkel bei drei Ballons"> °</span></div>
+    <p>Begründe das Erste auf Papier: Rechne mit der Kantenlänge 2a statt 4.</p>
+    <button class="knopf" id="pruef2" type="button">Prüfen</button>
+    <p class="meld" id="meld2" aria-live="polite"></p>
+  </div>
+</div>
+
+<div class="block" id="lsgblock" hidden>
+  <h2><span>Lösung mit Rechenweg</span><button class="knopf klein hell" id="lsgbtn" type="button">Lösung zeigen</button></h2>
+  <div class="lsg" id="lsg" hidden>
+    <div class="bild" id="bildl"></div>
+    <h3>1. Der vierte Ballon</h3>
+    <p>A, B und C sind Ecken eines Würfels mit der Kantenlänge 4, der Knoten ist seine Mitte. Auf jeder Seitenfläche sitzen zwei Ballons schräg gegenüber. Für den vierten bleibt nur D(0 | 0 | 4).</p>
+    <h3>2. Die Abstände</h3>
+    <p class="vz"><span class="vc">AB<svg viewBox="0 0 26 8" preserveAspectRatio="none"><path d="M0 4H26M21 1L26 4L21 7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></span> = <span class="vk"><b style="color:#C62828">0</b><b style="color:#2E7D32">−4</b><b style="color:#1565C0">−4</b></span> &emsp; <span class="bt"><span class="vc">AB<svg viewBox="0 0 26 8" preserveAspectRatio="none"><path d="M0 4H26M21 1L26 4L21 7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></span></span> = <span class="nw"><span class="wz">√</span><span class="wu">0² + (−4)² + (−4)²</span></span> = <span class="nw"><span class="wz">√</span><span class="wu">32</span></span> ≈ 5,66</p>
+    <p class="vz"><span class="vc">CD<svg viewBox="0 0 26 8" preserveAspectRatio="none"><path d="M0 4H26M21 1L26 4L21 7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></span> = <span class="vk"><b style="color:#C62828">0</b><b style="color:#2E7D32">−4</b><b style="color:#1565C0">4</b></span> &emsp; <span class="bt"><span class="vc">CD<svg viewBox="0 0 26 8" preserveAspectRatio="none"><path d="M0 4H26M21 1L26 4L21 7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></span></span> = <span class="nw"><span class="wz">√</span><span class="wu">0² + (−4)² + 4²</span></span> = <span class="nw"><span class="wz">√</span><span class="wu">32</span></span></p>
+    <p>Alle sechs Abstände sind Diagonalen von Würfelflächen und deshalb gleich lang.</p>
+    <h3>3. Der Winkel am Knoten</h3>
+    <p class="vz"><span class="vc">KA<svg viewBox="0 0 26 8" preserveAspectRatio="none"><path d="M0 4H26M21 1L26 4L21 7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></span> = <span class="vk"><b style="color:#C62828">2</b><b style="color:#2E7D32">2</b><b style="color:#1565C0">2</b></span> &emsp; <span class="vc">KB<svg viewBox="0 0 26 8" preserveAspectRatio="none"><path d="M0 4H26M21 1L26 4L21 7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></span> = <span class="vk"><b style="color:#C62828">2</b><b style="color:#2E7D32">−2</b><b style="color:#1565C0">−2</b></span> &emsp; <span class="bt"><span class="vc">KA<svg viewBox="0 0 26 8" preserveAspectRatio="none"><path d="M0 4H26M21 1L26 4L21 7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></span></span> = <span class="bt"><span class="vc">KB<svg viewBox="0 0 26 8" preserveAspectRatio="none"><path d="M0 4H26M21 1L26 4L21 7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></span></span> = <span class="nw"><span class="wz">√</span><span class="wu">12</span></span></p>
+    <p class="vz"><span class="vc">KA<svg viewBox="0 0 26 8" preserveAspectRatio="none"><path d="M0 4H26M21 1L26 4L21 7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></span> · <span class="vc">KB<svg viewBox="0 0 26 8" preserveAspectRatio="none"><path d="M0 4H26M21 1L26 4L21 7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></span> = 4 − 4 − 4 = −4</p>
+    <p class="vz">cos α = <span class="fr"><span>−4</span><span><span class="nw"><span class="wz">√</span><span class="wu">12</span></span> · <span class="nw"><span class="wz">√</span><span class="wu">12</span></span></span></span> = <span class="fr"><span>−4</span><span>12</span></span> = −<span class="fr"><span>1</span><span>3</span></span> &emsp; α ≈ 109,5°</p>
+    <h3>4. Die Summe der vier Vektoren</h3>
+    <p class="vz"><span class="vk"><b style="color:#C62828">2</b><b style="color:#2E7D32">2</b><b style="color:#1565C0">2</b></span> + <span class="vk"><b style="color:#C62828">2</b><b style="color:#2E7D32">−2</b><b style="color:#1565C0">−2</b></span> + <span class="vk"><b style="color:#C62828">−2</b><b style="color:#2E7D32">2</b><b style="color:#1565C0">−2</b></span> + <span class="vk"><b style="color:#C62828">−2</b><b style="color:#2E7D32">−2</b><b style="color:#1565C0">2</b></span> = <span class="vk"><b style="color:#C62828">0</b><b style="color:#2E7D32">0</b><b style="color:#1565C0">0</b></span></p>
+    <p>Die Ballons ziehen gleich stark in alle Richtungen. Der Knoten bleibt in der Mitte.</p>
+    <h3>Antwort</h3>
+    <p>Der vierte Ballon sitzt in D(0 | 0 | 4). Zwischen je zwei Ballons liegen ungefähr 109,5°. Das sind mehr als 90°, jeder Ballon hat also mehr Platz als in einem flachen Kreuz.</p>
+    <div class="hist" style="color:#000"><b>Geschichte:</b> Dass die vier Nachbarn eines Kohlenstoffatoms so im Raum sitzen, schlug Jacobus van ’t Hoff 1874 vor. Er war erst 22 Jahre alt und wurde dafür verspottet. 1901 bekam er den allerersten Nobelpreis für Chemie.</div>
+    <div class="abk" id="lsgbonus" hidden>
+      <h3>Zugabe</h3>
+      <p class="vz">Kantenlänge 2a: &ensp; <span class="vc">KA<svg viewBox="0 0 26 8" preserveAspectRatio="none"><path d="M0 4H26M21 1L26 4L21 7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></span> = <span class="vk"><b style="color:#C62828">a</b><b style="color:#2E7D32">a</b><b style="color:#1565C0">a</b></span> &ensp; <span class="vc">KB<svg viewBox="0 0 26 8" preserveAspectRatio="none"><path d="M0 4H26M21 1L26 4L21 7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></span> = <span class="vk"><b style="color:#C62828">a</b><b style="color:#2E7D32">−a</b><b style="color:#1565C0">−a</b></span> &ensp; <span class="vc">KA<svg viewBox="0 0 26 8" preserveAspectRatio="none"><path d="M0 4H26M21 1L26 4L21 7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></span> · <span class="vc">KB<svg viewBox="0 0 26 8" preserveAspectRatio="none"><path d="M0 4H26M21 1L26 4L21 7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></span> = −a² &ensp; <span class="bt"><span class="vc">KA<svg viewBox="0 0 26 8" preserveAspectRatio="none"><path d="M0 4H26M21 1L26 4L21 7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></span></span> · <span class="bt"><span class="vc">KB<svg viewBox="0 0 26 8" preserveAspectRatio="none"><path d="M0 4H26M21 1L26 4L21 7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></span></span> = 3a²</p>
+      <p class="vz">cos α = <span class="fr"><span>−a²</span><span>3a²</span></span> = −<span class="fr"><span>1</span><span>3</span></span>. Das a kürzt sich weg, der Winkel bleibt gleich.</p>
+      <p>Drei Ballons teilen sich den vollen Winkel gleichmäßig: 360° : 3 = 120°.</p>
+    </div>
+  </div>
+</div>
+<div class="unten">
+  <button class="knopf klein hell" id="neu" type="button">Neu beginnen</button>
+  <span>
+    <input class="ein" id="code" style="width:7em" placeholder="Code" autocomplete="off" aria-label="Lehrer-Code" hidden>
+    <button class="knopf klein hell" id="lehrer" type="button">Lehrer</button>
+  </span>
+</div>
+
+<p class="fuss">Erstellt von Marion Klugmann (Januar 2027) mit freundlicher Unterstützung von Claude.</p>
+</div>
+
+<script>
+{/* ─── Räumlicher Zeichner Analytische Geometrie (eine Quelle für alle Materialien) ─── */
+const AG=(()=>{
+const CX='#C62828',CY='#2E7D32',CZ='#1565C0';
+const col=c=>t=>`<b style="color:${c}">${t}</b>`,xx=col(CX),yy=col(CY),zz=col(CZ),mi=v=>String(v).replace('.',',').replace('-','−');
+const pt=(n,a,b,c)=>`<span style="white-space:nowrap">${n}(${xx(mi(a))} | ${yy(mi(b))} | ${zz(mi(c))})</span>`,pk=(n,p)=>`<span style="white-space:nowrap">${n}(${p.map(mi).join(' | ')})</span>`,tx=(n,p)=>`${n}(${p.map(mi).join(' | ')})`;
+/* ---------- Räumliches Koordinatensystem ----------
+   Heftbild: y und z 2 Kästchen je LE, x 1 Kästchendiagonale je LE. Gedreht: senkrechte Parallelprojektion. */
+const RAD=Math.PI/180,HR=[-1,2,0],HU=[-1,0,2],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const kr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+function sicht(s){const da=s.da||0,de=s.de||0,b=Math.min(1,Math.hypot(da,de)/12),a=(26.57+da)*RAD,e=(24.1+de)*RAD,c=2.15;
+  const r=[-Math.sin(a)*c,Math.cos(a)*c,0],u=[-Math.cos(a)*Math.sin(e)*c,-Math.sin(a)*Math.sin(e)*c,Math.cos(e)*c];
+  const R=HR.map((v,i)=>v+(r[i]-v)*b),U=HU.map((v,i)=>v+(u[i]-v)*b);return {R,U,V:kr(R,U),b};}
+/* o: ax [x,y,z] Achsenende, neg [x,y,z] Achsenanfang, drehp, pts, koerper, flaechen, linien, pfeile */
+function bild(o,s){const ax=o.ax||[5,5,5],ng=o.neg||[1,1,1],W=o.W||640,M=sicht(s||{});
+  const E=[[ax[0],0,0],[-ng[0],0,0],[0,ax[1],0],[0,-ng[1],0],[0,0,ax[2]],[0,0,-ng[2]],...(o.raum||[])],hx=E.map(p=>dot(HR,p)),hy=E.map(p=>dot(HU,p));
+  const x0=Math.min(...hx),x1=Math.max(...hx),y0=Math.min(...hy),y1=Math.max(...hy),k=Math.min(o.kmax||34,Math.floor((W-64)/(x1-x0)),Math.floor((o.Hmax||504)-64)/(y1-y0)|0);
+  const H=Math.round((y1-y0)*k+64),ox=Math.round((W-(x1-x0)*k)/2-x0*k),oy=Math.round(32+y1*k);
+  const dp=o.drehp||[ax[0]/2.5,ax[1]/2.5,ax[2]/2.5],vx=dot(HR,dp)-dot(M.R,dp),vy=dot(HU,dp)-dot(M.U,dp);
+  const P=p=>[ox+(dot(M.R,p)+vx)*k,oy-(dot(M.U,p)+vy)*k],f=v=>v.toFixed(1),S=p=>P(p).map(f).join(' ');
+  let h='';
+  if(M.b<.02){for(let x=ox%k;x<=W;x+=k)h+=`<path d="M${x} 0V${H}"/>`;for(let y=oy%k;y<=H;y+=k)h+=`<path d="M0 ${y}H${W}"/>`;h=`<g stroke="#CFE3EA" stroke-width="1">${h}</g>`;}
+  const txt=(x,y,t,c,z=17,a='middle')=>`<text x="${f(x)}" y="${f(y)}" font-size="${z}" font-weight="bold" fill="${c}" text-anchor="${a}" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">${t}</text>`;
+  (o.flaechen||[]).forEach(q=>h+=`<polygon points="${q.p.map(p=>P(p).map(f).join(',')).join(' ')}" fill="${q.c}" fill-opacity="${q.o||.18}" stroke="${q.c}" stroke-width="1.5"/>`);
+  let zahl='';const ZP=[],AN=[],OP=[],ZL=[],SG=[],LP=[];const seg=(a,b)=>SG.push([P(a),P(b)]);
+  [[0,CX,'x'],[1,CY,'y'],[2,CZ,'z']].forEach(([i,c,n])=>{const e=v=>{const p=[0,0,0];p[i]=v;return p;},a=P(e(-ng[i])),b=P(e(ax[i])),d=[b[0]-a[0],b[1]-a[1]],l=Math.hypot(...d)||1;
+    if(l<14){h+=`<circle cx="${b[0]}" cy="${b[1]}" r="5" fill="${c}"/>`;zahl+=txt(b[0]-14,b[1]-10,n,c,20);return;}
+    const u=[d[0]/l,d[1]/l],q=[-u[1],u[0]];
+    h+=`<path d="M${f(a[0])} ${f(a[1])}L${f(b[0]-u[0]*6)} ${f(b[1]-u[1]*6)}" stroke="${c}" stroke-width="2.6"/><path d="M${f(b[0])} ${f(b[1])}l${f(-u[0]*14+q[0]*6)} ${f(-u[1]*14+q[1]*6)}l${f(-q[0]*12)} ${f(-q[1]*12)}z" fill="${c}"/>`;
+    const sg=i===1?1:(q[0]<0?1:-1),nn=[q[0]*sg,q[1]*sg];
+    AN.push([b[0]+nn[0]*18+u[0]*2,b[1]+nn[1]*18]);zahl+=txt(b[0]+nn[0]*18+u[0]*2,b[1]+nn[1]*18+6,n,c,21);
+    if(!o.ohnez)for(let v=-ng[i]+(ng[i]%1?ng[i]%1:0);v<ax[i]-.4;v++){if(!v||v<=-ng[i])continue;const p=P(e(v));h+=`<path d="M${f(p[0]-q[0]*5)} ${f(p[1]-q[1]*5)}L${f(p[0]+q[0]*5)} ${f(p[1]+q[1]*5)}" stroke="${c}" stroke-width="2"/>`;if(!(o.ohne||[]).includes('xyz'[i]+v))ZL.push([p[0]+nn[0]*16,p[1]+nn[1]*16,mi(v),c]);}});
+  h+=zahl;
+  let lab='',tp='';
+  (o.koerper||[]).forEach(K=>{const V=K.V,nam=Object.keys(V),mid=[0,1,2].map(i=>nam.reduce((a,n)=>a+V[n][i],0)/nam.length),ed={};
+    let fl='';
+    K.F.forEach(F=>{const A=V[F[0]],B=V[F[1]],C=V[F[2]];let n=kr([0,1,2].map(i=>B[i]-A[i]),[0,1,2].map(i=>C[i]-A[i]));if(dot(n,[0,1,2].map(i=>A[i]-mid[i]))<0)n=n.map(v=>-v);const vis=dot(n,M.V)>1e-6;
+      if(vis&&K.opak)OP.push([...F].map(c=>P(V[c])));if(vis&&K.opak)fl+=`<polygon points="${[...F].map(c=>P(V[c]).map(f).join(',')).join(' ')}" fill="#fff"/>`;
+      if(vis&&K.fuell!==0)fl+=`<polygon points="${[...F].map(c=>P(V[c]).map(f).join(',')).join(' ')}" fill="${K.farbe||'#00838F'}" fill-opacity="${K.fuell||.16}"/>`;
+      [...F].forEach((c,i)=>{const d=F[(i+1)%F.length],y=[c,d].sort().join('');(ed[y]=ed[y]||[]).push(vis);});});
+    h+=fl;const L=Object.entries(ed).filter(([y,vv])=>(!K.sichtbar||vv.some(v=>v))&&(!K.nur||K.nur.includes(y))&&!(K.weg||[]).includes(y)).sort((a,b)=>a[1].some(v=>v)-b[1].some(v=>v));
+    L.forEach(([y,a])=>{seg(V[y[0]],V[y[1]]);const sb=K.strich?!K.strich.includes(y):a.some(v=>v)||K.alle;h+=`<path d="M${S(V[y[0]])}L${S(V[y[1]])}" stroke="${K.hell&&K.hell.includes(y)?'#C2410C':K.kante||'#004D54'}" stroke-width="${sb?3.2:2.4}" ${sb?'':'stroke-dasharray="8 6"'}/>`;});
+    if(K.tap)tp+=L.map(([y])=>`<path data-e="${y}" d="M${S(V[y[0]])}L${S(V[y[1]])}" stroke="#000" stroke-opacity="0" stroke-width="22" style="cursor:pointer"/>`).join('');
+    const mp=P(mid);nam.forEach(n=>{if(K.zeig&&!K.zeig.includes(n))return;const p=P(V[n]);h+=`<circle cx="${f(p[0])}" cy="${f(p[1])}" r="4" fill="#000"/>`;
+      let d=[p[0]-mp[0],p[1]-mp[1]];const of=K.off&&K.off[n];const l=Math.hypot(...d)||1;d=of&&M.b<.5?of:[d[0]/l*19,d[1]/l*19];LP.push([p[0]+d[0],p[1]+d[1]]);lab+=txt(p[0]+d[0],p[1]+d[1]+6,n,'#000',19);});});
+  (o.linien||[]).forEach(q=>q.p.slice(1).forEach((p,i)=>seg(q.p[i],p)));
+  (o.linien||[]).forEach(q=>h+=`<path d="M${q.p.map(S).join('L')}" stroke="${q.c||'#000'}" stroke-width="${q.w||3}" ${q.d?'stroke-dasharray="7 6"':''}/>`);
+  /* Vektorpfeile: {p:[Fuß,Spitze], c Farbe, n Name mit Pfeil, pre Text davor, t Lage des Namens 0..1, off, w, d gestrichelt, kl klammer} */
+  (o.pfeile||[]).forEach(q=>{const a=P(q.p[0]),b=P(q.p[1]),c=q.c||'#C2410C',w=q.w||4.5,d=[b[0]-a[0],b[1]-a[1]],l=Math.hypot(...d);seg(q.p[0],q.p[1]);
+    if(l<8){h+=`<circle cx="${f(b[0])}" cy="${f(b[1])}" r="5" fill="${c}"/>`;}
+    else{const u=[d[0]/l,d[1]/l],z=Math.min(17,l*.6),s=z*.45;h+=`<path d="M${f(a[0])} ${f(a[1])}L${f(b[0]-u[0]*z*.8)} ${f(b[1]-u[1]*z*.8)}" stroke="${c}" stroke-width="${w}" ${q.d?'stroke-dasharray="9 6"':''}/><path d="M${f(b[0])} ${f(b[1])}l${f(-u[0]*z-u[1]*s)} ${f(-u[1]*z+u[0]*s)}l${f(u[1]*2*s)} ${f(-u[0]*2*s)}z" fill="${c}"/>`;}
+    if(!q.n)return;const tt=q.t===undefined?.5:q.t,nn=l?[-d[1]/l,d[0]/l]:[0,-1],g=nn[1]>0?-1:1,of=q.off&&M.b<.5?q.off:[nn[0]*g*20,nn[1]*g*20],x=a[0]+d[0]*tt+of[0],y=a[1]+d[1]*tt+of[1],pre=q.pre||'',bw=s=>[...s].reduce((m,ch)=>m+(ch===' '?5.6:/[A-Z]/.test(ch)?14.4:/[·.,|]/.test(ch)?6:/[−+]/.test(ch)?11.7:11.3),0),wp=bw(pre),wn=bw(q.n),x0=x-(wp+wn)/2,xa=x0+wp+1,xe=x0+wp+wn-1;
+    for(let i=0;i<=2;i++)LP.push([x0+(wp+wn)*i/2,y]);
+    lab+=txt(x0,y+7,(pre+q.n).replace(/ /g,'\u00a0'),c,20,'start');q.n.replace(/[A-Za-z]+/g,(m,i)=>{const u=x0+wp+bw(q.n.slice(0,i)),pf=`M${f(u)} ${f(y-12)}H${f(u+bw(m)+1)}m-5 -4l5 4l-5 4`;lab+=`<path d="${pf}" stroke="#fff" stroke-width="6"/><path d="${pf}" stroke="${c}" stroke-width="2"/>`;});});
+  /* Winkelbögen: {m Scheitel, a, b Schenkelrichtungen, r Radius in LE, n Beschriftung, rw rechter Winkel (Punkt), aus Beschriftung außen, c, z} */
+  (o.boegen||[]).forEach(q=>{const e=v=>{const l=Math.hypot(...v);return v.map(x=>x/l);},u=e(q.a),w=e(q.b),ph=Math.acos(Math.max(-1,Math.min(1,dot(u,w)))),c=q.c||'#111',r=q.r||1,at=(t,g)=>{const i=Math.sin((1-t)*ph)/Math.sin(ph),j=Math.sin(t*ph)/Math.sin(ph);return u.map((x,n)=>q.m[n]+g*r*(i*x+j*w[n]));};
+    if(Math.sin(ph)<.001)return;const L=[];for(let i=0;i<=24;i++)L.push(P(at(i/24,1)));
+    h+=`<path d="M${P(q.m).map(f).join(' ')}L${L.map(p=>p.map(f).join(' ')).join('L')}Z" fill="${c}" fill-opacity=".12"/><path d="M${L.map(p=>p.map(f).join(' ')).join('L')}" stroke="${c}" stroke-width="2.8"/>`;
+    for(let i=0;i<24;i+=4)SG.push([L[i],L[i+4]]);const m=P(at(.5,q.n?(q.aus||.62):.55));
+    if(q.rw)h+=`<circle cx="${f(m[0])}" cy="${f(m[1])}" r="4" fill="${c}"/>`;else if(q.n){LP.push(m);lab+=txt(m[0],m[1]+6,q.n,c,q.z||16);}});
+  (o.pts||[]).forEach(q=>{const [a,b,c]=q.p,z=q.zug===undefined?0:q.zug,A=[[0,0,0],[a,0,0],[a,b,0],[a,b,c]];
+    if(z>=2&&a&&b)h+=`<path d="M${S([a,b,0])}L${S([0,b,0])}" stroke="#777" stroke-width="1.8" stroke-dasharray="6 5"/>`;
+    [CX,CY,CZ].forEach((cc,i)=>{if(z>i&&S(A[i])!==S(A[i+1]))seg(A[i],A[i+1]),h+=`<path d="M${S(A[i])}L${S(A[i+1])}" stroke="${cc}" stroke-width="5" stroke-opacity=".85" stroke-linecap="round"/>`;});
+    if(z>=2&&a&&b)seg([a,b,0],[0,b,0]);
+    if(q.da===false)return;const p=P(q.p),cc=q.c||'#000';
+    h+=q.kam?`<g transform="translate(${f(p[0])} ${f(p[1])})" stroke="#111" stroke-width="2"><path d="M0 0V9"/><rect x="-15" y="9" width="30" height="19" rx="4" fill="#00838F"/><path d="M15 15l11 -5v17l-11 -5z" fill="#333"/><circle cx="-6" cy="18" r="4.5" fill="#E0F7FA"/><circle r="3" fill="#111"/></g>`:q.pkt?`<circle cx="${f(p[0])}" cy="${f(p[1])}" r="${q.pkt}" fill="${cc}"/>`:q.drohne?`<g transform="translate(${f(p[0])} ${f(p[1])})" stroke="#111" stroke-width="2"><path d="M-22 -9L22 9M22 -9L-22 9" stroke-width="4"/><ellipse cx="-22" cy="-11" rx="13" ry="4" fill="#E0F7FA"/><ellipse cx="22" cy="-11" rx="13" ry="4" fill="#E0F7FA"/><ellipse cx="-22" cy="7" rx="13" ry="4" fill="#E0F7FA"/><ellipse cx="22" cy="7" rx="13" ry="4" fill="#E0F7FA"/><rect x="-12" y="-9" width="24" height="18" rx="7" fill="${cc}"/><circle r="4" fill="#fff"/></g>`
+      :`<path d="M${f(p[0]-7)} ${f(p[1]-7)}l14 14m0 -14l-14 14" stroke="${cc}" stroke-width="4"/>`;
+    const d=q.off||[16,-12];if(q.n)for(let i=0;i<(q.n.length>3?6:1);i++)LP.push([p[0]+d[0]+i*18,p[1]+d[1]-5]);if(q.n)lab+=txt(p[0]+d[0],p[1]+d[1]+(q.drohne?-6:0),q.n,cc,19,d[0]<-4?'end':d[0]>4?'start':'middle');});
+  const ab=(x,y,[a,b])=>{const d=[b[0]-a[0],b[1]-a[1]],l=d[0]**2+d[1]**2||1,t=Math.max(0,Math.min(1,((x-a[0])*d[0]+(y-a[1])*d[1])/l));return Math.hypot(x-a[0]-t*d[0],y-a[1]-t*d[1]);};
+  /* Achsenzahlen nur dort, wo keine Linie und keine Beschriftung im Weg ist */
+  const inn=(x,y,Q)=>{let i=0;Q.forEach((a,j)=>{const b=Q[(j+1)%Q.length];if((a[1]>y)!==(b[1]>y)&&x<a[0]+(y-a[1])*(b[0]-a[0])/(b[1]-a[1]))i^=1;});return i;};
+  ZL.forEach(([x,y,t,c])=>{if(OP.some(Q=>inn(x,y,Q))||AN.some(q=>Math.hypot(q[0]-x,q[1]-y)<22)||SG.some(q=>ab(x,y,q)<10)||LP.some(q=>Math.hypot(q[0]-x,q[1]-y)<19)||ZP.some(q=>Math.hypot(q[0]-x,q[1]-y)<19))return;ZP.push([x,y]);lab=txt(x,y+5,t,c,14)+lab;});
+  return `<svg data-g="${k},${ox},${oy}" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="Arial" fill="none" class="raum" style="background:#fff;max-width:100%;height:auto;display:block" role="img" aria-label="Räumliches Koordinatensystem">${h}${lab}${tp}</svg>`;}
+/* ---------- Körper ---------- */
+/* Spaltenvektor und Name mit Pfeil als HTML (CSS: .vk, .vc) */
+const vk=(...v)=>{v=v.flat();return `<span class="vk">${v.map((q,i)=>`<b style="color:${[CX,CY,CZ][i]}">${typeof q==='number'?mi(q):q}</b>`).join('')}</span>`;},vc=n=>{const w=n.length*14-2;return `<span class="vc">${n}<svg viewBox="0 0 ${w} 8" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4H${w}M${w-5} 1L${w} 4L${w-5} 7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></span>`;};
+const quader=(a,b,c,o=[0,0,0])=>{const q=(x,y,z)=>[x+o[0],y+o[1],z+o[2]];return {V:{A:q(0,0,0),B:q(a,0,0),C:q(a,b,0),D:q(0,b,0),E:q(0,0,c),F:q(a,0,c),G:q(a,b,c),H:q(0,b,c)},F:['ABCD','EFGH','ABFE','BCGF','CDHG','DAEH'],off:{A:[-15,-10],B:[-16,8],C:[6,20],D:[19,6],E:[-17,-6],F:[-18,-2],G:[16,14],H:[18,-8]}};};
+const pyr=(a,h,o=[0,0])=>({V:{A:[o[0],o[1],0],B:[o[0]+a,o[1],0],C:[o[0]+a,o[1]+a,0],D:[o[0],o[1]+a,0],S:[o[0]+a/2,o[1]+a/2,h]},F:['ABCD','ABS','BCS','CDS','DAS'],off:{A:[-16,-9],B:[-16,10],C:[8,21],D:[18,18],S:[0,-18]}});
+const PY=pyr(6,4),P2=pyr(4,5,[2,1]);
+const HAUS={V:{A:[0,0,0],B:[4,0,0],C:[4,6,0],D:[0,6,0],E:[0,0,3],F:[4,0,3],G:[4,6,3],H:[0,6,3],P:[2,0,5],Q:[2,6,5]},F:['ABCD','BCGF','ADHE','ABFPE','DCGQH','FGQP','EHQP'],off:{A:[15,-9],B:[-16,10],C:[8,21],D:[18,16],E:[17,-9],F:[-18,2],G:[17,10],H:[18,2],P:[-8,-16],Q:[10,-16]}};
+const ZELT={V:{A:[0,0,0],B:[4,0,0],C:[4,5,0],D:[0,5,0],E:[2,0,3],F:[2,5,3]},F:['ABCD','BCFE','ADFE','ABE','DCF'],off:{A:[15,-9],B:[-16,10],C:[8,21],D:[18,16],E:[-10,-15],F:[10,-16]}};
+const DOPP={V:{A:[3,0,0],B:[0,3,0],C:[-3,0,0],D:[0,-3,0],E:[0,0,3],F:[0,0,-3]},F:['ABE','BCE','CDE','DAE','ABF','BCF','CDF','DAF'],off:{A:[-8,22],B:[20,-10],C:[20,-8],D:[-18,-10],E:[18,-8],F:[18,14]}};
+const TURM={V:{A:[0,0,0],B:[4,0,0],C:[4,4,0],D:[0,4,0],E:[0,0,6],F:[4,0,6],G:[4,4,6],H:[0,4,6],S:[2,2,9]},F:['ABCD','ABFE','BCGF','CDHG','DAEH','EFS','FGS','GHS','HES'],off:{A:[15,-9],B:[-16,10],C:[8,21],D:[18,16],E:[17,10],F:[-18,2],G:[17,10],H:[18,2],S:[0,-17]}};
+const WUE=quader(4,4,4,[-2,-2,-2]);WUE.off={A:[15,-8],B:[-16,10],C:[8,21],D:[18,8],E:[-4,-16],F:[-18,0],G:[17,12],H:[18,-6]};
+const nurE=(K,e,z,x={})=>({...K,nur:e,zeig:z,fuell:0,alle:1,...x});
+const GK=['AB','BC','CD','AD'];
+const ebene=(n,g=5)=>({xy:{p:[[0,0,0],[g,0,0],[g,g,0],[0,g,0]],c:CZ,o:.2},xz:{p:[[0,0,0],[g,0,0],[g,0,g],[0,0,g]],c:CY,o:.2},yz:{p:[[0,0,0],[0,g,0],[0,g,g],[0,0,g]],c:CX,o:.2}}[n]);
+
+/* Bild in ein Element setzen und mit Finger oder Maus drehbar machen; gibt {s, zeig(o), heft(), fahr(da,de)} zurück */
+function dreh(el,o,cb){const s={da:0,de:0};let k=o;const z=()=>{el.innerHTML=bild(k,s);const g=el.querySelector('svg');g.style.touchAction='none';g.style.cursor='grab';g.onpointerdown=e=>{e.preventDefault();let x=e.clientX,y=e.clientY;
+  const mv=q=>{s.da=((s.da-(q.clientX-x)*.5+540)%360)-180;s.de=Math.max(-110,Math.min(65.9,s.de+(q.clientY-y)*.45));x=q.clientX;y=q.clientY;z();},up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);};
+  addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up);};if(cb)cb(s);};
+ const fahr=(a,e)=>{const a0=s.da,e0=s.de,t0=performance.now();(function f(n){const q=Math.max(0,Math.min(1,(n-t0)/900)),w=q*q*(3-2*q);s.da=a0+(a-a0)*w;s.de=e0+(e-e0)*w;z();if(q<1)requestAnimationFrame(f);})(t0);};
+ z();return{s,zeig(n){k=n;z();},heft(){s.da=s.de=0;z();},fahr};}
+return{vk,vc,CX,CY,CZ,xx,yy,zz,mi,pt,pk,tx,bild,quader,pyr,PY,P2,HAUS,ZELT,DOPP,TURM,WUE,nurE,GK,ebene,dreh,sicht};})();
+const el=i=>document.getElementById(i),KN=[2,2,2],BL=[["A",[4,4,4],"#C2410C",[22,-14]],["B",[4,0,0],"#6A1B9A",[-22,14]],["C",[0,4,0],"#00838F",[22,18]],["D",[0,0,4],"#B8860B",[-22,-14]]];
+const o=(n,w)=>({W:560,Hmax:500,ax:[6,6.5,6.3],neg:[1,1.5,1],ohne:["x4","y4","z4"],drehp:KN,koerper:w?[{...AG.quader(4,4,4),zeig:[],fuell:.05,kante:"#888"}]:[],boegen:n>3?[{m:KN,a:[2,2,2],b:[-2,2,-2],r:1.1,n:"109,5°",aus:1.5,z:15}]:[],pfeile:BL.slice(0,n).map(q=>({p:[KN,q[1]],c:q[2],w:4})),pts:[{p:KN,pkt:7,c:"#333",n:"K",off:[14,20]},...BL.slice(0,n).map(q=>({p:q[1],pkt:15,c:q[2],n:q[0],off:q[3]}))]});
+const D=AG.dreh(el("bild"),o(3));el("heft").addEventListener("click",()=>D.heft());AG.dreh(el("bildl"),o(4,1));
+}
+</script>
+<script>
+(function(){
+"use strict";
+var KEY="knobel-ga-luftballons";
+var SOLL={p1:{t:"z",s:0},p2:{t:"z",s:0},p3:{t:"z",s:4},da:{t:"z",s:32},wi:{t:"z",s:109.5,tol:.06},ws:{t:"w",s:"2"},wf:{t:"w",s:"2"}}, SOLL2={wd:{t:"w",s:"2"},sa:{t:"z",s:120}}, TMAX=5;
+var S={v:{},n:{},g:{},tipps:0,checks:0,fertig:false,pokal:null,bonus:false,frei:false,lsg:false};
+var $=function(id){return document.getElementById(id);};
+try{var a=JSON.parse(localStorage.getItem(KEY)||"null");if(a&&a.v){S=a;S.g=S.g||{};}}catch(e){}
+function merk(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function zahl(t){t=String(t||"").trim().replace(/\s/g,"").replace(/[−–]/g,"-").replace(/,/g,".").replace(/%$/,"");var q=t.match(/^(?:√|wurzel)\(?(\d+)\)?$/i);if(q)return Math.sqrt(+q[1]);var b=t.match(/^(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/);if(b&&+b[2])return b[1]/b[2];if(t===""||isNaN(t))return null;return Number(t);}
+
+/* Balken füllen */
+setTimeout(function(){[].forEach.call(document.querySelectorAll(".balken i"),function(b){b.style.width=b.dataset.w+"%";});},250);
+
+/* Stern wird Malpunkt */
+$("satz").addEventListener("input",function(){if(this.value.indexOf("*")>=0)this.value=this.value.replace(/\*/g,"·");S.v.satz=this.value;merk();});
+
+/* Auswahl */
+[].forEach.call(document.querySelectorAll(".wahl"),function(w){[].forEach.call(w.children,function(b){b.addEventListener("click",function(){
+  if(w.dataset.fest)return;S.v[w.id]=b.dataset.v;zeigWahl();merk();});});});
+function zeigWahl(){[].forEach.call(document.querySelectorAll(".wahl"),function(w){[].forEach.call(w.children,function(b){b.classList.toggle("an",S.v[w.id]===b.dataset.v);});});}
+
+function pokalName(t){return t<=1?"Gold":(t<=3?"Silber":"Bronze");}
+function zeigPokalinfo(){
+  $("pokalinfo").textContent=S.fertig?("Pokal: "+S.pokal):("Möglicher Pokal: "+pokalName(S.tipps));
+}
+
+/* Tipps */
+function zeigTipps(){
+  var t=document.querySelectorAll("#tipps .tipp");
+  for(var i=0;i<t.length;i++)t[i].hidden=i>=S.tipps;
+  $("tipphinweis").hidden=S.tipps>0;
+  var b=$("tippbtn");
+  if(S.tipps>=TMAX){b.disabled=true;b.textContent="Alle Tipps offen";}
+  else{b.disabled=false;b.textContent="Tipp "+(S.tipps+1)+" zeigen"+(S.tipps===0?" (gratis)":"");}
+  zeigPokalinfo();zeigLsgBlock();
+}
+$("tippbtn").addEventListener("click",function(){if(S.tipps<TMAX){S.tipps++;merk();zeigTipps();}});
+
+/* Prüfen */
+function pruefe(soll,meldId){
+  var alle=true,leer=false,gelb=false;
+  Object.keys(soll).forEach(function(id){
+    var el=$(id),ok,so=soll[id];
+    if(so.t==="w"){
+      if(el.dataset.fest)return;
+      if(!S.v[id]){leer=true;alle=false;return;}
+      ok=S.v[id]===so.s;
+      [].forEach.call(el.children,function(b){b.classList.remove("ok","gelb","rot");
+        if(b.dataset.v===S.v[id])b.classList.add(ok?"ok":((S.n[id]||0)===0?"gelb":"rot"));});
+      if(ok){el.dataset.fest="1";}else{if((S.n[id]||0)===0)gelb=true;S.n[id]=(S.n[id]||0)+1;alle=false;}
+      return;
+    }
+    if(el.disabled)return;
+    S.v[id]=el.value;
+    var z=zahl(el.value);
+    el.classList.remove("ok","gelb","rot");
+    if(z===null){leer=true;alle=false;return;}
+    ok=Math.abs(z-so.s)<=(so.tol||0)+1e-9;
+    if(ok){el.classList.add("ok");el.disabled=true;S.g[id]=1;}
+    else{if((S.n[id]||0)===0){el.classList.add("gelb");gelb=true;}else el.classList.add("rot");S.n[id]=(S.n[id]||0)+1;alle=false;}
+  });
+  var m=$(meldId);
+  if(alle){m.textContent="";}
+  else if(leer){m.textContent="Fülle alle Felder aus. Grüne Felder stimmen schon.";}
+  else if(gelb){m.textContent="Prüfe noch einmal.";}
+  else{m.textContent="Noch nicht richtig. Knoble weiter oder hole dir einen Tipp.";}
+  return alle;
+}
+$("pruef").addEventListener("click",function(){
+  S.checks++;
+  if(pruefe(SOLL,"meld")&&!S.fertig){S.fertig=true;S.pokal=pokalName(S.tipps);S.bonus=true;sieg(true);}
+  merk();zeigLsgBlock();
+});
+$("pruef2").addEventListener("click",function(){
+  if(pruefe(SOLL2,"meld2")){$("meld2").textContent="Stark! Auch die Zugabe ist geknackt.";S.bonusfertig=true;$("lsgbonus").hidden=false;}
+  merk();
+});
+
+function sieg(neu){
+  var farbe={Gold:"#E0A100",Silber:"#9AA3AD",Bronze:"#B5702C"}[S.pokal];
+  ["pk1","pk3"].forEach(function(i){$(i).setAttribute("fill",farbe);});$("pk2").setAttribute("stroke",farbe);
+  $("siegtitel").textContent="Knobel-Pokal in "+S.pokal;
+  $("siegtext").textContent=S.tipps===0?"Ganz ohne Tipp gelöst. Das schaffen nur echte Profis!":S.tipps===1?"Nur mit dem Gratis-Tipp gelöst. Stark!":("Gelöst mit "+S.tipps+(S.tipps===1?" Tipp.":" Tipps."));
+  $("siegblock").hidden=false;$("bonusblock").hidden=false;
+  $("tippbtn").disabled=true;zeigPokalinfo();
+  if(neu){
+    var f=["#0A7F8C","#E0A100","#E8701A","#2E7D32","#C62828"],s=$("sieg");
+    for(var i=0;i<40;i++){var k=document.createElement("i");k.className="konf";k.style.left=(Math.random()*100)+"%";k.style.background=f[i%5];k.style.animationDelay=(Math.random()*0.8)+"s";s.appendChild(k);}
+    $("siegblock").scrollIntoView({behavior:"smooth",block:"center"});
+  }
+}
+
+/* Lösung */
+function zeigLsgBlock(){
+  var darf=S.fertig||S.frei||(S.tipps>=TMAX&&S.checks>=3);
+  $("lsgblock").hidden=!darf;
+  $("lsg").hidden=!S.lsg;
+  $("lsgbtn").textContent=S.lsg?"Lösung ausblenden":"Lösung zeigen";
+  $("lsgbonus").hidden=!(S.frei||S.bonusfertig);
+}
+$("lsgbtn").addEventListener("click",function(){S.lsg=!S.lsg;merk();zeigLsgBlock();});
+
+/* Lehrer-Code */
+$("lehrer").addEventListener("click",function(){
+  var c=$("code");
+  if(c.hidden){c.hidden=false;c.focus();return;}
+  if(c.value.trim().toUpperCase()==="EPS2026"){S.frei=true;S.lsg=true;c.value="";c.hidden=true;$("bonusblock").hidden=false;merk();zeigLsgBlock();$("lsgblock").scrollIntoView({behavior:"smooth"});}
+  else{c.classList.add("rot");}
+});
+$("code").addEventListener("input",function(){this.classList.remove("rot");});
+$("code").addEventListener("keydown",function(e){if(e.key==="Enter")$("lehrer").click();});
+
+/* Neu beginnen (zweimal tippen) */
+var neuT=null;
+$("neu").addEventListener("click",function(){
+  if(!neuT){this.textContent="Wirklich? Noch einmal tippen";var b=this;neuT=setTimeout(function(){neuT=null;b.textContent="Neu beginnen";},3000);return;}
+  try{localStorage.removeItem(KEY);}catch(e){}
+  location.reload();
+});
+
+/* Enter springt weiter */
+var felder=Object.keys(SOLL).filter(function(i){return SOLL[i].t!=="w";}).concat(["satz"]);
+felder.forEach(function(id,i){$(id).addEventListener("keydown",function(e){if(e.key==="Enter"){var n=$(felder[i+1]);if(n&&!n.disabled)n.focus();else $("pruef").focus();}});});
+
+/* Stand wiederherstellen */
+[SOLL,SOLL2].forEach(function(so){Object.keys(so).forEach(function(id){
+  var el=$(id);
+  if(so[id].t==="w"){if(S.v[id]===so[id].s&&(S.n[id]!=null||S.fertig)&&(so===SOLL?S.fertig||S.checks>0:S.bonusfertig)){el.dataset.fest="1";[].forEach.call(el.children,function(b){if(b.dataset.v===so[id].s)b.classList.add("ok");});}return;}
+  if(S.v[id]!=null)el.value=S.v[id];
+  if(S.g[id]){el.classList.add("ok");el.disabled=true;}
+});});
+if(S.v.satz!=null)$("satz").value=S.v.satz;
+zeigWahl();
+if(S.fertig){[].forEach.call(document.querySelectorAll("#haupt .wahl"),function(w){w.dataset.fest="1";[].forEach.call(w.children,function(b){if(b.dataset.v===SOLL[w.id].s)b.classList.add("ok");});});sieg(false);}
+if(S.frei)$("bonusblock").hidden=false;
+if(S.bonusfertig)$("meld2").textContent="Stark! Auch die Zugabe ist geknackt.";
+zeigTipps();
+})();
+</script>
+</body>
+</html>
